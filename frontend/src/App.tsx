@@ -167,9 +167,9 @@ function WorkbenchApp() {
   return (
     <ErrorBoundary>
     <UpdateStatusProvider>
-    <div className="min-h-screen bg-background text-primary">
+    <div className={currentView === "create" ? "h-screen flex flex-col bg-background text-primary" : "min-h-screen bg-background text-primary"}>
       {/* Top header */}
-      <header className="sticky top-0 z-50 bg-surface/80 backdrop-blur-sm">
+      <header className="sticky top-0 z-50 flex-shrink-0 bg-surface/80 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
           {/* Logo + title */}
           <div className="flex items-center gap-3">
@@ -228,7 +228,7 @@ function WorkbenchApp() {
       </header>
 
       {/* Main content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className={currentView === "create" ? "max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 min-h-0 flex flex-col" : "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8"}>
         {currentView === "list" && (
           <SpaceList onSelectSpace={handleSelectSpace} onCreateSpace={handleNavCreate} />
         )}
@@ -264,16 +264,18 @@ function WorkbenchApp() {
 
         {/* CreateAgentChat stays mounted (hidden when inactive) so SSE streams
             and component state survive navigation to other pages. */}
-        <div className={currentView === "create" ? undefined : "hidden"}>
-          <div className="mb-4">
+        <div className={currentView === "create" ? "flex-1 min-h-0 flex flex-col" : "hidden"}>
+          <div className="mb-4 flex-shrink-0">
             <h1 className="text-2xl font-bold text-primary">Create Genie Agent</h1>
             <p className="text-muted text-sm mt-1">
               AI-guided creation with live progress tracking — describe what you need and fill in details as you go
             </p>
           </div>
-          <div className="mb-4">
-            <GenieCodeSetupBanner />
-          </div>
+          {currentView === "create" && (
+            <div className="mb-4 flex-shrink-0">
+              <GenieCodeSetupBanner />
+            </div>
+          )}
           <CreateAgentChat onCreated={handleCreated} />
         </div>
       </main>
