@@ -1,6 +1,6 @@
 """Regression tests for create-on-timeout duplicate spaces.
 
-Field report: creating a Genie Space produced many duplicates while the app
+Field report: creating a Genie Agent produced many duplicates while the app
 showed "failed" and kept retrying (error: HTTPSConnectionPool ... Read timed
 out). Root cause: the create POST is non-idempotent and the app never recorded
 space_id on timeout, so every retry created another space. Genie appends a

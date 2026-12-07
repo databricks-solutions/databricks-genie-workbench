@@ -2137,7 +2137,7 @@ def _mv_mark_attached(proposals: list[MvProposal], space_config: Any) -> None:
     A proposal is "attached" when its ``proposed_object`` already appears among
     the Agent's data sources — the source of truth. We match against BOTH
     ``data_sources.metric_views`` AND ``data_sources.tables`` (the ``_metric_views``
-    and ``_tables`` identifiers ``fetch_space_config`` extracts): a Genie space
+    and ``_tables`` identifiers ``fetch_space_config`` extracts): a Genie Agent
     commonly files an added metric view under ``data_sources.tables`` (verified in
     the field — a created-and-attached view round-trips there, with
     ``metric_views`` empty), so a metric-views-only check left every such view
@@ -6492,7 +6492,7 @@ async def list_benchmark_changes(run_id: RunId):
     """Benchmark provenance ledger for a run (GSO v2 Phase 6, §3.5).
 
     Serves ``genie_opt_benchmark_mutations`` — every benchmark question GSO
-    added / changed in the live Genie Space, excluded from this run, or marked
+    added / changed in the live Genie Agent, excluded from this run, or marked
     for pruning (advisory) — grouped so the Workbench can render the audit trail
     with provenance. The diff is also reconstructable as
     (current space benchmarks) − (preflight snapshot); this ledger is the

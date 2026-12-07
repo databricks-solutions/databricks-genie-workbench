@@ -1,6 +1,6 @@
 """Offline tests for the AGENTIC Create flow's initial-VC-capture hook.
 
-These verify that a freshly created Genie space fires the fail-soft
+These verify that a freshly created Genie Agent fires the fail-soft
 ``vc_capture`` callback at BOTH creation code paths in ``create_agent.py``
 (the ``_create_space_with_repair`` success branch used by the fast/auto-chain
 paths, and the main tool-result loop), that the idempotent-guard branch does

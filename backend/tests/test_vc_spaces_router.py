@@ -1,4 +1,4 @@
-"""Space-keyed VC bridge router: history reads + auto-enroll capture for a Genie space."""
+"""Space-keyed VC bridge router: history reads + auto-enroll capture for a Genie Agent."""
 
 import json
 from datetime import datetime, timezone

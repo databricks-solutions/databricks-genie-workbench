@@ -141,7 +141,7 @@ class DeltaVersionLedger:
         encoded = _compact(snapshot.response_envelope).encode("utf-8")
         if len(encoded) > self.inline_max_bytes:
             raise ValueError(
-                "Genie space config too large to version inline: response envelope is "
+                "Genie Agent config too large to version inline: response envelope is "
                 f"{len(encoded)} bytes, over the {self.inline_max_bytes}-byte inline guard "
                 f"(digest {snapshot.response_envelope_digest}). This guard is a defensive "
                 "tripwire; a real config is orders of magnitude smaller, so investigate the "

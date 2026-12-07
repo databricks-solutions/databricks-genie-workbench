@@ -1038,7 +1038,7 @@ def test_mark_attached_normalizes_backticks():
 
 
 def test_mark_attached_matches_a_metric_view_filed_under_tables():
-    """Field reality (deployed): a Genie space files an added metric view under
+    """Field reality (deployed): a Genie Agent files an added metric view under
     ``data_sources.tables`` (``_tables``), leaving ``_metric_views`` empty. The
     marker matches BOTH data-source lists, so such a view is recognized as present
     and drops out of the suggestions instead of being re-offered as "create"."""

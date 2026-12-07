@@ -83,11 +83,11 @@ export function SpaceVersionControlTab({ spaceId, access: spaceAccess, accessRea
   // click. It is idempotent — the backend dedups on the config fingerprint, so an unchanged
   // space appends no new version. Unlike the earlier silent version, this shows a visible
   // "checking…" status and a terminal notice, so the user is never left staring at an
-  // unexplained lag (the slow step is the OBO live GET of the Genie space). The history
+  // unexplained lag (the slow step is the OBO live GET of the Genie Agent). The history
   // read below remains the source of truth for what renders.
   const syncOnOpen = useCallback(async () => {
     // Paint the persisted history immediately — the fast read is the source of truth for
-    // what renders. The observe below is the slow step (an OBO live GET of the Genie space);
+    // what renders. The observe below is the slow step (an OBO live GET of the Genie Agent);
     // it runs in the background and appends a new version only if the live config drifted.
     // Snapshot the ids we already have BEFORE observing: the observer's dedup branch returns
     // the existing head as `captured_version` on an unchanged open, so newness is decided by

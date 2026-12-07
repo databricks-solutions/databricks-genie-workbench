@@ -276,7 +276,7 @@ class PlatformAdapters:
 
         def resolve_edit(subject_id, binding):
             # A release requester must genuinely hold edit rights on the target
-            # Genie space. Reading the object ACL requires CAN_MANAGE, which the
+            # Genie Agent. Reading the object ACL requires CAN_MANAGE, which the
             # executor already holds, so this works both in the driver (admin
             # directory) and in the Job (executor directory).
             if not getattr(binding, "space_id", None):

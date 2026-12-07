@@ -271,7 +271,7 @@ def _assert_no_active_space_runs(
         active_id, active_status = active[0]
         raise ValueError(
             f"Cannot {action} while an optimization is active for this Genie "
-            f"Space (run {active_id}, status={active_status}). Wait for it to finish."
+            f"Agent (run {active_id}, status={active_status}). Wait for it to finish."
         )
 
 

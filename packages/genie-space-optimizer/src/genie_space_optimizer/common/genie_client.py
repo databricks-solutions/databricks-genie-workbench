@@ -620,7 +620,7 @@ def detect_asset_type(
     caused systematic ``Expected TABLE, got MV`` false negatives in
     ``asset_routing`` scoring. The authoritative MV signals are
     ``MEASURE(...)`` and an explicit ``mv_names`` list from the Genie
-    space config.
+    Agent config.
 
     When ``GSO_SCORING_V2=off`` we fall back to the legacy behavior
     (any SQL containing ``"mv_"`` is classified as MV) so the kill-switch
@@ -1041,7 +1041,7 @@ def _benchmarks_to_genie_format(
 
     Published rows are plain Genie benchmark questions. The optimizer keeps
     source/provenance metadata in the UC Delta benchmark table, not in the Genie
-    Space payload. Prioritises curated/P0 benchmarks first, then fills with
+    Agent payload. Prioritises curated/P0 benchmarks first, then fills with
     synthetic. The ``tag_as_optimizer`` parameter is retained only for
     backward-compatible callers that still want the legacy
     ``[auto-optimize]`` prefix + structured metadata; it must remain ``False``

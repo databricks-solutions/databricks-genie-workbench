@@ -1,22 +1,22 @@
 # Automated Metric View Suggestion Engine for Databricks AI/BI Genie — Point of View & Architectural Solution Design
 
-*Prepared from the perspective of a Principal Data Architect / AI Product Strategist for the Databricks ecosystem. Scope: an in-app intelligence feature inside Genie Workbench (`databricks-solutions/databricks-genie-workbench`) that analyzes Genie Spaces and auto-recommends, maps, and generates Unity Catalog Metric Views — delivered as a toggleable task inside the existing Genie Space Optimizer job, and extended to curate Discover domains, subdomains, and Pages from the same profiling output. Product status as of mid-2026 is flagged throughout as GA / Public Preview / Beta / Private Preview / Undocumented / API-Ask.*
+*Prepared from the perspective of a Principal Data Architect / AI Product Strategist for the Databricks ecosystem. Scope: an in-app intelligence feature inside Genie Workbench (`databricks-solutions/databricks-genie-workbench`) that analyzes Genie Agents and auto-recommends, maps, and generates Unity Catalog Metric Views — delivered as a toggleable task inside the existing Genie Space Optimizer job, and extended to curate Discover domains, subdomains, and Pages from the same profiling output. Product status as of mid-2026 is flagged throughout as GA / Public Preview / Beta / Private Preview / Undocumented / API-Ask.*
 
 ---
 
 ## TL;DR
 
 - **Build it as a read-first "advisor" service inside Genie Workbench** that fuses three signal layers — Unity Catalog lineage (deterministic), vector-embedding semantic match, and sqlglot SQL-AST fingerprinting (syntactic) — into a 0–100 confidence score, then emits governed Metric View YAML proposals. Every primitive it needs to *read* exists today, and the picture has improved materially: **Genie's own benchmark evaluation APIs are now in Beta** (create eval run, get eval run, list and get evaluation results), so accuracy measurement no longer needs a bespoke judge harness. The remaining gap is that **no Metric View create/update REST endpoint exists**, so views are created via SQL DDL.
-- **The single highest-precision seed is an already-optimized Genie Space.** Genie Workbench's Auto-Optimize (Genie Space Optimizer, "GSO") pipeline already produces governed joins, metric views, instructions, and trusted-asset SQL as `field_path` + `new_value` patches to `serialized_space`. Harvesting those artifacts is a near-deterministic path to Metric View proposals and should be Phase 1 before any probabilistic matching. *(Patch shape superseded — see [Appendix A · Delta 3](#delta-3--dict-patches-and-new-patch_types).)*
+- **The single highest-precision seed is an already-optimized Genie Agent.** Genie Workbench's Auto-Optimize (Genie Space Optimizer, "GSO") pipeline already produces governed joins, metric views, instructions, and trusted-asset SQL as `field_path` + `new_value` patches to `serialized_space`. Harvesting those artifacts is a near-deterministic path to Metric View proposals and should be Phase 1 before any probabilistic matching. *(Patch shape superseded — see [Appendix A · Delta 3](#delta-3--dict-patches-and-new-patch_types).)*
 - **Ship it as a task inside the existing GSO job, not a separate pipeline.** The user experience is a single toggle in the run-config panel — "Suggest metric views" — which, when checked, asks a second question: *where* may the Workbench create them. If the user consents and holds the Unity Catalog privileges, the metric view is **created, attached to the Genie Agent, and then the space is optimized on top of it**. If consent is withheld or the privileges are missing, the run degrades cleanly to suggest-only and renders copy-ready DDL in the optimization output. Consent is scoped to one run and one schema, recorded with the run, and re-verified at preflight. *(Now a two-run flow — see [Appendix A · Delta 1](#delta-1--two-run-consent-model); consent scoping and re-verification are unchanged.)*
-- **The same profiling output curates Discover.** Domains, subdomains, and Pages are the human-modeled layer of the Genie Ontology, and a Genie Space is already a curated business scope — which makes it the strongest available domain seed. GSO's co-usage, lineage, join-key, and description-embedding signals map onto domain and subdomain proposals; its instruction text, metric-view synonyms, and benchmark evidence map onto Page drafts. Domain *assignment* is automatable today via governed tags and tag automations; domain, subdomain, and Page *creation* is UI-only and is the largest new API ask.
+- **The same profiling output curates Discover.** Domains, subdomains, and Pages are the human-modeled layer of the Genie Ontology, and a Genie Agent is already a curated business scope — which makes it the strongest available domain seed. GSO's co-usage, lineage, join-key, and description-embedding signals map onto domain and subdomain proposals; its instruction text, metric-view synonyms, and benchmark evidence map onto Page drafts. Domain *assignment* is automatable today via governed tags and tag automations; domain, subdomain, and Page *creation* is UI-only and is the largest new API ask.
 - **Ground everything in Unity Catalog governance and On-Behalf-Of (OBO) auth.** Suggestions must be computed under the signed-in user's OBO token so row filters, column masks, and BROWSE/SELECT boundaries are respected automatically at query time; the app service principal is a fallback only for org-wide background scans of system tables, with results re-filtered to the viewer.
 
 ---
 
 ## Key Findings
 
-1. **All read-side metadata primitives exist today.** Metric View definitions are fully retrievable via `DESCRIBE TABLE EXTENDED <mv> AS JSON` — the `view_text` field returns the complete YAML (source, joins, fields, measures) and each column carries a `metadata` field holding agent metadata (synonyms, display_name, format). The JSON output has been available since Databricks Runtime 16.2 and Databricks commits to a *stable* JSON schema, making it safe for automation. Genie Space config is retrievable via `get_space(..., include_serialized_space=True)`, returning `data_sources.tables[].identifier`, `data_sources.metric_views[]`, `instructions.text_instructions`, `instructions.example_question_sqls`, and `benchmarks`. Lineage system tables carry `genie_space_id` inside `entity_metadata`, and `source_type` includes a dedicated `METRIC_VIEW` value — enabling direct graph joins between spaces, physical tables, and metric views.
+1. **All read-side metadata primitives exist today.** Metric View definitions are fully retrievable via `DESCRIBE TABLE EXTENDED <mv> AS JSON` — the `view_text` field returns the complete YAML (source, joins, fields, measures) and each column carries a `metadata` field holding agent metadata (synonyms, display_name, format). The JSON output has been available since Databricks Runtime 16.2 and Databricks commits to a *stable* JSON schema, making it safe for automation. Genie Agent config is retrievable via `get_space(..., include_serialized_space=True)`, returning `data_sources.tables[].identifier`, `data_sources.metric_views[]`, `instructions.text_instructions`, `instructions.example_question_sqls`, and `benchmarks`. Lineage system tables carry `genie_space_id` inside `entity_metadata`, and `source_type` includes a dedicated `METRIC_VIEW` value — enabling direct graph joins between spaces, physical tables, and metric views.
 
 2. **Accuracy measurement now runs on Genie's own benchmark evaluation, and the APIs for it are Beta.** Genie Workbench no longer scores optimization runs with a separate bank of MLflow judges; it invokes **Genie's native Benchmark Eval runs** and reads their results. Databricks shipped the matching REST surface in 2026: *Create eval run for benchmarks*, *Get benchmark evaluation run*, *List all evaluation runs in the space*, *List benchmark evaluation results*, and *Get benchmark evaluation result details*, all labelled **Beta**. This is the single most consequential change for this design. Grading is now the platform's job, using the platform's own definition of correctness, which means the advisor does not need to defend a bespoke scoring methodology to a customer — it reports the same number the customer sees in the Genie **Evaluations** tab. GSO's remaining job is orchestration, patching, versioning, and the audit trail (still persisted across roughly 15 Delta tables plus Lakebase), not grading. *(Table count superseded — see [Appendix A · Delta 6](#delta-6--six-delta-tables-extended-additively).)*
 
@@ -50,7 +50,7 @@
 | Unity Catalog Tables API (`GET /api/2.1/unity-catalog/tables`) | REST/SDK | `table_type`, `view_definition`, comment, properties, owner | **GA** | SELECT/BROWSE | Doesn't expand YAML measures; use `DESCRIBE … AS JSON` |
 | Table Insights / column-level popularity | Catalog Explorer UI (derived signal) | relative column popularity | **Preview / UI** | UC object privileges | **API-Ask:** no documented stable queryable system table; approximate via `column_lineage` counts |
 
-#### 1b. Genie Space configuration
+#### 1b. Genie Agent configuration
 
 | Source | Type | Key fields | Status | Permissions | Limitations / notes |
 |---|---|---|---|---|---|
@@ -66,7 +66,7 @@
 | **Genie Benchmark Eval APIs** — create eval run for benchmarks; get eval run; list eval runs in space; list evaluation results; get evaluation result details | REST/SDK | Request: `space_id` + optional list of benchmark question IDs (**all questions if omitted**). Run: `eval_run_id`, `eval_run_status`, `run_by_user`, `created_timestamp`, `num_questions`, `num_correct`, `num_needs_review`, `num_done`. Result detail: benchmark question ID, assessment score, `manually_assessed`, structured assessment reasons | **Beta** | **The accuracy backbone.** Requires CAN EDIT on the space. Chat mode is deterministic result-set comparison; Agent mode is LLM-judge graded with an optional evaluation note. Statuses include `RUNNING`, `DONE`, `NOT_STARTED`, `EVALUATION_FAILED`, `EVALUATION_CANCELLED`, `EVALUATION_TIMEOUT`. Paginated via `next_page_token`. Beta means the contract can change — wrap it behind an adapter |
 | Genie benchmark questions (in `serialized_space.benchmarks`) | REST/SDK | question text, ground-truth SQL answer | **GA** | CAN VIEW. ≤500 benchmark questions per space; each benchmark answer must have exactly one answer with `format = SQL` |
 | GSO run artifacts (`/api/auto-optimize/runs/{run_id}/…`) | Workbench FastAPI + Lakebase/Delta | patch = `field_path` + `new_value`; per-iteration eval-run references; per-question results; strategist suggestions | **Workbench-internal** | OBO for auth, SP for job submission; audit trail across ~15 Delta tables. Role has changed: GSO now **records and correlates** eval-run results rather than producing its own accuracy verdicts. *Endpoint, patch shape and table count superseded — see [Appendix A](#appendix-a--implementation-deltas), Deltas 3, 5 and 6* |
-| MLflow tracing / experiments | Managed MLflow 3 | run lineage, patch history, parameter and metric logging | **GA** | Still the home for **run provenance and versioning**, not grading. `mlflow.genai.evaluate()` remains available for non-Genie surfaces but is no longer the accuracy source for a Genie Space. *Superseded — see [Appendix A · Delta 7](#delta-7--mlflow-is-tracing-only)* |
+| MLflow tracing / experiments | Managed MLflow 3 | run lineage, patch history, parameter and metric logging | **GA** | Still the home for **run provenance and versioning**, not grading. `mlflow.genai.evaluate()` remains available for non-Genie surfaces but is no longer the accuracy source for a Genie Agent. *Superseded — see [Appendix A · Delta 7](#delta-7--mlflow-is-tracing-only)* |
 | `system.query.history` | System table | `statement_text`, `query_source.genie_space_id`, duration/cost, `executed_by` | **Public Preview** | `statement_text` and `error_message` empty under customer-managed keys |
 
 **Explicit API asks (do not exist today):**
@@ -84,7 +84,7 @@
 
 | Signal class | Source(s) | Concrete extraction technique | Output artifact |
 |---|---|---|---|
-| **Lineage & graph** | `table_lineage`, `column_lineage` | Join Genie-space source tables to MV source tables on `source_table_full_name`; use `source_type = 'METRIC_VIEW'` to detect existing coverage; discover multi-hop join paths; flag orphans | Coverage/overlap graph + orphan list |
+| **Lineage & graph** | `table_lineage`, `column_lineage` | Join Genie Agent source tables to MV source tables on `source_table_full_name`; use `source_type = 'METRIC_VIEW'` to detect existing coverage; discover multi-hop join paths; flag orphans | Coverage/overlap graph + orphan list |
 | **NL intent** | space `text_instructions`, `example_question_sqls`, `benchmarks[].question`, `config.sample_questions` | Embed with `databricks-gte-large-en` (1024-dim, 8192-token window; the GTE endpoint does not normalize, `bge-large-en` does) | Intent vectors |
 | **SQL AST** | Genie generated SQL, benchmark answer SQL, GSO iteration SQL, `query.history` filtered by `genie_space_id` | sqlglot `parse_one(dialect="databricks")` → canonicalize → fingerprint recurring `SUM(CASE WHEN…)`, GROUP BY sets, filter predicates, window functions, join keys | Measure/dimension fingerprints with recurrence counts |
 | **Query-history patterns** | `system.query.history` | Rank by frequency × cost; top filter columns; recurring aggregations; distinct-user breadth | Ranked demand list |
@@ -370,7 +370,7 @@ Consent is asked once, before the run starts, and is **scoped to a single run an
 3. On selection, the app runs a **pre-flight entitlement probe** under OBO against the chosen schema (see 7.3.1) and renders the result inline, before the user commits.
 4. The user chooses one of two modes, and the choice is recorded with identity and timestamp:
    - **Suggest only** — produce DDL, write nothing.
-   - **Create and attach** — create the metric view, add it to the Genie Space, then optimize. Requires a passing entitlement probe and an explicit confirmation.
+   - **Create and attach** — create the metric view, add it to the Genie Agent, then optimize. Requires a passing entitlement probe and an explicit confirmation.
 5. The run starts. Preflight re-verifies entitlement, because grants can change between configuration and execution.
 
 Mock copy for the expanded panel:
@@ -741,7 +741,7 @@ NULL means never re-verified and the job refuses to attach.
 
 ### Part 8 — Curating Discover: Domains, Subdomains and Pages from Optimizer Profiling
 
-The clustering, co-usage, and description work the optimizer performs to scope one Genie Space is the same work a curator does to scope a domain. Doing it twice is waste. This section designs a second gated task, `discover_curator`, that turns GSO profiling into Discover artifacts.
+The clustering, co-usage, and description work the optimizer performs to scope one Genie Agent is the same work a curator does to scope a domain. Doing it twice is waste. This section designs a second gated task, `discover_curator`, that turns GSO profiling into Discover artifacts.
 
 #### 8.1 What the platform gives you (status and mechanics)
 
@@ -772,7 +772,7 @@ That query is the baseline the curator task diffs against, so it proposes only w
 
 | GSO profiling signal | Derived Discover artifact | Why it is the right signal |
 |---|---|---|
-| Genie Space membership (`data_sources.tables[]`) | **Domain seed** | A space is already a human-curated business scope with an owner; it is the single strongest prior available |
+| Genie Agent membership (`data_sources.tables[]`) | **Domain seed** | A space is already a human-curated business scope with an owner; it is the single strongest prior available |
 | Table co-usage in `query.history` (co-occurrence in the same statement or session) | Domain cluster cohesion | Assets people query together belong together |
 | Lineage adjacency (`table_lineage` edges) | Domain cluster cohesion; subdomain splits along pipeline stages | Transformation proximity is business proximity |
 | Inferred join keys (join-spec lever) | Domain connectivity | A shared join key is a hard structural link, not a soft one |
@@ -799,7 +799,7 @@ DomainScore = 100 × (0.30·C + 0.25·J + 0.20·E + 0.15·N + 0.10·M)
 | **J** — Join connectivity | Are they structurally linked? | Fraction of cluster members reachable via inferred join keys or lineage edges |
 | **E** — Semantic cohesion | Do their descriptions cluster? | Mean intra-cluster cosine minus mean inter-cluster cosine (silhouette-style) |
 | **N** — Naming/tag consistency | Do names and existing tags agree? | Longest common prefix coverage plus existing-tag agreement rate |
-| **M** — Space membership | Does an existing Genie Space already scope this? | Jaccard of the cluster against the space's table set |
+| **M** — Space membership | Does an existing Genie Agent already scope this? | Jaccard of the cluster against the space's table set |
 
 Thresholds match Part 3 (High ≥ 75, Medium 50–74, Low 25–49). Two extra rules matter in practice:
 
@@ -944,7 +944,7 @@ It consumes the advisor's candidate table because a *proposed* metric view is it
 ## Recommendations
 
 1. **Ship Phase 1 as a strictly read-only advisor task, gated by a job parameter, harvesting already-optimized spaces first.** Highest precision, lowest risk, and no new platform capability required. Promote to broader heuristic matching once High-tier precision reaches 70%.
-2. **Grade with Genie's native benchmark eval runs, and store the `eval_run_id`, not a copied score.** The Beta eval-run APIs (create, get, list runs, list results, get result details) removed the need for a parallel judge stack. Keep MLflow for run provenance, patch history, and versioning; stop using it as the accuracy source for a Genie Space. Wrap the Beta endpoints behind a thin adapter so a contract change costs you one file. *(The MLflow sentence is superseded — see [Appendix A · Delta 7](#delta-7--mlflow-is-tracing-only); the adapter already exists as the `EvalRunner` seam.)*
+2. **Grade with Genie's native benchmark eval runs, and store the `eval_run_id`, not a copied score.** The Beta eval-run APIs (create, get, list runs, list results, get result details) removed the need for a parallel judge stack. Keep MLflow for run provenance, patch history, and versioning; stop using it as the accuracy source for a Genie Agent. Wrap the Beta endpoints behind a thin adapter so a contract change costs you one file. *(The MLflow sentence is superseded — see [Appendix A · Delta 7](#delta-7--mlflow-is-tracing-only); the adapter already exists as the `EvalRunner` seam.)*
 3. **Make the metric view a hypothesis Genie's own evaluation falsifies, not an assertion the advisor makes.** Feeding candidates into the lever loop and re-running the affected benchmark subset is what converts a plausible suggestion into a measured accuracy delta — and because the grader is the platform's, the number needs no defending.
 4. **Gate every write behind a pre-run consent gate, not a mid-run prompt.** Ask for the target `catalog.schema` and probe entitlement *before* the run starts, so nobody discovers a permission problem forty minutes in. Default to `suggest_only`, downgrade automatically when the probe fails, and never upgrade. Keep materialization as a separately checked consent, and on regression **detach the metric view from the space but never auto-drop the Unity Catalog object** — someone may already be pointing a dashboard at it.
 5. **Treat trusted assets and custom instructions as authoritative in conflicts** — surface, adjudicate, log; never overwrite.

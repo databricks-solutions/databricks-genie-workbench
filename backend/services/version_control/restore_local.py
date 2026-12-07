@@ -1,6 +1,6 @@
 """Simple in-workspace restore (CUJ-1 §4.5, Option 1).
 
-Restore = write a stored historical ``serialized_space`` back onto the live Genie space
+Restore = write a stored historical ``serialized_space`` back onto the live Genie Agent
 **as the logged-in user (OBO)**, guarded by an optimistic concurrency check, then record
 the result as a new ``origin=restore`` version. This is the same trust model the rest of
 the workbench uses to write spaces (the user's own edit rights are the enforcement) — it
@@ -163,7 +163,7 @@ def restore_space_version(runtime, *, space_id, version_id, expected_current_ver
     # Record the human who clicked Restore as the ledger actor (the lease/append still run as
     # the SP executor); the restore was their deliberate, OBO-authorized write. The
     # post-write capture MUST read the live space under the SAME user (OBO) via live_reader:
-    # the SP usually has no grant on a user-owned Genie space, so an SP-pinned read 403s and
+    # the SP usually has no grant on a user-owned Genie Agent, so an SP-pinned read 403s and
     # the capture fails soft -- overwriting live but recording no version (mirrors the observe
     # path, which injects the OBO reader for exactly this reason).
     return runtime.observer.capture(binding, "restore", executor, origin=vc.Origin.RESTORE,

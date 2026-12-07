@@ -40,7 +40,7 @@ export function VersionControlHeader({ access, capturing = false, syncing = fals
         {canEditVersions(access) && onCapture && (
           <>
             {/* The compact icon and the labeled button run the same action — observe the
-                live Genie space (source-check + record). */}
+                live Genie Agent (source-check + record). */}
             <button
               onClick={onCapture}
               disabled={busy}

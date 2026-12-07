@@ -90,7 +90,7 @@ So the add is a real (bounded) integration:
 ## 7. Non-goals (explicitly out of scope)
 
 No M10 / candidate sandbox / governed optimizer apply. No change to promotion semantics.
-No optimizer code changes beyond reverting to base. Not enabling any Genie-space *mutation*
+No optimizer code changes beyond reverting to base. Not enabling any Genie Agent *mutation*
 governance for the optimizer.
 
 ## 8. Risks & regression areas + mitigations
@@ -467,7 +467,7 @@ inline persistence only.
 ### 17.1 Problems observed (with root cause in code)
 
 1. **Capture lag with no feedback.** On open, `syncOnOpen` (`SpaceVersionControlTab.tsx:69`)
-   calls `api.spaceObserve` — the slow part is the OBO live GET of the Genie space inside
+   calls `api.spaceObserve` — the slow part is the OBO live GET of the Genie Agent inside
    `capture_on_open` — and **swallows everything silently** (no spinner/message) until
    `load()` returns. The manual `capture()` (`:186`) only branches on `captured_version`
    truthy, conflating *no-change*, *busy*, and *permission error* into one message.
@@ -1321,7 +1321,7 @@ schema as the rest of the VC control plane, one row per version (1:1/0..1 mappin
 > **Numbering note:** §20 is already taken (the LANDED tagging-store pivot), so this
 > forward-looking plan is §21.
 
-**Goal:** When a Genie space is born inside the workbench (REST wizard or the agentic
+**Goal:** When a Genie Agent is born inside the workbench (REST wizard or the agentic
 Create flow), append its **first** VC version automatically, so the version timeline starts
 at "created here" instead of lazily at "first tab open." The capture is **best-effort**:
 space creation must never fail because VC is off, unintegrated, or hiccuped.
