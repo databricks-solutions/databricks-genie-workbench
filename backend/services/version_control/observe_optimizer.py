@@ -1,4 +1,4 @@
-"""Observe a Genie space around an optimizer run (the observe-only pivot core).
+"""Observe a Genie Agent around an optimizer run (the observe-only pivot core).
 
 The optimizer is self-safe (it rolls back its own non-improving iterations); Version
 Control does NOT govern it. It only *records* what the space looked like before the run

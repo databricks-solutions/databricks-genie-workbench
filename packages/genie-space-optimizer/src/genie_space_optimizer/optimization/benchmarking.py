@@ -4153,7 +4153,7 @@ def generate_benchmarks(
 
         # Task 2 — quarantine benchmarks whose SQL calls a routine that is
         # physically resolvable in UC but not registered in this Genie
-        # Space's ``data_sources.functions``. Genie cannot see those
+        # Agent's ``data_sources.functions``. Genie cannot see those
         # functions at runtime, so the benchmark would otherwise produce a
         # misleading judge failure that the lever loop would chase.
         if _mark_function_not_in_space_if_needed(benchmark, config):

@@ -148,8 +148,9 @@ async def _ensure_schema():
     On failure, marks Lakebase unavailable and schedules a retry so the
     app self-heals once Lakebase permissions are fixed (e.g. resource attached).
 
-    On Lakebase Autoscaling, the SP must have a Postgres role created via
-    the SDK (setup_lakebase.py) with CONNECT + CREATE ON DATABASE grants.
+    On Lakebase Autoscaling, the SP needs a Postgres role (created via the SDK
+    by setup_lakebase.py) and CONNECT + CREATE ON DATABASE, which the app's
+    ``postgres`` resource (CAN_CONNECT_AND_CREATE) grants.
     """
     global _lakebase_available, _schema_retry_after
     if _pool is None:

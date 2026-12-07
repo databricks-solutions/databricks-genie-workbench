@@ -46,6 +46,7 @@ Read every section from your starting version up.
 
 - **Release check.** The Admin tab can tell you when a newer release is available. After upgrading, the first person to open the Admin tab is asked whether to turn it on. With Lakebase, the answer applies to everyone using the app. To decide at install time, use the `release_check` notebook widget or `GENIE_UPDATE_CHECK` in `.env.deploy`. See [Release update check](./deployment-guide.md#release-update-check).
 - **Version Control on notebook installs.** The notebook installer now creates the Version Control tables, so the Version Control tab works on notebook installs.
+- **Optimizer tables updated at install time.** Both installers now add any missing columns to existing `genie_space_optimizer` tables, so a schema from an earlier install or version is current before the app starts. Before, the columns arrived with the first Auto-Optimize run, and until then the app logged `gso.runs.schema_drift_startup` and showed stored accuracy.
 - **certifi 2026.10.19.** The app now pins `certifi==2026.10.19`. From November 12, 2026, Databricks Apps blocks deployments that install certifi older than 2026.10.19, so versions before 0.2.1 can no longer be redeployed. A running app keeps running until you redeploy it.
 
 ### From 0.1
@@ -75,5 +76,6 @@ Read every section from your starting version up.
 | Installer stops at the Unity AI Gateway check | Gateway not available in the region, or no model access | Install with `llm_route=classic`, or grant model access |
 | "Model unavailable or access not granted" | The model isn't reachable through the gateway for this user or the app | See [Model access for LLM calls](../platform/authentication.md#model-access-for-llm-calls) |
 | Auto-Optimize won't start a run for an agent | The app's service principal can't read that agent's data schemas | Grant access as in [Per referenced data schema](../platform/authentication.md#per-referenced-data-schema) |
+| App log shows `gso.runs.schema_drift_startup`, or the installer warns it could not add columns | Existing optimizer tables are missing columns, and the installer couldn't add them | Rerun the installer as someone with `MODIFY` on the `genie_space_optimizer` tables, or start an Auto-Optimize run |
 
 For anything else, see [Troubleshooting](../reference/troubleshooting.md).

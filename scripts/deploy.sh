@@ -575,7 +575,7 @@ if [ -n "$LAKEBASE_INSTANCE" ] && [ -n "$SP_CLIENT_ID" ]; then
         --profile "$PROFILE" \
         --project-name "$LAKEBASE_INSTANCE" \
         --sp-client-id "$SP_CLIENT_ID" 2>&1 || \
-    echo "  ⚠ Lakebase setup had errors — app will fall back to in-memory storage"
+    echo "  ⚠ Lakebase setup reported a problem (see above). The app's postgres resource still grants access; if the app log lacks 'Lakebase schema ready', it is using in-memory storage."
 fi
 
 # ── Resolve Lakebase database ID (needed for postgres resource) ───────────

@@ -23,7 +23,7 @@ def _section_lines(text: str, header: str) -> list[str]:
 
 
 def _fresh_config(seed_text: str = "") -> dict:
-    """Build a minimal Genie-space-like config dict.
+    """Build a minimal Genie-Agent-like config dict.
 
     ``_set_general_instructions`` fills in a generated id if the existing
     instruction block is empty; we only need a single valid text_instructions

@@ -83,7 +83,7 @@ class TestPreflightFetchConfig:
         mock_load.return_value = {"config_snapshot": {"_parsed_space": {"data_sources": {"tables": []}}}}
         preflight_fetch_config(mock_ws, mock_spark, "run-1", "space-1", "cat", "gold", "revenue")
         captured = capsys.readouterr()
-        assert "GENIE SPACE CONFIGURATION" in captured.out
+        assert "GENIE AGENT CONFIGURATION" in captured.out
 
     @patch("genie_space_optimizer.optimization.preflight.extract_genie_space_table_refs", return_value=[])
     @patch("genie_space_optimizer.optimization.preflight.validate_serialized_space", return_value=(True, []))

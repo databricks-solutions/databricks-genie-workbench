@@ -77,7 +77,7 @@ def _get_default_client() -> WorkspaceClient:
     global _client, _auth_logged
 
     if _client is None:
-        # Widen the read timeout to match the OBO client. Genie Space creation
+        # Widen the read timeout to match the OBO client. Genie Agent creation
         # can fall back to the SP on scope errors, and create can exceed the
         # SDK's 60s default read timeout on large configs — without this, an SP
         # create would hit the same timeout that drove the duplicate-space bug.

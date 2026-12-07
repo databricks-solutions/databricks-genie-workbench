@@ -210,6 +210,37 @@ def _ensure_tables(*, profile: str, catalog: str, schema: str, warehouse_id: str
             f"Check warehouse accessibility and permissions on {catalog}.{schema}."
         )
 
+    _apply_column_migrations(
+        profile=profile, catalog=catalog, schema=schema, warehouse_id=warehouse_id,
+    )
+
+
+def _apply_column_migrations(*, profile: str, catalog: str, schema: str, warehouse_id: str) -> None:
+    """Bring existing GSO tables up to the current column set (additive only).
+
+    CREATE TABLE IF NOT EXISTS leaves an existing table alone, so a schema left
+    by an older install, or an upgrade that adds columns, keeps its old columns
+    until something migrates it; the app then reads it in legacy mode. Runs the
+    shared GSO applicator as the deployer, who normally owns these tables.
+    Non-fatal: the app still works on a legacy schema.
+    """
+    from databricks.sdk import WorkspaceClient
+    from genie_space_optimizer.common.warehouse import wh_apply_additive_column_migrations
+
+    ws = WorkspaceClient(profile=profile)
+    result = wh_apply_additive_column_migrations(ws, warehouse_id, catalog, schema)
+    if result.added:
+        print(f"[grant-permissions] Columns added: {', '.join(result.added)}")
+    if result.missing:
+        print(
+            f"[grant-permissions] WARNING: could not add column(s) to {catalog}.{schema}: "
+            f"{', '.join(result.missing)}. Auto-Optimize reads these tables in legacy "
+            "mode until they exist; adding a column needs MODIFY on the table.",
+            file=sys.stderr,
+        )
+    elif not result.added:
+        print(f"[grant-permissions] Columns current: {catalog}.{schema}")
+
 
 # Version Control control-plane objects colocated in the GSO schema. The app SP
 # already holds schema-level SELECT/MODIFY/CREATE_TABLE/CREATE_VOLUME/MANAGE (see

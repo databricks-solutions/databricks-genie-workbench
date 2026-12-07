@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import errno
 from pathlib import Path
+import re
 import shutil
 from typing import Iterable
 
@@ -67,9 +68,20 @@ EXCLUDE_DIRS = {
 
 EXCLUDE_SUFFIXES = {".pyc", ".pyo"}
 
-PRIVATE_PYTHON_REGISTRY_HOSTS = {
-    "pypi-proxy.dev.databricks.com",
-}
+# Any Databricks-internal package registry: the ``<name>-proxy`` hosts under
+# databricks.com (PyPI, PyTorch, NVIDIA, npm, Maven, on any environment
+# subdomain) and JFrog. Matched by shape rather than a fixed host list because
+# the proxy hosts already moved once (``.dev`` -> ``.cloud``), and a lockfile
+# resolved through any of them is unreachable from the Databricks Apps platform
+# and from external users. ``scripts/preflight.sh`` carries the same pattern;
+# ``test_deploy_lib.py`` keeps the two identical.
+PRIVATE_REGISTRY_URL_PATTERN = r"[a-z0-9-]+-proxy\.[a-z0-9.-]*databricks\.com|jfrog\.io"
+_PRIVATE_REGISTRY_URL_RE = re.compile(PRIVATE_REGISTRY_URL_PATTERN, re.IGNORECASE)
+
+
+def contains_private_registry_url(text: str) -> bool:
+    """True when ``text`` references an internal registry proxy or JFrog."""
+    return _PRIVATE_REGISTRY_URL_RE.search(text) is not None
 
 PYTHON_DEPENDENCY_FILENAMES = {
     "pyproject.toml",
@@ -154,15 +166,18 @@ def validate_python_dependency_sources(repo_root: Path) -> None:
             if exc.errno not in (errno.ENOTSUP, errno.EPERM):
                 raise
             continue
-        if any(host in content for host in PRIVATE_PYTHON_REGISTRY_HOSTS):
+        if contains_private_registry_url(content):
             offenders.append(path.relative_to(repo_root).as_posix())
 
     if offenders:
         files = ", ".join(sorted(offenders))
         raise ValueError(
             "Deployable Python dependency files contain a private Databricks "
-            f"registry URL: {files}. Remove the private index configuration and "
-            "regenerate uv.lock against https://pypi.org/simple before installing."
+            f"registry URL: {files}. uv.lock must resolve against "
+            "https://pypi.org/simple: the Apps platform and external users cannot "
+            "reach internal registry proxies. A user-level proxy index (e.g. "
+            "~/.config/uv/uv.toml) rewrites every source URL on `uv lock`; restore "
+            "the committed files with `git checkout -- <file>` before installing."
         )
 
 

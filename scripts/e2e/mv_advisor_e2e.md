@@ -343,7 +343,7 @@ benchmark eval; `GSO_JOB_ID` was a config gate only.
 **Teardown confirmed:** the BYO test failed *before* its `CREATE VIEW` step, so
 the app created nothing and the test's finalizer had nothing to drop. Verified
 directly: `SHOW VIEWS IN <catalog>.mv_advisor_e2e`
-returned `[]`. The two Genie spaces and the empty scratch schema are left in
+returned `[]`. The two Genie Agents and the empty scratch schema are left in
 place for Tier 2/3 reuse (ids above); delete them when the suite is retired.
 
 **Retries:** none (the failure is deterministic, not transient).

@@ -1,5 +1,5 @@
 """Space-keyed VC bridge: the workbench is ``space_id``-keyed, the ledger is
-binding-keyed. These endpoints resolve (or auto-enroll) the binding for a Genie space so
+binding-keyed. These endpoints resolve (or auto-enroll) the binding for a Genie Agent so
 the SpaceDetail Version Control tab can list captured history and capture the current
 state without knowing the internal binding id.
 

@@ -26,7 +26,7 @@ from genie_space_optimizer.optimization import applier
 
 
 def _fresh_config(seed_text: str) -> dict:
-    """Build a minimal Genie-space-like config dict with seeded instructions.
+    """Build a minimal Genie-Agent-like config dict with seeded instructions.
 
     Mirrors the helper used in ``test_applier_quality_instructions.py`` so
     we exercise the same plumbing the production lever loop does.

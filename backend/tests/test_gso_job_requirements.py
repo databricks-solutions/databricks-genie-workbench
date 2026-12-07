@@ -10,7 +10,7 @@ import pytest
 
 from scripts.deploy_lib.config import InstallConfig
 from scripts.deploy_lib.gso_job import upload_gso_requirements
-from scripts.deploy_lib.workspace_source import PRIVATE_PYTHON_REGISTRY_HOSTS
+from scripts.deploy_lib.workspace_source import contains_private_registry_url
 from scripts.export_gso_job_requirements import (
     BASE_PACKAGES_SNAPSHOT_PATH,
     OUTPUT_PATH,
@@ -71,7 +71,7 @@ def test_committed_requirements_match_uv_lock_versions():
 def test_committed_requirements_exclude_base_packages_and_private_registries():
     content = OUTPUT_PATH.read_text()
     assert not set(_committed_pins()) & load_base_package_names(BASE_PACKAGES_SNAPSHOT_PATH)
-    assert not any(host in content for host in PRIVATE_PYTHON_REGISTRY_HOSTS)
+    assert not contains_private_registry_url(content)
     assert "--index-url" not in content and "--extra-index-url" not in content
 
 

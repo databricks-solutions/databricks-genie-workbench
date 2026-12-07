@@ -51,7 +51,7 @@ def test_discard_rejects_newer_active_run_for_same_space(monkeypatch) -> None:
     )
     guard = MagicMock(
         side_effect=ValueError(
-            "Cannot discard while an optimization is active for this Genie Space."
+            "Cannot discard while an optimization is active for this Genie Agent."
         )
     )
     monkeypatch.setattr(discard, "_assert_no_active_space_runs", guard)

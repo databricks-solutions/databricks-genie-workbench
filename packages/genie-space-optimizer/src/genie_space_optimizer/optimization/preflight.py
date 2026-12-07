@@ -1004,7 +1004,7 @@ def preflight_fetch_config(
         logger.warning(
             "No config snapshot found in run row for %s — fetching from API. "
             "This may fail on serverless if the runtime identity lacks Genie "
-            "Space 'Can Edit' permission. The app backend should capture the "
+            "Agent 'Can Edit' permission. The app backend should capture the "
             "snapshot at trigger time.",
             run_id,
         )
@@ -1069,7 +1069,7 @@ def preflight_fetch_config(
             sorted({f"{c}.{s}" for c, s, _ in genie_table_refs if c and s}),
         )
 
-    _lines = [_pf_section("PREFLIGHT — GENIE SPACE CONFIGURATION")]
+    _lines = [_pf_section("PREFLIGHT — GENIE AGENT CONFIGURATION")]
     _lines.append(_pf_kv("Space ID", space_id))
     _lines.append(_pf_kv("Source", "snapshot" if (isinstance(snapshot, dict) and snapshot) else "API"))
     _lines.append(_pf_kv("Tables", len(_inv_tables)))
