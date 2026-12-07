@@ -677,8 +677,9 @@ def test_select_iterations_delta_passes_through_non_schema_errors(monkeypatch) -
 def test_probe_iterations_schema_detects_legacy(monkeypatch, caplog) -> None:
     """Startup probe must log gso.runs.schema_drift_startup at ERROR level
     when the Delta table lacks the Bug #2 columns — this is the signal
-    oncall relies on to notice that the GSO job bundle hasn't been
-    redeployed on a given workspace."""
+    oncall relies on to notice a schema no additive migration has touched
+    (e.g. one left by an older install), and it must name the remedy that
+    actually adds the columns: rerunning the installer's table bootstrap."""
     import logging
 
     monkeypatch.setenv("GSO_CATALOG", "main")
@@ -703,6 +704,9 @@ def test_probe_iterations_schema_detects_legacy(monkeypatch, caplog) -> None:
     assert auto_optimize._iterations_schema_legacy is True
     drift = [r for r in caplog.records if "schema_drift_startup" in r.getMessage()]
     assert drift, "Expected gso.runs.schema_drift_startup ERROR log"
+    message = drift[0].getMessage()
+    assert "deploy.sh --update" in message and "install.py" in message
+    assert "bundle redeploys" not in message, "redeploying the job bundle adds no columns"
 
 
 def test_probe_iterations_schema_ok_when_migrated(monkeypatch) -> None:

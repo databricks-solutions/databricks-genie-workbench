@@ -159,15 +159,14 @@ Lakebase provides persistent storage for scan history, starred agents, and agent
 **Lakebase setup is fully automated by both install paths:**
 - Creates a Lakebase Autoscaling project via the SDK
 - Creates a Postgres role for the app's service principal
-- Grants database permissions (CONNECT, CREATE ON DATABASE)
-- Attaches the `postgres` resource to the app via the Apps API
+- Attaches the `postgres` resource to the app via the Apps API with `CAN_CONNECT_AND_CREATE`, which grants the service principal CONNECT and CREATE on the database
 
 The app creates the `genie` schema and tables on first startup. Since the SP executes the DDL, it owns all objects — no manual grants needed.
 
 The notebook path reads the Lakebase project from the `lakebase_mode` / `lakebase_project_name` widgets. The local terminal path asks for a project name (defaults to the app name, stored as `GENIE_LAKEBASE_INSTANCE` in `.env.deploy`). No manual steps required for either.
 
 :::note
-The GRANT step requires `psycopg[binary]` in the project venv (installed by `uv sync`). If unavailable, the script prints the commands to run manually in the Lakebase SQL Editor.
+The installers also try explicit `GRANT CONNECT` / `GRANT CREATE ON DATABASE` statements. These need `psycopg`, which the project doesn't install, so they are usually skipped and the installer says so. That's expected: the `postgres` resource permission already grants both.
 :::
 
 ## Upgrading an existing install

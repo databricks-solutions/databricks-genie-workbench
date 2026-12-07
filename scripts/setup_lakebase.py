@@ -142,12 +142,22 @@ def _ensure_role(w, project_name: str, sp_client_id: str):
             raise
 
 
-def _grant_permissions(w, project_name: str, sp_client_id: str, endpoint_name: str) -> bool:
+GRANTS_APPLIED = "applied"
+GRANTS_SKIPPED = "skipped"
+GRANTS_FAILED = "failed"
+
+
+def _grant_permissions(w, project_name: str, sp_client_id: str, endpoint_name: str) -> str:
     """Grant database permissions to the SP via a direct Postgres connection.
 
-    Uses psycopg to connect as the deployer and run GRANT commands.
-    Requires psycopg[binary] to be installed.
-    Returns True if grants succeeded, False otherwise.
+    Belt-and-braces: deploy.sh attaches this database to the app as a
+    ``postgres`` resource with CAN_CONNECT_AND_CREATE, which grants the app
+    service principal CONNECT and CREATE on its own. These explicit GRANTs need
+    psycopg, which the project venv does not declare, so a missing psycopg is a
+    skip, not a failure.
+
+    Returns GRANTS_APPLIED, GRANTS_SKIPPED (psycopg not installed), or
+    GRANTS_FAILED.
     """
     endpoint_path = f"projects/{project_name}/branches/production/endpoints/{endpoint_name}"
 
@@ -158,14 +168,14 @@ def _grant_permissions(w, project_name: str, sp_client_id: str, endpoint_name: s
     host = hosts.host if hosts else None
     if not host:
         print(f"  ⚠ Endpoint has no host yet — grants will be applied on next deploy.")
-        return False
+        return GRANTS_FAILED
 
     # Generate deployer credential
     cred = w.postgres.generate_database_credential(endpoint=endpoint_path)
     token = cred.token
     if not token:
         print(f"  ⚠ Could not generate database credential — grants will need manual setup.")
-        return False
+        return GRANTS_FAILED
 
     # Determine deployer username (human user email or SP client ID)
     deployer_user = w.config.client_id
@@ -177,16 +187,15 @@ def _grant_permissions(w, project_name: str, sp_client_id: str, endpoint_name: s
             pass
     if not deployer_user:
         print(f"  ⚠ Could not determine deployer username — grants will need manual setup.")
-        return False
+        return GRANTS_FAILED
 
     try:
         import psycopg
     except ImportError:
-        print(f"  ⚠ psycopg not installed. Install with: pip install 'psycopg[binary]'")
-        print(f"  Run these commands manually in the Lakebase SQL Editor:")
-        print(f'    GRANT CONNECT ON DATABASE databricks_postgres TO "{sp_client_id}";')
-        print(f'    GRANT CREATE ON DATABASE databricks_postgres TO "{sp_client_id}";')
-        return False
+        print("  ℹ psycopg not installed; skipping the explicit database GRANTs.")
+        print("    The app's postgres resource (CAN_CONNECT_AND_CREATE), attached later in")
+        print("    this deploy, grants the app service principal CONNECT and CREATE.")
+        return GRANTS_SKIPPED
 
     print(f"  Connecting to Lakebase as {deployer_user[:12]}... to run GRANTs...")
     try:
@@ -213,13 +222,13 @@ def _grant_permissions(w, project_name: str, sp_client_id: str, endpoint_name: s
                     print(f"    ⚠ {grant}: {e}")
         conn.close()
         print(f"  ✓ Database permissions granted to SP")
-        return True
+        return GRANTS_APPLIED
     except Exception as e:
         print(f"  ⚠ Could not connect to Lakebase for GRANTs: {e}")
         print(f"  Run these commands manually in the Lakebase SQL Editor:")
         print(f'    GRANT CONNECT ON DATABASE databricks_postgres TO "{sp_client_id}";')
         print(f'    GRANT CREATE ON DATABASE databricks_postgres TO "{sp_client_id}";')
-        return False
+        return GRANTS_FAILED
 
 
 def main():
@@ -239,13 +248,13 @@ def main():
     _ensure_role(w, args.project_name, args.sp_client_id)
 
     # Step 3: Grant database permissions
-    grants_ok = _grant_permissions(w, args.project_name, args.sp_client_id, args.endpoint_name)
+    grants = _grant_permissions(w, args.project_name, args.sp_client_id, args.endpoint_name)
 
     # Output the endpoint path for resource attachment
     endpoint_path = f"projects/{args.project_name}/branches/production/endpoints/{args.endpoint_name}"
     print(f"\n  Endpoint path: {endpoint_path}")
 
-    if not grants_ok:
+    if grants == GRANTS_FAILED:
         import sys
         sys.exit(1)
 

@@ -146,13 +146,22 @@ def ensure_volume(w, catalog: str, schema: str, warehouse_id: str) -> None:
     sql_exec(w, warehouse_id, f"CREATE VOLUME IF NOT EXISTS {catalog}.{schema}.app_artifacts")
 
 
-def ensure_tables(w, catalog: str, schema: str, warehouse_id: str) -> None:
+def ensure_tables(w, catalog: str, schema: str, warehouse_id: str) -> list[str]:
+    """Create the GSO tables, then bring existing ones up to the current columns.
+
+    CREATE TABLE IF NOT EXISTS leaves an existing table alone, so the shared
+    additive-column applicator runs afterwards; mirrors the CLI path's
+    ``scripts/grant_permissions.py::_apply_column_migrations``. Returns the
+    ``table.column`` names it could not add (empty when every column exists).
+    """
+    from genie_space_optimizer.common.warehouse import wh_apply_additive_column_migrations
     from genie_space_optimizer.optimization.ddl import _ALL_DDL
 
     for table_name, ddl_template in _ALL_DDL.items():
         stmt = ddl_template.replace("{catalog}", catalog).replace("{schema}", schema)
         sql_exec(w, warehouse_id, stmt)
         enable_change_data_feed(w, catalog, schema, table_name, warehouse_id)
+    return wh_apply_additive_column_migrations(w, warehouse_id, catalog, schema).missing
 
 
 def ensure_vc_tables(w, catalog: str, schema: str, warehouse_id: str) -> None:
@@ -297,12 +306,13 @@ def grant_watch_system_tables(w, principal: str) -> list[str]:
 def ensure_uc_objects_and_grants(w, cfg: InstallConfig, app_sp_client_id: str) -> dict[str, Any]:
     ensure_schema(w, cfg.catalog, cfg.gso_schema, cfg.warehouse_id)
     ensure_volume(w, cfg.catalog, cfg.gso_schema, cfg.warehouse_id)
-    ensure_tables(w, cfg.catalog, cfg.gso_schema, cfg.warehouse_id)
+    columns_missing = ensure_tables(w, cfg.catalog, cfg.gso_schema, cfg.warehouse_id)
     ensure_vc_tables(w, cfg.catalog, cfg.gso_schema, cfg.warehouse_id)
     grant_schema_privileges(w, cfg.catalog, cfg.gso_schema, app_sp_client_id)
     grant_volume_privileges(w, cfg.catalog, cfg.gso_schema, app_sp_client_id)
     watch_grant_failures = grant_watch_system_tables(w, app_sp_client_id)
     verification = verify_required_privileges(w, cfg.catalog, cfg.gso_schema, app_sp_client_id)
     verification["watch_system_table_grant_failures"] = watch_grant_failures
+    verification["column_migrations_missing"] = columns_missing
     return verification
 

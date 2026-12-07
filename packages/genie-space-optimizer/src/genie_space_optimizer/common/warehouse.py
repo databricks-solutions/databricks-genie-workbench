@@ -12,7 +12,7 @@ import json
 import logging
 import re
 from collections.abc import Iterable, Mapping
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, NamedTuple
 
 if TYPE_CHECKING:
     from databricks.sdk import WorkspaceClient
@@ -181,6 +181,73 @@ def _wh_verify_required_run_columns(
         )
 
 
+class ColumnMigrationResult(NamedTuple):
+    """Outcome of :func:`wh_apply_additive_column_migrations`, as ``table.column`` names."""
+
+    added: list[str]
+    missing: list[str]
+
+
+def wh_apply_additive_column_migrations(
+    ws: WorkspaceClient,
+    warehouse_id: str,
+    catalog: str,
+    schema: str,
+) -> ColumnMigrationResult:
+    """Add every missing ``ADDITIVE_COLUMN_MIGRATIONS`` column via SQL Warehouse.
+
+    The one warehouse-side additive-column applicator. The app trigger path
+    (:func:`wh_ensure_optimization_tables`) and both installers' table
+    bootstraps call it, so a schema left by an older install, or an upgrade
+    that adds columns, is current before the app reads it. Additive only.
+
+    Tables are re-described only when a column was attempted, so a current
+    schema costs one DESCRIBE per migration entry and nothing more. ``missing``
+    lists columns that are still absent afterwards or whose table could not be
+    described; empty means every additive column is present.
+    """
+    from genie_space_optimizer.optimization.ddl import ADDITIVE_COLUMN_MIGRATIONS
+
+    attempted: dict[str, list[tuple[str, str]]] = {}
+    unverified: list[str] = []
+    for table, col, col_def in ADDITIVE_COLUMN_MIGRATIONS:
+        fqn = f"{catalog}.{schema}.{table}"
+        try:
+            existing = _wh_describe_columns(ws, warehouse_id, fqn)
+        except Exception:
+            logger.warning(
+                "Could not DESCRIBE %s via SQL warehouse while checking migrations",
+                fqn,
+                exc_info=True,
+            )
+            unverified.append(f"{table}.{col}")
+            continue
+
+        if col.lower() in existing:
+            continue
+
+        _wh_apply_one_migration(
+            ws,
+            warehouse_id,
+            fqn=fqn,
+            col=col,
+            col_def=col_def,
+        )
+        attempted.setdefault(fqn, []).append((table, col))
+
+    added: list[str] = []
+    missing = list(unverified)
+    for fqn, cols in attempted.items():
+        try:
+            present = _wh_describe_columns(ws, warehouse_id, fqn)
+        except Exception:
+            missing.extend(f"{table}.{col}" for table, col in cols)
+            continue
+        for table, col in cols:
+            (added if col.lower() in present else missing).append(f"{table}.{col}")
+    return ColumnMigrationResult(added=added, missing=missing)
+
+
 def wh_ensure_optimization_tables(
     ws: WorkspaceClient,
     warehouse_id: str,
@@ -193,10 +260,7 @@ def wh_ensure_optimization_tables(
     lose credentials in Apps. Keep this path in lockstep with the Spark
     bootstrapper so newly added columns exist before ``wh_create_run`` inserts.
     """
-    from genie_space_optimizer.optimization.ddl import (
-        ADDITIVE_COLUMN_MIGRATIONS,
-        _ALL_DDL,
-    )
+    from genie_space_optimizer.optimization.ddl import _ALL_DDL
 
     try:
         sql_warehouse_execute(
@@ -238,28 +302,7 @@ def wh_ensure_optimization_tables(
             else:
                 raise
 
-    for table, col, col_def in ADDITIVE_COLUMN_MIGRATIONS:
-        fqn = f"{catalog}.{schema}.{table}"
-        try:
-            existing = _wh_describe_columns(ws, warehouse_id, fqn)
-        except Exception:
-            logger.warning(
-                "Could not DESCRIBE %s via SQL warehouse while checking migrations",
-                fqn,
-                exc_info=True,
-            )
-            continue
-
-        if col.lower() in existing:
-            continue
-
-        _wh_apply_one_migration(
-            ws,
-            warehouse_id,
-            fqn=fqn,
-            col=col,
-            col_def=col_def,
-        )
+    wh_apply_additive_column_migrations(ws, warehouse_id, catalog, schema)
 
     _wh_verify_required_run_columns(ws, warehouse_id, catalog, schema)
 

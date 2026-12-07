@@ -278,14 +278,28 @@ def run_install(w, cfg: InstallConfig, status_fn=None) -> dict[str, Any]:
     status(f"Provisioning Unity Catalog objects in {cfg.catalog}.{cfg.gso_schema}...")
     uc_verification = ensure_uc_objects_and_grants(w, cfg, app_sp_client_id)
     status("Unity Catalog objects and grants processed.")
+    if uc_verification.get("column_migrations_missing"):
+        status(
+            "WARNING: could not add column(s) to existing GSO tables: "
+            f"{', '.join(uc_verification['column_migrations_missing'])}. Auto-Optimize "
+            "reads these tables in legacy mode until they exist; adding a column "
+            "needs MODIFY on the table."
+        )
 
     lakebase: LakebaseInfo | None = None
     if cfg.lakebase_mode != "skip" and cfg.lakebase_instance:
         status(f"Provisioning Lakebase project '{cfg.lakebase_instance}'...")
         lakebase = ensure_lakebase(w, cfg, app_sp_client_id)
+        # The explicit GRANTs need psycopg, which the installer environment may
+        # not have. They are belt-and-braces: the app's postgres resource
+        # (CAN_CONNECT_AND_CREATE, attached below) grants CONNECT and CREATE.
+        grants = (
+            "applied" if lakebase.grants_applied
+            else "skipped; the app's postgres resource grants CONNECT and CREATE"
+        )
         status(
             "Lakebase processed "
-            f"(database={lakebase.database_resource or 'unresolved'}, grants={lakebase.grants_applied})."
+            f"(database={lakebase.database_resource or 'unresolved'}, explicit GRANTs {grants})."
         )
     else:
         status("Skipping Lakebase provisioning.")

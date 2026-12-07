@@ -2131,3 +2131,181 @@ def test_release_check_docs_say_the_answer_applies_to_everyone():
     section = guide.split("\n## Release update check\n", 1)[1].split("\n## ", 1)[0]
     assert "anyone who opens the Admin tab sees a one-time banner until someone answers" in section
     assert "the first person" not in section
+
+
+# Finding from the PR #430 deploy: a schema left by an older install kept its
+# old columns, because both installers' table bootstraps only ran
+# CREATE TABLE IF NOT EXISTS. They now run the shared additive-column applicator.
+def test_notebook_table_bootstrap_migrates_columns_after_creating_tables(monkeypatch):
+    from genie_space_optimizer.common import warehouse
+    from genie_space_optimizer.optimization.ddl import _ALL_DDL
+    from scripts.deploy_lib import uc
+
+    order = []
+    monkeypatch.setattr(uc, "sql_exec", lambda w, wh, stmt: order.append("create"))
+    monkeypatch.setattr(uc, "enable_change_data_feed", lambda *a, **k: order.append("cdf"))
+
+    def migrate(w, wh, catalog, schema):
+        order.append(("migrate", wh, catalog, schema))
+        return warehouse.ColumnMigrationResult(added=[], missing=["genie_opt_iterations.rolled_back"])
+
+    monkeypatch.setattr(warehouse, "wh_apply_additive_column_migrations", migrate)
+
+    missing = uc.ensure_tables(object(), "c", "s", "wh")
+
+    assert missing == ["genie_opt_iterations.rolled_back"]
+    assert order[-1] == ("migrate", "wh", "c", "s")
+    assert order.count("create") == len(_ALL_DDL)
+
+
+def test_notebook_uc_step_reports_columns_it_could_not_add(monkeypatch):
+    from scripts.deploy_lib import uc
+
+    for name in ("ensure_schema", "ensure_volume", "ensure_vc_tables",
+                 "grant_schema_privileges", "grant_volume_privileges"):
+        monkeypatch.setattr(uc, name, lambda *a, **k: None)
+    monkeypatch.setattr(uc, "ensure_tables", lambda *a, **k: ["genie_opt_iterations.rolled_back"])
+    monkeypatch.setattr(uc, "grant_watch_system_tables", lambda *a, **k: [])
+    monkeypatch.setattr(uc, "verify_required_privileges", lambda *a, **k: {})
+
+    verification = uc.ensure_uc_objects_and_grants(object(), _CFG.normalized(), "sp")
+
+    assert verification["column_migrations_missing"] == ["genie_opt_iterations.rolled_back"]
+
+
+def test_cli_table_bootstrap_migrates_columns_after_creating_tables(monkeypatch):
+    from scripts import grant_permissions
+
+    order = []
+    monkeypatch.setattr(
+        grant_permissions, "_sql_exec",
+        lambda **kw: order.append("sql") or {"status": {"state": "SUCCEEDED"}},
+    )
+    monkeypatch.setattr(grant_permissions, "_apply_column_migrations", lambda **kw: order.append(("migrate", kw)))
+
+    grant_permissions._ensure_tables(profile="p", catalog="c", schema="s", warehouse_id="wh")
+
+    assert order[-1] == ("migrate", {"profile": "p", "catalog": "c", "schema": "s", "warehouse_id": "wh"})
+    assert "sql" in order[:-1]
+
+
+@pytest.mark.parametrize(
+    ("added", "missing", "stdout_has", "stderr_has"),
+    [
+        (["genie_opt_iterations.evaluated_count"], [], "Columns added: genie_opt_iterations.evaluated_count", None),
+        ([], ["genie_opt_iterations.rolled_back"], None, "could not add column(s) to c.s: genie_opt_iterations.rolled_back"),
+        ([], [], "Columns current: c.s", None),
+    ],
+)
+def test_cli_column_migration_reports_what_it_did(monkeypatch, capsys, added, missing, stdout_has, stderr_has):
+    import databricks.sdk
+
+    from genie_space_optimizer.common import warehouse
+    from scripts import grant_permissions
+
+    monkeypatch.setattr(databricks.sdk, "WorkspaceClient", lambda profile: ("ws", profile))
+    seen = []
+
+    def migrate(ws, wh, catalog, schema):
+        seen.append((ws, wh, catalog, schema))
+        return warehouse.ColumnMigrationResult(added=added, missing=missing)
+
+    monkeypatch.setattr(warehouse, "wh_apply_additive_column_migrations", migrate)
+
+    grant_permissions._apply_column_migrations(profile="p", catalog="c", schema="s", warehouse_id="wh")
+
+    out, err = capsys.readouterr()
+    assert seen == [(("ws", "p"), "wh", "c", "s")]
+    if stdout_has:
+        assert stdout_has in out
+    if stderr_has:
+        assert stderr_has in err and "MODIFY" in err
+
+
+def _stub_install_through_lakebase(monkeypatch, *, uc_verification, grants_applied):
+    from scripts.deploy_lib import install
+
+    w, _calls = _stub_install(monkeypatch, app=_APP, app_yaml=None)
+    monkeypatch.setattr(install, "ensure_uc_objects_and_grants", lambda *a, **k: uc_verification)
+    monkeypatch.setattr(install, "ensure_lakebase", lambda *a, **k: LakebaseInfo(
+        project_name="gwb-lakebase",
+        branch_resource="projects/gwb-lakebase/branches/production",
+        database_resource="projects/gwb-lakebase/branches/production/databases/databricks_postgres",
+        endpoint_resource="projects/gwb-lakebase/branches/production/endpoints/primary",
+        grants_applied=grants_applied,
+    ))
+
+    def stop(*a, **k):
+        raise RuntimeError("stop after Lakebase")
+
+    monkeypatch.setattr(install, "ensure_gso_job", stop)
+    messages = []
+    with pytest.raises(RuntimeError, match="stop after Lakebase"):
+        run_install(w, _FULL, status_fn=messages.append)
+    return messages
+
+
+def test_notebook_installer_warns_about_columns_it_could_not_add(monkeypatch):
+    messages = _stub_install_through_lakebase(
+        monkeypatch, uc_verification={"column_migrations_missing": ["genie_opt_iterations.rolled_back"]},
+        grants_applied=True,
+    )
+    warning = [m for m in messages if m.startswith("WARNING: could not add column(s)")]
+    assert warning and "genie_opt_iterations.rolled_back" in warning[0] and "MODIFY" in warning[0]
+
+
+def test_notebook_installer_explains_skipped_lakebase_grants(monkeypatch):
+    messages = _stub_install_through_lakebase(monkeypatch, uc_verification={}, grants_applied=False)
+    lakebase = [m for m in messages if m.startswith("Lakebase processed")]
+    assert lakebase and "explicit GRANTs skipped; the app's postgres resource grants CONNECT and CREATE" in lakebase[0]
+    assert not any(m.startswith("WARNING: could not add column(s)") for m in messages)
+
+
+def _lakebase_workspace():
+    return SimpleNamespace(
+        postgres=SimpleNamespace(
+            get_endpoint=lambda name: SimpleNamespace(status=SimpleNamespace(hosts=SimpleNamespace(host="h"))),
+            generate_database_credential=lambda endpoint: SimpleNamespace(token="t"),
+        ),
+        config=SimpleNamespace(client_id="deployer"),
+    )
+
+
+def test_setup_lakebase_treats_missing_psycopg_as_a_skip(monkeypatch, capsys):
+    import sys
+
+    from scripts import setup_lakebase
+
+    monkeypatch.setitem(sys.modules, "psycopg", None)  # `import psycopg` raises ImportError
+
+    result = setup_lakebase._grant_permissions(_lakebase_workspace(), "lb", "sp", "primary")
+
+    assert result == setup_lakebase.GRANTS_SKIPPED
+    out = capsys.readouterr().out
+    assert "skipping the explicit database GRANTs" in out and "CAN_CONNECT_AND_CREATE" in out
+
+
+@pytest.mark.parametrize(("grants", "exits"), [("applied", False), ("skipped", False), ("failed", True)])
+def test_setup_lakebase_exits_nonzero_only_when_grants_fail(monkeypatch, grants, exits):
+    import sys
+
+    from scripts import setup_lakebase
+
+    monkeypatch.setattr(sys, "argv", ["setup_lakebase.py", "--profile", "p", "--project-name", "lb", "--sp-client-id", "sp"])
+    monkeypatch.setattr(setup_lakebase, "_get_client", lambda profile: object())
+    monkeypatch.setattr(setup_lakebase, "_ensure_project", lambda *a: None)
+    monkeypatch.setattr(setup_lakebase, "_ensure_role", lambda *a: None)
+    monkeypatch.setattr(setup_lakebase, "_grant_permissions", lambda *a: grants)
+
+    if exits:
+        with pytest.raises(SystemExit) as raised:
+            setup_lakebase.main()
+        assert raised.value.code == 1
+    else:
+        setup_lakebase.main()
+
+
+def test_deploy_sh_no_longer_claims_an_in_memory_fallback_on_lakebase_setup():
+    deploy = Path("scripts/deploy.sh").read_text()
+    assert "app will fall back to in-memory storage" not in deploy
+    assert "Lakebase schema ready" in deploy

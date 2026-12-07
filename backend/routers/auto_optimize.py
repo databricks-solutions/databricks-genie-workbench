@@ -360,12 +360,12 @@ def _delta_table(name: str) -> str:
 
 
 # Bug #2 regression (April 2026): `_ITER_COLS_V2` requires columns that
-# only land on the Delta table when the GSO job's `_migrate_add_columns`
-# runs (see `packages/genie-space-optimizer/.../optimization/state.py`). If
-# the app wheel and the job wheel are on different deploy versions — e.g. the
-# app was redeployed with the new SELECT before the bundle-deployed job ran
-# its first migrated run — the V2 SELECT fails with UNRESOLVED_COLUMN and the
-# UI goes blank. We disambiguate "real error / legacy schema" from "empty
+# only land on the Delta table when an additive migration runs: the GSO job's
+# `_migrate_add_columns` (`optimization/state.py`), the trigger path's
+# `wh_ensure_optimization_tables`, or the installers' table bootstrap
+# (`wh_apply_additive_column_migrations`). On a schema none of them has
+# touched yet — e.g. one left by an older install — the V2 SELECT fails with
+# UNRESOLVED_COLUMN and the UI goes blank. We disambiguate "real error / legacy schema" from "empty
 # table" with the module-level flag below so the second SELECT doesn't run on
 # every empty-iterations run (first-time CONVERGED, brand-new runs, etc.).
 _iterations_schema_legacy: bool | None = None  # None = unknown, True = pre-migration, False = migrated
@@ -401,9 +401,11 @@ def probe_iterations_schema() -> str:
             logger.error(
                 "gso.runs.schema_drift_startup %s is missing Bug #2 denominator "
                 "columns. The UI will fall back to stored overall_accuracy but "
-                "accuracy may appear stale until the GSO job bundle redeploys "
-                "and _migrate_add_columns adds evaluated_count / excluded_count "
-                "/ rolled_back. err=%s",
+                "accuracy may appear stale until the additive column migrations "
+                "add evaluated_count / excluded_count / rolled_back: rerun the "
+                "installer (./scripts/deploy.sh --update or notebooks/install.py), "
+                "whose table bootstrap applies them, or trigger an Auto-Optimize "
+                "run. err=%s",
                 table,
                 str(exc)[:200],
             )
@@ -463,8 +465,9 @@ def _select_iterations_delta(run_id: str) -> list[dict]:
             "gso.runs.schema_drift genie_opt_iterations is missing Bug #2 columns "
             "(evaluated_count / excluded_count / rolled_back). "
             "Falling back to the legacy SELECT — scores render from stored "
-            "overall_accuracy. Redeploy the GSO job bundle so "
-            "_migrate_add_columns can ALTER TABLE ADD COLUMN. err=%s",
+            "overall_accuracy. Rerun the installer (its table bootstrap applies "
+            "the additive column migrations) or trigger an Auto-Optimize run. "
+            "err=%s",
             str(exc)[:200],
         )
         _iterations_schema_legacy = True
