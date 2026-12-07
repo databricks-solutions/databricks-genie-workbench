@@ -10,6 +10,13 @@
 
 MIN_DB_CLI_VERSION="0.297.2"
 
+# Any Databricks-internal package registry (the <name>-proxy hosts under
+# databricks.com, on any environment subdomain) or JFrog. Matched by shape, not
+# a fixed host, because the proxy hosts already moved once (.dev -> .cloud).
+# Must stay identical to PRIVATE_REGISTRY_URL_PATTERN in
+# scripts/deploy_lib/workspace_source.py (pinned by backend/tests/test_deploy_lib.py).
+PRIVATE_REGISTRY_URL_PATTERN='[a-z0-9-]+-proxy\.[a-z0-9.-]*databricks\.com|jfrog\.io'
+
 # ── Shared color + status helpers ───────────────────────────────────────────
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -161,7 +168,6 @@ _preflight_check_venv() {
 
 _preflight_check_python_dependency_sources() {
     echo "  Checking Python dependency files for private registry URLs..."
-    local private_host="pypi-proxy.dev.databricks.com"
     local candidates=(
         "$PROJECT_DIR/pyproject.toml"
         "$PROJECT_DIR/uv.lock"
@@ -175,7 +181,7 @@ _preflight_check_python_dependency_sources() {
     local offenders=()
     local candidate
     for candidate in "${candidates[@]}"; do
-        if [ -f "$candidate" ] && grep -q "$private_host" "$candidate"; then
+        if [ -f "$candidate" ] && grep -qiE "$PRIVATE_REGISTRY_URL_PATTERN" "$candidate"; then
             offenders+=("${candidate#$PROJECT_DIR/}")
         fi
     done
@@ -188,8 +194,15 @@ _preflight_check_python_dependency_sources() {
             echo "    - $offender"
         done
         echo ""
-        echo "  Remove the private index configuration and regenerate the lockfile:"
-        echo "    uv lock --default-index https://pypi.org/simple"
+        echo "  uv.lock must resolve against public PyPI: the Databricks Apps platform and"
+        echo "  external users cannot reach internal registry proxies. A user-level proxy"
+        echo "  index (e.g. ~/.config/uv/uv.toml) rewrites every source URL on 'uv lock'."
+        echo ""
+        echo "  Remediation:"
+        echo "    1. Restore the committed files: git checkout -- <file>"
+        echo "    2. To change dependencies, re-lock from a network that reaches pypi.org:"
+        echo "       uv lock --default-index https://pypi.org/simple"
+        echo "       (or let Dependabot open the bump)"
         exit 1
     fi
     echo "  ✓ Python dependency files use public registries"
@@ -197,7 +210,6 @@ _preflight_check_python_dependency_sources() {
 
 _preflight_check_npm_lockfiles() {
     echo "  Checking npm lockfiles for private registry URLs..."
-    local private_host="npm-proxy.dev.databricks.com"
     local lockfiles=(
         "$PROJECT_DIR/package-lock.json"
         "$PROJECT_DIR/frontend/package-lock.json"
@@ -206,7 +218,7 @@ _preflight_check_npm_lockfiles() {
     local lockfile
 
     for lockfile in "${lockfiles[@]}"; do
-        if [ -f "$lockfile" ] && grep -q "$private_host" "$lockfile"; then
+        if [ -f "$lockfile" ] && grep -qiE "$PRIVATE_REGISTRY_URL_PATTERN" "$lockfile"; then
             offenders+=("${lockfile#$PROJECT_DIR/}")
         fi
     done

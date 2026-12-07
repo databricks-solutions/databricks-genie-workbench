@@ -243,6 +243,8 @@ workspace-member invocation. There is intentionally no per-package `uv.lock`.
 
 **Updating a Python dep:**
 
+`uv.lock` must keep public PyPI URLs: the Apps platform, CI's GitHub-hosted runners, and external users can't reach the internal registry proxies. A user-level proxy index (`~/.config/uv/uv.toml` with `default = true`, the setup the internal registry-proxy docs give for laptops) makes `uv lock` rewrite *every* source URL to the proxy, and preflight/the notebook installer then reject the lock (`PRIVATE_REGISTRY_URL_PATTERN`). On such a machine, pass `--default-index https://pypi.org/simple` to step 2 from a network that reaches pypi.org, or leave the bump to Dependabot; never commit a proxy-resolved `uv.lock`.
+
 ```bash
 # 1. Edit the exact version in pyproject.toml (root or GSO).
 # 2. Refresh the lock.

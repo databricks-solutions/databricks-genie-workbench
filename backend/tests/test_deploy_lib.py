@@ -50,6 +50,8 @@ from scripts.deploy_lib.install import (
 )
 
 from scripts.deploy_lib.workspace_source import (
+    PRIVATE_REGISTRY_URL_PATTERN,
+    contains_private_registry_url,
     mkdirs,
     prepare_workspace_source,
     should_copy,
@@ -384,14 +386,24 @@ def test_workspace_source_inclusion_rules(tmp_path):
     assert not should_copy(repo / "packages/genie-space-optimizer/tests/test_x.py", repo)
 
 
-def test_workspace_source_rejects_private_python_registry_before_upload(tmp_path):
+@pytest.mark.parametrize(
+    "private_index",
+    [
+        # The original proxy host, its .cloud successor (what the internal
+        # registry-proxy docs now configure in ~/.config/uv/uv.toml), a
+        # sibling ecosystem proxy, and the retired JFrog mirror.
+        "https://pypi-proxy.dev.databricks.com/simple/",
+        "https://pypi-proxy.cloud.databricks.com/simple/",
+        "https://pypi-pytorch-proxy.cloud.databricks.com/whl/cpu",
+        "https://databricks.jfrog.io/artifactory/api/pypi/simple",
+    ],
+)
+def test_workspace_source_rejects_private_python_registry_before_upload(tmp_path, private_index):
     repo = tmp_path / "repo"
     package = repo / "packages" / "genie-space-optimizer"
     package.mkdir(parents=True)
     (repo / "pyproject.toml").write_text("[project]\nname = 'test'\n")
-    (repo / "uv.lock").write_text(
-        'source = { registry = "https://pypi-proxy.dev.databricks.com/simple/" }\n'
-    )
+    (repo / "uv.lock").write_text(f'source = {{ registry = "{private_index}" }}\n')
     (package / "pyproject.toml").write_text("[project]\nname = 'package'\n")
 
     cfg = InstallConfig(
@@ -418,6 +430,38 @@ def test_workspace_source_accepts_public_pypi_dependency_metadata(tmp_path):
     )
 
     validate_python_dependency_sources(repo)
+
+
+def test_preflight_and_installer_share_one_private_registry_pattern():
+    """deploy.sh/install.sh (preflight.sh) and the notebook installer
+    (workspace_source.py) must reject the same URLs."""
+    preflight = (_repo_root() / "scripts" / "preflight.sh").read_text()
+    match = re.search(r"^PRIVATE_REGISTRY_URL_PATTERN='([^']*)'$", preflight, re.MULTILINE)
+    assert match, "PRIVATE_REGISTRY_URL_PATTERN not found in scripts/preflight.sh"
+    assert match.group(1) == PRIVATE_REGISTRY_URL_PATTERN
+
+
+def test_committed_dependency_files_use_public_registries():
+    """A uv.lock resolved through an internal proxy installs locally but breaks
+    the Apps platform deploy, CI on GitHub-hosted runners, and external users,
+    so fail here with a readable message before any of those do."""
+    root = _repo_root()
+    files = [
+        "pyproject.toml",
+        "uv.lock",
+        "packages/genie-space-optimizer/pyproject.toml",
+        "package-lock.json",
+        "frontend/package-lock.json",
+        "docs/package-lock.json",
+        ".npmrc",
+        "frontend/.npmrc",
+        "docs/.npmrc",
+    ]
+    offenders = [f for f in files if contains_private_registry_url((root / f).read_text())]
+    assert not offenders, (
+        f"private registry URL committed in {offenders}; restore with "
+        "`git checkout -- <file>` (a user-level proxy index rewrites uv.lock on `uv lock`)"
+    )
 
 
 def test_workspace_api_path_normalizes_workspace_prefix():
