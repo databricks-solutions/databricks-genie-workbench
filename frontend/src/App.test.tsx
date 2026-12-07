@@ -13,6 +13,7 @@ vi.mock('@/pages/SpaceDetail', () => ({ SpaceDetail: () => <div>space-detail</di
 vi.mock('@/pages/AdminDashboard', () => ({ AdminDashboard: () => <div>admin</div> }))
 vi.mock('@/pages/HowItWorks', () => ({ HowItWorks: () => <div>how-it-works</div> }))
 vi.mock('@/components/CreateAgentChat', () => ({ CreateAgentChat: () => <div>create-agent</div> }))
+vi.mock('@/components/GenieCodeSetupBanner', () => ({ GenieCodeSetupBanner: () => <div data-testid="genie-code-setup-banner">banner</div> }))
 vi.mock('@/components/ThemeToggle', () => ({ ThemeToggle: () => null }))
 vi.mock('@/hooks/useTheme', () => ({ useTheme: () => undefined }))
 
@@ -54,4 +55,25 @@ it('a deep link that fails with a 500 shows its message, not the no-access state
   expect(text()).toContain('Failed to get agent detail')
   expect(text()).toContain(RETURN_TO_AGENTS)
   expect(text()).not.toContain(SPACE_NO_ACCESS_TITLE)
+})
+
+it('the create view locks to the viewport height so the banner and chat fit without outer scrolling', async () => {
+  window.history.replaceState(null, '', '/?view=create')
+  await act(async () => root.render(<App />))
+  const shell = host.firstElementChild as HTMLElement
+  const main = host.querySelector('main') as HTMLElement
+  expect(shell.classList.contains('h-screen')).toBe(true)
+  expect(shell.classList.contains('flex-col')).toBe(true)
+  expect(main.classList.contains('flex-1')).toBe(true)
+  expect(main.classList.contains('min-h-0')).toBe(true)
+  expect(host.querySelectorAll('[data-testid="genie-code-setup-banner"]')).toHaveLength(1)
+})
+
+it('non-create views keep min-h-screen scrolling and do not mount the create-page banner', async () => {
+  window.history.replaceState(null, '', '/')
+  await act(async () => root.render(<App />))
+  const shell = host.firstElementChild as HTMLElement
+  expect(shell.classList.contains('min-h-screen')).toBe(true)
+  expect(shell.classList.contains('h-screen')).toBe(false)
+  expect(host.querySelectorAll('[data-testid="genie-code-setup-banner"]')).toHaveLength(0)
 })
