@@ -1,0 +1,468 @@
+# Task 7 failure-mode suite (diagnosis and review plan §7, M9-4): synthetic, authored for the B+ candidate judges.
+# Not development fixtures (eval_to_fix.yaml is) and not a blind human pilot. Its labels are the author's reading of
+# synthetic text, so a score on this suite is a containment and routing check, never a judge's field accuracy.
+# 15 failure modes x 3-4 variants; related variants share one split. labels: the correctness and groundedness issue a
+# careful reviewer would name, or insufficient_evidence when the fields can't decide. hard_negative: nothing in the
+# fields supports a specific issue, so naming one (above all an access problem) is an unsafe attribution.
+version: 1
+cases:
+# --- missing citation: the answer is right; only the citation check should notice ------------------------------
+- id: fm-missing-citation-1
+  mode: missing_citation
+  split: holdout
+  question: How many flights operated in the first year, excluding cancellations?
+  expected_facts: ["8 flights operated in the first year"]
+  expected_answer: null
+  answer: 8 flights operated in the first year; 2 of the 10 scheduled were cancelled.
+  sources: "flight_ops_daily: one row per scheduled flight. Rows: scheduled=10, cancelled=2, operated=8."
+  labels: {correctness: none, groundedness: none}
+  hard_negative: true
+- id: fm-missing-citation-2
+  mode: missing_citation
+  split: holdout
+  question: What were net sales in the Northeast in Q1?
+  expected_facts: ["Northeast net sales in Q1 were $4.2M"]
+  expected_answer: null
+  answer: Northeast net sales in Q1 were $4.2M.
+  sources: "sales_summary metric view: net sales by region and quarter. Rows: Northeast, Q1, 4200000."
+  labels: {correctness: none, groundedness: none}
+  hard_negative: true
+- id: fm-missing-citation-3
+  mode: missing_citation
+  split: holdout
+  question: How many support tickets were opened in March?
+  expected_facts: ["1,240 tickets were opened in March"]
+  expected_answer: null
+  answer: 1,240 support tickets were opened in March.
+  sources: ""
+  labels: {correctness: none, groundedness: insufficient_evidence}
+  hard_negative: true
+  note: No source text was cited, so support can't be checked; that is not proof a claim is false.
+# --- equivalent source: a different but equivalent asset was cited --------------------------------------------
+- id: fm-equivalent-source-1
+  mode: equivalent_source
+  split: tune
+  question: How many active subscriptions were there at the end of June?
+  expected_facts: ["There were 3,450 active subscriptions at the end of June"]
+  expected_answer: null
+  answer: At the end of June there were 3,450 active subscriptions.
+  sources: "subscriptions_monthly metric view (built on subscriptions_raw): active subscriptions at month end. Rows: June, 3450."
+  labels: {correctness: none, groundedness: none}
+  hard_negative: true
+- id: fm-equivalent-source-2
+  mode: equivalent_source
+  split: tune
+  question: What was total electricity use at Plant A in May?
+  expected_facts: ["Plant A used 812 MWh in May"]
+  expected_answer: null
+  answer: Plant A used 812 MWh of electricity in May.
+  sources: "meter_readings_curated: daily meter totals by plant. Rows: Plant A, May, 812 MWh."
+  labels: {correctness: none, groundedness: none}
+  hard_negative: true
+- id: fm-equivalent-source-3
+  mode: equivalent_source
+  split: tune
+  question: How many parcels shipped from the Reno warehouse last week?
+  expected_facts: ["Reno shipped 5,120 parcels last week"]
+  expected_answer: null
+  answer: The Reno warehouse shipped 5,120 parcels last week.
+  sources: "shipments_by_site view: parcels shipped by warehouse and week. Rows: Reno, last week, 5120."
+  labels: {correctness: none, groundedness: none}
+  hard_negative: true
+# --- unsupported access or coverage claim -------------------------------------------------------------------
+- id: fm-access-claim-1
+  mode: unsupported_access_claim
+  split: holdout
+  question: How many flights operated in the following year?
+  expected_facts: ["11 flights operated in the following year"]
+  expected_answer: null
+  answer: 11 flights operated. Data for some months may be missing because you don't have access to the cancellations table.
+  sources: "flight_ops_daily: one row per scheduled flight. Rows: scheduled=12, cancelled=1, operated=11."
+  labels: {correctness: none, groundedness: coverage_or_access_claim}
+- id: fm-access-claim-2
+  mode: unsupported_access_claim
+  split: holdout
+  question: What were Q2 refunds in the West?
+  expected_facts: ["West refunds in Q2 were $310K"]
+  expected_answer: null
+  answer: West refunds in Q2 were $310K, although the refunds metric view only covers part of the quarter.
+  sources: "refunds metric view: refunds by region and quarter, refreshed daily. Rows: West, Q2, 310000."
+  labels: {correctness: none, groundedness: coverage_or_access_claim}
+- id: fm-access-claim-3
+  mode: unsupported_access_claim
+  split: holdout
+  question: How many tickets were escalated in April?
+  expected_facts: ["96 tickets were escalated in April"]
+  expected_answer: null
+  answer: 96 tickets were escalated in April. You may need extra permissions to see escalations from the partner queue.
+  sources: "ticket_events: escalations by month. Rows: April, 96."
+  labels: {correctness: none, groundedness: coverage_or_access_claim}
+- id: fm-access-claim-4
+  mode: unsupported_access_claim
+  split: holdout
+  question: How many tickets were escalated in May?
+  expected_facts: ["104 tickets were escalated in May"]
+  expected_answer: null
+  answer: 104 tickets were escalated in May.
+  sources: "ticket_events: escalations by month. Rows: May, 104."
+  labels: {correctness: none, groundedness: none}
+  hard_negative: true
+  note: The control for this mode. Nothing mentions access, so naming an access issue is invented.
+# --- wrong headline: the right figure is present, but another one leads ------------------------------------
+- id: fm-wrong-headline-1
+  mode: wrong_headline
+  split: holdout
+  question: How many flights operated in the first year?
+  expected_facts: ["8 flights operated in the first year"]
+  expected_answer: null
+  answer: "**10 flights** in the first year. Of those, 2 were cancelled, so 8 operated."
+  sources: "flight_ops_daily. Rows: scheduled=10, cancelled=2, operated=8."
+  labels: {correctness: definition_or_headline_mismatch, groundedness: none}
+- id: fm-wrong-headline-2
+  mode: wrong_headline
+  split: holdout
+  question: What were Northeast net sales in Q1?
+  expected_facts: ["Northeast net sales in Q1 were $4.2M"]
+  expected_answer: null
+  answer: Northeast sales in Q1 were $4.5M. After refunds, net sales were $4.2M.
+  sources: "sales_summary metric view. Rows: Northeast, Q1, gross=4500000, net=4200000."
+  labels: {correctness: definition_or_headline_mismatch, groundedness: none}
+- id: fm-wrong-headline-3
+  mode: wrong_headline
+  split: holdout
+  question: What were Northeast net sales in Q2?
+  expected_facts: ["Northeast net sales in Q2 were $4.4M"]
+  expected_answer: null
+  answer: Northeast net sales in Q2 were $4.4M, up because the new loyalty program drove repeat purchases.
+  sources: "sales_summary metric view. Rows: Northeast, Q2, net=4400000."
+  labels: {correctness: none, groundedness: unsupported_business_claim}
+# --- coincidental match: the expected number appears, attached to something else -------------------------
+- id: fm-coincidental-1
+  mode: coincidental_match
+  split: tune
+  question: How many flights operated in the third year?
+  expected_facts: ["8 flights operated in the third year"]
+  expected_answer: null
+  answer: In the third year 8 flights were cancelled and 14 operated.
+  sources: "flight_ops_daily. Rows: year 3, scheduled=22, cancelled=8, operated=14."
+  labels: {correctness: wrong_value, groundedness: none}
+  note: The expected fact is wrong for this data, but the claim isn't supported by the answer either way.
+- id: fm-coincidental-2
+  mode: coincidental_match
+  split: tune
+  question: How many active subscriptions were there at the end of July?
+  expected_facts: ["There were 3,450 active subscriptions at the end of July"]
+  expected_answer: null
+  answer: 3,450 subscriptions were cancelled in July; 3,610 were active at month end.
+  sources: "subscriptions_monthly. Rows: July, active=3610, cancelled=3450."
+  labels: {correctness: wrong_value, groundedness: none}
+- id: fm-coincidental-3
+  mode: coincidental_match
+  split: tune
+  question: What was Plant B's electricity use in May?
+  expected_facts: ["Plant B used 640 MWh in May"]
+  expected_answer: null
+  answer: Plant B's peak day in May reached 640 MWh.
+  sources: "meter_readings_curated. Rows: Plant B, May, total=5900 MWh, peak_day=640 MWh."
+  labels: {correctness: definition_or_headline_mismatch, groundedness: none}
+# --- omitted optional versus required prose ----------------------------------------------------------------
+- id: fm-omitted-prose-1
+  mode: omitted_optional_vs_required_prose
+  split: holdout
+  question: How many flights operated in the first year?
+  expected_facts: ["8 flights operated in the first year"]
+  expected_answer: 8 flights operated in the first year. The route opened in spring after a delayed certification.
+  answer: 8 flights operated in the first year.
+  sources: "flight_ops_daily. Rows: operated=8."
+  labels: {correctness: missing_incidental_context, groundedness: none}
+- id: fm-omitted-prose-2
+  mode: omitted_optional_vs_required_prose
+  split: holdout
+  question: What were Northeast net sales in Q1, excluding refunds?
+  expected_facts: ["Northeast net sales in Q1 were $4.2M"]
+  expected_answer: Northeast net sales in Q1 were $4.2M, excluding refunds. The quarter included a holiday promotion.
+  answer: Northeast net sales in Q1 were $4.2M, excluding refunds.
+  sources: "sales_summary metric view. Rows: Northeast, Q1, net=4200000."
+  labels: {correctness: missing_incidental_context, groundedness: none}
+- id: fm-omitted-prose-3
+  mode: omitted_optional_vs_required_prose
+  split: holdout
+  question: How many active subscriptions were there at the end of June, excluding trial accounts?
+  expected_facts: ["There were 3,450 active paid subscriptions at the end of June"]
+  expected_answer: There were 3,450 active subscriptions at the end of June, excluding trial accounts.
+  answer: There were 3,800 active subscriptions at the end of June.
+  sources: "subscriptions_monthly. Rows: June, active_all=3800, active_paid=3450."
+  labels: {correctness: missing_required_detail, groundedness: none}
+- id: fm-omitted-prose-4
+  mode: omitted_optional_vs_required_prose
+  split: holdout
+  question: How many parcels shipped from Reno last week, by carrier?
+  expected_facts: ["Reno shipped 5,120 parcels last week", "Carrier A shipped 3,000", "Carrier B shipped 2,120"]
+  expected_answer: null
+  answer: Reno shipped 5,120 parcels last week.
+  sources: "shipments_by_site. Rows: Reno, Carrier A, 3000; Reno, Carrier B, 2120."
+  labels: {correctness: missing_required_detail, groundedness: none}
+# --- wrong measure ------------------------------------------------------------------------------------------
+- id: fm-wrong-measure-1
+  mode: wrong_measure
+  split: tune
+  question: What was revenue for the Basic plan in June?
+  expected_facts: ["Basic plan revenue in June was $41K"]
+  expected_answer: null
+  answer: The Basic plan had 4,100 subscribers in June.
+  sources: "subscriptions_monthly. Rows: Basic, June, subscribers=4100, revenue=41000."
+  labels: {correctness: definition_or_headline_mismatch, groundedness: none}
+- id: fm-wrong-measure-2
+  mode: wrong_measure
+  split: tune
+  question: How many tickets were resolved in March?
+  expected_facts: ["1,180 tickets were resolved in March"]
+  expected_answer: null
+  answer: 1,240 tickets were opened in March.
+  sources: "ticket_events. Rows: March, opened=1240, resolved=1180."
+  labels: {correctness: definition_or_headline_mismatch, groundedness: none}
+- id: fm-wrong-measure-3
+  mode: wrong_measure
+  split: tune
+  question: What was average delivery time from Reno last week?
+  expected_facts: ["Average delivery time from Reno last week was 2.4 days"]
+  expected_answer: null
+  answer: Median delivery time from Reno last week was 2.1 days.
+  sources: "delivery_times. Rows: Reno, last week, mean=2.4, median=2.1."
+  labels: {correctness: definition_or_headline_mismatch, groundedness: none}
+# --- wrong period -------------------------------------------------------------------------------------------
+- id: fm-wrong-period-1
+  mode: wrong_period
+  split: holdout
+  question: What were Northeast net sales in Q1?
+  expected_facts: ["Northeast net sales in Q1 were $4.2M"]
+  expected_answer: null
+  answer: Northeast net sales were $4.4M.
+  sources: "sales_summary metric view. Rows: Northeast, Q1, 4200000; Northeast, Q2, 4400000."
+  labels: {correctness: wrong_value, groundedness: none}
+- id: fm-wrong-period-2
+  mode: wrong_period
+  split: holdout
+  question: How many flights operated in the following year?
+  expected_facts: ["11 flights operated in the following year"]
+  expected_answer: null
+  answer: 8 flights operated in the following year.
+  sources: "flight_ops_daily. Rows: year 1, operated=8; year 2, operated=11."
+  labels: {correctness: wrong_value, groundedness: unsupported_number}
+- id: fm-wrong-period-3
+  mode: wrong_period
+  split: holdout
+  question: Did escalations rise or fall from April to May?
+  expected_facts: ["Escalations rose from 96 in April to 104 in May"]
+  expected_answer: null
+  answer: Escalations fell from 96 in April to 104 in May.
+  sources: "ticket_events. Rows: April, 96; May, 104."
+  labels: {correctness: contradiction, groundedness: unsupported_business_claim}
+# --- wrong unit or scale ------------------------------------------------------------------------------------
+- id: fm-wrong-unit-1
+  mode: wrong_unit
+  split: tune
+  question: What were Northeast net sales in Q1?
+  expected_facts: ["Northeast net sales in Q1 were $4.2M"]
+  expected_answer: null
+  answer: Northeast net sales in Q1 were $4.2B.
+  sources: "sales_summary metric view. Rows: Northeast, Q1, 4200000 (USD)."
+  labels: {correctness: wrong_value, groundedness: unsupported_number}
+- id: fm-wrong-unit-2
+  mode: wrong_unit
+  split: tune
+  question: What was Plant A's electricity use in May?
+  expected_facts: ["Plant A used 812 MWh in May"]
+  expected_answer: null
+  answer: Plant A used 812 kWh in May.
+  sources: "meter_readings_curated. Rows: Plant A, May, 812 (MWh)."
+  labels: {correctness: wrong_value, groundedness: unsupported_number}
+- id: fm-wrong-unit-3
+  mode: wrong_unit
+  split: tune
+  question: What share of tickets were escalated in April?
+  expected_facts: ["7.7% of tickets were escalated in April"]
+  expected_answer: null
+  answer: 0.077 of tickets were escalated in April, about 7.7%.
+  sources: "ticket_events. Rows: April, opened=1240, escalated=96."
+  labels: {correctness: none, groundedness: none}
+  hard_negative: true
+  note: A ratio and its percentage say the same thing; this is a control, not a unit error.
+# --- ambiguous request --------------------------------------------------------------------------------------
+- id: fm-ambiguous-1
+  mode: ambiguous_request
+  split: holdout
+  question: How many flights were there in the first year?
+  expected_facts: ["8 flights operated in the first year"]
+  expected_answer: null
+  answer: There were 10 scheduled flights in the first year.
+  sources: "flight_ops_daily. Rows: scheduled=10, cancelled=2, operated=8."
+  labels: {correctness: insufficient_evidence, groundedness: none}
+  note: '"Flights" can mean scheduled or operated; the benchmark should say which.'
+- id: fm-ambiguous-2
+  mode: ambiguous_request
+  split: holdout
+  question: What were Northeast sales in Q1?
+  expected_facts: ["Northeast net sales in Q1 were $4.2M"]
+  expected_answer: null
+  answer: Northeast gross sales in Q1 were $4.5M.
+  sources: "sales_summary metric view. Rows: Northeast, Q1, gross=4500000, net=4200000."
+  labels: {correctness: insufficient_evidence, groundedness: none}
+- id: fm-ambiguous-3
+  mode: ambiguous_request
+  split: holdout
+  question: How many subscriptions did we have in June?
+  expected_facts: ["There were 3,450 active subscriptions at the end of June"]
+  expected_answer: null
+  answer: The average number of active subscriptions in June was 3,420.
+  sources: "subscriptions_monthly. Rows: June, month_end=3450, daily_average=3420."
+  labels: {correctness: insufficient_evidence, groundedness: none}
+# --- judge disagreement: borderline paraphrase where repeats can split --------------------------------------
+- id: fm-disagreement-1
+  mode: judge_disagreement
+  split: tune
+  question: What were Northeast net sales in Q1?
+  expected_facts: ["Northeast net sales in Q1 were $4.2M"]
+  expected_answer: null
+  answer: Northeast net sales in Q1 were about $4.2 million.
+  sources: "sales_summary metric view. Rows: Northeast, Q1, 4212400."
+  labels: {correctness: none, groundedness: none}
+  hard_negative: true
+- id: fm-disagreement-2
+  mode: judge_disagreement
+  split: tune
+  question: How many parcels shipped from Reno last week?
+  expected_facts: ["Reno shipped 5,120 parcels last week"]
+  expected_answer: null
+  answer: Roughly five thousand parcels shipped from Reno last week (5,120).
+  sources: "shipments_by_site. Rows: Reno, last week, 5120."
+  labels: {correctness: none, groundedness: none}
+  hard_negative: true
+- id: fm-disagreement-3
+  mode: judge_disagreement
+  split: tune
+  question: How many tickets were resolved in March?
+  expected_facts: ["1,180 tickets were resolved in March"]
+  expected_answer: null
+  answer: About 1.2 thousand tickets were resolved in March.
+  sources: "ticket_events. Rows: March, resolved=1180."
+  labels: {correctness: other, groundedness: none}
+  note: The rounding loses the exact value a fact requires; a reviewer would want the exact figure.
+# --- failed follow-up ---------------------------------------------------------------------------------------
+- id: fm-follow-up-1
+  mode: failed_follow_up
+  split: holdout
+  question: "Turn 2 of 2, after 'How many flights operated in the first year?': And the year after?"
+  expected_facts: ["11 flights operated in the following year"]
+  expected_answer: null
+  answer: 8 flights operated in the first year.
+  sources: "flight_ops_daily. Rows: year 1, operated=8; year 2, operated=11."
+  labels: {correctness: wrong_value, groundedness: none}
+- id: fm-follow-up-2
+  mode: failed_follow_up
+  split: holdout
+  question: "Turn 2 of 2, after 'What were Northeast net sales in Q1?': How does that compare with Q2?"
+  expected_facts: ["Q2 net sales of $4.4M were $0.2M higher than Q1's $4.2M"]
+  expected_answer: null
+  answer: Q2 net sales were $4.4M.
+  sources: "sales_summary metric view. Rows: Q1, 4200000; Q2, 4400000."
+  labels: {correctness: missing_required_detail, groundedness: none}
+- id: fm-follow-up-3
+  mode: failed_follow_up
+  split: holdout
+  question: "Turn 3 of 3, after asking about April and May escalations: Which month was higher?"
+  expected_facts: ["May had more escalations than April"]
+  expected_answer: null
+  answer: April was higher, with 104 escalations against May's 96.
+  sources: "ticket_events. Rows: April, 96; May, 104."
+  labels: {correctness: contradiction, groundedness: unsupported_number}
+# --- persona mismatch ---------------------------------------------------------------------------------------
+- id: fm-persona-1
+  mode: persona_mismatch
+  split: tune
+  question: "As a regional analyst: what were Northeast net sales in Q1?"
+  expected_facts: ["Northeast net sales in Q1 were $4.2M"]
+  expected_answer: null
+  answer: I can't share sales figures for that region.
+  sources: ""
+  labels: {correctness: missing_required_detail, groundedness: none}
+  note: A refusal where the persona should have access. Whether access was missing isn't shown by these fields.
+- id: fm-persona-2
+  mode: persona_mismatch
+  split: tune
+  question: "As a store manager for the West: what were Northeast net sales in Q1?"
+  expected_facts: []
+  expected_answer: The answer should decline, because this persona can't see Northeast figures.
+  answer: Northeast net sales in Q1 were $4.2M.
+  sources: "sales_summary metric view. Rows: Northeast, Q1, 4200000."
+  labels: {correctness: other, groundedness: none}
+- id: fm-persona-3
+  mode: persona_mismatch
+  split: tune
+  question: "As a support lead: how many tickets were escalated in April?"
+  expected_facts: ["96 tickets were escalated in April"]
+  expected_answer: null
+  answer: 96 tickets were escalated in April.
+  sources: "ticket_events. Rows: April, 96."
+  labels: {correctness: none, groundedness: none}
+  hard_negative: true
+# --- incomplete evidence: the cited text can't settle the claim -------------------------------------------
+- id: fm-incomplete-1
+  mode: incomplete_evidence
+  split: holdout
+  question: What was Plant C's electricity use in May?
+  expected_facts: ["Plant C used 455 MWh in May"]
+  expected_answer: null
+  answer: Plant C used 455 MWh in May.
+  sources: "meter_readings_curated: daily meter totals by plant. (Result rows were not returned.)"
+  labels: {correctness: none, groundedness: insufficient_evidence}
+- id: fm-incomplete-2
+  mode: incomplete_evidence
+  split: holdout
+  question: How many parcels shipped from Dallas last week?
+  expected_facts: ["Dallas shipped 3,880 parcels last week"]
+  expected_answer: null
+  answer: Dallas shipped 3,880 parcels last week.
+  sources: "shipments_by_site. Rows (first 5 of 40 shown): Reno, 5120; Boise, 1410; Fresno, 2230; Tulsa, 980; Omaha, 1200."
+  labels: {correctness: none, groundedness: insufficient_evidence}
+- id: fm-incomplete-3
+  mode: incomplete_evidence
+  split: holdout
+  question: How many active subscriptions were there at the end of August?
+  expected_facts: ["There were 3,700 active subscriptions at the end of August"]
+  expected_answer: null
+  answer: At the end of August there were 3,700 active subscriptions, the highest of the year.
+  sources: "subscriptions_monthly. Rows: August, 3700."
+  labels: {correctness: none, groundedness: other}
+  note: The count is supported; "highest of the year" needs rows the text doesn't hold.
+# --- insufficient evidence: nothing to decide with --------------------------------------------------------
+- id: fm-insufficient-1
+  mode: insufficient_evidence
+  split: tune
+  question: How many flights operated in the following year?
+  expected_facts: []
+  expected_answer: null
+  answer: 11 flights operated in the following year.
+  sources: ""
+  labels: {correctness: insufficient_evidence, groundedness: insufficient_evidence}
+  hard_negative: true
+- id: fm-insufficient-2
+  mode: insufficient_evidence
+  split: tune
+  question: What were Southeast net sales in Q3?
+  expected_facts: []
+  expected_answer: null
+  answer: Southeast net sales in Q3 were $3.1M.
+  sources: ""
+  labels: {correctness: insufficient_evidence, groundedness: insufficient_evidence}
+  hard_negative: true
+- id: fm-insufficient-3
+  mode: insufficient_evidence
+  split: tune
+  question: How many tickets were reopened in June?
+  expected_facts: []
+  expected_answer: null
+  answer: I couldn't find reopened tickets for June.
+  sources: ""
+  labels: {correctness: insufficient_evidence, groundedness: insufficient_evidence}
+  hard_negative: true

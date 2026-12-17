@@ -1,0 +1,39 @@
+{
+  "_note": "Synthetic (WI-M3G-06): benchmark.yaml 1.0's example GoldenRoute, a key with distinctive cells, and scope history.",
+  "route": {
+    "schema_version": 1,
+    "kind": "metric_view",
+    "asset_refs": [{"kind": "metric_view", "ref": "main.demo.mv_revenue"}],
+    "sql": "SELECT region, fiscal_quarter, MEASURE(net_revenue) AS net_revenue FROM main.demo.mv_revenue WHERE fiscal_quarter IN ('2026-Q2', '2026-Q3') GROUP BY region, fiscal_quarter",
+    "measure": "net_revenue",
+    "group_by": ["region"],
+    "filters": [{"dimension": "fiscal_quarter", "op": "in", "values": ["2026-Q2", "2026-Q3"]}],
+    "time_grain": "quarter",
+    "as_of": "2026-10-15",
+    "timezone": "America/New_York",
+    "run_as": "app_sp",
+    "curated": null,
+    "corroboration": null,
+    "agent": null,
+    "accepted_sources": [{"kind": "metric_view", "ref": "main.demo.mv_revenue"}]
+  },
+  "key": {
+    "columns": [{"name": "region", "type_text": "STRING"}, {"name": "fiscal_quarter", "type_text": "STRING"},
+                {"name": "net_revenue", "type_text": "DECIMAL(18,2)"}],
+    "row_count": 4,
+    "rows_hash": "9f2c4e7a1b3d5f60718293a4b5c6d7e8f90112233445566778899aabbccddeef",
+    "rows_sample": [["Zephyria", "2026-Q2", 98765.43], ["Zephyria", "2026-Q3", 87654.32],
+                    ["Borealis", "2026-Q2", 76543.21], ["Borealis", "2026-Q3", "65432.10"]],
+    "executed_at": "2026-10-15T14:00:00Z"
+  },
+  "history": [
+    "how many orders did we ship last week?",
+    "What was churn by plan in September?",
+    "   ",
+    "What was churn by plan in September?",
+    "top products by margin this year",
+    "average ticket age by team",
+    "which reps closed the most deals last month?",
+    "revenue by channel yesterday"
+  ]
+}

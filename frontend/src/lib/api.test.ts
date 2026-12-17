@@ -10,8 +10,243 @@ import {
   removeAutoOptimizeRunFromHistory,
   revertAutoOptimizeRun,
   streamAgentChat,
+  streamAgentRounds,
+  streamGenieOneEvalChatTurn,
   triggerAutoOptimize,
 } from "./api"
+import type { AgentEvent } from "@/types"
+
+/** A fetch whose body streams the given SSE chunks, then ends (or, with `drop`, fails mid-read). */
+function sseFetch(chunks: string[], drop = false) {
+  const encoder = new TextEncoder()
+  let index = 0
+  return vi.fn(async () => ({
+    ok: true,
+    body: {
+      getReader: () => ({
+        read: async () => {
+          if (index < chunks.length) return { done: false, value: encoder.encode(chunks[index++]) }
+          if (drop) throw new TypeError("network error")
+          return { done: true, value: undefined }
+        },
+      }),
+    },
+  }))
+}
+
+describe("streamAgentRounds (the one SSE reader, chat-lead-i)", () => {
+  it("delivers every event in order, done included, to onEvent", async () => {
+    const payload = [
+      'event: session\ndata: {"session_id":"s1"}',
+      'event: message_delta\ndata: {"content":"hel"}',
+      'event: message_delta\ndata: {"content":"lo"}',
+      'event: done\ndata: {"needs_continuation":false}',
+      "",
+    ].join("\n\n")
+    vi.stubGlobal("fetch", sseFetch([payload]))
+
+    const events: AgentEvent[] = []
+    const onDrop = vi.fn()
+    let resolveDone: () => void = () => {}
+    const done = new Promise<void>((resolve) => {
+      resolveDone = resolve
+    })
+    streamAgentRounds("/genie-one-eval/chat/turn", { message: "hi", session_id: null }, {
+      onEvent: (e) => {
+        events.push(e)
+        if (e.event === "done") resolveDone()
+      },
+      onDrop,
+    })
+    await done
+
+    expect(events).toEqual([
+      { event: "session", data: { session_id: "s1" } },
+      { event: "message_delta", data: { content: "hel" } },
+      { event: "message_delta", data: { content: "lo" } },
+      { event: "done", data: { needs_continuation: false } },
+    ])
+    expect(onDrop).not.toHaveBeenCalled()
+  })
+
+  it("posts the body to the path under /api", async () => {
+    const fetchMock = sseFetch([])
+    vi.stubGlobal("fetch", fetchMock)
+
+    streamAgentRounds("/genie-one-eval/chat/turn", { message: "hi", session_id: "s1" }, {
+      onEvent: () => {},
+      onDrop: () => {},
+    })
+
+    const [url, options] = fetchMock.mock.calls[0]
+    expect(url).toBe("/api/genie-one-eval/chat/turn")
+    expect(options).toEqual(expect.objectContaining({ method: "POST" }))
+    expect(JSON.parse(String(options.body))).toEqual({ message: "hi", session_id: "s1" })
+  })
+
+  it("calls onDrop when the connection drops mid-stream, and no onEvent after it", async () => {
+    vi.stubGlobal("fetch", sseFetch(['event: session\ndata: {"session_id":"s1"}\n\n'], true))
+
+    const onEvent = vi.fn()
+    const onDrop = vi.fn()
+    let resolveDrop: () => void = () => {}
+    const dropped = new Promise<void>((resolve) => {
+      resolveDrop = resolve
+    })
+    streamAgentRounds("/genie-one-eval/chat/turn", { message: "hi", session_id: null }, {
+      onEvent,
+      onDrop: () => {
+        onDrop()
+        resolveDrop()
+      },
+    })
+    await dropped
+
+    expect(onEvent).toHaveBeenCalledOnce()
+    expect(onDrop).toHaveBeenCalledOnce()
+  })
+
+  it("gives onDrop a refused request's status and the route's detail in words (request u)", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => ({
+      ok: false, status: 401, statusText: "Unauthorized", body: null,
+      json: async () => ({ detail: "Your sign-in to Genie One didn't work. Sign in again, then ask again." }),
+    })))
+    const refused = await new Promise<unknown>((resolve) => {
+      streamAgentRounds("/genie-one-eval/ask/live", { question: "Q?" }, { onEvent: () => {}, onDrop: resolve })
+    })
+    expect(refused).toMatchObject({
+      status: 401, message: "Your sign-in to Genie One didn't work. Sign in again, then ask again." })
+  })
+
+  it("gives onDrop nothing when the connection breaks", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("Failed to fetch") }))
+    const dropped = await new Promise<unknown[]>((resolve) => {
+      streamAgentRounds("/genie-one-eval/chat/turn", { message: "hi", session_id: null },
+        { onEvent: () => {}, onDrop: (...args: unknown[]) => resolve(args) })
+    })
+    expect(dropped).toEqual([undefined])
+  })
+
+  it("lane B16: a stream that closes without its done is a drop, after the events it did carry", async () => {
+    vi.stubGlobal("fetch", sseFetch(['event: session\ndata: {"session_id":"s1"}\n\nevent: message_delta\ndata: {"content":"hel"}\n\n']))
+    const seen: string[] = []
+    const dropped = await new Promise<unknown[]>((resolve) => {
+      streamAgentRounds("/genie-one-eval/chat/turn", { message: "hi", session_id: null }, {
+        onEvent: (e) => seen.push(e.event),
+        onDrop: (...args: unknown[]) => resolve(args),
+      })
+    })
+    expect(seen).toEqual(["session", "message_delta"])
+    expect(dropped[0]).toBeUndefined()  // a drop, not a refusal: no ApiError
+  })
+
+  it("lane B16: a stream that ends with its done is never a drop", async () => {
+    vi.stubGlobal("fetch", sseFetch(['event: done\ndata: {"needs_continuation":false}\n\n']))
+    const onDrop = vi.fn()
+    await new Promise<void>((resolve) => {
+      streamAgentRounds("/genie-one-eval/chat/turn", { message: "hi", session_id: null }, {
+        onEvent: () => { setTimeout(resolve, 0) },
+        onDrop,
+      })
+    })
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(onDrop).not.toHaveBeenCalled()
+  })
+
+  it("lane B16: the server's keepalive comment reaches onEvent as a keepalive event, so a watchdog sees it", async () => {
+    vi.stubGlobal("fetch", sseFetch([": keepalive\n\n", 'event: done\ndata: {"needs_continuation":false}\n\n']))
+    const events: AgentEvent[] = []
+    await new Promise<void>((resolve) => {
+      streamAgentRounds("/genie-one-eval/chat/turn", { message: "hi", session_id: null }, {
+        onEvent: (e) => { events.push(e); if (e.event === "done") resolve() },
+        onDrop: () => {},
+      })
+    })
+    expect(events.map((e) => e.event)).toEqual(["keepalive", "done"])
+  })
+
+  it("calls onDrop when the request fails, and never on an abort", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: false, status: 500, body: null })))
+    const onDrop = vi.fn()
+    let resolveDrop: () => void = () => {}
+    const dropped = new Promise<void>((resolve) => {
+      resolveDrop = resolve
+    })
+    streamAgentRounds("/genie-one-eval/chat/turn", { message: "hi", session_id: null }, {
+      onEvent: () => {},
+      onDrop: () => {
+        onDrop()
+        resolveDrop()
+      },
+    })
+    await dropped
+    expect(onDrop).toHaveBeenCalledOnce()
+
+    const abortable = vi.fn(async (_url: string, init: RequestInit) => {
+      await new Promise((_, reject) =>
+        init.signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError"))),
+      )
+      return { ok: true, body: null }
+    })
+    vi.stubGlobal("fetch", abortable)
+    const onDropAfterAbort = vi.fn()
+    const abort = streamAgentRounds("/genie-one-eval/chat/turn", { message: "hi", session_id: null }, {
+      onEvent: () => {},
+      onDrop: onDropAfterAbort,
+    })
+    abort()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(onDropAfterAbort).not.toHaveBeenCalled()
+  })
+
+  it("streamGenieOneEvalChatTurn posts to the Genie One Eval chat turn route through the same reader", async () => {
+    const fetchMock = sseFetch([])
+    vi.stubGlobal("fetch", fetchMock)
+
+    streamGenieOneEvalChatTurn({ message: "hi", session_id: null }, { onEvent: () => {}, onDrop: () => {} })
+
+    const [url, options] = fetchMock.mock.calls[0]
+    expect(url).toBe("/api/genie-one-eval/chat/turn")
+    expect(JSON.parse(String(options.body))).toEqual({ message: "hi", session_id: null })
+  })
+
+  it("streamGenieOneEvalChatTurn passes the turn's notes through unchanged (api 1.86 ChatTurnRequest.notes)", async () => {
+    const fetchMock = sseFetch([])
+    vi.stubGlobal("fetch", fetchMock)
+    const notes = [{ kind: "draft_saved" as const, draft_id: "d1", revision: 3 }]
+
+    streamGenieOneEvalChatTurn({ message: "", session_id: "a".repeat(32), notes }, { onEvent: () => {}, onDrop: () => {} })
+
+    const [, options] = fetchMock.mock.calls[0]
+    expect(JSON.parse(String(options.body))).toEqual({ message: "", session_id: "a".repeat(32), notes })
+  })
+
+  it("Create's streamAgentChat still reports a dropped stream as connection_lost", async () => {
+    vi.stubGlobal("fetch", sseFetch(['event: thinking\ndata: {"message":"x","step":"s","round":1}\n\n'], true))
+    let resolveDone: (value: unknown) => void = () => {}
+    const done = new Promise((resolve) => {
+      resolveDone = resolve
+    })
+    const onThinking = vi.fn()
+
+    streamAgentChat("hello", null, null, {
+      onSession: () => {},
+      onStep: () => {},
+      onThinking,
+      onToolCall: () => {},
+      onToolResult: () => {},
+      onMessageDelta: () => {},
+      onMessage: () => {},
+      onCreated: () => {},
+      onUpdated: () => {},
+      onError: () => {},
+      onDone: (value) => resolveDone(value),
+    })
+
+    expect(await done).toBe("connection_lost")
+    expect(onThinking).toHaveBeenCalledWith("x", "s", 1)
+  })
+})
 
 afterEach(() => {
   vi.unstubAllGlobals()

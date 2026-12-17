@@ -2,30 +2,28 @@
 
 Uses a tool-calling loop: the LLM decides which tools to call and when,
 guided by the system prompt (SKILL.md workflow + schema reference).
+
+The loop itself is the shared agent runtime's (``backend/services/agent_runtime``, contract f); this module is
+Create's AgentSpec: its steps, tool tiers, stop tools, fast path, auto-chain, plan and config logic.
 """
 
 import asyncio
+import functools
 import json
 import logging
 import re
-import time
 from pathlib import Path
 from typing import AsyncGenerator, Callable, Generator
 
 from backend.models import MAX_DESCRIPTION_CHARS
-from backend.services.llm_utils import get_llm_model, is_gateway_scope_403, normalize_message_content
+from backend.services.agent_runtime import AgentSpec, run_round
+from backend.services.agent_runtime import llm, messages
+from backend.services.llm_utils import get_llm_model
 from backend.services.auth import get_service_principal_client, get_workspace_client, run_in_context
 from backend.services.create_agent_session import AgentSession
 from backend.services.create_agent_tools import TOOL_DEFINITIONS, handle_tool_call, _present_plan
 from backend.services import plan_builder
-from backend.services.llm_route import (
-    resolve_chat,
-    is_reasoning_effort_400,
-    get_llm_route,
-    LLMRoute,
-    MODEL_UNAVAILABLE_MESSAGE,
-    is_model_unavailable_404,
-)
+from backend.services.llm_route import MODEL_UNAVAILABLE_MESSAGE  # noqa: F401 - the message Create's callers read here
 from backend.prompts_create import assemble_system_prompt, detect_step
 
 logger = logging.getLogger(__name__)
@@ -37,12 +35,6 @@ MAX_TOOL_ROUNDS = 15
 # PURPOSE_SUMMARY_CHARS is a deliberately shorter cap for the ## PURPOSE fallback, which is a
 # one-line summary rather than a full description.
 PURPOSE_SUMMARY_CHARS = 500
-
-# Strip fake tool-call XML the LLM writes when tools are unavailable
-_FAKE_TOOL_RE = re.compile(
-    r"<tool_call>.*?</tool_call>\s*(?:<tool_response>.*?</tool_response>)?",
-    re.DOTALL,
-)
 
 STEP_LABELS: dict[str, str] = {
     "requirements": "Understanding requirements",
@@ -99,8 +91,13 @@ STEP_ORDER = [
 ]
 
 
-class CreateGenieAgent:
+class CreateGenieAgent(AgentSpec):
     """Conversational agent that guides users through Genie Agent creation."""
+
+    component = "create-agent"
+    max_rounds = MAX_TOOL_ROUNDS
+    stop_tools = frozenset({"generate_plan", "present_plan", "create_space"})
+    failure_log = "Create agent chat failed"
 
     def __init__(self):
         self._schema_content: str | None = None
@@ -122,351 +119,179 @@ class CreateGenieAgent:
         selections: dict | None = None,
         vc_capture: Callable[[str], None] | None = None,
     ) -> AsyncGenerator[dict, None]:
-        """Process a user message (or empty continuation) and stream events.
+        """Process a user message (or empty continuation) and stream events: one round of the shared loop
+        (``agent_runtime.run_round``), driven by this agent's hooks below.
 
         Args:
             session: The agent session.
             user_message: User's message (may include embedded selections for LLM context).
             selections: Structured selections from frontend (passed directly, not parsed
                 from message string). Used for fast path detection.
+            vc_capture: The best-effort initial-capture hook for a just-created space.
 
-        Each call performs exactly ONE LLM inference + ONE tool batch, then
-        closes.  When the LLM requests tools, the ``done`` event carries
-        ``needs_continuation: true`` and the frontend immediately opens a
-        new stream with an empty message to start the next round.  This
-        keeps each HTTP response short enough to survive the Databricks
-        Apps reverse-proxy timeout (~120 s).
-
-        Yields dicts with:
-            {"event": "thinking",      "data": {"message": str}}
-            {"event": "tool_call",     "data": {"tool": str, "args": dict}}
-            {"event": "tool_result",   "data": {"tool": str, "result": dict}}
-            {"event": "message_delta", "data": {"content": str}}
-            {"event": "message",       "data": {"content": str, "ui_elements": list | None}}
-            {"event": "created",       "data": {"space_id": str, "url": str}}
-            {"event": "error",         "data": {"message": str}}
-            {"event": "done",          "data": {"needs_continuation": bool}}
+        Events are the runtime's (see ``agent_runtime.loop``) plus Create's own:
+            {"event": "created", "data": {"space_id": str, "url": str, "display_name": str}}
+            {"event": "updated", "data": {"space_id": str, "url": str}}
         """
-        is_continuation = not user_message.strip()
+        async for event in run_round(self, session, user_message, selections=selections,
+                                     extras={"vc_capture": vc_capture}):
+            yield event
 
-        if not is_continuation:
-            session.add_message("user", user_message)
-            session.continuation_count = 0
-        else:
-            session.continuation_count += 1
-            if session.continuation_count > MAX_TOOL_ROUNDS:
-                yield {"event": "error", "data": {"message": "Agent exceeded maximum tool rounds"}}
-                yield {"event": "done", "data": {"needs_continuation": False}}
-                return
+    # ── The loop's hooks (AgentSpec) ────────────────────────────────────────
 
-        # ── Fast path: deterministic create (no LLM needed) ──────────────
-        # When the user clicks "Approve & Create", selections contain
-        # action: "create" + the edited plan.  Instead of 3 LLM round trips
-        # (generate_config → validate_config → create_space), run them
-        # directly.  This cuts ~60-90s of LLM latency.
-        #
-        # Check structured selections first (reliable), fall back to parsing
-        # from message string (for backward compatibility).
-        if not is_continuation:
-            sel = selections  # Prefer structured selections from router
-            if not sel:
-                sel = self._extract_selections(user_message)  # Fallback: parse from message
-            if sel and sel.get("action") == "create" and sel.get("edited_plan"):
-                logger.info("Fast path triggered: action=create, plan keys=%s", list(sel["edited_plan"].keys()))
-                async for event in self._fast_create(session, sel, vc_capture):
-                    yield event
-                return
+    def before_round(self, session, message, selections, rnd):
+        """Fast path: deterministic create (no LLM needed).
 
-        step = detect_step(session)
-        step_idx = STEP_ORDER.index(step) if step in STEP_ORDER else 0
-        round_num = session.continuation_count
+        When the user clicks "Approve & Create", selections contain action: "create" + the edited plan.
+        Instead of 3 LLM round trips (generate_config → validate_config → create_space), run them directly.
+        This cuts ~60-90s of LLM latency. Structured selections first (reliable), then the message string
+        (backward compatibility)."""
+        sel = selections or self._extract_selections(message)
+        if sel and sel.get("action") == "create" and sel.get("edited_plan"):
+            logger.info("Fast path triggered: action=create, plan keys=%s", list(sel["edited_plan"].keys()))
+            return self._fast_create(session, sel, rnd.extras.get("vc_capture"))
+        return None
 
-        yield {"event": "step", "data": {
+    def step(self, session):
+        return detect_step(session)
+
+    def step_event(self, step):
+        return {
             "step": step,
             "label": STEP_LABELS.get(step, step),
-            "index": step_idx,
+            "index": STEP_ORDER.index(step) if step in STEP_ORDER else 0,
             "total": len(STEP_ORDER),
-        }}
-        yield {"event": "thinking", "data": {
-            "message": "Processing tool results…" if is_continuation else STEP_THINKING.get(step, "Processing…"),
-            "step": step,
-            "round": round_num,
-        }}
+        }
 
-        tools_used: list[str] = []
-        error_msg: str | None = None
-        needs_continuation = False
+    def thinking(self, step):
+        return STEP_THINKING.get(step, "Processing…")
 
-        try:
-            messages = self._build_messages(session)
+    def build_messages(self, session):
+        return self._build_messages(session)
 
-            # Filter tools based on current step
-            allowed_tools = STEP_TOOLS.get(step)
-            if allowed_tools is not None:
-                # Step has an explicit tool set (possibly empty for requirements/feasibility)
-                step_tool_defs = [
-                    td for td in TOOL_DEFINITIONS
-                    if td.get("function", {}).get("name") in allowed_tools
-                ]
-            else:
-                # Step not in STEP_TOOLS — fallback to all tools
-                step_tool_defs = TOOL_DEFINITIONS
+    def tools(self, session, step):
+        """The step's tools (STEP_TOOLS is a safety net; the prompt guides the focus); every tool for a step
+        STEP_TOOLS doesn't name."""
+        allowed = STEP_TOOLS.get(step)
+        if allowed is None:
+            return TOOL_DEFINITIONS
+        return [td for td in TOOL_DEFINITIONS if td.get("function", {}).get("name") in allowed]
 
-            content_parts: list[str] = []
-            tool_calls_acc: dict[int, dict] = {}
-            tool_call_signaled = False
-            effective_model = self._effective_model(session)
-            async for chunk in self._async_stream_llm(
-                messages, tools=step_tool_defs, model=effective_model, space_id=session.space_id
-            ):
-                choices = chunk.get("choices", [])
-                if not choices:
-                    continue
-                delta = choices[0].get("delta", {})
+    def stream(self, messages, tools, session):
+        return self._async_stream_llm(messages, tools=tools, model=self._effective_model(session),
+                                      space_id=session.space_id)
 
-                if delta.get("content"):
-                    token = normalize_message_content(delta["content"])
-                    if token:
-                        content_parts.append(token)
-                        yield {"event": "message_delta", "data": {"content": token}}
+    def ui_elements(self, session):
+        return self._extract_ui_hints(session)
 
-                if delta.get("tool_calls"):
-                    if not tool_call_signaled:
-                        tool_call_signaled = True
-                        yield {"event": "thinking", "data": {"message": "Planning next steps…", "step": step, "round": round_num}}
-                    for tc_delta in delta["tool_calls"]:
-                        idx = tc_delta.get("index", 0)
-                        if idx not in tool_calls_acc:
-                            fn = tc_delta.get("function", {})
-                            tool_calls_acc[idx] = {
-                                "id": tc_delta.get("id", ""),
-                                "type": "function",
-                                "function": {
-                                    "name": fn.get("name", ""),
-                                    "arguments": fn.get("arguments", ""),
-                                },
-                            }
-                        else:
-                            if tc_delta.get("id"):
-                                tool_calls_acc[idx]["id"] = tc_delta["id"]
-                            fn = tc_delta.get("function", {})
-                            if fn.get("name"):
-                                tool_calls_acc[idx]["function"]["name"] = fn["name"]
-                            if fn.get("arguments"):
-                                tool_calls_acc[idx]["function"]["arguments"] += fn["arguments"]
+    def prepare_args(self, session, name, args):
+        if name in ("generate_config", "present_plan"):
+            injected = self._backfill_generate_config_args(session, args)
+            if injected:
+                logger.info("Backfilled %s args from session: %s", name, ", ".join(injected))
+                return True
+        return False
 
-            accumulated_content = "".join(content_parts)
+    def before_tool(self, session, name, args, rnd):
+        if session.space_config is None and name in (
+            "update_config", "validate_config", "create_space", "update_space",
+        ):
+            recovered = self._recover_config_from_history(session)
+            if recovered:
+                session.space_config = recovered
+                logger.info("Recovered space_config from session history for %s", name)
 
-            if tool_calls_acc:
-                for tc in tool_calls_acc.values():
-                    args_str = tc["function"].get("arguments", "")
-                    if not args_str or not args_str.strip():
-                        tc["function"]["arguments"] = "{}"
-                tool_calls = [tool_calls_acc[i] for i in sorted(tool_calls_acc)]
+        # Guard: skip duplicate create_space if space already exists (#67). Only tool_result (not "created"):
+        # the first creation already sent "created" to the frontend — re-sending would trigger duplicate
+        # navigation.
+        if name == "create_space" and session.space_id:
+            logger.info("Skipping duplicate create_space — space %s already exists", session.space_id)
+            return {
+                "success": True,
+                "space_id": session.space_id,
+                "space_url": session.space_url or "",
+                "display_name": args.get("display_name", ""),
+                "already_existed": True,
+            }
+        return None
 
-                tc_content = accumulated_content.strip() if accumulated_content else None
-                assistant_msg: dict = {
-                    "role": "assistant",
-                    "content": tc_content,
-                    "tool_calls": tool_calls,
-                }
-                session.history.append(assistant_msg)
-                session.last_active = time.time()
+    def tool_runner(self, session, name, args, rnd):
+        if name in ("generate_plan", "present_plan"):
+            plan_item_count = sum(len(v) for v in args.values() if isinstance(v, list))
+            if name == "generate_plan" or plan_item_count < 15:
+                if name == "present_plan":
+                    logger.info("Redirecting sparse present_plan (%d items) to parallel generate_plan",
+                                plan_item_count)
+                return functools.partial(self._run_generate_plan, session, args)
+        return functools.partial(handle_tool_call, name, args, session.space_config)
 
-                for tc in tool_calls:
-                    fn = tc["function"]
-                    tool_name = fn["name"]
-                    try:
-                        tool_args = json.loads(fn["arguments"])
-                    except json.JSONDecodeError:
-                        args_preview = fn.get("arguments", "")[:200]
-                        args_len = len(fn.get("arguments", ""))
-                        logger.error(
-                            "JSONDecodeError parsing %s args (%d chars, preview: %s). "
-                            "Likely truncated due to max_tokens. Attempting repair.",
-                            tool_name, args_len, args_preview,
-                        )
-                        tool_args = self._try_repair_json(fn.get("arguments", ""))
-                        fn["arguments"] = json.dumps(tool_args)
+    async def after_tool(self, session, name, args, result, rnd):
+        if name == "create_space" and result.get("success"):
+            session.space_id = result.get("space_id")
+            session.space_url = result.get("space_url")
+            yield {"event": "created", "data": {
+                "space_id": result["space_id"],
+                "url": result["space_url"],
+                "display_name": result.get("display_name", ""),
+            }}
+            await self._maybe_capture(session, rnd.extras.get("vc_capture"))
 
-                    if tool_name in ("generate_config", "present_plan"):
-                        injected = self._backfill_generate_config_args(session, tool_args)
-                        if injected:
-                            fn["arguments"] = json.dumps(tool_args)
-                            logger.info("Backfilled %s args from session: %s", tool_name, ", ".join(injected))
+        if name == "update_space" and result.get("success"):
+            yield {"event": "updated", "data": {
+                "space_id": result["space_id"],
+                "url": result["url"],
+            }}
 
-                    yield {"event": "tool_call", "data": {"tool": tool_name, "args": tool_args}}
+        if name in ("generate_config", "update_config") and "config" in result:
+            session.space_config = result["config"]
 
-                    if session.space_config is None and tool_name in (
-                        "update_config", "validate_config", "create_space", "update_space",
-                    ):
-                        recovered = self._recover_config_from_history(session)
-                        if recovered:
-                            session.space_config = recovered
-                            logger.info("Recovered space_config from session history for %s", tool_name)
+    async def after_record(self, session, name, args, result, rnd):
+        """Auto-chain: config tools → deploy. Once generate_config or update_config succeeds, the remaining
+        steps are deterministic; chain them here instead of burning extra LLM round trips (~30s each)."""
+        if name not in ("generate_config", "update_config") or "config" not in result:
+            return
+        config = result["config"]
+        loop = asyncio.get_event_loop()
+        vc_capture = rnd.extras.get("vc_capture")
 
-                    # Guard: skip duplicate create_space if space already exists (#67).
-                    # Only emits tool_result (not "created") because the first creation
-                    # already sent "created" to the frontend — re-sending would trigger
-                    # duplicate navigation.
-                    if tool_name == "create_space" and session.space_id:
-                        logger.info("Skipping duplicate create_space — space %s already exists", session.space_id)
-                        result = {
-                            "success": True,
-                            "space_id": session.space_id,
-                            "space_url": session.space_url or "",
-                            "display_name": tool_args.get("display_name", ""),
-                            "already_existed": True,
-                        }
-                        tools_used.append(tool_name)
-                        yield {"event": "tool_result", "data": {"tool": tool_name, "result": result}}
-                        session.add_tool_result(tc["id"], json.dumps(result, default=str))
-                        continue
-
-                    if tool_name in ("generate_plan", "present_plan"):
-                        plan_item_count = sum(
-                            len(v) for v in tool_args.values() if isinstance(v, list)
-                        )
-                        use_parallel = (
-                            tool_name == "generate_plan"
-                            or plan_item_count < 15
-                        )
-                        if use_parallel:
-                            if tool_name == "present_plan":
-                                logger.info("Redirecting sparse present_plan (%d items) to parallel generate_plan", plan_item_count)
-                            loop = asyncio.get_event_loop()
-                            future = loop.run_in_executor(
-                                None, run_in_context(self._run_generate_plan, session, tool_args)
-                            )
-                        else:
-                            loop = asyncio.get_event_loop()
-                            future = loop.run_in_executor(
-                                None, run_in_context(handle_tool_call, tool_name, tool_args, session.space_config)
-                            )
-                    else:
-                        loop = asyncio.get_event_loop()
-                        future = loop.run_in_executor(
-                            None, run_in_context(handle_tool_call, tool_name, tool_args, session.space_config)
-                        )
-                    while not future.done():
-                        try:
-                            await asyncio.wait_for(asyncio.shield(future), timeout=3.0)
-                        except asyncio.TimeoutError:
-                            yield {"event": "heartbeat", "data": {"tool": tool_name}}
-                    result = future.result()
-
-                    tools_used.append(tool_name)
-
-                    yield {"event": "tool_result", "data": {"tool": tool_name, "result": result}}
-
-                    if tool_name == "create_space" and result.get("success"):
-                        session.space_id = result.get("space_id")
-                        session.space_url = result.get("space_url")
-                        yield {"event": "created", "data": {
-                            "space_id": result["space_id"],
-                            "url": result["space_url"],
-                            "display_name": result.get("display_name", ""),
-                        }}
-                        await self._maybe_capture(session, vc_capture)
-
-                    if tool_name == "update_space" and result.get("success"):
-                        yield {"event": "updated", "data": {
-                            "space_id": result["space_id"],
-                            "url": result["url"],
-                        }}
-
-                    if tool_name in ("generate_config", "update_config") and "config" in result:
-                        session.space_config = result["config"]
-
-                    session.add_tool_result(tc["id"], json.dumps(result, default=str))
-
-                    # ── Auto-chain: config tools → deploy ──────────────────
-                    # Once generate_config or update_config succeeds, the
-                    # remaining steps are deterministic.  Chain them here
-                    # instead of burning extra LLM round trips (~30s each).
-                    if tool_name in ("generate_config", "update_config") and "config" in result:
-                        config = result["config"]
-
-                        if session.space_id:
-                            # Space already exists → update it (include display metadata if provided).
-                            # Description is only written when the user explicitly asked — never a
-                            # derived fallback, which would overwrite create-time / human-authored wording.
-                            update_args: dict = {"space_id": session.space_id}
-                            dn = self._derive_display_name(None, tool_args, session)
-                            desc = self._explicit_description(None, tool_args, session)
-                            if dn and dn != "New Genie Agent":
-                                update_args["display_name"] = dn
-                            if desc:
-                                update_args["description"] = desc
-                            yield {"event": "tool_call", "data": {"tool": "update_space", "args": update_args}}
-                            u_result = await loop.run_in_executor(
-                                None, run_in_context(handle_tool_call, "update_space", update_args, config)
-                            )
-                            yield {"event": "tool_result", "data": {"tool": "update_space", "result": u_result}}
-                            tools_used.append("update_space")
-
-                            if u_result.get("success"):
-                                yield {"event": "updated", "data": {
-                                    "space_id": u_result["space_id"],
-                                    "url": u_result["url"],
-                                }}
-                        else:
-                            # New space: validate → create
-                            yield {"event": "tool_call", "data": {"tool": "validate_config", "args": {}}}
-                            v_result = await loop.run_in_executor(
-                                None, run_in_context(handle_tool_call, "validate_config", {}, config)
-                            )
-                            yield {"event": "tool_result", "data": {"tool": "validate_config", "result": v_result}}
-                            tools_used.append("validate_config")
-
-                            if not v_result.get("errors"):
-                                dn = self._derive_display_name(None, tool_args, session)
-                                desc = self._derive_description(None, tool_args, session, config)
-                                async for event in self._create_space_with_repair(session, config, dn, desc, vc_capture):
-                                    yield event
-                                tools_used.append("create_space")
-
-                new_step = detect_step(session)
-                if new_step != step:
-                    step = new_step
-                    step_idx = STEP_ORDER.index(step) if step in STEP_ORDER else 0
-                    yield {"event": "step", "data": {
-                        "step": step,
-                        "label": STEP_LABELS.get(step, step),
-                        "index": step_idx,
-                        "total": len(STEP_ORDER),
-                    }}
-
-                _STOP_TOOLS = {"generate_plan", "present_plan", "create_space"}
-                if _STOP_TOOLS.intersection(tools_used):
-                    needs_continuation = False
-                else:
-                    needs_continuation = True
-
-            else:
-                # Text-only response — conversation turn is done.
-                # Strip fake <tool_call> XML the LLM may emit when tools are blocked.
-                cleaned = _FAKE_TOOL_RE.sub("", accumulated_content).strip()
-                if cleaned != accumulated_content:
-                    logger.warning("Stripped fake tool_call XML from response (%d -> %d chars)", len(accumulated_content), len(cleaned))
-                session.add_message("assistant", cleaned)
-                ui_elements = self._extract_ui_hints(session)
-                # The frontend's onMessage replaces streamed content with this final version,
-                # so the cleaned content overwrites any <tool_call> junk from message_delta.
-                yield {"event": "message", "data": {"content": cleaned, "ui_elements": ui_elements}}
-
-        except Exception as e:
-            logger.exception("Create agent chat failed")
-            error_msg = str(e)
-            yield {"event": "error", "data": {"message": str(e)}}
-
-        if tools_used:
-            logger.info(
-                "Agent round complete: round=%d step=%s tools=%s continuation=%s error=%s",
-                round_num, step, tools_used, needs_continuation, error_msg,
+        if session.space_id:
+            # Space already exists → update it (include display metadata if provided). Description is only
+            # written when the user explicitly asked — never a derived fallback, which would overwrite
+            # create-time / human-authored wording.
+            update_args: dict = {"space_id": session.space_id}
+            dn = self._derive_display_name(None, args, session)
+            desc = self._explicit_description(None, args, session)
+            if dn and dn != "New Genie Agent":
+                update_args["display_name"] = dn
+            if desc:
+                update_args["description"] = desc
+            yield {"event": "tool_call", "data": {"tool": "update_space", "args": update_args}}
+            u_result = await loop.run_in_executor(
+                None, run_in_context(handle_tool_call, "update_space", update_args, config)
             )
+            yield {"event": "tool_result", "data": {"tool": "update_space", "result": u_result}}
+            rnd.tools_used.append("update_space")
 
-        yield {"event": "done", "data": {"needs_continuation": needs_continuation}}
+            if u_result.get("success"):
+                yield {"event": "updated", "data": {
+                    "space_id": u_result["space_id"],
+                    "url": u_result["url"],
+                }}
+        else:
+            # New space: validate → create
+            yield {"event": "tool_call", "data": {"tool": "validate_config", "args": {}}}
+            v_result = await loop.run_in_executor(
+                None, run_in_context(handle_tool_call, "validate_config", {}, config)
+            )
+            yield {"event": "tool_result", "data": {"tool": "validate_config", "result": v_result}}
+            rnd.tools_used.append("validate_config")
+
+            if not v_result.get("errors"):
+                dn = self._derive_display_name(None, args, session)
+                desc = self._derive_description(None, args, session, config)
+                async for event in self._create_space_with_repair(session, config, dn, desc, vc_capture):
+                    yield event
+                rnd.tools_used.append("create_space")
 
     async def _maybe_capture(self, session, vc_capture) -> None:
         """Fire the best-effort initial-capture hook for a just-created space.
@@ -551,152 +376,17 @@ class CreateGenieAgent:
     })
 
     def _build_messages(self, session: AgentSession) -> list[dict]:
-        """Build the full message list for the LLM call.
+        """Build the full message list for the LLM call (the runtime's ``messages.build``: orphans healed,
+        Create's prompt, the history with data-heavy tool results compressed, then sanitised).
 
-        The Databricks serving endpoint for Claude converts OpenAI-format
-        messages to Anthropic-native format. We need to be careful about:
-
-        1. Assistant messages with tool_calls: include ``content: null``
-           (not empty string, which becomes an empty text block that Claude rejects)
-        2. Tool result messages: include the ``name`` field (some endpoints need it)
-        3. Orphaned tool_use blocks: if the user stopped the stream mid-tool-call,
-           inject synthetic "cancelled" results so Claude doesn't reject the history
-
-        Individual tool results are compressed (capped at 3000 chars) for
-        data-heavy tools, but the full conversation history is always
-        preserved so the LLM can see which tools have already been called.
+        Individual tool results are compressed (capped at 3000 chars) for data-heavy tools, but the full
+        conversation history is always preserved so the LLM can see which tools have already been called.
         """
-        self._heal_orphaned_tool_calls(session)
-
-        prompt = assemble_system_prompt(session, self._get_schema_content())
-        messages: list[dict] = [{"role": "system", "content": prompt}]
-
-        tc_id_to_name: dict[str, str] = {}
-        for msg in session.history:
-            if msg["role"] == "assistant" and msg.get("tool_calls"):
-                for tc in msg["tool_calls"]:
-                    tc_id_to_name[tc["id"]] = tc["function"]["name"]
-
-        messages = self._build_full_messages(
-            session, messages, tc_id_to_name,
+        return messages.build(
+            session.history,
+            lambda: assemble_system_prompt(session, self._get_schema_content()),
+            self._compress_tool_result,
         )
-
-        messages = self._sanitize_messages(messages)
-        return messages
-
-    @staticmethod
-    def _sanitize_messages(messages: list[dict]) -> list[dict]:
-        """Fix message structure issues that cause Claude API 400 errors.
-
-        - Merges consecutive assistant messages (without tool/user in between)
-        - Ensures conversation ends with a user message (required by Databricks
-          Claude endpoint — no assistant prefill support)
-        """
-        if len(messages) < 2:
-            return messages
-
-        sanitized: list[dict] = [messages[0]]
-
-        for msg in messages[1:]:
-            prev = sanitized[-1]
-
-            if (
-                msg["role"] == "assistant"
-                and prev["role"] == "assistant"
-                and not prev.get("tool_calls")
-                and not msg.get("tool_calls")
-            ):
-                prev_content = prev.get("content") or ""
-                new_content = msg.get("content") or ""
-                merged = (prev_content + "\n\n" + new_content).strip()
-                prev["content"] = merged
-                logger.warning("Merged consecutive assistant messages (%d + %d chars)", len(prev_content), len(new_content))
-                continue
-
-            sanitized.append(msg)
-
-        last = sanitized[-1]
-        if last["role"] != "user":
-            sanitized.append({"role": "user", "content": "Continue."})
-            logger.info("Appended 'Continue.' user message — endpoint requires user-last")
-
-        return sanitized
-
-    def _build_full_messages(
-        self,
-        session: AgentSession,
-        messages: list[dict],
-        tc_id_to_name: dict[str, str],
-    ) -> list[dict]:
-        """Append all history messages with standard compression."""
-        for msg in session.history:
-            if msg["role"] == "tool":
-                tool_name = tc_id_to_name.get(msg["tool_call_id"], "unknown")
-                raw_content = msg.get("content") or "{}"
-                messages.append({
-                    "role": "tool",
-                    "tool_call_id": msg["tool_call_id"],
-                    "name": tool_name,
-                    "content": self._compress_tool_result(tool_name, raw_content),
-                })
-            elif msg["role"] == "assistant" and msg.get("tool_calls"):
-                tc_content = (msg.get("content") or "").strip() or None
-                normalized_tcs = []
-                for tc in msg["tool_calls"]:
-                    ntc = {
-                        "id": tc["id"],
-                        "type": "function",
-                        "function": {
-                            "name": tc["function"]["name"],
-                            "arguments": tc["function"].get("arguments") or "{}",
-                        },
-                    }
-                    normalized_tcs.append(ntc)
-                tc_msg: dict = {"role": "assistant", "content": tc_content, "tool_calls": normalized_tcs}
-                messages.append(tc_msg)
-            elif msg["role"] == "assistant":
-                content = msg.get("content") or ""
-                if not content.strip():
-                    continue
-                messages.append({"role": "assistant", "content": content})
-            else:
-                messages.append({
-                    "role": msg["role"],
-                    "content": msg.get("content") or " ",
-                })
-        return messages
-
-    @staticmethod
-    def _heal_orphaned_tool_calls(session: AgentSession) -> None:
-        """Inject synthetic tool results for any tool_call IDs missing a result.
-
-        When the user stops the stream mid-execution, assistant messages with
-        tool_calls may exist without corresponding tool-result messages. Claude
-        requires every tool_use to be followed by a tool_result, so we patch
-        the gap with a ``{"cancelled": true}`` placeholder.
-        """
-        # Collect all tool_call IDs that have results
-        result_ids: set[str] = set()
-        for msg in session.history:
-            if msg["role"] == "tool" and "tool_call_id" in msg:
-                result_ids.add(msg["tool_call_id"])
-
-        # Find orphans and inject results right after the assistant message
-        inserts: list[tuple[int, dict]] = []
-        for i, msg in enumerate(session.history):
-            if msg["role"] == "assistant" and msg.get("tool_calls"):
-                for tc in msg["tool_calls"]:
-                    if tc["id"] not in result_ids:
-                        logger.info(f"Healing orphaned tool_call {tc['id']} ({tc['function']['name']})")
-                        inserts.append((i + 1, {
-                            "role": "tool",
-                            "tool_call_id": tc["id"],
-                            "content": json.dumps({"cancelled": True, "message": "Operation was cancelled by the user."}),
-                        }))
-
-        # Insert in reverse order to preserve indices
-        for idx, msg in reversed(inserts):
-            session.history.insert(idx, msg)
 
     def _repair_config(self, config: dict, error_msg: str, model: str | None = None) -> dict | None:
         """Use the LLM to repair a config that failed space creation.
@@ -1112,8 +802,8 @@ class CreateGenieAgent:
 
         yield {"event": "done", "data": {"needs_continuation": False}}
 
-    _MAX_LLM_RETRIES = 4
-    _RETRY_BACKOFF_BASE = 2  # seconds
+    _MAX_LLM_RETRIES = llm.MAX_LLM_RETRIES
+    _RETRY_BACKOFF_BASE = llm.RETRY_BACKOFF_BASE  # seconds
 
     def _stream_llm(
         self,
@@ -1122,124 +812,19 @@ class CreateGenieAgent:
         model: str | None = None,
         space_id: str | None = None,
     ) -> Generator[dict, None, None]:
-        """Stream LLM response chunks from the serving endpoint (sync).
-
-        Uses the SDK's pre-authenticated requests.Session so auth works
-        across all methods (PAT, OAuth/M2M, CLI profile).
-        Retries automatically on 429 (rate limit) and 502/503 (transient)
-        with exponential backoff.
-        """
-        client = get_workspace_client()
-        host = (client.config.host or "").rstrip("/")
-
-        body = {
-            "messages": messages,
-            "max_tokens": 16384,
-            "stream": True,
-        }
-        # Only include tools if the step has tools available
-        effective_tools = tools if tools is not None else TOOL_DEFINITIONS
-        if effective_tools:
-            body["tools"] = effective_tools
-
-        effective_model = model or get_llm_model()
-        rc = resolve_chat(host, effective_model, "create-agent", space_id=space_id)
-        url = rc.url
-        if rc.model is not None:
-            body["model"] = rc.model
-        logger.info("Streaming LLM call to %s with %d messages", effective_model, len(messages))
-        if logger.isEnabledFor(logging.DEBUG):
-            for i, m in enumerate(messages):
-                role = m.get("role", "?")
-                has_tc = bool(m.get("tool_calls"))
-                tc_id = m.get("tool_call_id", "")
-                content_preview = str(m.get("content", ""))[:80] if m.get("content") else "(none)"
-                logger.debug("  msg[%d] role=%s tool_calls=%s tc_id=%s content=%r", i, role, has_tc, tc_id, content_preview)
-                if has_tc:
-                    for j, tc in enumerate(m["tool_calls"]):
-                        logger.debug("    tc[%d] id=%s fn=%s args_len=%d", j, tc.get("id", "?"), tc.get("function", {}).get("name", "?"), len(tc.get("function", {}).get("arguments", "")))
-
-        _RETRYABLE_STATUSES = {429, 502, 503}
-
-        def _post_with_retries(session):
-            for attempt in range(self._MAX_LLM_RETRIES + 1):
-                resp = session.post(url, json=body, stream=True, timeout=120, headers=rc.extra_headers)
-                if resp.status_code in _RETRYABLE_STATUSES:
-                    resp.close()
-                    if attempt >= self._MAX_LLM_RETRIES:
-                        logger.error("LLM endpoint returned %d after %d retries, giving up", resp.status_code, self._MAX_LLM_RETRIES)
-                        raise RuntimeError(f"LLM endpoint returned {resp.status_code} after {self._MAX_LLM_RETRIES} retries.")
-                    retry_after = resp.headers.get("Retry-After")
-                    delay = float(retry_after) if retry_after else self._RETRY_BACKOFF_BASE * (2 ** attempt)
-                    logger.warning("%d from LLM endpoint, retrying in %.1fs (attempt %d/%d)", resp.status_code, delay, attempt + 1, self._MAX_LLM_RETRIES)
-                    time.sleep(delay)
-                    continue
-                break
-            return resp
-
-        session = client.api_client._api_client._session
-        resp = _post_with_retries(session)
-
-        # Gateway-only and 403-only, status first: ``resp.text`` is read on that 403 and
-        # never on a streaming 200.
-        if (
-            get_llm_route() is LLMRoute.GATEWAY
-            and resp.status_code == 403
-            and is_gateway_scope_403(resp.status_code, resp.text)
-        ):
-            sp_client = get_service_principal_client()
-            if sp_client is not client:
-                resp.close()
-                logger.warning(
-                    "create-agent: user token lacks the ai-gateway scope; retrying the gateway "
-                    "call as the service principal. Verify the app's user_api_scopes if this is unexpected."
-                )
-                session = sp_client.api_client._api_client._session
-                resp = _post_with_retries(session)
-
-        # reasoning_effort retry (§2): reasoning-backed models 400 on tool calls unless
-        # reasoning_effort='none' is sent; non-reasoning models 400 if it IS sent. So send
-        # plain first, and retry once only when the 400 body names reasoning_effort.
-        #
-        # Gateway-only, 400-only, and short-circuit ordered: the ``status_code == 400``
-        # term MUST precede the ``is_reasoning_effort_400(..., resp.text)`` term so that
-        # ``resp.text`` is never evaluated on a 200 — reading it forces ``.content``
-        # (a full ``iter_content`` buffer) and would defeat incremental SSE streaming.
-        # On classic the behavior stays byte-identical to before this phase (fail-safe).
-        # This retry POST is deliberately outside the 429/502/503 backoff loop above.
-        if (
-            get_llm_route() is LLMRoute.GATEWAY
-            and resp.status_code == 400
-            and is_reasoning_effort_400(resp.status_code, resp.text)
-        ):
-            resp.close()
-            body = {**body, "reasoning_effort": "none"}
-            resp = session.post(url, json=body, stream=True, timeout=120, headers=rc.extra_headers)
-
-        try:
-            if not resp.ok:
-                if get_llm_route() is LLMRoute.GATEWAY and is_model_unavailable_404(resp.status_code, ""):
-                    logger.warning("Gateway model unavailable/entitlement 404 for %s", effective_model)
-                    raise RuntimeError(MODEL_UNAVAILABLE_MESSAGE)
-                error_body = resp.text[:1000]
-                logger.error("LLM endpoint returned %s: %s", resp.status_code, error_body)
-                raise RuntimeError(
-                    f"LLM endpoint returned {resp.status_code}: {error_body[:300]}"
-                )
-
-            resp.encoding = "utf-8"
-            for line in resp.iter_lines(decode_unicode=True):
-                if not line or not line.startswith("data: "):
-                    continue
-                data = line[6:].strip()
-                if data == "[DONE]":
-                    break
-                try:
-                    yield json.loads(data)
-                except json.JSONDecodeError:
-                    continue
-        finally:
-            resp.close()
+        """Stream LLM response chunks (sync) through the shared client, tagged ``create-agent``; every tool when
+        ``tools`` is None."""
+        yield from llm.stream_chat(
+            messages,
+            tools=tools if tools is not None else TOOL_DEFINITIONS,
+            model=model or get_llm_model(),
+            component=self.component,
+            space_id=space_id,
+            get_client=lambda: get_workspace_client(),
+            get_sp_client=lambda: get_service_principal_client(),
+            max_retries=self._MAX_LLM_RETRIES,
+            backoff_base=self._RETRY_BACKOFF_BASE,
+        )
 
     async def _async_stream_llm(
         self,
@@ -1248,83 +833,9 @@ class CreateGenieAgent:
         model: str | None = None,
         space_id: str | None = None,
     ) -> AsyncGenerator[dict, None]:
-        """Async wrapper that bridges the sync streaming generator to async.
-
-        Captures context once and reuses across all iterations (can't use
-        run_in_context here because we need a single shared ctx for the generator).
-        """
-        import contextvars as _cv
-        loop = asyncio.get_event_loop()
-        ctx = _cv.copy_context()
-        gen = self._stream_llm(messages, tools=tools, model=model, space_id=space_id)
-        _sentinel = object()
-
-        while True:
-            chunk = await loop.run_in_executor(None, lambda: ctx.run(next, gen, _sentinel))
-            if chunk is _sentinel:
-                break
+        """The sync stream bridged to async under one captured context."""
+        async for chunk in llm.aiter_sync(self._stream_llm(messages, tools=tools, model=model, space_id=space_id)):
             yield chunk
-
-    @staticmethod
-    def _try_repair_json(s: str) -> dict:
-        """Attempt to repair truncated JSON from an LLM tool call.
-
-        The LLM output was cut off mid-JSON (due to max_tokens). Try
-        progressively closing open brackets/braces to recover partial data.
-        """
-        if not s or not s.strip():
-            return {}
-        s = s.strip()
-
-        # Try as-is first
-        try:
-            return json.loads(s)
-        except json.JSONDecodeError:
-            pass
-
-        # Find last complete value by trimming trailing partial tokens
-        # Remove trailing comma or partial key
-        for trim_char in (",", ":"):
-            idx = s.rfind(trim_char)
-            if idx > 0:
-                candidate = s[:idx]
-                # Close all open brackets/braces
-                open_brackets = 0
-                open_braces = 0
-                in_string = False
-                escape = False
-                for c in candidate:
-                    if escape:
-                        escape = False
-                        continue
-                    if c == "\\":
-                        escape = True
-                        continue
-                    if c == '"' and not escape:
-                        in_string = not in_string
-                        continue
-                    if in_string:
-                        continue
-                    if c == "[":
-                        open_brackets += 1
-                    elif c == "]":
-                        open_brackets -= 1
-                    elif c == "{":
-                        open_braces += 1
-                    elif c == "}":
-                        open_braces -= 1
-
-                suffix = "]" * max(open_brackets, 0) + "}" * max(open_braces, 0)
-                try:
-                    result = json.loads(candidate + suffix)
-                    if isinstance(result, dict):
-                        logger.info("Repaired truncated JSON (%d chars → %d keys)", len(s), len(result))
-                        return result
-                except json.JSONDecodeError:
-                    continue
-
-        logger.warning("Could not repair truncated JSON (%d chars)", len(s))
-        return {}
 
     @staticmethod
     def _run_generate_plan(session: AgentSession, tool_args: dict) -> dict:

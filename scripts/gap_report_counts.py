@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import difflib
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -89,6 +90,20 @@ def _split_report(text: str) -> tuple[str, str, str]:
     return head, body, tail
 
 
+def tracked_py_files(root: Path) -> list[Path]:
+    """The ``.py`` files git tracks under ``root``, sorted.
+
+    Tracked, not walked: a worktree or scratch copy inside the checkout (agent
+    worktrees live under ``.claude/worktrees/``) would otherwise make every bare
+    name resolve to two files.
+    """
+    out = subprocess.run(
+        ["git", "-C", str(root), "ls-files", "-z", "--", "*.py"],
+        check=True, capture_output=True, text=True,
+    ).stdout
+    return sorted(p for p in (root / rel for rel in out.split("\0") if rel) if p.is_file())
+
+
 def audit_other_claims(text: str) -> list[str]:
     """Check ``(N L)`` claims outside the generated block against live files.
 
@@ -96,9 +111,7 @@ def audit_other_claims(text: str) -> list[str]:
     ambiguous name is reported rather than silently checked against the wrong file.
     """
     by_name: dict[str, list[Path]] = {}
-    for path in REPO_ROOT.rglob("*.py"):
-        if any(part in {".venv", "node_modules", "build", "dist", ".git"} for part in path.parts):
-            continue
+    for path in tracked_py_files(REPO_ROOT):
         by_name.setdefault(path.name, []).append(path)
 
     findings: list[str] = []

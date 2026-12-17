@@ -1,0 +1,355 @@
+{
+ "_source": "qa, F-059 / ADR-030: shape of the first M1 dev run (terminal path, before the reference-data grant, 2026-10-30). Every question passed on citation_match while rows_match was not_evaluable (reference_failed), and the header showed Accuracy 100% (5 of 5 evaluable). Synthetic ids and refs; no host, workspace id, catalog, question text or name.",
+ "run": {
+  "run_id": "00000000-0000-4000-8000-000000000001",
+  "status": "succeeded",
+  "phase": "publish",
+  "question_set_ref": "/Volumes/main/genie_one_eval/question_sets/m1-smoke.yaml",
+  "question_set_version": "ba386de72a9c2f3d71210c02e4d5fdc2fc79bb8ad4d0bc8ce8485e73499e28be",
+  "triggered_by": "eval-sp",
+  "eval_identity": "app",
+  "repeats": 2,
+  "started_at": "2026-10-30T14:00:00Z",
+  "finished_at": "2026-10-30T14:05:00Z",
+  "error": null,
+  "job_run_id": null
+ },
+ "questions": [
+  {
+   "question_id": "q-01",
+   "kind": "target",
+   "question": "Synthetic question 1",
+   "expectations_json": "{\"schema_version\": 1, \"reference_sql\": \"SELECT 1\"}"
+  },
+  {
+   "question_id": "q-02",
+   "kind": "target",
+   "question": "Synthetic question 2",
+   "expectations_json": "{\"schema_version\": 1, \"reference_sql\": \"SELECT 1\"}"
+  },
+  {
+   "question_id": "q-03",
+   "kind": "target",
+   "question": "Synthetic question 3",
+   "expectations_json": "{\"schema_version\": 1, \"reference_sql\": \"SELECT 1\"}"
+  },
+  {
+   "question_id": "q-04",
+   "kind": "target",
+   "question": "Synthetic question 4",
+   "expectations_json": "{\"schema_version\": 1, \"reference_sql\": \"SELECT 1\"}"
+  },
+  {
+   "question_id": "q-05",
+   "kind": "target",
+   "question": "Synthetic question 5",
+   "expectations_json": "{\"schema_version\": 1, \"reference_sql\": \"SELECT 1\"}"
+  }
+ ],
+ "combined_scores": [
+  {
+   "run_id": "00000000-0000-4000-8000-000000000001",
+   "question_id": "q-01",
+   "check_id": "citation_match",
+   "outcome": "pass",
+   "reason": null,
+   "evidence_json": "{\"schema_version\": 1, \"inconsistent\": false}"
+  },
+  {
+   "run_id": "00000000-0000-4000-8000-000000000001",
+   "question_id": "q-01",
+   "check_id": "rows_match",
+   "outcome": "not_evaluable",
+   "reason": "reference_failed",
+   "evidence_json": "{\"schema_version\": 1, \"inconsistent\": false, \"error\": \"<scrubbed reference SQL error>\"}"
+  },
+  {
+   "run_id": "00000000-0000-4000-8000-000000000001",
+   "question_id": "q-02",
+   "check_id": "citation_match",
+   "outcome": "pass",
+   "reason": null,
+   "evidence_json": "{\"schema_version\": 1, \"inconsistent\": true}"
+  },
+  {
+   "run_id": "00000000-0000-4000-8000-000000000001",
+   "question_id": "q-02",
+   "check_id": "rows_match",
+   "outcome": "not_evaluable",
+   "reason": "reference_failed",
+   "evidence_json": "{\"schema_version\": 1, \"inconsistent\": false, \"error\": \"<scrubbed reference SQL error>\"}"
+  },
+  {
+   "run_id": "00000000-0000-4000-8000-000000000001",
+   "question_id": "q-03",
+   "check_id": "citation_match",
+   "outcome": "pass",
+   "reason": null,
+   "evidence_json": "{\"schema_version\": 1, \"inconsistent\": true}"
+  },
+  {
+   "run_id": "00000000-0000-4000-8000-000000000001",
+   "question_id": "q-03",
+   "check_id": "rows_match",
+   "outcome": "not_evaluable",
+   "reason": "reference_failed",
+   "evidence_json": "{\"schema_version\": 1, \"inconsistent\": false, \"error\": \"<scrubbed reference SQL error>\"}"
+  },
+  {
+   "run_id": "00000000-0000-4000-8000-000000000001",
+   "question_id": "q-04",
+   "check_id": "citation_match",
+   "outcome": "pass",
+   "reason": null,
+   "evidence_json": "{\"schema_version\": 1, \"inconsistent\": true}"
+  },
+  {
+   "run_id": "00000000-0000-4000-8000-000000000001",
+   "question_id": "q-04",
+   "check_id": "rows_match",
+   "outcome": "not_evaluable",
+   "reason": "reference_failed",
+   "evidence_json": "{\"schema_version\": 1, \"inconsistent\": false, \"error\": \"<scrubbed reference SQL error>\"}"
+  },
+  {
+   "run_id": "00000000-0000-4000-8000-000000000001",
+   "question_id": "q-05",
+   "check_id": "citation_match",
+   "outcome": "pass",
+   "reason": null,
+   "evidence_json": "{\"schema_version\": 1, \"inconsistent\": true}"
+  },
+  {
+   "run_id": "00000000-0000-4000-8000-000000000001",
+   "question_id": "q-05",
+   "check_id": "rows_match",
+   "outcome": "not_evaluable",
+   "reason": "reference_failed",
+   "evidence_json": "{\"schema_version\": 1, \"inconsistent\": false, \"error\": \"<scrubbed reference SQL error>\"}"
+  }
+ ],
+ "repeat_scores": [
+  {
+   "run_id": "00000000-0000-4000-8000-000000000001",
+   "question_id": "q-01",
+   "repeat": 1,
+   "check_id": "citation_match",
+   "outcome": "pass",
+   "reason": null
+  },
+  {
+   "run_id": "00000000-0000-4000-8000-000000000001",
+   "question_id": "q-01",
+   "repeat": 2,
+   "check_id": "citation_match",
+   "outcome": "pass",
+   "reason": null
+  },
+  {
+   "run_id": "00000000-0000-4000-8000-000000000001",
+   "question_id": "q-01",
+   "repeat": 1,
+   "check_id": "rows_match",
+   "outcome": "not_evaluable",
+   "reason": "reference_failed"
+  },
+  {
+   "run_id": "00000000-0000-4000-8000-000000000001",
+   "question_id": "q-01",
+   "repeat": 2,
+   "check_id": "rows_match",
+   "outcome": "not_evaluable",
+   "reason": "reference_failed"
+  },
+  {
+   "run_id": "00000000-0000-4000-8000-000000000001",
+   "question_id": "q-02",
+   "repeat": 1,
+   "check_id": "citation_match",
+   "outcome": "pass",
+   "reason": null
+  },
+  {
+   "run_id": "00000000-0000-4000-8000-000000000001",
+   "question_id": "q-02",
+   "repeat": 2,
+   "check_id": "citation_match",
+   "outcome": "pass",
+   "reason": null
+  },
+  {
+   "run_id": "00000000-0000-4000-8000-000000000001",
+   "question_id": "q-02",
+   "repeat": 1,
+   "check_id": "rows_match",
+   "outcome": "not_evaluable",
+   "reason": "reference_failed"
+  },
+  {
+   "run_id": "00000000-0000-4000-8000-000000000001",
+   "question_id": "q-02",
+   "repeat": 2,
+   "check_id": "rows_match",
+   "outcome": "not_evaluable",
+   "reason": "reference_failed"
+  },
+  {
+   "run_id": "00000000-0000-4000-8000-000000000001",
+   "question_id": "q-03",
+   "repeat": 1,
+   "check_id": "citation_match",
+   "outcome": "pass",
+   "reason": null
+  },
+  {
+   "run_id": "00000000-0000-4000-8000-000000000001",
+   "question_id": "q-03",
+   "repeat": 2,
+   "check_id": "citation_match",
+   "outcome": "pass",
+   "reason": null
+  },
+  {
+   "run_id": "00000000-0000-4000-8000-000000000001",
+   "question_id": "q-03",
+   "repeat": 1,
+   "check_id": "rows_match",
+   "outcome": "not_evaluable",
+   "reason": "reference_failed"
+  },
+  {
+   "run_id": "00000000-0000-4000-8000-000000000001",
+   "question_id": "q-03",
+   "repeat": 2,
+   "check_id": "rows_match",
+   "outcome": "not_evaluable",
+   "reason": "reference_failed"
+  },
+  {
+   "run_id": "00000000-0000-4000-8000-000000000001",
+   "question_id": "q-04",
+   "repeat": 1,
+   "check_id": "citation_match",
+   "outcome": "pass",
+   "reason": null
+  },
+  {
+   "run_id": "00000000-0000-4000-8000-000000000001",
+   "question_id": "q-04",
+   "repeat": 2,
+   "check_id": "citation_match",
+   "outcome": "pass",
+   "reason": null
+  },
+  {
+   "run_id": "00000000-0000-4000-8000-000000000001",
+   "question_id": "q-04",
+   "repeat": 1,
+   "check_id": "rows_match",
+   "outcome": "not_evaluable",
+   "reason": "reference_failed"
+  },
+  {
+   "run_id": "00000000-0000-4000-8000-000000000001",
+   "question_id": "q-04",
+   "repeat": 2,
+   "check_id": "rows_match",
+   "outcome": "not_evaluable",
+   "reason": "reference_failed"
+  },
+  {
+   "run_id": "00000000-0000-4000-8000-000000000001",
+   "question_id": "q-05",
+   "repeat": 1,
+   "check_id": "citation_match",
+   "outcome": "pass",
+   "reason": null
+  },
+  {
+   "run_id": "00000000-0000-4000-8000-000000000001",
+   "question_id": "q-05",
+   "repeat": 2,
+   "check_id": "citation_match",
+   "outcome": "pass",
+   "reason": null
+  },
+  {
+   "run_id": "00000000-0000-4000-8000-000000000001",
+   "question_id": "q-05",
+   "repeat": 1,
+   "check_id": "rows_match",
+   "outcome": "not_evaluable",
+   "reason": "reference_failed"
+  },
+  {
+   "run_id": "00000000-0000-4000-8000-000000000001",
+   "question_id": "q-05",
+   "repeat": 2,
+   "check_id": "rows_match",
+   "outcome": "not_evaluable",
+   "reason": "reference_failed"
+  }
+ ],
+ "observations": [
+  {
+   "question_id": "q-01",
+   "repeat": 1,
+   "status": "completed",
+   "observation": "{\"schema_version\": \"1.1\", \"run_id\": \"00000000-0000-4000-8000-000000000001\", \"question_id\": \"q-01\", \"repeat\": 1, \"status\": \"completed\", \"error\": null, \"citations\": [{\"kind\": \"table_or_metric_view\", \"ref\": \"main.demo.table_1\", \"label\": \"table_or_metric_view 1\", \"url\": \"https://workspace.example.com/table_or_metric_view/1\"}, {\"kind\": \"snippet\", \"ref\": \"00000000000000000000000000000002\", \"label\": \"snippet 2\", \"url\": \"https://workspace.example.com/snippet/2\"}], \"deep_link\": \"https://workspace.example.com/one/chat/threads/00000000000000000000000000000003\"}"
+  },
+  {
+   "question_id": "q-01",
+   "repeat": 2,
+   "status": "completed",
+   "observation": "{\"schema_version\": \"1.1\", \"run_id\": \"00000000-0000-4000-8000-000000000001\", \"question_id\": \"q-01\", \"repeat\": 2, \"status\": \"completed\", \"error\": null, \"citations\": [{\"kind\": \"table_or_metric_view\", \"ref\": \"main.demo.table_3\", \"label\": \"table_or_metric_view 3\", \"url\": \"https://workspace.example.com/table_or_metric_view/3\"}, {\"kind\": \"snippet\", \"ref\": \"00000000000000000000000000000004\", \"label\": \"snippet 4\", \"url\": \"https://workspace.example.com/snippet/4\"}], \"deep_link\": \"https://workspace.example.com/one/chat/threads/00000000000000000000000000000005\"}"
+  },
+  {
+   "question_id": "q-02",
+   "repeat": 1,
+   "status": "completed",
+   "observation": "{\"schema_version\": \"1.1\", \"run_id\": \"00000000-0000-4000-8000-000000000001\", \"question_id\": \"q-02\", \"repeat\": 1, \"status\": \"completed\", \"error\": null, \"citations\": [{\"kind\": \"table_or_metric_view\", \"ref\": \"main.demo.table_5\", \"label\": \"table_or_metric_view 5\", \"url\": \"https://workspace.example.com/table_or_metric_view/5\"}, {\"kind\": \"snippet\", \"ref\": \"00000000000000000000000000000006\", \"label\": \"snippet 6\", \"url\": \"https://workspace.example.com/snippet/6\"}, {\"kind\": \"table_or_metric_view\", \"ref\": \"main.demo.table_7\", \"label\": \"table_or_metric_view 7\", \"url\": \"https://workspace.example.com/table_or_metric_view/7\"}, {\"kind\": \"table_or_metric_view\", \"ref\": \"main.demo.table_8\", \"label\": \"table_or_metric_view 8\", \"url\": \"https://workspace.example.com/table_or_metric_view/8\"}], \"deep_link\": \"https://workspace.example.com/one/chat/threads/00000000000000000000000000000007\"}"
+  },
+  {
+   "question_id": "q-02",
+   "repeat": 2,
+   "status": "completed",
+   "observation": "{\"schema_version\": \"1.1\", \"run_id\": \"00000000-0000-4000-8000-000000000001\", \"question_id\": \"q-02\", \"repeat\": 2, \"status\": \"completed\", \"error\": null, \"citations\": [{\"kind\": \"table_or_metric_view\", \"ref\": \"main.demo.table_9\", \"label\": \"table_or_metric_view 9\", \"url\": \"https://workspace.example.com/table_or_metric_view/9\"}, {\"kind\": \"snippet\", \"ref\": \"00000000000000000000000000000008\", \"label\": \"snippet 10\", \"url\": \"https://workspace.example.com/snippet/10\"}, {\"kind\": \"table_or_metric_view\", \"ref\": \"main.demo.table_11\", \"label\": \"table_or_metric_view 11\", \"url\": \"https://workspace.example.com/table_or_metric_view/11\"}, {\"kind\": \"table_or_metric_view\", \"ref\": \"main.demo.table_12\", \"label\": \"table_or_metric_view 12\", \"url\": \"https://workspace.example.com/table_or_metric_view/12\"}], \"deep_link\": \"https://workspace.example.com/one/chat/threads/00000000000000000000000000000009\"}"
+  },
+  {
+   "question_id": "q-03",
+   "repeat": 1,
+   "status": "completed",
+   "observation": "{\"schema_version\": \"1.1\", \"run_id\": \"00000000-0000-4000-8000-000000000001\", \"question_id\": \"q-03\", \"repeat\": 1, \"status\": \"completed\", \"error\": null, \"citations\": [{\"kind\": \"table_or_metric_view\", \"ref\": \"main.demo.table_13\", \"label\": \"table_or_metric_view 13\", \"url\": \"https://workspace.example.com/table_or_metric_view/13\"}, {\"kind\": \"snippet\", \"ref\": \"0000000000000000000000000000000a\", \"label\": \"snippet 14\", \"url\": \"https://workspace.example.com/snippet/14\"}, {\"kind\": \"snippet\", \"ref\": \"0000000000000000000000000000000b\", \"label\": \"snippet 15\", \"url\": \"https://workspace.example.com/snippet/15\"}, {\"kind\": \"table_or_metric_view\", \"ref\": \"main.demo.table_16\", \"label\": \"table_or_metric_view 16\", \"url\": \"https://workspace.example.com/table_or_metric_view/16\"}], \"deep_link\": \"https://workspace.example.com/one/chat/threads/0000000000000000000000000000000c\"}"
+  },
+  {
+   "question_id": "q-03",
+   "repeat": 2,
+   "status": "completed",
+   "observation": "{\"schema_version\": \"1.1\", \"run_id\": \"00000000-0000-4000-8000-000000000001\", \"question_id\": \"q-03\", \"repeat\": 2, \"status\": \"completed\", \"error\": null, \"citations\": [{\"kind\": \"table_or_metric_view\", \"ref\": \"main.demo.table_17\", \"label\": \"table_or_metric_view 17\", \"url\": \"https://workspace.example.com/table_or_metric_view/17\"}, {\"kind\": \"snippet\", \"ref\": \"0000000000000000000000000000000d\", \"label\": \"snippet 18\", \"url\": \"https://workspace.example.com/snippet/18\"}, {\"kind\": \"snippet\", \"ref\": \"0000000000000000000000000000000e\", \"label\": \"snippet 19\", \"url\": \"https://workspace.example.com/snippet/19\"}, {\"kind\": \"query_result\", \"ref\": \"0000000000000000000000000000000f\", \"label\": \"query_result 20\", \"url\": \"https://workspace.example.com/query_result/20\"}, {\"kind\": \"query_result\", \"ref\": \"00000000000000000000000000000010\", \"label\": \"query_result 21\", \"url\": \"https://workspace.example.com/query_result/21\"}, {\"kind\": \"query_result\", \"ref\": \"00000000000000000000000000000011\", \"label\": \"query_result 22\", \"url\": \"https://workspace.example.com/query_result/22\"}], \"deep_link\": \"https://workspace.example.com/one/chat/threads/00000000000000000000000000000012\"}"
+  },
+  {
+   "question_id": "q-04",
+   "repeat": 1,
+   "status": "completed",
+   "observation": "{\"schema_version\": \"1.1\", \"run_id\": \"00000000-0000-4000-8000-000000000001\", \"question_id\": \"q-04\", \"repeat\": 1, \"status\": \"completed\", \"error\": null, \"citations\": [{\"kind\": \"table_or_metric_view\", \"ref\": \"main.demo.table_23\", \"label\": \"table_or_metric_view 23\", \"url\": \"https://workspace.example.com/table_or_metric_view/23\"}, {\"kind\": \"snippet\", \"ref\": \"00000000000000000000000000000013\", \"label\": \"snippet 24\", \"url\": \"https://workspace.example.com/snippet/24\"}, {\"kind\": \"query_result\", \"ref\": \"00000000000000000000000000000014\", \"label\": \"query_result 25\", \"url\": \"https://workspace.example.com/query_result/25\"}, {\"kind\": \"snippet\", \"ref\": \"00000000000000000000000000000015\", \"label\": \"snippet 26\", \"url\": \"https://workspace.example.com/snippet/26\"}, {\"kind\": \"table_or_metric_view\", \"ref\": \"main.demo.table_27\", \"label\": \"table_or_metric_view 27\", \"url\": \"https://workspace.example.com/table_or_metric_view/27\"}], \"deep_link\": \"https://workspace.example.com/one/chat/threads/00000000000000000000000000000016\"}"
+  },
+  {
+   "question_id": "q-04",
+   "repeat": 2,
+   "status": "completed",
+   "observation": "{\"schema_version\": \"1.1\", \"run_id\": \"00000000-0000-4000-8000-000000000001\", \"question_id\": \"q-04\", \"repeat\": 2, \"status\": \"completed\", \"error\": null, \"citations\": [{\"kind\": \"table_or_metric_view\", \"ref\": \"main.demo.table_28\", \"label\": \"table_or_metric_view 28\", \"url\": \"https://workspace.example.com/table_or_metric_view/28\"}, {\"kind\": \"snippet\", \"ref\": \"00000000000000000000000000000017\", \"label\": \"snippet 29\", \"url\": \"https://workspace.example.com/snippet/29\"}, {\"kind\": \"snippet\", \"ref\": \"00000000000000000000000000000018\", \"label\": \"snippet 30\", \"url\": \"https://workspace.example.com/snippet/30\"}, {\"kind\": \"table_or_metric_view\", \"ref\": \"main.demo.table_31\", \"label\": \"table_or_metric_view 31\", \"url\": \"https://workspace.example.com/table_or_metric_view/31\"}], \"deep_link\": \"https://workspace.example.com/one/chat/threads/00000000000000000000000000000019\"}"
+  },
+  {
+   "question_id": "q-05",
+   "repeat": 1,
+   "status": "completed",
+   "observation": "{\"schema_version\": \"1.1\", \"run_id\": \"00000000-0000-4000-8000-000000000001\", \"question_id\": \"q-05\", \"repeat\": 1, \"status\": \"completed\", \"error\": null, \"citations\": [{\"kind\": \"table_or_metric_view\", \"ref\": \"main.demo.table_32\", \"label\": \"table_or_metric_view 32\", \"url\": \"https://workspace.example.com/table_or_metric_view/32\"}, {\"kind\": \"snippet\", \"ref\": \"0000000000000000000000000000001a\", \"label\": \"snippet 33\", \"url\": \"https://workspace.example.com/snippet/33\"}, {\"kind\": \"snippet\", \"ref\": \"0000000000000000000000000000001b\", \"label\": \"snippet 34\", \"url\": \"https://workspace.example.com/snippet/34\"}, {\"kind\": \"query_result\", \"ref\": \"0000000000000000000000000000001c\", \"label\": \"query_result 35\", \"url\": \"https://workspace.example.com/query_result/35\"}, {\"kind\": \"snippet\", \"ref\": \"0000000000000000000000000000001d\", \"label\": \"snippet 36\", \"url\": \"https://workspace.example.com/snippet/36\"}, {\"kind\": \"query_result\", \"ref\": \"0000000000000000000000000000001e\", \"label\": \"query_result 37\", \"url\": \"https://workspace.example.com/query_result/37\"}, {\"kind\": \"table_or_metric_view\", \"ref\": \"main.demo.table_38\", \"label\": \"table_or_metric_view 38\", \"url\": \"https://workspace.example.com/table_or_metric_view/38\"}, {\"kind\": \"query_result\", \"ref\": \"0000000000000000000000000000001f\", \"label\": \"query_result 39\", \"url\": \"https://workspace.example.com/query_result/39\"}, {\"kind\": \"snippet\", \"ref\": \"00000000000000000000000000000020\", \"label\": \"snippet 40\", \"url\": \"https://workspace.example.com/snippet/40\"}, {\"kind\": \"snippet\", \"ref\": \"00000000000000000000000000000021\", \"label\": \"snippet 41\", \"url\": \"https://workspace.example.com/snippet/41\"}], \"deep_link\": \"https://workspace.example.com/one/chat/threads/00000000000000000000000000000022\"}"
+  },
+  {
+   "question_id": "q-05",
+   "repeat": 2,
+   "status": "completed",
+   "observation": "{\"schema_version\": \"1.1\", \"run_id\": \"00000000-0000-4000-8000-000000000001\", \"question_id\": \"q-05\", \"repeat\": 2, \"status\": \"completed\", \"error\": null, \"citations\": [{\"kind\": \"table_or_metric_view\", \"ref\": \"main.demo.table_42\", \"label\": \"table_or_metric_view 42\", \"url\": \"https://workspace.example.com/table_or_metric_view/42\"}, {\"kind\": \"snippet\", \"ref\": \"00000000000000000000000000000023\", \"label\": \"snippet 43\", \"url\": \"https://workspace.example.com/snippet/43\"}, {\"kind\": \"snippet\", \"ref\": \"00000000000000000000000000000024\", \"label\": \"snippet 44\", \"url\": \"https://workspace.example.com/snippet/44\"}, {\"kind\": \"snippet\", \"ref\": \"00000000000000000000000000000025\", \"label\": \"snippet 45\", \"url\": \"https://workspace.example.com/snippet/45\"}], \"deep_link\": \"https://workspace.example.com/one/chat/threads/00000000000000000000000000000026\"}"
+  }
+ ]
+}

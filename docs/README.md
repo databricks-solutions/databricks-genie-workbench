@@ -42,3 +42,19 @@ processing).
 `docs/docs/` is the canonical source for all documentation. The earlier flat
 markdown files it was ported from have been removed, along with the `docs/archives/`
 directory that held them.
+
+## Writing pages
+
+Every page under `docs/docs/` is compiled as MDX, even a `.md` file. MDX reads
+`<word>` in prose as a JSX tag, so one bare placeholder fails the whole build
+("Expected a closing tag for `<b>`").
+
+- **Put every placeholder in backticks:** `` `<list cost>` ``, `` `<phrase>` ``,
+  `` `<scope>` ``, `` `WI-M<n>-<nn>` ``. This applies inside quoted UI copy and
+  table cells too, for example "`<dbus>` DBUs · $`<list cost>` at list price".
+- **Code fences are safe.** Anything inside a fenced block is left alone.
+- **Real components are fine.** A JSX element the page means to render
+  (`<Link id="..." />`, `<CodeBlock>`, `<br/>`) stays as it is.
+- **Check before you push** a docs change: `cd docs && npm run build` must exit 0.
+  The project's test suite doesn't build the docs, so a green test run doesn't
+  prove the site builds.

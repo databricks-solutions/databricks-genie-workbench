@@ -42,7 +42,7 @@ The installer creates apps, UC objects, Lakebase projects, MLflow experiments, a
 ### Method 1 (notebook) prerequisites
 
 - The repo cloned into a Databricks Git folder (covered in the steps below)
-- A Serverless compute session (**environment v5**) that can run the notebook
+- A serverless compute session on Python 3.11 or later that can run the notebook. The jobs the installer creates run on serverless environment version 4
 
 ### Method 2 (local terminal) prerequisites
 
@@ -72,7 +72,7 @@ This creates a Git folder containing the full project, including `notebooks/inst
 
 ### 2. Run `notebooks/install.py`
 
-Open `notebooks/install.py`, attach a **Serverless** compute session (**environment v5**), set the notebook widgets, and **Run All**.
+Open `notebooks/install.py`, attach a **Serverless** compute session on Python 3.11 or later, set the notebook widgets, and **Run All**.
 
 | Widget | Required | Description |
 |--------|----------|-------------|
@@ -244,7 +244,7 @@ Set these in `.env.deploy` or as environment variables:
 | `GENIE_CATALOG` | Yes | — | Unity Catalog name (needs CREATE SCHEMA) |
 | `GENIE_APP_NAME` | No | `genie-workbench` | Databricks App name (unique in workspace) |
 | `GENIE_DEPLOY_PROFILE` | No | `DEFAULT` | Databricks CLI profile name |
-| `GENIE_LLM_MODEL` | No | `databricks-claude-sonnet-4-6` | LLM model (sent as `system.ai.*` on the gateway route; the serving endpoint name on classic) |
+| `GENIE_LLM_MODEL` | No | `databricks-claude-opus-5-5` | LLM model (sent as `system.ai.*` on the gateway route; the serving endpoint name on classic) |
 | `GENIE_LLM_ROUTE` | No | `gateway` | `gateway` (Unity AI Gateway) or `classic` (serving endpoints directly) |
 | `GENIE_BYOK_ENABLED` | No | `false` | `true` accepts a Unity Catalog model id as the model on the gateway route |
 | `GENIE_LAKEBASE_INSTANCE` | No | empty | Lakebase Autoscaling project name (auto-provisioned by deploy); installer suggests `<app-name>-lakebase` |
@@ -262,7 +262,7 @@ GENIE_WAREHOUSE_ID=<your-sql-warehouse-id>
 GENIE_CATALOG=<your-catalog-name>
 GENIE_APP_NAME=genie-workbench
 GENIE_DEPLOY_PROFILE=genie-workbench
-GENIE_LLM_MODEL=databricks-claude-sonnet-4-6
+GENIE_LLM_MODEL=databricks-claude-opus-5-5
 GENIE_LAKEBASE_INSTANCE=genie-workbench
 EOF
 ```

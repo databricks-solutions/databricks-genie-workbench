@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "data_sources": {"tables": [{"identifier": "main.demo.orders"}]},
+  "benchmarks": {
+    "questions": [
+      {"id": "0000000000000000000000000000a001", "question": ["Synthetic question one"],
+       "answer": [{"format": "SQL", "content": ["SELECT region, SUM(amount) AS revenue\n", "FROM main.demo.orders\n", "GROUP BY region"]}]},
+      {"id": "0000000000000000000000000000a002", "question": ["Synthetic question two"],
+       "answer": [{"format": "SQL", "content": ["WITH t AS (SELECT * FROM main.demo.orders) SELECT COUNT(*) FROM t"]}]},
+      {"id": "0000000000000000000000000000a003", "question": ["A write"],
+       "answer": [{"format": "SQL", "content": ["INSERT INTO main.demo.orders VALUES (1)"]}]},
+      {"id": "0000000000000000000000000000a004", "question": ["Two statements"],
+       "answer": [{"format": "SQL", "content": ["SELECT 1; SELECT 2"]}]},
+      {"id": "0000000000000000000000000000a005", "question": ["Cut off"],
+       "answer": [{"format": "SQL", "content": ["SELECT region FROM main.demo.orders WHERE region = 'EM"]}]},
+      {"id": "0000000000000000000000000000a006", "question": ["No SQL"], "answer": [{"format": "SQL", "content": []}]},
+      {"id": "0000000000000000000000000000a007", "question": ["A parameter"],
+       "answer": [{"format": "SQL", "content": ["SELECT * FROM main.demo.orders WHERE region = :region"]}]},
+      {"question": ["No id"], "answer": [{"format": "SQL", "content": ["SELECT 1"]}]},
+      {"id": "0000000000000000000000000000a009", "question": ["Twice, first"],
+       "answer": [{"format": "SQL", "content": ["SELECT 1"]}]},
+      {"id": "0000000000000000000000000000a009", "question": ["Twice, second"],
+       "answer": [{"format": "SQL", "content": ["SELECT 2"]}]}
+    ]
+  }
+}

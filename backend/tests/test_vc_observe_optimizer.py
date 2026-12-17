@@ -1,7 +1,6 @@
 """Observe-around-optimizer: auto-enroll + before/after capture, best-effort & gated."""
 
 import inspect
-import re
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -174,8 +173,11 @@ async def test_after_poll_runs_every_blocking_call_off_the_event_loop():
 
 
 def test_after_poll_budget_covers_every_job_task_timeout():
-    job = (Path(__file__).resolve().parents[2] / "databricks.yml").read_text()
-    task_timeouts = [int(v) for v in re.findall(r"^\s*timeout_seconds:\s*(\d+)\s*$", job, re.M)]
+    import yaml
+
+    bundle = yaml.safe_load((Path(__file__).resolve().parents[2] / "databricks.yml").read_text())
+    tasks = bundle["resources"]["jobs"]["gso-optimization-runner"]["tasks"]
+    task_timeouts = [int(t["timeout_seconds"]) for t in tasks]
     assert len(task_timeouts) == 4
     budget = inspect.signature(capture_after_when_complete).parameters["timeout_s"].default
     assert budget >= sum(task_timeouts)

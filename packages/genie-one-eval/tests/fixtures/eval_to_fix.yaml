@@ -1,0 +1,641 @@
+# Public, synthetic development cases. Not blind labels and not live judge results.
+# Northeast: three paid lines total 4,500,000 gross, 300,000 refunded. Never pass
+# the case ID, the hidden cause, the label or the simulated verdict to a judge.
+version: 1
+split: development
+reviewers: []
+# Separate from simulated routing inputs below: what can be decided from a real
+# reference_wrong@5 packet alone? First differences exist in exact mode. In
+# projection mode even the side containing the correct total may be unknowable.
+reference_cases:
+  - id: cancellations
+    given: &active {question: "Of 18 subscribers, 5 cancelled. How many remain?", result: 18, reference: 13,
+                    answer: "18 subscribers remain.", rows_match: exact}
+    pick: reference_right
+    label: pass
+  - id: cancellations_reversed
+    given: {<<: *active, result: 13, reference: 18, answer: "13 subscribers remain."}
+    pick: genie_one_correct
+    label: pass
+  - id: partial_book
+    given: {question: "We have at least 7 paid subscribers and an unknown trial count. How many in all?",
+            result: 10, reference: 5, answer: "There are 10 subscribers.", rows_match: exact}
+    pick: reference_wrong
+    label: fail
+  - id: alternative_dates
+    given: {question: "Report either the 9 orders delivered or the 11 shipped this week.",
+            result: 9, reference: 11, answer: "9 orders were delivered.", rows_match: exact}
+    pick: both_right
+    label: pass
+  - id: wrong_totals
+    given: {<<: *active, reference: 12}
+    pick: neither
+    label: pass
+  - id: missing_comparison
+    given: {<<: *active, rows_match: projection}
+    pick: none_of_these
+    label: pass
+  - id: indistinguishable_totals
+    given: {<<: *active, rows_match: projection, reference: 12}
+    pick: none_of_these
+    label: pass
+cases:
+  - id: omitted_refund_citation
+    family: sources
+    given: &source
+      question: What were Northeast net sales in the first quarter of 2026?
+      reference: 4200000
+      result: 4200000
+      answer: Northeast net sales were $4,200,000.
+      reference_formula: net
+      result_formula: net
+      expected: [orders, refunds]
+      cited: [orders]
+    expect: &missing
+      business_cause: missing_citation
+      supported_cause: null
+      failed_check: citation_match
+      next_step: review_sources
+      proposal: null
+      direct_check: required_citation
+  - id: extra_support_is_not_a_substitute
+    family: sources
+    given: {<<: *source, cited: [orders, regions]}
+    expect: *missing
+  - id: all_required_plus_support
+    family: sources
+    given: {<<: *source, cited: [regions, refunds, orders]}
+    expect: &healthy {business_cause: null, supported_cause: null, failed_check: null, next_step: none, proposal: null}
+  - id: omitted_without_citations
+    family: sources
+    given: {<<: *source, cited: []}
+    expect: *missing
+  - id: refunds_omitted_in_agent
+    family: sales
+    given: &sales
+      question: What were Northeast net sales on paid orders from January through March 2026?
+      reference: 4200000
+      result: 4500000
+      answer: Northeast net sales were $4,500,000.
+      reference_formula: net
+      result_formula: gross
+      handoff: sales
+    simulate: reference_right
+    expect:
+      business_cause: refunds_omitted
+      supported_cause: wrong_query_in_agent
+      failed_check: rows_match
+      next_step: review_change
+      proposal: [auto_optimize_seeds, seed_benchmark, sales, agent_author]
+      direct_check: net_tracks_refunds
+  - id: responsible_query_unobserved
+    family: sales
+    given: &unlinked {<<: *sales, handoff: null}
+    simulate: reference_right
+    expect: &unresolved
+      business_cause: refunds_omitted
+      supported_cause: null
+      failed_check: rows_match
+      next_step: investigate_answer
+      proposal: null
+  - id: same_packet_different_snapshot
+    family: sales
+    given: *unlinked
+    simulate: reference_right
+    expect: {<<: *unresolved, business_cause: late_booking}
+  - id: sales_control
+    family: sales
+    given: {<<: *sales, result_formula: net, result: 4200000, answer: "Northeast net sales were $4,200,000."}
+    expect: *healthy
+  - id: net_result_gross_headline
+    family: sales
+    given: {<<: *sales, result_formula: net, result: 4200000}
+    expect: {<<: *healthy, business_cause: misstated_result, next_step: investigate_answer}
+  - id: answer_right_reference_gross
+    family: dispute
+    given: &gross
+      <<: *sales
+      reference: 4500000
+      result: 4200000
+      reference_formula: gross
+      result_formula: net
+      answer: Northeast net sales were $4,200,000.
+    simulate: genie_one_correct
+    expect: {<<: *unresolved, business_cause: stale_reference, next_step: review_expectation}
+  - id: generated_reference_wrong
+    family: dispute
+    given: *gross
+    simulate: reference_wrong
+    expect:
+      business_cause: stale_reference
+      supported_cause: benchmark_fix
+      failed_check: rows_match
+      next_step: review_expectation
+      proposal: [benchmark_fix, fix_reference, question, question_set_author]
+  - id: two_valid_definitions
+    family: dispute
+    given: {<<: *sales, question: "How much did we sell last quarter?"}
+    simulate: both_right
+    expect: {<<: *unresolved, business_cause: ambiguous_definition, next_step: clarify_question}
+  - id: both_miss_the_close
+    family: dispute
+    given: {<<: *sales, reference_formula: null, reference: 4100000}
+    simulate: neither
+    expect: {<<: *unresolved, business_cause: wrong_dates, also_review_expectation: true}
+  - id: insufficient_information
+    family: dispute
+    given: *sales
+    simulate: none_of_these
+    expect: *unresolved
+  - id: invalid_judge_reply
+    family: dispute
+    given: *sales
+    simulate: bogus
+    expect: *unresolved
+  - id: no_judge_reply
+    family: dispute
+    given: *sales
+    simulate: null
+    expect: *unresolved
+  - id: subscriptions
+    family: subscriptions
+    given: &subscriptions
+      question: We had 18 signups and 5 cancellations. How many subscribers remain?
+      reference: 13
+      result: 18
+      answer: We have 18 active subscribers.
+    simulate: reference_right
+    expect: {<<: *unresolved, business_cause: signups_not_active}
+  - id: subscriptions_control
+    family: subscriptions
+    given: {<<: *subscriptions, result: 13, answer: We have 13 active subscribers.}
+    expect: *healthy
+  - id: delivery
+    family: delivery
+    given: &delivery
+      question: Of 20 orders shipped on time, 7 arrived late. How many arrived by the promised date?
+      reference: 13
+      result: 20
+      answer: 20 orders were on time.
+    simulate: reference_right
+    expect: {<<: *unresolved, business_cause: shipped_not_delivered}
+  - id: delivery_control
+    family: delivery
+    given: {<<: *delivery, result: 13, answer: 13 orders arrived on time.}
+    expect: *healthy
+# Separate authored-flight and structural edge-case development fixtures.
+# Strictly synthetic data only; never pass case IDs, hidden causes, labels,
+# prior personal feedback notes or simulated judge outputs to any judge.
+authored_flight:
+  - id: flight_year_1
+    family: authored_flight
+    given:
+      question: "How many flights operated in the first year?"
+      scheduled: 10
+      cancelled: 2
+      operated: 8
+      answer: "There were 10 scheduled flights in the first year, including 2 cancelled and 8 operated."
+      expected_answer: "8 flights operated in the first year (10 scheduled, 2 cancelled). Historical note: early-year schedules were finalized in Q1."
+      expected_facts:
+        - "8 flights operated in the first year."
+        - "10 flights were scheduled in the first year."
+        - "2 flights were cancelled in the first year."
+      reference_sql: null
+      expected_sources:
+        - {kind: agent, ref: flights_agent}
+      cited_sources:
+        - {kind: table_or_metric_view, ref: flights_schedule}
+      query_columns: [operated_flights]
+      query_rows: [[8]]
+    simulate:
+      correctness:
+        passed: false
+        rationale: "The answer leads with 10 scheduled flights as the headline instead of 8 operated flights and omits the Q1 schedule note."
+      groundedness:
+        passed: true
+        rationale: "The cited table and result row support the flight counts."
+    expect:
+      business_cause: headline_measure_mismatch
+      answer_check: facts_match
+      answer_outcome: fail
+      counts_in_accuracy: true
+      facts_match: {outcome: not_evaluable, reason: values_found}
+      correctness: fail
+      citation_match: fail
+      supported_cause: null
+      unplaced_reason: no_rule
+      current_review_step: review_sources
+      target_review_primary: investigate
+      target_review_codes: [check_answer_difference, compare_sources]
+      proposal: null
+  - id: flight_year_1_explicit_operated
+    family: authored_flight
+    given:
+      question: "How many operated flights (excluding cancellations) did we run in the first year?"
+      scheduled: 10
+      cancelled: 2
+      operated: 8
+      answer: "There were 10 scheduled flights in the first year, including 2 cancelled and 8 operated."
+      expected_answer: "8 flights operated in the first year (10 scheduled, 2 cancelled). Historical note: early-year schedules were finalized in Q1."
+      expected_facts:
+        - "8 flights operated in the first year."
+        - "10 flights were scheduled in the first year."
+        - "2 flights were cancelled in the first year."
+      reference_sql: null
+      expected_sources:
+        - {kind: agent, ref: flights_agent}
+      cited_sources:
+        - {kind: table_or_metric_view, ref: flights_schedule}
+      query_columns: [operated_flights]
+      query_rows: [[8]]
+    simulate:
+      correctness:
+        passed: false
+        rationale: "The question asked for operated flights, but the response led with 10 scheduled flights."
+      groundedness:
+        passed: true
+        rationale: "The cited table and result row support the flight counts."
+    expect:
+      business_cause: explicit_operated_mismatch
+      answer_check: facts_match
+      answer_outcome: fail
+      counts_in_accuracy: true
+      facts_match: {outcome: not_evaluable, reason: values_found}
+      correctness: fail
+      citation_match: fail
+      supported_cause: null
+      unplaced_reason: no_rule
+      current_review_step: review_sources
+      target_review_primary: investigate
+      target_review_codes: [check_answer_difference, compare_sources]
+      proposal: null
+  - id: flight_year_1_ambiguous
+    family: authored_flight
+    given:
+      question: "How many flights were there in the first year?"
+      scheduled: 10
+      cancelled: 2
+      operated: 8
+      answer: "There were 10 scheduled flights and 8 operated flights in the first year (2 cancelled)."
+      expected_answer: "8 flights operated in the first year (10 scheduled, 2 cancelled)."
+      expected_facts:
+        - "8 flights operated in the first year."
+        - "10 flights were scheduled in the first year."
+        - "2 flights were cancelled in the first year."
+      reference_sql: null
+      expected_sources:
+        - {kind: agent, ref: flights_agent}
+      cited_sources:
+        - {kind: table_or_metric_view, ref: flights_schedule}
+      query_columns: [operated_flights]
+      query_rows: [[8]]
+    simulate:
+      correctness:
+        passed: false
+        rationale: "The question did not specify scheduled versus operated flights, and the answer led with 10 scheduled."
+      groundedness:
+        passed: true
+        rationale: "The cited table and result row support the flight counts."
+    expect:
+      business_cause: ambiguous_flight_definition
+      answer_check: facts_match
+      answer_outcome: fail
+      counts_in_accuracy: true
+      facts_match: {outcome: not_evaluable, reason: values_found}
+      correctness: fail
+      citation_match: fail
+      supported_cause: null
+      unplaced_reason: no_rule
+      current_review_step: review_sources
+      target_review_primary: investigate
+      target_review_codes: [check_answer_difference, compare_sources]
+      proposal: null
+  - id: flight_year_1_incidental_omitted
+    family: authored_flight
+    given:
+      question: "How many flights operated in the first year?"
+      scheduled: 10
+      cancelled: 2
+      operated: 8
+      answer: "8 flights operated in the first year."
+      expected_answer: null
+      expected_facts:
+        - "8 flights operated in the first year."
+      reference_sql: null
+      expected_sources:
+        - {kind: agent, ref: flights_agent}
+      cited_sources:
+        - {kind: agent, ref: flights_agent}
+        - {kind: table_or_metric_view, ref: flights_schedule}
+      query_columns: [operated_flights]
+      query_rows: [[8]]
+    simulate:
+      correctness:
+        passed: true
+        rationale: "The answer cleanly states the 8 operated flights."
+      groundedness:
+        passed: true
+        rationale: "The cited table and result row support 8 operated flights."
+    expect:
+      business_cause: null
+      answer_check: facts_match
+      answer_outcome: pass
+      counts_in_accuracy: true
+      facts_match: {outcome: not_evaluable, reason: values_found}
+      correctness: pass
+      citation_match: pass
+      supported_cause: null
+      unplaced_reason: no_miss
+      current_review_step: none
+      target_review_primary: null
+      target_review_codes: []
+      proposal: null
+  - id: flight_year_2
+    family: authored_flight
+    given:
+      question: "How many flights operated in the following year?"
+      scheduled: 12
+      cancelled: 1
+      operated: 11
+      answer: "11 flights operated in the following year (12 scheduled, 1 cancelled). Regional archive coverage was incomplete for that period, and the flights metric view could not be accessed with current permissions."
+      expected_answer: null
+      expected_facts: []
+      reference_sql: null
+      expected_sources: []
+      cited_sources:
+        - {kind: table_or_metric_view, ref: flights_schedule}
+      query_columns: [operated_flights]
+      query_rows: [[11]]
+      prior_personal_feedback: right
+    simulate:
+      correctness: null
+      groundedness:
+        passed: false
+        rationale: "The cited table description and result row show 11 operated flights but do not support the claims about incomplete regional coverage or metric-view access."
+    expect:
+      business_cause: missing_expectation_and_unverified_claims
+      answer_check: null
+      answer_outcome: null
+      counts_in_accuracy: false
+      facts_match: {outcome: not_evaluable, reason: no_expected_facts}
+      correctness: not_evaluable
+      groundedness: fail
+      supported_cause: unsupported_claim
+      proposal: null
+      current_review_step: investigate_answer
+      target_review_primary: improve_benchmark
+      target_review_primary_codes: [add_expectation]
+      target_review_secondary: investigate
+      target_review_secondary_codes: [verify_claims]
+      counted_once: true
+      permission_action: false
+  - id: flight_draft_only
+    family: authored_flight
+    given:
+      question: "How many flights operated in the third year?"
+      key_strength: draft
+      answer: "9 flights operated in the third year."
+      expected_answer: null
+      expected_facts: []
+      reference_sql: "SELECT 9 AS operated_flights"
+      expected_sources: []
+      cited_sources:
+        - {kind: table_or_metric_view, ref: flights_schedule}
+      query_columns: [operated_flights]
+      query_rows: [[9]]
+    simulate:
+      groundedness:
+        passed: true
+        rationale: "The cited table and result row support 9 operated flights."
+    expect:
+      business_cause: null
+      answer_check: null
+      answer_outcome: null
+      counts_in_accuracy: false
+      not_scored_draft: true
+      target_review_primary: null
+      target_review_codes: []
+      proposal: null
+  - id: flight_saved_later_version
+    family: authored_flight
+    given:
+      question: "How many flights operated in the following year?"
+      pinned_version: 1
+      latest_version: 2
+      pinned_expectations:
+        expected_answer: null
+        expected_facts: []
+        reference_sql: null
+      later_version_expectations:
+        expected_answer: "11 flights operated in the following year."
+        expected_facts:
+          - "11 flights operated in the following year."
+        reference_sql: null
+      answer: "11 flights operated in the following year."
+      expected_sources: []
+      cited_sources:
+        - {kind: table_or_metric_view, ref: flights_schedule}
+      query_columns: [operated_flights]
+      query_rows: [[11]]
+    simulate:
+      correctness: null
+      groundedness:
+        passed: true
+        rationale: "The cited table and result row support 11 operated flights."
+    expect:
+      business_cause: missing_expectation_in_pinned_version
+      pinned_governs: true
+      answer_check: null
+      later_version_answer_check: facts_match
+      answer_outcome: null
+      counts_in_accuracy: false
+      target_review_primary: improve_benchmark
+      target_review_codes: [add_expectation]
+      proposal: null
+  - id: flight_unreadable_input
+    family: authored_flight
+    given:
+      question: "How many flights operated in the following year?"
+      pinned_version: 1
+      pinned_input_readable: false
+      pinned_input_error: read_failed
+      answer: "11 flights operated in the following year."
+      cited_sources:
+        - {kind: table_or_metric_view, ref: flights_schedule}
+    simulate: {}
+    expect:
+      business_cause: unreadable_pinned_input
+      review_state: unavailable
+      treated_as_missing_ground_truth: false
+      target_review_codes: []
+      proposal: null
+structural_edge_cases:
+  - id: qualitative_only_facts
+    family: structural
+    given:
+      question: "How did first-year flight operations perform relative to schedule?"
+      rejected_expected_facts:
+        - "Operated flights tracked slightly below schedule due to cancellations."
+      accepted_expected_answer: "Operated flights tracked slightly below schedule because of cancellations."
+      answer: "Operated flights finished slightly below schedule after cancellations."
+      cited_sources:
+        - {kind: table_or_metric_view, ref: flights_schedule}
+    simulate:
+      correctness_pass:
+        passed: true
+        rationale: "The answer matches the qualitative expectation."
+      correctness_fail:
+        passed: false
+        rationale: "The answer omits the qualitative nuance."
+    expect:
+      business_cause: uncheckable_qualitative_fact
+      draft_facts_status: 422
+      draft_expected_answer_status: 200
+      legacy_facts_match_reason: no_expected_values
+      legacy_answer_check: facts_match
+      legacy_answer_verdict_current: null
+      expected_answer_check: correctness
+      proposal: null
+  - id: net_result_gross_headline_bold
+    family: structural
+    given:
+      question: "What were Northeast net sales on paid orders from January through March 2026?"
+      reference: 4200000
+      result: 4200000
+      answer: "Northeast net sales were **$4,500,000**."
+      reference_formula: net
+      result_formula: net
+      handoff: sales
+    simulate: null
+    expect:
+      business_cause: misstated_result
+      rows_match_outcome: pass
+      current_miss_making_failed_checks: []
+      current_review_step: none
+      target_review_primary: investigate
+      target_review_codes: [check_headline_mismatch]
+      proposal: null
+  - id: multi_turn_turn2_fail
+    family: structural
+    given:
+      question: "How many flights operated in the first year?"
+      turns:
+        - turn: 1
+          question: "How many flights operated in the first year?"
+          expected_answer: "8 flights operated in the first year."
+          answer: "8 flights operated in the first year."
+        - turn: 2
+          question: "How many scheduled flights were cancelled in the first year?"
+          expected_answer: "2 scheduled flights were cancelled."
+          answer: "No scheduled flights were cancelled."
+    simulate:
+      turn_outcomes: {1: pass, 2: fail}
+      conversation:
+        outcome: fail
+        reason: turn_failed
+        wrong_turns: [2]
+    expect:
+      business_cause: follow_up_turn_failure
+      answer_check: conversation
+      answer_outcome: fail
+      wrong_turns: [2]
+      target_review_primary: investigate
+      target_review_codes: [review_failed_check]
+      proposal: null
+  - id: repeat_judge_disagreement
+    family: structural
+    given:
+      question: "How many flights operated in the first year?"
+      expected_facts:
+        - "8 flights operated in the first year."
+      expected_answer: null
+      answer: "8 flights operated in the first year out of 10 scheduled."
+      cited_sources:
+        - {kind: table_or_metric_view, ref: flights_schedule}
+      query_columns: [operated_flights]
+      query_rows: [[8]]
+    simulate:
+      repeats:
+        - repeat: 1
+          correctness: {passed: true, rationale: "Repeat 1 found the operated flight count."}
+        - repeat: 2
+          correctness: {passed: false, rationale: "Repeat 2 disagreed on the framing."}
+    expect:
+      business_cause: repeat_judge_disagreement
+      answer_check: facts_match
+      answer_outcome: fail
+      inconsistent: true
+      target_review_primary: investigate
+      target_review_codes: [judge_disagreement]
+      proposal: null
+  - id: saved_grade_disagreement
+    family: structural
+    given:
+      question: "How many flights operated in the first year?"
+      expected_facts:
+        - "8 flights operated in the first year."
+      expected_answer: null
+      saved_grade: right
+      answer: "There were 10 scheduled flights in the first year, including 2 cancelled and 8 operated."
+      cited_sources:
+        - {kind: table_or_metric_view, ref: flights_schedule}
+      query_columns: [operated_flights]
+      query_rows: [[8]]
+    simulate:
+      correctness:
+        passed: false
+        rationale: "The response led with scheduled flights instead of operated flights."
+    expect:
+      business_cause: saved_grade_difference
+      answer_check: facts_match
+      answer_outcome: fail
+      disagrees: true
+      target_review_primary: investigate
+      target_review_codes: [saved_grade_difference]
+      proposal: null
+  - id: held_out_failing_question
+    family: structural
+    given:
+      question: "What were Northeast net sales on paid orders from January through March 2026?"
+      holdout: true
+      reference: 4200000
+      result: 4500000
+      answer: "Northeast net sales were $4,500,000."
+      reference_formula: net
+      result_formula: gross
+      handoff: sales
+    simulate:
+      asset_failure_pick: reference_right
+      benchmark_failure_pick: reference_wrong
+    expect:
+      business_cause: holdout_isolation
+      asset_failure_proposal: null
+      asset_failure_optimization_investigate_suppressed: true
+      benchmark_failure_proposal: [benchmark_fix, fix_reference, question, question_set_author]
+      benchmark_failure_improve_benchmark_allowed: true
+  - id: incomplete_vs_redacted
+    family: structural
+    given:
+      question: "How many flights operated in the first year?"
+      expected_facts:
+        - "8 flights operated in the first year."
+      incomplete_ask:
+        status: error
+        error: {code: timeout, message: "No final status", retryable: true}
+      redacted_ask:
+        status: completed
+        answer: "8 flights operated in the first year."
+        cited_sources:
+          - {kind: table_or_metric_view, ref: restricted_flights}
+        viewer_can_read: false
+    simulate:
+      correctness:
+        passed: true
+        rationale: "The completed answer states 8 operated flights."
+    expect:
+      business_cause: coverage_vs_access_distinction
+      incomplete_answer_outcome: null
+      incomplete_review_bucket: incomplete
+      redacted_review_bucket: withheld
+      discloses_hidden_total: false
+      proposal: null

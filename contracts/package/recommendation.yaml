@@ -1,0 +1,305 @@
+version: "1.15"   # 1.14 (lane CAL1, the human's JUDGE-1, numbered by the lead at merge; comments only): Possible when only an AI grader placed the cause, with no calibration. 1.13 (lane G1, P0, numbered by the lead at merge): the page lever's actions gain point_to_certified (FD-15, cause uncertified_source): the Page names the certified source the answer should have used. Its template is never drafted (it has no prose field), so it ships as the template. 1.12 (lane FX-2, ADR-120 step 7, numbered by the lead at merge): owner_fallback_reasons gains no_manage_discover_holder (a Page with no visible curator; the named privilege MANAGE DISCOVER). 1.12 (lane FX-2, ADR-120 step 5, numbered by the lead at merge): the repeatability note lever repeatability_note (action review_repeatability, destination agent_author, a template for the agent's author, never AI-drafted; an ambiguous_repeatable diagnosis, diagnosis 1.22). 1.12 (lane FX-2, ADR-120 step 3, numbered by the lead at merge): the GSO handoff lever gso_handoff (GSO lever 5, action update_instruction_section, the agent's instructions), destination gso_gate: the levers and the question's shape only; a lever-scoped run the agent's CAN_MANAGE holder starts, never the app. 1.12 (lane FX-1, ADR-120 step 2, numbered by the lead at merge): the revoke lever and its revoke_access action (too_much_access's drafted REVOKE, asset_owner, never run); an access fix names its persona's asking group (ADR-118), one GRANT per group. 1.11 (lane J1, JR-1 P0-3, P2-1; numbered by the lead at merge): auto_optimize_seeds carries the question's shape, never its text or reference SQL, and goes to its own gated destination agent_author; benchmark_owner is for the question-set author only; the gate's number precision. 1.10 (lane Q26j, ADR-116 and PP-1: the out-of-scope fixes; a domain fix goes to its Business owner then Technical owner, numbered by the lead at merge). 1.9 (lane Q26g, walk 3 L3-39 and L3-14, numbered by the lead at merge): no recommendation from a held-out question (benchmark_fix excepted); a source-changing context fix needs an asset_ref. 1.8: generated_benchmark_fix, a Benchmark fix on a generated item, through the unchanged benchmark_fix lever, for the scope's owners (M3-G, slice 009, F-089); benchmark_corpus.generated_items; no lever, action, destination or owner role changes; built on the trunk's 1.7; 1.7: wording only: not_drafted_lever also covers a drafted lever whose target kind no brief can take (qa's R6 finding); 1.6: owner_role is the lever's, gate_reasons, a misrouted benchmark lever is refused before it's built (F-049 review r1 R9, R1, R11); 1.5: wording: fact_value reads every number a fact writes, a reference_sql entry, the gate's Unicode fold named, a column's current_text in M2 (F-049, Q-12, A-34); 1.4: comments only: owner_ref with several owners, and readers never split it (F-048, Q-08); 1.3: destinations, the gate by destination (the human's ruling); 1.2: gate.identifiers, metadata identifiers compared whole; 1.1: benchmark_corpus, draft_brief, gate and evidence.draft (ADR-110, the human's F-049 decision)
+owner: ai-engineer           # packages/genie-one-eval/src/genie_one_eval/contracts/recommendation.py, recommend/
+consumers: {ai-engineer: 1, app-backend: 1, qa: 1}   # app-backend reads recommendations for /recommendations and /artifact (ADR-018)
+# Not read by contract_check.py: bump `version` and add a CHANGELOG line by hand.
+# Source: design §6.7, AC-WI-M2-20.*,
+# AC-WI-M2-28.2. New with the contract set. One Recommendation per Diagnosis,
+# stored in uc/genie_one_eval.yaml `recommendations`: evidence -> evidence_json,
+# expected_effect -> expected_effect_json, prerequisites -> prerequisites_json (each JSON
+# column is {schema_version: 1, ...} as in the schema below).
+#
+# The label rule: construction fails, naming the field, unless confidence is
+# Likely or Possible and verification_status is pending. Likely when an exact check placed the
+# diagnosis (diagnosis.confidence = exact), Possible when only an uncalibrated AI grader did.
+# 1.14 (the human's JUDGE-1, numbered by the lead at merge): Possible when only an AI grader did (the evidence's kind, never a
+# calibration: there is none per run).
+# A Benchmark fix goes to the question-set author and is never batched with context fixes.
+# A proposal that fails the leakage firewall isn't stored: the question gets a scores row
+# check_id recommendation, repeat 0, not_evaluable, reason leakage. From 1.1 the firewall is the
+# gate below, not Auto-Optimize's is_benchmark_leak.
+#
+# 1.9: no recommendation is proposed from a held-out question (question_set's holdout
+# true): held-out questions exist to check fixes fairly, never to choose them (the glossary's Held out). A diagnosis
+# of one is stored as ever; it's left out before grouping. A Benchmark fix (benchmark_fix) is the one exception: it
+# corrects the benchmark's own item, never the estate, so it still goes to the question-set author.
+# 1.9: a fix's subject is the asset or route it changes. The context categories whose
+# fix changes a source (conflicting_definitions, stale_context, vague_context, unsupported_claim) propose nothing
+# when the diagnosis has no asset_ref, so a question ID is never such a fix's title or the asset an owner is looked
+# up for. The rest act with no asset as before: benchmark_fix (its own item), missing_context's create_page for an
+# undefined key term, hidden_from_identity's confirm_intent, and the seeds of wrong_agent and wrong_query_in_agent.
+# 1.10 (ADR-116 option C): out_of_scope_agent and out_of_scope_source join the categories that
+# propose nothing without an asset_ref. out_of_scope_agent on a domain: the domain lever's assign_domain, a note for
+# the domain to keep the scope's questions on its own assets (the reached agent is named in the text, never as an
+# identifier slot); on an agent: Auto-Optimize seeds for that agent. out_of_scope_source on a table, view or metric
+# view: the comment lever on that expected source; on a domain: the domain lever's note.
+# 1.10 (the human's PP-1 and ADR-116 Q3): a fix whose target is a domain goes to the domain's own
+# Business owner (the Domains API's business_owner_ids), else its Technical owner (technical_owner_ids), the
+# distinct principals joined as 1.4 says. With neither set, owner_ref is platform_admin:no_domain_owner, and the
+# reader's words say no owner is set and that whoever holds MANAGE DOMAIN on the domain (or MANAGE DISCOVER)
+# curates it; with the Domains API unreadable, platform_admin:domain_owners_unreadable, said the same way. A domain's
+# owner is never guessed: no scope owners list, curator list or admin stands in for it.
+#
+# 1.11 (JR-1 P0-3, ADR-116 A.1): the seeds of wrong_agent, wrong_query_in_agent and out_of_scope_agent are the
+# question's SHAPE, never its text, reference SQL or rows: a JSON object {"shapes": [...]}, one entry per grouped
+# question that has a stored golden route (a generated item): pattern_id (when stored), route_kind (golden_route.kind),
+# measure, group_by (sorted), time_grain, assets (each kind and ref) and filter_dimensions (dimension names with their
+# ops, never values). A question with no stored golden route (a curated question) has no stored shape: its seed is the
+# template's question-ID form, which carries no text (open for the lead, see the 1.11 pending report). Destination
+# agent_author (levers[].destination above), gated: the asset refs and measure and dimension names are identifiers of
+# the target's metadata (gate.identifiers), and the whole text is checked like any other. benchmark_owner now holds
+# benchmark_fix only. Routing (recommend R1) therefore no longer applies to these categories; the category table
+# keeps benchmark_fix alone.
+# 1.11 (JR-1 P2-4): not changed. The question:<id> fallback stays for the categories recommendation 1.9 lists as
+# acting with no asset (a missing key term, hidden_from_identity, the seeds), since ADR-116 section 7 retires it after
+# the demo. The pending report carries the decision.
+
+# recommendation_id = lowercase SHA-256 hex of "<run_id>|<lever>|<target_ref>|<category>".
+#
+# Levers (P0) and their download: media type and file extension. Filename:
+# "<lever>-<recommendation_id first 12>.<ext>". P1 levers (metric_view, skill, instruction,
+# agent_snippet) are additive later.
+# destination: where the lever's text goes, set here by lever type and
+# never decided in code; one of `destinations`.
+# owner_role: a recommendation's owner_role is its lever's owner_role below,
+# always, never the diagnosis's. The lever chosen for a diagnosis decides who receives it; the
+# diagnosis keeps its own owner_role (package/diagnosis.yaml). In the two differ only for a
+# missing_context diagnosis (curator) whose lever is domain (domain_curator). metric_view_author
+# is emitted by no lever (the metric_view lever is P1).
+levers:
+  - {id: comment,             media_type: application/sql,  ext: sql,  owner_role: source_owner, actions: [extend_comment, add_comment], destination: genie_context}
+  - {id: page,                media_type: text/markdown,    ext: md,   owner_role: curator,      actions: [create_page, update_page, consolidate_pages, point_to_certified], destination: genie_context}
+  - {id: domain,              media_type: text/markdown,    ext: md,   owner_role: domain_curator, actions: [assign_domain, create_subdomain], destination: genie_context}
+  - {id: access,              media_type: application/sql,  ext: sql,  owner_role: platform_admin, actions: [grant_access, confirm_intent], destination: asset_owner}
+  - {id: auto_optimize_seeds, media_type: application/json, ext: json, owner_role: agent_author, actions: [seed_benchmark], destination: agent_author}
+  - {id: benchmark_fix,       media_type: text/markdown,    ext: md,   owner_role: question_set_author, actions: [fix_reference], destination: benchmark_owner}
+  - {id: access_removal,      media_type: application/sql,  ext: sql,  owner_role: source_owner, actions: [revoke_access], destination: asset_owner}  # 1.12 (FX-1, ADR-120 step 2): too_much_access's drafted REVOKE; the app never runs it
+  - {id: repeatability_note,  media_type: text/markdown,    ext: md,   owner_role: agent_author, actions: [review_repeatability], destination: agent_author}  # 1.12 (FX-2, ADR-120 step 5): the note for the agent's author; the app changes nothing
+  - {id: gso_handoff,         media_type: application/json, ext: json, owner_role: agent_author, actions: [update_instruction_section], destination: gso_gate}  # 1.12 (FX-2, ADR-120 step 3): the GSO levers pre-selected for the agent's CAN_MANAGE holder to start; never started by the app
+# The closed set. A new destination is a contract bump. Text with no destination, or one not in
+# this list, is gated (fail closed).
+destinations:
+  - {id: genie_context, gated: true, drafted: allowed, note: "becomes context Genie reads: comments, Pages, domain descriptions"}
+  - {id: genie_one, gated: true, drafted: allowed, note: "sent to Genie One: the PRD-F7.2 re-ask prompt"}
+  - {id: asset_owner, gated: true, drafted: never, note: "for an asset's owner to apply, outside Genie's context: grant statements"}
+  - {id: benchmark_owner, gated: false, drafted: never, owner_roles: [question_set_author], note: "for the question-set author (1.11: the agent author's seeds moved to agent_author): may carry benchmark content (question text, reference SQL, rows); never AI-drafted, never applied as a context change, never sent to Genie One. Ungated only when the recommendation's owner_role is one of owner_roles. 1.6 (review r1 R1): routed to any other owner_role, it is refused before its content or evidence is built (scores row reason leakage). As a second layer, its text and every evidence item are also gated, and reference_sql (1.5) makes its reference SQL refusable. Since owner_role is the lever's, a benchmark lever reaches this refusal only through a fault"}
+  - {id: agent_author, gated: true, drafted: never, note: "for a Genie Agent's author, to run Auto-Optimize with: the seeds of a question's shape (levers auto_optimize_seeds, 1.11), which carry no question text, reference SQL or result. Gated like any text: the shape's identifiers are the asset and measure names, compared whole"}
+  - {id: gso_gate, gated: true, drafted: never, note: "1.12 (FX-2, ADR-120 step 3): for a Genie Agent's CAN_MANAGE holder to start a lever-scoped GSO run with (gso_handoff): the GSO lever IDs and the question's shape, never a question text or SQL; GSO's own gate runs when it is started"}
+# Hidden from this identity never gets a create_* action on any lever; the access lever runs
+# instead. owner_ref fallback reason codes. From 1.4: no_owner_visible also covers a
+# domain, or an author-less Page in a known domain, whose curators no configured source lists (all of
+# No documented API lists them, Q-09); no_domain is an author-less Page whose domain is unknown.
+owner_fallback_reasons: [no_audit_access, no_domain, agent_permissions_unreadable, lookup_error, no_owner_visible, no_domain_owner, domain_owners_unreadable, no_manage_discover_holder]  # 1.10 (lane Q26j, PP-1): the last two. 1.12 (FX-2, ADR-120 step 7): no_manage_discover_holder, a Page whose curators aren't visible: the named privilege is MANAGE DISCOVER
+
+# 1.7 (M3-G): a Benchmark fix on a generated item. It uses the
+# benchmark_fix lever above, unchanged: owner_role question_set_author, action fix_reference, destination
+# benchmark_owner, never AI-drafted. Only who it goes to and what it carries are new.
+generated_benchmark_fix:
+  when: "reference_wrong decides key wrong on an item of a generated benchmark (package/diagnosis.yaml 1.7)"
+  owner_ref: "the scope's owners as this run can read them, without WI-M3-22: the scope definition's owners list (ADR-039 source 1) and the scope version's created_by (source 4), distinct and sorted, joined by ', ' (1.4's rule). Domain owners and the admin setting (sources 2 and 3) join when WI-M3-22 lands, with no change here. With none of them readable: platform_admin:no_owner_visible"
+  target_ref: "question:<item_id>"
+  content: "the item's question, its restatement, the golden route's SQL and kind, the key strength, and what the key returned against what the answer showed. benchmark_owner text, so it may carry benchmark content, and it's never gated as Genie context"
+  evidence: {scope_id: string, scope_version: integer, benchmark_version: integer, item_id: string, pattern_id: string, retired_as: key_wrong}
+  effect: "the item is retired in the next benchmark version with key_wrong (package/benchmark.yaml retired_reasons); this run's scores stand. The recommendation never edits the benchmark"
+  routing_keys: "never: reference_wrong doesn't run on a routing key, and relay_match's fail makes no recommendation (package/diagnosis.yaml 1.7)"
+
+# 1.1: what the AI drafter may see, the one list of secrets, and the one gate.
+# A model can't leak what it was never shown: the drafter sees only draft_brief. The human's rule
+#: every text bound for Genie's context, for Genie One or for an asset owner goes through the
+# gate; text for benchmark owners may carry benchmark content, and none of it is ever AI-drafted.
+
+# The one list of secrets, per run. Built once by recommend/corpus.py (build_corpus); every check
+# reads it from there and no other module holds a list of secrets. Each entry is compared as
+# gate.normalize says, with no length floor: what the drafter never sees, it can't echo, so a
+# short entry costs only a template that names it, which then ships without the draft.
+benchmark_corpus:
+  built_by: recommend/corpus.py
+  entries:
+    - {kind: question_text, from: "questions.question, whole"}
+    - {kind: expected_fact, from: "expectations.expected_facts, each fact whole"}
+    - {kind: fact_value, from: "1.5: every number each expected fact writes, read the way the gate reads numbers in the checked text (gate.normalize). Not scorers/exact.py headline_values, which reads only numbers in bold and so misses an unbolded fact's value, as in question_set.yaml's own example (\"about 3.9 million\")"}
+    - {kind: reference_sql, from: "1.5: each question's reference_sql, whole. Catches a verbatim copy, such as a misrouted Benchmark fix whose reference query returns no rows; no literal inside the SQL is an entry, and there is no near-copy or similarity check (ADR-110)"}
+    - {kind: reference_value, from: "each distinct cell of the reference query's result"}
+    - {kind: result_value, from: "each distinct cell of every result sample (rows_sample), Genie One's and the hand-off's"}
+    - {kind: answer_sentence, from: "each sentence of every repeat's final_answer"}
+  generated_items: "1.7 (M3-G): for an item of a generated benchmark, question_text is the phrased question, reference_sql is the golden route's SQL, and reference_value is each cell of the key prepare recomputed (WI-M3G-11). Each rubric item's text is an entry too, kind rubric_text. Generated items carry no expected facts, so they add no expected_fact or fact_value"
+  fact_numbers: "1.11 (lane J1, JR-1 P2-1): the fact_value numbers kept as their own set (the gate's bare-year rule, gate.precision (b)); every entry above is still in the corpus's number set."
+  unavailable: "a corpus that can't be built (a read fails, no question text, or a cell of a type it can't compare) refuses every text of the run: each recommendation is recorded not_evaluable, reason leakage; no text leaves unchecked"
+
+# The only input to scorers.ai.draft_text(). Built by recommend/brief.py (build_draft_brief), the
+# only function that makes one; it reads diagnoses, the target asset's current metadata and the
+# question set's key_terms, never the corpus. Adding a field is a contract change (a version bump),
+# never a code edit; the mirror model is closed (extra fields refused).
+draft_brief:
+  built_by: recommend/brief.py
+  fields:
+    - {name: lever, type: string, note: "levers[].id"}
+    - {name: action, type: string, note: "levers[].actions"}
+    - {name: target_ref, type: string, note: "<kind>:<ref> of the target asset"}
+    - {name: target_kind, type: string, enum: [table, column, metric_view, page, domain]}
+    - {name: current_text, type: "[string, null]", note: "the target's current comment or Page text, as its owner wrote it; null when it has none. 1.5: null for a column in M2, whose comment isn't read (AC-WI-M2-20.1)"}
+    - {name: category, type: string, note: "the diagnosis category"}
+    - {name: step, type: integer, note: "the diagnosis step"}
+    - {name: schema_names, type: "[string]", note: "catalog.schema.table and column names of the target asset and its table, from Unity Catalog"}
+    - {name: key_terms, type: "[string]", note: "the question set's key_terms for the diagnosed questions (defined terms, not question text)"}
+  never: [question text, expected facts, reference SQL or its rows, result samples, final answers, the diagnosis reason, evidence detail, question IDs]
+  drafted_levers: [comment, page, domain]   # destinations with drafted: allowed; build_draft_brief refuses any other lever, and benchmark_owner levers above all
+
+# The one gate, in recommend/firewall.py (gate), for every text whose destination is gated (or
+# missing, or unknown). The same exact check for every source: templates, AI drafts and the
+# inline-context re-ask prompt.
+gate:
+  module: recommend/firewall.py
+  normalize: "Unicode NFKC, casefold, every run of non-word characters and underscores (Python's Unicode `[\\W_]+`) to one space, trimmed, so letters and digits of any script are kept (1.5: slice 005's ASCII-only `[0-9a-z]` fold is retired; under it `東京` folded to nothing); a number is compared by canonical value (sign, grouping commas and underscores, trailing zeros and exponent form dropped: 12.5 = 12.50 = +1.25e1)"
+  check: "refuse when any folded text entry occurs in the folded checked text as whole tokens, or any number written in the checked text equals a number entry; one check over the whole text, with no per-source or per-lever rule, and no similarity score (Auto-Optimize's is_benchmark_leak is not called)"
+  identifiers: "1.2 ruling: an identifier copied unchanged from the target's metadata (the target_ref's ref, a Page, agent or domain ID, a catalog, schema, table or column name: a template's identifier slots, and in a draft any occurrence of one of the brief's target_ref or schema_names values) is one token. It is compared whole: refused only when the full identifier, folded, equals a corpus entry. Digit runs inside it are never read as numbers. Every number and token outside those spans is checked as usual, so an engine-added number beside an identifier is still refused. One rule for templates and drafts"
+  checked_text: "the finished text minus the target's current text carried over unchanged: the engine may keep what the owner wrote, and never adds a corpus value, even one the current text already holds (ADR-110 ruling)"
+  applies_to: "every text whose destination is genie_context, genie_one or asset_owner, and every text with no destination or one outside `destinations`; the destination is read from the contract by lever type (the re-ask prompt is genie_one), never decided in code. benchmark_owner text is the only text the gate passes through, and it may never be AI-drafted, applied as a context change or sent to Genie One. Text from a future source (for example PRD-F2.3 drafted questions) has no destination until a contract bump gives it one, so it is gated"
+  precision: "1.11 (lane J1, JR-1 P2-1). Three rules on numbers, each in the one check. (a) A number of at most two digits right after a label word (step, steps, section, page, item, question, row, figure, table, version, no., number, or #) names a label, not a value, and is not compared with the corpus; a longer one is a value as before. (b) A bare four-digit year (1900 to 2100, no sign, decimal or suffix) is compared only with the corpus's fact_value numbers (benchmark_corpus.fact_numbers), so a year a result happens to hold doesn't refuse a label such as 'the 2024 policy', while an expected fact's own value always does. (c) A number with a magnitude word (K, thousand, M, million, B, billion) is read at its full value, and a corpus number of at least 1000 also matches its rounding to two or three significant figures, so 'about 3.9M' is refused against 3912345 (and 'about 3.91M' too). The digits as written are still compared exactly (fail closed: '12.5M' refuses a corpus 12.5). Every other number is compared exactly, as before"
+  floor: "every recommendation's template text is built and gated first. The AI draft is an addition, gated the same way. A draft that fails, times out, is refused or isn't attempted ships the template, with evidence.draft saying why. A template refused by the gate drops the recommendation, as before (scores row reason leakage)"
+# 1.6: the gate's reason codes, a closed set; mlflow_conventions.yaml draft_trace's gate span records one.
+gate_reasons: [corpus_text, corpus_number, gate_error]
+# 1.7: not_drafted_lever means no draft is attempted for this lever and target: the lever isn't in
+# draft_brief.drafted_levers, or its target kind isn't in draft_brief.target_kind, so no brief can be
+# built. In those targets are agent: and question: refs; a question ID may never enter a brief
+# (draft_brief.never). It's checked before no_llm_endpoint, so a lever and target no brief can take
+# reads not_drafted_lever even with no endpoint.
+draft_reasons: [drafted, no_llm_endpoint, not_drafted_lever, drafter_error, drafter_timeout, drafter_refused, gate_refused]
+
+schema:
+  type: object
+  required: [schema_version, recommendation_id, run_id, theme_id, category, lever, action, target_ref, owner_role, owner_ref, proposed_content, evidence, expected_effect, reach, prerequisites, confidence, verification_status, rank_score]
+  additionalProperties: false
+  properties:
+    schema_version: {type: integer, enum: [1], description: "A reader raises on any other value, naming it (AC-WI-M2-11.4)."}
+    recommendation_id: {type: string, pattern: "^[0-9a-f]{64}$"}
+    run_id: {type: string}
+    theme_id: {type: "null", description: "Themes are M4."}
+    category: {type: string, description: "The diagnosis category (package/diagnosis.yaml). Not a column: persisted inside evidence_json and in the ID hash."}
+    lever: {type: string, enum: [comment, page, domain, access, auto_optimize_seeds, benchmark_fix, access_removal, gso_handoff, repeatability_note]}  # 1.12 (FX-2, ADR-120 steps 3 and 5)
+    action: {type: string, enum: [extend_comment, add_comment, create_page, update_page, consolidate_pages, point_to_certified, assign_domain, create_subdomain, grant_access, confirm_intent, seed_benchmark, fix_reference, revoke_access, update_instruction_section, review_repeatability]}  # 1.12 (FX-2, ADR-120 steps 3 and 5)
+    target_ref: {type: string, pattern: "^(table|column|metric_view|page|agent|domain|question):.+$"}
+    owner_role: {type: string, enum: [curator, metric_view_author, domain_curator, source_owner, platform_admin, agent_author, question_set_author, admin], description: "1.6: levers[lever].owner_role, never the diagnosis's: comment source_owner, page curator, domain domain_curator, access platform_admin, auto_optimize_seeds agent_author, benchmark_fix question_set_author."}
+    owner_ref: {type: string, minLength: 1, description: "Owner principal, or platform_admin:<owner_fallback_reasons code>. From 1.4, several owners (a Genie Agent's CAN_MANAGE holders, a domain's curators) are one value: the distinct principals, sorted by code point and joined by ', ', so the same holders always give the same text. A fallback is never joined with principals. The value is opaque: readers group and show it whole and never split it, because a group name may itself hold ', '."}
+    proposed_content: {type: string, minLength: 1, description: "The artifact; applied by nobody here (PRD-NFR-1)."}
+    evidence:
+      type: object
+      required: [schema_version, category, step, question_ids, items]
+      properties:
+        schema_version: {type: integer, enum: [1]}
+        category: {type: string}
+        step: {type: integer}
+        question_ids: {type: array, items: {type: string}}
+        items:
+          type: array
+          items:
+            type: object
+            required: [kind, ref, detail]
+            properties:
+              kind: {type: string, description: "for example citation, expected_source, reference_sql, rows_diff, missing_privilege, comment_diff"}
+              ref: {type: [string, "null"]}
+              detail: {type: string}
+        draft:
+          type: object
+          description: "1.1, optional (absent on rows written before 1.1): what happened to the AI draft. status drafted means proposed_content is the gated draft; template means it is the template, and reason says why (draft_reasons). prompt is <prompt_id>@<version> when a draft was attempted."
+          required: [status, reason]
+          properties:
+            status: {type: string, enum: [drafted, template]}
+            reason: {type: string, description: "one of draft_reasons"}
+            prompt: {type: [string, "null"]}
+    expected_effect:
+      type: object
+      required: [schema_version, question_ids]
+      properties:
+        schema_version: {type: integer, enum: [1]}
+        question_ids: {type: array, items: {type: string}, description: "The run's questions whose diagnosis names the same target and category."}
+        prediction:
+          type: object
+          description: "1.15: optional internal pre-change evidence, not a new action. Not sent as-is to consumers. No prediction means direct impact unknown. For an agent calculation both the calculation and the final answer must be confirmed."
+          additionalProperties: false
+          required: [schema_version, kind, binding, links]
+          properties:
+            schema_version: {type: integer, enum: [1]}
+            kind: {type: string, enum: [agent_calculation, required_citation]}
+            binding: {type: string, pattern: "^[0-9a-f]{64}$", description: "Digest of pinned set, version, scope, asking identity and repeat policy. Never match by answer text."}
+            links:
+              type: array
+              minItems: 1
+              items:
+                type: object
+                additionalProperties: false
+                required: [question_id, repeat, check_id, grader_ref, expectation_hash, evidence_hash]
+                properties:
+                  question_id: {type: string, minLength: 1}
+                  repeat: {type: integer, minimum: 1}
+                  check_id: {type: string, enum: [rows_match, citation_match]}
+                  grader_ref: {type: string, minLength: 1}
+                  expectation_hash: {type: string, pattern: "^[0-9a-f]{64}$"}
+                  evidence_hash: {type: string, pattern: "^[0-9a-f]{64}$", description: "Digest bound to the original run, group, attempt, check, trace and query evidence. Single-turn main group only in v1."}
+                  requirement_hash: {type: string, pattern: "^[0-9a-f]{64}$", description: "Specific required citation, when applicable."}
+    reach: {type: string, enum: [asset, domain, workspace]}
+    prerequisites:
+      type: object
+      required: [schema_version, items]
+      properties:
+        schema_version: {type: integer, enum: [1]}
+        items:
+          type: array
+          items:
+            type: object
+            required: [kind, text]
+            properties:
+              kind: {type: string}
+              text: {type: string}
+    confidence: {type: string, enum: [Likely, Possible]}
+    verification_status: {type: string, enum: [pending]}
+    rank_score: {type: "null", description: "Ranking is M3."}
+examples:
+  - schema_version: 1
+    recommendation_id: "34aaa603be5537c41e06b0cff440fdd1811e06d9b9df1038e82ab79da8da1b6e"
+    run_id: 3f2b8c1e-0a4d-4e8f-9b6a-1c2d3e4f5a6b
+    theme_id: null
+    category: conflicting_definitions
+    lever: page
+    action: consolidate_pages
+    target_ref: "page:00000000-0000-4000-8000-000000000101"
+    owner_role: curator
+    owner_ref: finance-curators
+    proposed_content: "# Net revenue\n\n**Definition:** revenue after refunds and discounts.\n\n| 2023 Revenue Page | Revenue (current) |\n|---|---|\n| before refunds | net of refunds |\n"
+    evidence:
+      schema_version: 1
+      category: conflicting_definitions
+      step: 2
+      question_ids: [q-net-revenue-last-q]
+      items:
+        - {kind: citation, ref: "page:00000000-0000-4000-8000-000000000101", detail: "Cited on both repeats."}
+        - {kind: expected_source, ref: "metric_view:main.finance.mv_revenue", detail: "Expected, not cited."}
+    expected_effect: {schema_version: 1, question_ids: [q-net-revenue-last-q]}
+    reach: asset
+    prerequisites: {schema_version: 1, items: []}
+    confidence: Likely
+    verification_status: pending
+    rank_score: null
+  - schema_version: 1
+    recommendation_id: "a72580aa4b5e2b5dd1907a1159da5e5f095d9045578d127e21e61518c33e78e5"
+    run_id: 3f2b8c1e-0a4d-4e8f-9b6a-1c2d3e4f5a6b
+    theme_id: null
+    category: hidden_from_identity
+    lever: access
+    action: grant_access
+    target_ref: "metric_view:main.finance.mv_churn"
+    owner_role: platform_admin
+    owner_ref: "platform_admin:no_owner_visible"
+    proposed_content: "-- Grant access, or confirm it's intentional.\nGRANT SELECT ON TABLE main.finance.mv_churn TO `<eval-sp-application-id>`;\n"
+    evidence:
+      schema_version: 1
+      category: hidden_from_identity
+      step: 2
+      question_ids: [q-churn-last-month]
+      items:
+        - {kind: missing_privilege, ref: "metric_view:main.finance.mv_churn", detail: SELECT}
+    expected_effect: {schema_version: 1, question_ids: [q-churn-last-month]}
+    reach: asset
+    prerequisites: {schema_version: 1, items: [{kind: access, text: "Confirm the evaluation identity should see this metric view."}]}
+    confidence: Likely
+    verification_status: pending
+    rank_score: null

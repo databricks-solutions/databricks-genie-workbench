@@ -1,0 +1,120 @@
+{
+  "note": "Synthetic rows in the shape SPK-36 recorded (span names, attribute keys, kinds and statuses from the spike). Every ID, value, time and text is invented; no row came from a workspace. Scrubbed per F-006: no host other than workspace.example.com, no e-mail, no workspace ID. Read as the reader selects them: aliases for the allow-listed attributes, never the result or output columns.",
+  "conversation_id": "00000000000000000000000000000071",
+  "response_id": "00000000000000000000000000000072",
+  "asked_at": "2026-12-06T10:00:00Z",
+  "completed_at": "2026-12-06T10:00:03Z",
+  "requester": "eval-sp",
+  "spans": [
+    {
+      "service_name": "data-rooms", "trace_id": "000000000000000000000000a0000001", "span_id": "b000000000000001",
+      "parent_span_id": null, "_is_root": true, "name": "invoke_agent GenieOne", "kind": "SPAN_KIND_INTERNAL",
+      "status_code": "STATUS_CODE_UNSET", "start_time_unix_nano": 1796551200000000000, "end_time_unix_nano": 1796551203000000000,
+      "conversation": "00000000000000000000000000000071", "response_id": "00000000000000000000000000000072",
+      "genie_status": "completed", "channel": "managed_mcp_server", "error_code": null, "citations": "[\"synthetic-citation\"]",
+      "requester": "eval-sp", "tool_name": null, "arguments": null, "http_status": null, "payload_truncated": "false",
+      "tool_source": null, "uc_service_type": null, "connection_type": null
+    },
+    {
+      "service_name": "data-rooms", "trace_id": "000000000000000000000000a0000001", "span_id": "b000000000000002",
+      "parent_span_id": "b000000000000001", "_is_root": false, "name": "execute_tool execute_sql_query", "kind": "SPAN_KIND_INTERNAL",
+      "status_code": "STATUS_CODE_ERROR", "start_time_unix_nano": 1796551201000000000, "end_time_unix_nano": 1796551201500000000,
+      "conversation": "00000000000000000000000000000071", "response_id": "00000000000000000000000000000072",
+      "genie_status": null, "channel": null, "error_code": null, "citations": null,
+      "requester": "eval-sp", "tool_name": "execute_sql_query",
+      "arguments": "{\"query\": \"SELECT origin FROM demo_catalog.demo_commercial_gold.t100_segment_v0\"}",
+      "http_status": null, "payload_truncated": "false", "tool_source": null, "uc_service_type": null, "connection_type": null
+    },
+    {
+      "service_name": "data-rooms", "trace_id": "000000000000000000000000a0000001", "span_id": "b000000000000003",
+      "parent_span_id": "b000000000000001", "_is_root": false, "name": "execute_tool execute_sql_query", "kind": "SPAN_KIND_INTERNAL",
+      "status_code": "STATUS_CODE_UNSET", "start_time_unix_nano": 1796551201500000000, "end_time_unix_nano": 1796551202400000000,
+      "conversation": "00000000000000000000000000000071", "response_id": "00000000000000000000000000000072",
+      "genie_status": null, "channel": null, "error_code": null, "citations": null,
+      "requester": "eval-sp", "tool_name": "execute_sql_query",
+      "arguments": "{\"query\": \"select origin, destination from demo_catalog.demo_commercial_gold.t100_segment\"}",
+      "http_status": null, "payload_truncated": "false", "tool_source": null, "uc_service_type": null, "connection_type": null
+    },
+    {
+      "service_name": "data-rooms", "trace_id": "000000000000000000000000a0000001", "span_id": "b000000000000004",
+      "parent_span_id": "b000000000000001", "_is_root": false, "name": "execute_tool ask_genie_space", "kind": "SPAN_KIND_INTERNAL",
+      "status_code": "STATUS_CODE_UNSET", "start_time_unix_nano": 1796551202400000000, "end_time_unix_nano": 1796551202900000000,
+      "conversation": "00000000000000000000000000000071", "response_id": "00000000000000000000000000000072",
+      "genie_status": null, "channel": null, "error_code": null, "citations": null,
+      "requester": "eval-sp", "tool_name": "ask_genie_space",
+      "arguments": "{\"question\": \"Net revenue for 2026-Q3\", \"space_id\": \"000000000000000000000000000000a5\"}",
+      "http_status": null, "payload_truncated": "false", "tool_source": null, "uc_service_type": null, "connection_type": null
+    },
+    {
+      "service_name": "data-rooms", "trace_id": "000000000000000000000000a0000001", "span_id": "b000000000000005",
+      "parent_span_id": "b000000000000001", "_is_root": false, "name": "execute_tool genie_get_query_result", "kind": "SPAN_KIND_INTERNAL",
+      "status_code": "STATUS_CODE_UNSET", "start_time_unix_nano": 1796551202500000000, "end_time_unix_nano": 1796551202600000000,
+      "conversation": "00000000000000000000000000000071", "response_id": "00000000000000000000000000000072",
+      "genie_status": null, "channel": null, "error_code": null, "citations": null,
+      "requester": "eval-sp", "tool_name": "genie_get_query_result", "arguments": "{\"statement_id\": \"synthetic-statement\"}",
+      "http_status": null, "payload_truncated": "false", "tool_source": null, "uc_service_type": null, "connection_type": null
+    },
+    {
+      "service_name": "system.ai.genie_one_mcp", "trace_id": "c000000000000001", "span_id": "d000000000000001",
+      "parent_span_id": null, "_is_root": true, "name": "genie_one_mcp", "kind": "SPAN_KIND_CLIENT",
+      "status_code": "STATUS_CODE_UNSET", "start_time_unix_nano": 1796551200500000000, "end_time_unix_nano": 1796551201000000000,
+      "conversation": null, "response_id": null, "genie_status": null, "channel": null, "error_code": null, "citations": null,
+      "requester": "eval-sp", "tool_name": "genie_ask", "arguments": null, "http_status": null, "payload_truncated": "false",
+      "tool_source": "managed_mcp", "uc_service_type": null, "connection_type": null
+    },
+    {
+      "service_name": "system.ai.genie_one_mcp", "trace_id": "c000000000000001", "span_id": "d000000000000002",
+      "parent_span_id": "d000000000000001", "_is_root": false, "name": "execute_tool genie_ask", "kind": "SPAN_KIND_SERVER",
+      "status_code": "STATUS_CODE_UNSET", "start_time_unix_nano": 1796551200500000000, "end_time_unix_nano": 1796551201000000000,
+      "conversation": null, "response_id": null, "genie_status": null, "channel": null, "error_code": null, "citations": null,
+      "requester": "eval-sp", "tool_name": "genie_ask",
+      "arguments": "{\"conversation_id\": \"00000000000000000000000000000071\", \"message\": \"Which origin had the most seats last quarter?\"}",
+      "http_status": "200", "payload_truncated": "false", "tool_source": "managed_mcp", "uc_service_type": null, "connection_type": null
+    },
+    {
+      "service_name": "system.ai.genie_one_mcp", "trace_id": "c000000000000002", "span_id": "d000000000000003",
+      "parent_span_id": null, "_is_root": true, "name": "execute_tool genie_poll_response", "kind": "SPAN_KIND_SERVER",
+      "status_code": "STATUS_CODE_UNSET", "start_time_unix_nano": 1796551201200000000, "end_time_unix_nano": 1796551201300000000,
+      "conversation": null, "response_id": null, "genie_status": null, "channel": null, "error_code": null, "citations": null,
+      "requester": "eval-sp", "tool_name": "genie_poll_response",
+      "arguments": "{\"conversation_id\": \"00000000000000000000000000000071\"}",
+      "http_status": "200", "payload_truncated": "false", "tool_source": "managed_mcp", "uc_service_type": null, "connection_type": null
+    },
+    {
+      "service_name": "system.ai.genie_one_mcp", "trace_id": "c000000000000003", "span_id": "d000000000000004",
+      "parent_span_id": null, "_is_root": true, "name": "execute_tool genie_get_query_result", "kind": "SPAN_KIND_SERVER",
+      "status_code": "STATUS_CODE_UNSET", "start_time_unix_nano": 1796551202600000000, "end_time_unix_nano": 1796551202700000000,
+      "conversation": null, "response_id": null, "genie_status": null, "channel": null, "error_code": null, "citations": null,
+      "requester": "eval-sp", "tool_name": "genie_get_query_result",
+      "arguments": "{\"message_id\": \"synthetic-message\"}",
+      "http_status": "403", "payload_truncated": "false", "tool_source": "managed_mcp", "uc_service_type": null, "connection_type": null
+    },
+    {
+      "service_name": "data-rooms", "trace_id": "000000000000000000000000a0000009", "span_id": "b000000000000009",
+      "parent_span_id": null, "_is_root": true, "name": "invoke_agent GenieOne", "kind": "SPAN_KIND_INTERNAL",
+      "status_code": "STATUS_CODE_UNSET", "start_time_unix_nano": 1796551200600000000, "end_time_unix_nano": 1796551201600000000,
+      "conversation": "00000000000000000000000000000099", "response_id": "00000000000000000000000000000098",
+      "genie_status": "completed", "channel": "managed_mcp_server", "error_code": null, "citations": "[]",
+      "requester": "someone-else", "tool_name": null, "arguments": null, "http_status": null, "payload_truncated": "false",
+      "tool_source": null, "uc_service_type": null, "connection_type": null
+    },
+    {
+      "service_name": "system.ai.genie_one_mcp", "trace_id": "c000000000000009", "span_id": "d000000000000009",
+      "parent_span_id": null, "_is_root": true, "name": "execute_tool genie_ask", "kind": "SPAN_KIND_SERVER",
+      "status_code": "STATUS_CODE_UNSET", "start_time_unix_nano": 1796551200700000000, "end_time_unix_nano": 1796551201100000000,
+      "conversation": null, "response_id": null, "genie_status": null, "channel": null, "error_code": null, "citations": null,
+      "requester": "someone-else", "tool_name": "genie_ask",
+      "arguments": "{\"conversation_id\": \"00000000000000000000000000000099\", \"message\": \"A different synthetic question.\"}",
+      "http_status": "200", "payload_truncated": "false", "tool_source": "managed_mcp", "uc_service_type": null, "connection_type": null
+    },
+    {
+      "service_name": "system.ai.genie_one_mcp", "trace_id": "c000000000000008", "span_id": "d000000000000008",
+      "parent_span_id": null, "_is_root": true, "name": "execute_tool genie_ask", "kind": "SPAN_KIND_SERVER",
+      "status_code": "STATUS_CODE_UNSET", "start_time_unix_nano": 1796551200800000000, "end_time_unix_nano": 1796551201200000000,
+      "conversation": null, "response_id": null, "genie_status": null, "channel": null, "error_code": null, "citations": null,
+      "requester": "eval-sp", "tool_name": "genie_ask",
+      "arguments": "{\"message\": \"A gateway call with no conversation key.\"}",
+      "http_status": "200", "payload_truncated": "false", "tool_source": "managed_mcp", "uc_service_type": null, "connection_type": null
+    }
+  ]
+}

@@ -296,6 +296,10 @@ async def _ensure_schema():
             await conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_watch_rollup_day ON genie.watch_daily_usage_rollup(day DESC)"
             )
+            # (mlflow_conventions human_verdict.pending_store): the verdict writes MLflow acknowledged
+            # and the Unity Catalog trace store doesn't show yet, shared by every app process
+            from backend.services.genie_one_eval_pending_verdicts import CREATE_TABLE as PENDING_VERDICTS_TABLE
+            await conn.execute(PENDING_VERDICTS_TABLE)
             await conn.execute("""
                 CREATE TABLE IF NOT EXISTS genie.app_settings (
                     key         TEXT PRIMARY KEY,
@@ -426,6 +430,20 @@ async def init_pool():
     except Exception as e:
         logger.warning(f"Lakebase unavailable: {e}. Using in-memory fallback.")
         _lakebase_available = False
+
+
+def configured() -> bool:
+    """Whether Lakebase is set up for this app (LAKEBASE_HOST, injected by the Apps platform). Not configured means no
+    store exists at all; configured but no pool means the store is down. MX-1 gap 4 tells the two apart."""
+    return bool(os.environ.get("LAKEBASE_HOST"))
+
+
+def connected_pool():
+    """The connection pool when Lakebase is connected, else None. A store that must never fall back to memory (the
+    eval's drafts) reads this, and refuses when it's None."""
+    if _lakebase_available and _pool is not None:
+        return _pool
+    return None
 
 
 async def close_pool():

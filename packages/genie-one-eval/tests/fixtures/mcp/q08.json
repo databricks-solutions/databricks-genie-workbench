@@ -1,0 +1,353 @@
+{
+ "question": "What is the average guest review rating for Wanderbricks?",
+ "conversation_id": "00000000000000000000000000000018",
+ "response_id": "00000000000000000000000000000019",
+ "status": "completed",
+ "polls": 5,
+ "secs": 36.0,
+ "exchanges": [
+  {
+   "at": 0.0,
+   "method": "initialize",
+   "params": {
+    "protocolVersion": "2025-06-18",
+    "capabilities": {},
+    "clientInfo": {
+     "name": "g1e-spike-recorder",
+     "version": "0.1"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 271,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+     "protocolVersion": "2025-06-18",
+     "capabilities": {
+      "tools": {
+       "listChanged": true
+      }
+     },
+     "serverInfo": {
+      "name": "genie_chat",
+      "version": "1.0.0"
+     },
+     "instructions": "Answer natural-language data questions over the user's Databricks workspace. Use `genie_ask` to start a question and `genie_poll_response` to retrieve the answer. Best for any question about enterprise data, tables, SQL, or dashboards."
+    }
+   }
+  },
+  {
+   "at": 0.271,
+   "method": "notifications/initialized",
+   "params": null,
+   "http_status": 204,
+   "content_type": "",
+   "ms": 266,
+   "response": null
+  },
+  {
+   "at": 0.538,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_ask",
+    "arguments": {
+     "question": "What is the average guest review rating for Wanderbricks?"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 384,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "{\"response_id\":\"00000000000000000000000000000019\",\"conversation_id\":\"00000000000000000000000000000018\",\"status\":\"in_progress\"}"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000019",
+      "conversation_id": "00000000000000000000000000000018",
+      "status": "in_progress"
+     }
+    }
+   }
+  },
+  {
+   "at": 4.984,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000018",
+     "response_id": "00000000000000000000000000000019"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3532,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running — no progress steps yet. Call `genie_poll_response` again silently; no need to narrate yet.\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000018?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000019",
+      "conversation_id": "00000000000000000000000000000018",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000018?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": null,
+      "narration_instruction": null,
+      "query_items": null
+     }
+    }
+   }
+  },
+  {
+   "at": 12.568,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000018",
+     "response_id": "00000000000000000000000000000019"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3519,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 4,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running. 1 progress step so far:\n\n  • Thinking: Single entity with a governed measure; I'll inspect the review metric view and run the query in parallel.\n\nBriefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.\n\n<details><summary>Genie's reasoning</summary>\n\nSingle entity with a governed measure; I'll inspect the review metric view and run the query in parallel.\n\n</details>\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000018?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000019",
+      "conversation_id": "00000000000000000000000000000018",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000018?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": [
+       "Thinking: Single entity with a governed measure; I'll inspect the review metric view and run the query in parallel."
+      ],
+      "narration_instruction": "Briefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.",
+      "query_items": null
+     }
+    }
+   }
+  },
+  {
+   "at": 20.156,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000018",
+     "response_id": "00000000000000000000000000000019"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3348,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 5,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running. 3 progress steps so far:\n\n  • Thinking: Single entity with a governed measure; I'll inspect the review metric view and run the query in parallel.\n  • Running SQL: SELECT MEASURE(`Average Rating`) AS `average_rating`, MEASURE(`Review Count`) AS `review_count`, MEASURE(`Positive Review Rate`) AS `positive_review_rate` FROM `demo_catalog`.`wanderbricks_gold`.`mv_review_metrics`\n  • Query result: Query returned 1 rows: <!-- begin:query_79d73f -- > | average_rating | review_count | positive_review_rate | | --- | --- | --- | | 3.1234567890123456 | 99317 | 0.1234567890123456 | <!-- end:query_79d73f -- >\n\nBriefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.\n\n<details><summary>Genie's reasoning</summary>\n\nSingle entity with a governed measure; I'll inspect the review metric view and run the query in parallel.\n\n</details>\n\n```sql\nSELECT MEASURE(`Average Rating`) AS `average_rating`, MEASURE(`Review Count`) AS `review_count`, MEASURE(`Positive Review Rate`) AS `positive_review_rate` FROM `demo_catalog`.`wanderbricks_gold`.`mv_review_metrics`\n```\n\nQuery returned 1 rows:\n\n<!-- begin:query_79d73f -->\n| average_rating | review_count | positive_review_rate |\n| --- | --- | --- |\n| 3.1234567890123456 | 99317 | 0.1234567890123456 |\n<!-- end:query_79d73f -->\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000018?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000019",
+      "conversation_id": "00000000000000000000000000000018",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000018?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": [
+       "Thinking: Single entity with a governed measure; I'll inspect the review metric view and run the query in parallel.",
+       "Running SQL: SELECT MEASURE(`Average Rating`) AS `average_rating`, MEASURE(`Review Count`) AS `review_count`, MEASURE(`Positive Review Rate`) AS `positive_review_rate` FROM `demo_catalog`.`wanderbricks_gold`.`mv_review_metrics`",
+       "Query result: Query returned 1 rows: <!-- begin:query_79d73f -- > | average_rating | review_count | positive_review_rate | | --- | --- | --- | | 3.1234567890123456 | 99317 | 0.1234567890123456 | <!-- end:query_79d73f -- >"
+      ],
+      "narration_instruction": "Briefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.",
+      "query_items": [
+       {
+        "item_id": "pub_toolu_bdrk_015mdQTFSag8ZUG3YJySPmha_output",
+        "sql": "SELECT MEASURE(`Average Rating`) AS `average_rating`, MEASURE(`Review Count`) AS `review_count`, MEASURE(`Positive Review Rate`) AS `positive_review_rate` FROM `demo_catalog`.`wanderbricks_gold`.`mv_review_metrics`"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "at": 27.57,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000018",
+     "response_id": "00000000000000000000000000000019"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3478,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 6,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running. 3 progress steps so far:\n\n  • Thinking: Single entity with a governed measure; I'll inspect the review metric view and run the query in parallel.\n  • Running SQL: SELECT MEASURE(`Average Rating`) AS `average_rating`, MEASURE(`Review Count`) AS `review_count`, MEASURE(`Positive Review Rate`) AS `positive_review_rate` FROM `demo_catalog`.`wanderbricks_gold`.`mv_review_metrics`\n  • Query result: Query returned 1 rows: <!-- begin:query_79d73f -- > | average_rating | review_count | positive_review_rate | | --- | --- | --- | | 3.1234567890123456 | 99317 | 0.1234567890123456 | <!-- end:query_79d73f -- >\n\nBriefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.\n\n<details><summary>Genie's reasoning</summary>\n\nSingle entity with a governed measure; I'll inspect the review metric view and run the query in parallel.\n\n</details>\n\n```sql\nSELECT MEASURE(`Average Rating`) AS `average_rating`, MEASURE(`Review Count`) AS `review_count`, MEASURE(`Positive Review Rate`) AS `positive_review_rate` FROM `demo_catalog`.`wanderbricks_gold`.`mv_review_metrics`\n```\n\nQuery returned 1 rows:\n\n<!-- begin:query_79d73f -->\n| average_rating | review_count | positive_review_rate |\n| --- | --- | --- |\n| 3.1234567890123456 | 99317 | 0.1234567890123456 |\n<!-- end:query_79d73f -->\n\n## Wanderbricks average guest review rating: 3.01 out of 5\n\nWanderbricks guests give an average rating of **3.01** on the 1.0–5.0 scale. That figure covers **99,317 reviews** and leaves out deleted reviews. [Query Result](https://workspace.example.com/one/chat/threads/00000000000000000000000000000018?o=1234567890123456#embed-query_79d73f)\n\n| average_rating | review_count | positive_review_rate |\n| --- | --- | --- |\n| 3.1234567890123456 | 99317 | 0.1234567890123456 |\n\n- **Few top ratings:** only about **13.9%** of reviews are \"Excellent\" (rated 4.5 or higher). That fits an average sitting near the middle of the scale. [Knowledge snippet](#snippet-00000000-0000-4000-8000-000000000003)\n- **Source:** the number comes from the `Average Rating` measure in the governed review metric view. It's a straight average of all non-deleted ratings, so every review counts equally. [Knowledge snippet](#snippet-00000000-0000-4000-8000-000000000004) [Knowledge snippet](#snippet-00000000-0000-4000-8000-000000000005) [demo_catalog.wanderbricks_gold.mv_review_metrics](https://workspace.example.com/explore/data/demo_catalog/wanderbricks_gold/mv_review_metrics?isDbOne=true&utm_source=one-chat&o=1234567890123456)\n- **Glossary definition:** the glossary's \"Average review rating\" uses the same rules: deleted reviews are excluded and each review counts equally. [Average review rating](https://workspace.example.com/one/discover/pages/00000000-0000-4000-8000-000000000006?isDbOne=true&utm_source=one-chat&o=1234567890123456)\n- **Earlier conversation:** I used the same method when you asked this question earlier today. [Earlier Wanderbricks review rating question](https://workspace.example.com/one/chat/threads/0000000000000000000000000000001a?o=1234567890123456)\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000018?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000019",
+      "conversation_id": "00000000000000000000000000000018",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000018?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": "## Wanderbricks average guest review rating: 3.01 out of 5\n\nWanderbricks guests give an average rating of **3.01** on the 1.0–5.0 scale. That figure covers **99,317 reviews** and leaves out deleted reviews. [Query Result](https://workspace.example.com/one/chat/threads/00000000000000000000000000000018?o=1234567890123456#embed-query_79d73f)\n\n| average_rating | review_count | positive_review_rate |\n| --- | --- | --- |\n| 3.1234567890123456 | 99317 | 0.1234567890123456 |\n\n- **Few top ratings:** only about **13.9%** of reviews are \"Excellent\" (rated 4.5 or higher). That fits an average sitting near the middle of the scale. [Knowledge snippet](#snippet-00000000-0000-4000-8000-000000000003)\n- **Source:** the number comes from the `Average Rating` measure in the governed review metric view. It's a straight average of all non-deleted ratings, so every review counts equally. [Knowledge snippet](#snippet-00000000-0000-4000-8000-000000000004) [Knowledge snippet](#snippet-00000000-0000-4000-8000-000000000005) [demo_catalog.wanderbricks_gold.mv_review_metrics](https://workspace.example.com/explore/data/demo_catalog/wanderbricks_gold/mv_review_metrics?isDbOne=true&utm_source=one-chat&o=1234567890123456)\n- **Glossary definition:** the glossary's \"Average review rating\" uses the same rules: deleted reviews are excluded and each review counts equally. [Average review rating](https://workspace.example.com/one/discover/pages/00000000-0000-4000-8000-000000000006?isDbOne=true&utm_source=one-chat&o=1234567890123456)\n- **Earlier conversation:** I used the same method when you asked this question earlier today. [Earlier Wanderbricks review rating question](https://workspace.example.com/one/chat/threads/0000000000000000000000000000001a?o=1234567890123456)",
+      "progress_steps": [
+       "Thinking: Single entity with a governed measure; I'll inspect the review metric view and run the query in parallel.",
+       "Running SQL: SELECT MEASURE(`Average Rating`) AS `average_rating`, MEASURE(`Review Count`) AS `review_count`, MEASURE(`Positive Review Rate`) AS `positive_review_rate` FROM `demo_catalog`.`wanderbricks_gold`.`mv_review_metrics`",
+       "Query result: Query returned 1 rows: <!-- begin:query_79d73f -- > | average_rating | review_count | positive_review_rate | | --- | --- | --- | | 3.1234567890123456 | 99317 | 0.1234567890123456 | <!-- end:query_79d73f -- >"
+      ],
+      "narration_instruction": "Briefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.",
+      "query_items": [
+       {
+        "item_id": "pub_toolu_bdrk_015mdQTFSag8ZUG3YJySPmha_output",
+        "sql": "SELECT MEASURE(`Average Rating`) AS `average_rating`, MEASURE(`Review Count`) AS `review_count`, MEASURE(`Positive Review Rate`) AS `positive_review_rate` FROM `demo_catalog`.`wanderbricks_gold`.`mv_review_metrics`"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "at": 35.122,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000018",
+     "response_id": "00000000000000000000000000000019"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 315,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 7,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "<!-- agent: Genie has finished. Your reply MUST include the [Explore in Databricks](url) link rendered verbatim as a markdown link — do not paraphrase it. Also include any other cited artifact links from the body, and bold the key numbers. -->\n\n**Status:** completed\n\n<details><summary>Genie's reasoning</summary>\n\nSingle entity with a governed measure; I'll inspect the review metric view and run the query in parallel.\n\n</details>\n\n```sql\nSELECT MEASURE(`Average Rating`) AS `average_rating`, MEASURE(`Review Count`) AS `review_count`, MEASURE(`Positive Review Rate`) AS `positive_review_rate` FROM `demo_catalog`.`wanderbricks_gold`.`mv_review_metrics`\n```\n\nQuery returned 1 rows:\n\n<!-- begin:query_79d73f -->\n| average_rating | review_count | positive_review_rate |\n| --- | --- | --- |\n| 3.1234567890123456 | 99317 | 0.1234567890123456 |\n<!-- end:query_79d73f -->\n\n## Wanderbricks average guest review rating: 3.01 out of 5\n\nWanderbricks guests give an average rating of **3.01** on the 1.0–5.0 scale. That figure covers **99,317 reviews** and leaves out deleted reviews. [Query Result](https://workspace.example.com/one/chat/threads/00000000000000000000000000000018?o=1234567890123456#embed-query_79d73f)\n\n| average_rating | review_count | positive_review_rate |\n| --- | --- | --- |\n| 3.1234567890123456 | 99317 | 0.1234567890123456 |\n\n- **Few top ratings:** only about **13.9%** of reviews are \"Excellent\" (rated 4.5 or higher). That fits an average sitting near the middle of the scale. [Knowledge snippet](#snippet-00000000-0000-4000-8000-000000000003)\n- **Source:** the number comes from the `Average Rating` measure in the governed review metric view. It's a straight average of all non-deleted ratings, so every review counts equally. [Knowledge snippet](#snippet-00000000-0000-4000-8000-000000000004) [Knowledge snippet](#snippet-00000000-0000-4000-8000-000000000005) [demo_catalog.wanderbricks_gold.mv_review_metrics](https://workspace.example.com/explore/data/demo_catalog/wanderbricks_gold/mv_review_metrics?isDbOne=true&utm_source=one-chat&o=1234567890123456)\n- **Glossary definition:** the glossary's \"Average review rating\" uses the same rules: deleted reviews are excluded and each review counts equally. [Average review rating](https://workspace.example.com/one/discover/pages/00000000-0000-4000-8000-000000000006?isDbOne=true&utm_source=one-chat&o=1234567890123456)\n- **Earlier conversation:** I used the same method when you asked this question earlier today. [Earlier Wanderbricks review rating question](https://workspace.example.com/one/chat/threads/0000000000000000000000000000001a?o=1234567890123456)\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000018?o=1234567890123456&utm_source=genie_chat_mcp)\n\n<!-- agent: Tool-call IDs for your follow-up Genie tool calls; not user-facing — do not repeat them in your reply.\n- `conversation_id`: `00000000000000000000000000000018`\n- `response_id`: `00000000000000000000000000000019`\n- To fetch the full rows for a query above, call `genie_get_query_result` with the ids above plus one `item_id` from this list (never use a `query_*` embed id as `item_id`):\n  - `item_id`: `pub_toolu_bdrk_015mdQTFSag8ZUG3YJySPmha_output` — runs: SELECT MEASURE(`Average Rating`) AS `average_rating`, MEASURE(`Review Count`) AS `review_count`, MEASURE(`Positive Review Rate`) AS `positive_review_rate` FROM `demo_catalog`.`wanderbricks_gold`.`mv_review_metrics`\n-->"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000019",
+      "conversation_id": "00000000000000000000000000000018",
+      "status": "completed",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000018?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": "## Wanderbricks average guest review rating: 3.01 out of 5\n\nWanderbricks guests give an average rating of **3.01** on the 1.0–5.0 scale. That figure covers **99,317 reviews** and leaves out deleted reviews. [Query Result](https://workspace.example.com/one/chat/threads/00000000000000000000000000000018?o=1234567890123456#embed-query_79d73f)\n\n| average_rating | review_count | positive_review_rate |\n| --- | --- | --- |\n| 3.1234567890123456 | 99317 | 0.1234567890123456 |\n\n- **Few top ratings:** only about **13.9%** of reviews are \"Excellent\" (rated 4.5 or higher). That fits an average sitting near the middle of the scale. [Knowledge snippet](#snippet-00000000-0000-4000-8000-000000000003)\n- **Source:** the number comes from the `Average Rating` measure in the governed review metric view. It's a straight average of all non-deleted ratings, so every review counts equally. [Knowledge snippet](#snippet-00000000-0000-4000-8000-000000000004) [Knowledge snippet](#snippet-00000000-0000-4000-8000-000000000005) [demo_catalog.wanderbricks_gold.mv_review_metrics](https://workspace.example.com/explore/data/demo_catalog/wanderbricks_gold/mv_review_metrics?isDbOne=true&utm_source=one-chat&o=1234567890123456)\n- **Glossary definition:** the glossary's \"Average review rating\" uses the same rules: deleted reviews are excluded and each review counts equally. [Average review rating](https://workspace.example.com/one/discover/pages/00000000-0000-4000-8000-000000000006?isDbOne=true&utm_source=one-chat&o=1234567890123456)\n- **Earlier conversation:** I used the same method when you asked this question earlier today. [Earlier Wanderbricks review rating question](https://workspace.example.com/one/chat/threads/0000000000000000000000000000001a?o=1234567890123456)",
+      "progress_steps": null,
+      "narration_instruction": null,
+      "query_items": [
+       {
+        "item_id": "pub_toolu_bdrk_015mdQTFSag8ZUG3YJySPmha_output",
+        "sql": "SELECT MEASURE(`Average Rating`) AS `average_rating`, MEASURE(`Review Count`) AS `review_count`, MEASURE(`Positive Review Rate`) AS `positive_review_rate` FROM `demo_catalog`.`wanderbricks_gold`.`mv_review_metrics`"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "at": 35.437,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_get_query_result",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000018",
+     "response_id": "00000000000000000000000000000019",
+     "item_id": "pub_toolu_bdrk_015mdQTFSag8ZUG3YJySPmha_output"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 527,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 8,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "{\"conversation_id\":\"00000000000000000000000000000018\",\"response_id\":\"00000000000000000000000000000019\",\"item_id\":\"pub_toolu_bdrk_015mdQTFSag8ZUG3YJySPmha_output\",\"statement_state\":\"SUCCEEDED\",\"ready\":true,\"columns\":[{\"name\":\"average_rating\",\"type_text\":\"DOUBLE\"},{\"name\":\"review_count\",\"type_text\":\"BIGINT\"},{\"name\":\"positive_review_rate\",\"type_text\":\"DOUBLE\"}],\"rows\":[[\"3.1234567890123456\",\"99317\",\"0.1234567890123456\"]],\"total_row_count\":1,\"truncated\":false}"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "conversation_id": "00000000000000000000000000000018",
+      "response_id": "00000000000000000000000000000019",
+      "item_id": "pub_toolu_bdrk_015mdQTFSag8ZUG3YJySPmha_output",
+      "statement_state": "SUCCEEDED",
+      "ready": true,
+      "columns": [
+       {
+        "name": "average_rating",
+        "type_text": "DOUBLE"
+       },
+       {
+        "name": "review_count",
+        "type_text": "BIGINT"
+       },
+       {
+        "name": "positive_review_rate",
+        "type_text": "DOUBLE"
+       }
+      ],
+      "rows": [
+       [
+        "3.1234567890123456",
+        "99317",
+        "0.1234567890123456"
+       ]
+      ],
+      "total_row_count": 1,
+      "truncated": false
+     }
+    }
+   }
+  }
+ ],
+ "qid": "q08",
+ "schema_version": 1,
+ "recorded_on": "demo data (SPK-06)"
+}

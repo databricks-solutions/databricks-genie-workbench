@@ -1,0 +1,258 @@
+{
+ "question": "How many trips are in samples.nyctaxi.trips?",
+ "conversation_id": "00000000000000000000000000000004",
+ "response_id": "00000000000000000000000000000005",
+ "status": "completed",
+ "polls": 3,
+ "secs": 22.8,
+ "exchanges": [
+  {
+   "at": 0.0,
+   "method": "initialize",
+   "params": {
+    "protocolVersion": "2025-06-18",
+    "capabilities": {},
+    "clientInfo": {
+     "name": "g1e-spike-recorder",
+     "version": "0.1"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 617,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+     "protocolVersion": "2025-06-18",
+     "capabilities": {
+      "tools": {
+       "listChanged": true
+      }
+     },
+     "serverInfo": {
+      "name": "genie_chat",
+      "version": "1.0.0"
+     },
+     "instructions": "Answer natural-language data questions over the user's Databricks workspace. Use `genie_ask` to start a question and `genie_poll_response` to retrieve the answer. Best for any question about enterprise data, tables, SQL, or dashboards."
+    }
+   }
+  },
+  {
+   "at": 0.618,
+   "method": "notifications/initialized",
+   "params": null,
+   "http_status": 204,
+   "content_type": "",
+   "ms": 343,
+   "response": null
+  },
+  {
+   "at": 0.961,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_ask",
+    "arguments": {
+     "question": "How many trips are in samples.nyctaxi.trips?"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 719,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "{\"response_id\":\"00000000000000000000000000000005\",\"conversation_id\":\"00000000000000000000000000000004\",\"status\":\"in_progress\"}"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000005",
+      "conversation_id": "00000000000000000000000000000004",
+      "status": "in_progress"
+     }
+    }
+   }
+  },
+  {
+   "at": 5.691,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000004",
+     "response_id": "00000000000000000000000000000005"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3408,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running — no progress steps yet. Call `genie_poll_response` again silently; no need to narrate yet.\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000004?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000005",
+      "conversation_id": "00000000000000000000000000000004",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000004?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": null,
+      "narration_instruction": null,
+      "query_items": null
+     }
+    }
+   }
+  },
+  {
+   "at": 13.157,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000004",
+     "response_id": "00000000000000000000000000000005"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3541,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 4,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running. 3 progress steps so far:\n\n  • Thinking: Simple count; I'll query directly.\n  • Running SQL: SELECT COUNT(*) AS trip_count FROM `samples`.`nyctaxi`.`trips`\n  • Query result: Query returned 1 rows: <!-- begin:query_40e71d -- > | trip_count | | --- | | 21932 | <!-- end:query_40e71d -- >\n\nBriefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.\n\n<details><summary>Genie's reasoning</summary>\n\nSimple count; I'll query directly.\n\n</details>\n\n```sql\nSELECT COUNT(*) AS trip_count FROM `samples`.`nyctaxi`.`trips`\n```\n\nQuery returned 1 rows:\n\n<!-- begin:query_40e71d -->\n| trip_count |\n| --- |\n| 21932 |\n<!-- end:query_40e71d -->\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000004?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000005",
+      "conversation_id": "00000000000000000000000000000004",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000004?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": [
+       "Thinking: Simple count; I'll query directly.",
+       "Running SQL: SELECT COUNT(*) AS trip_count FROM `samples`.`nyctaxi`.`trips`",
+       "Query result: Query returned 1 rows: <!-- begin:query_40e71d -- > | trip_count | | --- | | 21932 | <!-- end:query_40e71d -- >"
+      ],
+      "narration_instruction": "Briefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.",
+      "query_items": [
+       {
+        "item_id": "pub_toolu_bdrk_011JjiZtyZXmHH8XsZoPc8Dy_output",
+        "sql": "SELECT COUNT(*) AS trip_count FROM `samples`.`nyctaxi`.`trips`"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "at": 20.763,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000004",
+     "response_id": "00000000000000000000000000000005"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 1338,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 5,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "<!-- agent: Genie has finished. Your reply MUST include the [Explore in Databricks](url) link rendered verbatim as a markdown link — do not paraphrase it. Also include any other cited artifact links from the body, and bold the key numbers. -->\n\n**Status:** completed\n\n<details><summary>Genie's reasoning</summary>\n\nSimple count; I'll query directly.\n\n</details>\n\n```sql\nSELECT COUNT(*) AS trip_count FROM `samples`.`nyctaxi`.`trips`\n```\n\nQuery returned 1 rows:\n\n<!-- begin:query_40e71d -->\n| trip_count |\n| --- |\n| 21932 |\n<!-- end:query_40e71d -->\n\nThere are **21,932 trips** in [samples.nyctaxi.trips](https://workspace.example.com/explore/data/samples/nyctaxi/trips?isDbOne=true&utm_source=one-chat&o=1234567890123456) [Query Result](https://workspace.example.com/one/chat/threads/00000000000000000000000000000004?o=1234567890123456#embed-query_40e71d)\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000004?o=1234567890123456&utm_source=genie_chat_mcp)\n\n<!-- agent: Tool-call IDs for your follow-up Genie tool calls; not user-facing — do not repeat them in your reply.\n- `conversation_id`: `00000000000000000000000000000004`\n- `response_id`: `00000000000000000000000000000005`\n- To fetch the full rows for a query above, call `genie_get_query_result` with the ids above plus one `item_id` from this list (never use a `query_*` embed id as `item_id`):\n  - `item_id`: `pub_toolu_bdrk_011JjiZtyZXmHH8XsZoPc8Dy_output` — runs: SELECT COUNT(*) AS trip_count FROM `samples`.`nyctaxi`.`trips`\n-->"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000005",
+      "conversation_id": "00000000000000000000000000000004",
+      "status": "completed",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000004?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": "There are **21,932 trips** in [samples.nyctaxi.trips](https://workspace.example.com/explore/data/samples/nyctaxi/trips?isDbOne=true&utm_source=one-chat&o=1234567890123456) [Query Result](https://workspace.example.com/one/chat/threads/00000000000000000000000000000004?o=1234567890123456#embed-query_40e71d)",
+      "progress_steps": null,
+      "narration_instruction": null,
+      "query_items": [
+       {
+        "item_id": "pub_toolu_bdrk_011JjiZtyZXmHH8XsZoPc8Dy_output",
+        "sql": "SELECT COUNT(*) AS trip_count FROM `samples`.`nyctaxi`.`trips`"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "at": 22.101,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_get_query_result",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000004",
+     "response_id": "00000000000000000000000000000005",
+     "item_id": "pub_toolu_bdrk_011JjiZtyZXmHH8XsZoPc8Dy_output"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 593,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 6,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "{\"conversation_id\":\"00000000000000000000000000000004\",\"response_id\":\"00000000000000000000000000000005\",\"item_id\":\"pub_toolu_bdrk_011JjiZtyZXmHH8XsZoPc8Dy_output\",\"statement_state\":\"SUCCEEDED\",\"ready\":true,\"columns\":[{\"name\":\"trip_count\",\"type_text\":\"BIGINT\"}],\"rows\":[[\"21932\"]],\"total_row_count\":1,\"truncated\":false}"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "conversation_id": "00000000000000000000000000000004",
+      "response_id": "00000000000000000000000000000005",
+      "item_id": "pub_toolu_bdrk_011JjiZtyZXmHH8XsZoPc8Dy_output",
+      "statement_state": "SUCCEEDED",
+      "ready": true,
+      "columns": [
+       {
+        "name": "trip_count",
+        "type_text": "BIGINT"
+       }
+      ],
+      "rows": [
+       [
+        "21932"
+       ]
+      ],
+      "total_row_count": 1,
+      "truncated": false
+     }
+    }
+   }
+  }
+ ],
+ "qid": "q01",
+ "schema_version": 1,
+ "recorded_on": "demo data (SPK-06)"
+}

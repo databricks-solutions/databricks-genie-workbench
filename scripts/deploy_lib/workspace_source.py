@@ -98,6 +98,10 @@ def default_gso_path(deployer_user: str, app_name: str) -> str:
     return f"/Workspace/Users/{deployer_user}/.genie-workbench-deploy/{app_name}/gso"
 
 
+def default_g1e_path(deployer_user: str, app_name: str) -> str:
+    return f"/Workspace/Users/{deployer_user}/.genie-workbench-deploy/{app_name}/g1e"
+
+
 def source_path_for(cfg: InstallConfig, deployer_user: str) -> str:
     """Workspace folder the app source is generated into."""
     return cfg.deploy_workspace_path or default_source_path(deployer_user, cfg.app_name)
@@ -121,6 +125,9 @@ def should_copy(path: Path, repo_root: Path) -> bool:
 
     if rel == "backend/references/schema.md":
         return True
+    # The contracts are read by the tests only; nothing at runtime reads them.
+    if parts[0] == "contracts":
+        return False
     if name == ".env" or name.startswith(".env."):
         return False
     if name in EXCLUDE_NAMES:
@@ -138,6 +145,13 @@ def should_copy(path: Path, repo_root: Path) -> bool:
     if rel.startswith("packages/genie-space-optimizer/tests/"):
         return False
     if rel.startswith("packages/genie-space-optimizer/.build/"):
+        return False
+    # Genie One Eval: the app installs the package from source
+    # (requirements.txt `-e ./packages/genie-one-eval`), so src/ and
+    # pyproject.toml ship; tests and their recorded fixtures never do.
+    if rel.startswith("packages/genie-one-eval/tests/"):
+        return False
+    if rel.startswith("packages/genie-one-eval/.build/"):
         return False
     return True
 

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react"
+import { lazy, Suspense, useCallback, useRef, useState, type HTMLAttributes, type KeyboardEvent as ReactKeyboardEvent } from "react"
 import {
   Sparkles,
   MessageSquarePlus,
@@ -31,6 +31,13 @@ import { StageCard } from "@/components/how-it-works/StageCard"
 import { PipelineDiagram } from "@/components/how-it-works/PipelineDiagram"
 import type { PipelineStep } from "@/components/how-it-works/PipelineDiagram"
 import { PermissionDiagram } from "@/components/how-it-works/PermissionDiagram"
+import { Skeleton } from "@/components/ui/skeleton"
+import { HOW_IT_WORKS_TABS, DEFAULT_HOW_IT_WORKS_TAB, type HowItWorksTab } from "@/lib/navigation"
+
+// The Genie One Eval guide, reused as it is (one source): its own module, loaded when its tab is chosen.
+const GenieOneEvalGuide = lazy(() => import("@/components/genie-one-eval/v2/how/HowItWorks").then((m) => ({ default: m.HowItWorks })))
+
+const TAB_LABEL: Record<HowItWorksTab, string> = { agents: "Agents", "genie-one-eval": "Genie One Eval" }
 
 const ACCENT = "#4F46E5"
 const CYAN = "#06B6D4"
@@ -55,20 +62,47 @@ const stages: Stage[] = [
   { id: "architecture", label: "Architecture", icon: <Layers className="h-4 w-4" />, color: ACCENT },
 ]
 
-export function HowItWorks() {
-  const [activeStage, setActiveStage] = useState(0)
+export interface HowItWorksProps {
+  /** The tab shown (the route's `tab`); Agents when absent. Only Agents shows without `genieOneEvalVisible`. */
+  tab?: HowItWorksTab
+  /** Whether Genie One Eval is visible to the person (the top nav's rule). Without it there is no tablist. */
+  genieOneEvalVisible?: boolean
+  /** A tab was chosen, by click or by key; the page's route moves to it. */
+  onTabChange?: (tab: HowItWorksTab) => void
+}
 
-  const goNext = useCallback(() => setActiveStage((s) => Math.min(s + 1, stages.length - 1)), [])
-  const goPrev = useCallback(() => setActiveStage((s) => Math.max(s - 1, 0)), [])
+/** The tab a key moves to from `index` (the standard tab pattern: arrows wrap, Home and End go to the ends). */
+function tabForKey(key: string, index: number, count: number): number | undefined {
+  if (key === "ArrowRight") return (index + 1) % count
+  if (key === "ArrowLeft") return (index - 1 + count) % count
+  if (key === "Home") return 0
+  if (key === "End") return count - 1
+  return undefined
+}
 
-  useEffect(() => {
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") goNext()
-      else if (e.key === "ArrowLeft") goPrev()
-    }
-    window.addEventListener("keydown", handleKey)
-    return () => window.removeEventListener("keydown", handleKey)
-  }, [goNext, goPrev])
+/**
+ * How It Works: one page with the hero and two tabs, Agents (the six-stage guide) and Genie One Eval (its
+ * guide, reused as it is). The tablist shows only when Genie One Eval is visible; otherwise the page is the Agents guide.
+ */
+export function HowItWorks({ tab = DEFAULT_HOW_IT_WORKS_TAB, genieOneEvalVisible = false, onTabChange }: HowItWorksProps) {
+  const selected: HowItWorksTab = genieOneEvalVisible ? tab : DEFAULT_HOW_IT_WORKS_TAB
+  const tabButtons = useRef<Partial<Record<HowItWorksTab, HTMLButtonElement | null>>>({})
+
+  const choose = (next: HowItWorksTab) => {
+    onTabChange?.(next)
+    tabButtons.current[next]?.focus()
+  }
+
+  const onTabKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    const to = tabForKey(e.key, HOW_IT_WORKS_TABS.indexOf(selected), HOW_IT_WORKS_TABS.length)
+    if (to === undefined) return
+    e.preventDefault()
+    choose(HOW_IT_WORKS_TABS[to])
+  }
+
+  const agentsPanel = selected === "agents"
+    ? <AgentsGuide role="tabpanel" id="how-panel-agents" data-tab="agents" aria-labelledby="how-tab-agents" tabIndex={0} />
+    : <div role="tabpanel" id="how-panel-agents" data-tab="agents" aria-labelledby="how-tab-agents" hidden />
 
   return (
     <div className="animate-fade-in">
@@ -89,6 +123,61 @@ export function HowItWorks() {
         </div>
       </div>
 
+      {genieOneEvalVisible ? (
+        <>
+          <div role="tablist" aria-label="How It Works" className="mb-6 flex flex-wrap justify-center gap-1.5" onKeyDown={onTabKey}>
+            {HOW_IT_WORKS_TABS.map((name) => (
+              <button
+                key={name}
+                ref={(el) => { tabButtons.current[name] = el }}
+                type="button"
+                role="tab"
+                id={`how-tab-${name}`}
+                data-tab={name}
+                aria-selected={selected === name}
+                aria-controls={`how-panel-${name}`}
+                tabIndex={selected === name ? 0 : -1}
+                onClick={() => choose(name)}
+                className={cn(
+                  "rounded-lg px-4 py-2 text-sm font-medium transition-colors",
+                  selected === name ? "bg-accent/10 text-accent" : "text-muted hover:text-secondary hover:bg-elevated",
+                )}
+              >
+                {TAB_LABEL[name]}
+              </button>
+            ))}
+          </div>
+          {agentsPanel}
+          <div role="tabpanel" id="how-panel-genie-one-eval" data-tab="genie-one-eval" aria-labelledby="how-tab-genie-one-eval" hidden={selected !== "genie-one-eval"} tabIndex={0}>
+            {selected === "genie-one-eval" && (
+              <Suspense fallback={<Skeleton className="h-64 w-full" />}>
+                <GenieOneEvalGuide />
+              </Suspense>
+            )}
+          </div>
+        </>
+      ) : (
+        <AgentsGuide />
+      )}
+    </div>
+  )
+}
+
+/** The Agents tab: the six stages, stepped by its buttons or by the arrow keys while focus is in its panel. */
+function AgentsGuide(props: HTMLAttributes<HTMLDivElement>) {
+  const [activeStage, setActiveStage] = useState(0)
+
+  const goNext = useCallback(() => setActiveStage((s) => Math.min(s + 1, stages.length - 1)), [])
+  const goPrev = useCallback(() => setActiveStage((s) => Math.max(s - 1, 0)), [])
+
+  // Scoped to the panel, not the window, so the arrow keys on the tablist move between tabs and don't step the guide.
+  const onKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "ArrowRight") goNext()
+    else if (e.key === "ArrowLeft") goPrev()
+  }
+
+  return (
+    <div className="animate-fade-in" {...props} onKeyDown={onKey}>
       {/* Stage navigation pills */}
       <div className="mb-8 flex flex-wrap justify-center gap-1.5">
         {stages.map((stage, i) => (

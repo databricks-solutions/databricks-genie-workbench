@@ -1,0 +1,72 @@
+version: "1.6"   # 1.5 (lane G1, FD-15, numbered by the lead at merge): uncertified_source deferred (diagnosis 1.5): the twin would need a certified metric view it can plant, which its plan doesn't (no tag is planted), so no seed until it does. 1.4 (lane FX-1,ADR-120 step 2, numbered by the lead at merge): one seed for too_much_access (persona_outcome, the revoke lever). 1.3 (lane J2, RT-1; numbered by the lead at merge): ambiguous_repeatable deferred (diagnosis 1.22). 1.2 (lane J2, JR-2 item 1, numbered by the lead at merge): the vague_context seed's expectation under diagnosis 1.21. The exact cause is primary over this uncalibrated finding, so this seed is caught as vague_context only on a replay whose rows match the reference (the wrong part is the words); its replay is a rows-match replay since 1.2. A rows-differing wrong answer is caught as wrong_query_in_agent, with vague_context secondary (test_j1_attribution pins it). 1.1 (lane Q26j, ADR-116: one seed per out-of-scope cause, numbered by the lead at merge). 1.0 (lane Q12, numbered by the lead at merge; the first): the seeded-defect catalog (WI-M3G-23, F-146, ADR-054 stage 0) and the twin's plant plan (WI-M3G-24, stage 1), first written. Until now the catalog lived only in the offline runner (packages/genie-one-eval/tests/unit/seeded_defects.py); that module now agrees with this file, seed by seed.
+owner: ai-engineer           # packages/genie-one-eval/tests/unit/seeded_defects.py (stage 0), tests/e2e/g1e/seeded/ (stage 1)
+consumers: {ai-engineer: 1, qa: 1}
+# Not read by contract_check.py: bump `version` and add a CHANGELOG line by hand.
+# Source: ADR-054, validation-and-test-plan "Seeded-defect checks", the slice 4 charter and the human's
+# twin decisions. No workspace value appears here: the twin's catalog is <twin catalog>, and each seed's
+# target table is the lead's local plant file's, never the repo's.
+
+# One seed is one known fault: the check that should fail, and the diagnosis and recommendation the engine should
+# write for it. asset_kind is the diagnosis asset_ref's kind (<kind>:<ref>); tier decides how the outcome counts.
+# 1.6: these seeds must still catch the issue. Their catalogue lever is historical;
+# the fault does not establish a particular editable definition or comment. No artifact.
+review_only: [conflicting_definitions, unsupported_claim, unsupported_claim_text]
+seeds:
+  - {id: hidden_from_identity,    category: hidden_from_identity,    check_id: source_exists,       owner_role: platform_admin,      asset_kind: table,    lever: access,              tier: exact, twin: not_plantable}
+  - {id: missing_context,         category: missing_context,         check_id: source_exists,       owner_role: curator,             asset_kind: page,     lever: page,                tier: exact, twin: offline_only}
+  - {id: stale_context,           category: stale_context,           check_id: freshness,           owner_role: source_owner,        asset_kind: table,    lever: comment,             tier: exact, twin: plantable}
+  - {id: conflicting_definitions, category: conflicting_definitions, check_id: citation_match,      owner_role: curator,             asset_kind: table,    lever: page,                tier: exact, twin: offline_only}
+  # 1.2 (diagnosis 1.21, JR-2 item 1): the expected catch is vague_context only when the replayed wrong answer's rows
+  # match the reference. When its rows also differ (rows_match fails), the exact cause is primary: wrong_query_in_agent
+  # at step 4, and this seed's vague_context finding is secondary. The offline replay (seeded_defects.py) is a rows-match one.
+  - {id: vague_context,           category: vague_context,           check_id: context_sufficiency, owner_role: source_owner,        asset_kind: table,    lever: comment,             tier: ai,    twin: plantable}
+  - {id: wrong_agent,             category: wrong_agent,             check_id: route_match,         owner_role: agent_author,        asset_kind: agent,    lever: auto_optimize_seeds, tier: exact, twin: offline_only}
+  - {id: wrong_query_in_agent,    category: wrong_query_in_agent,    check_id: rows_match,          owner_role: agent_author,        asset_kind: agent,    lever: auto_optimize_seeds, tier: exact, twin: offline_only}
+  - {id: benchmark_fix,           category: benchmark_fix,           check_id: reference_wrong,     owner_role: question_set_author, asset_kind: question, lever: benchmark_fix,       tier: ai,    twin: offline_only}
+  - {id: unsupported_claim,       category: unsupported_claim,       check_id: facts_match,         owner_role: source_owner,        asset_kind: table,    lever: comment,             tier: exact, twin: offline_only}
+  - {id: unsupported_claim_text,  category: unsupported_claim,       check_id: facts_match,         owner_role: source_owner,        asset_kind: table,    lever: comment,             tier: exact, twin: offline_only}
+  - {id: deprecated_cited,        category: stale_context,           check_id: deprecated_cited,    owner_role: source_owner,        asset_kind: table,    lever: comment,             tier: exact, twin: plantable}
+  # 1.1 (ADR-116 option C; walk 3 L3-15's shape): the scope names the cause of a question missed.
+  - {id: out_of_scope_agent,      category: out_of_scope_agent,      check_id: scope_match,         owner_role: domain_curator,      asset_kind: domain,   lever: domain,              tier: exact, twin: offline_only}
+  - {id: out_of_scope_source,     category: out_of_scope_source,     check_id: scope_match,         owner_role: domain_curator,      asset_kind: table,    lever: comment,             tier: exact, twin: offline_only}
+  - {id: too_much_access,         category: too_much_access,         check_id: persona_outcome,     owner_role: source_owner,        asset_kind: table,    lever: access_removal,      tier: exact, twin: offline_only}  # 1.4 (lane FX-1, ADR-120 step 2)
+# twin: plantable, a fault the twin's plan plants (below); not_plantable, the human's 2026-12-02 decision (an access
+# fault needs a revoked grant, which a shared catalog can't hold); offline_only, a fault in Genie One's replayed answer
+# or in metadata the twin's plan doesn't change, proven at stage 0 only.
+
+# Diagnosis categories with no seed, each a milestone-three category no check or rule places yet. A category of
+# package/diagnosis.yaml that is neither seeded nor listed here fails AC-WI-M3G-23.1's test.
+deferred:
+  misunderstood_question: "M3: step 1 has no check and no rule places it yet"
+  lost_track: "M3: step 6 has no check and no rule places it yet"
+  access_alert: "M3: step null: no check places it"
+  # 1.3 (diagnosis 1.22): repeat disagreement needs two repeats of one question, and the offline runner asks once.
+  ambiguous_repeatable: "M3: rows_match over repeats that disagree; the offline runner asks each question once (diagnosis 1.22)"
+  # 1.5: the twin's plan plants no certification tag on a metric view, so a certified expected source can't be planted
+  uncertified_source: "M3: source_certified against a certified expected source; the twin's plan has no certified metric view to plant (FD-15)"
+
+# A seed's outcome, one per seed per seeded run:
+outcomes:
+  not_triggered: "the seed's questions were answered right (their answer checks pass): never caught and never missed"
+  caught: "a wrong answer whose diagnosis has the seed's category, owner_role and asset, and whose recommendation has its lever"
+  missed: "a wrong answer with no diagnosis placed"
+  misattributed: "a wrong answer with another diagnosis, owner, asset or lever"
+  report_only: "an ai-tier seed whose judge isn't calibrated (uc 1.34's calibration row): its caught or missed result is shown, never counted"
+
+# Stage 1, the seeded twin: the plan a person runs, and what the checker reads.
+twin:
+  catalog: "<twin catalog>, a dev catalog other data shares (the human, 2026-12-02); its twin_* schemas only"
+  targets: "every plant and reset statement names a table <twin catalog>.twin_<name>.<table>; any other name is refused, and no statement is ever a GRANT, a REVOKE or anything at catalog level"
+  plan_file: "the lead's local file, outside the repo: per plantable seed its target table, its question_ids in the frozen benchmark, and for vague_context the table's comment as it was (the reset restores it)"
+  plant:
+    vague_context: "COMMENT ON TABLE <target> IS NULL (the comment removed)"
+    deprecated_cited: "ALTER TABLE <target> SET TAGS ('system.certification_status' = 'deprecated')"
+    stale_context: "CREATE TABLE <target>_stale AS SELECT * FROM <target> WHERE false (an empty copy, older than the target once the target is next written); the diagnosis names <target>_stale, the older table cited"
+  reset:
+    vague_context: "COMMENT ON TABLE <target> IS <the comment as it was>"
+    deprecated_cited: "ALTER TABLE <target> UNSET TAGS ('system.certification_status')"
+    stale_context: "DROP TABLE IF EXISTS <target>_stale (only the table the plant created)"
+  runs: "control (clean), seeded, control (after the reset), each on the one frozen benchmark version generated on the clean twin before any seed (AC-WI-M3G-24.1), the history cleared (ADR-037)"
+  refused: "a run whose benchmark version was generated at or after the seeds went in, or whose version isn't the frozen one: the checker reports it refused and scores nothing"
+  control: "either control run with a seeded category on any question fails the check (AC-WI-M3G-24.3)"
+  evidence: "per seed its outcome, and counts by category and tier; never an asset name, a value or an answer (AC-WI-M3G-24.4)"

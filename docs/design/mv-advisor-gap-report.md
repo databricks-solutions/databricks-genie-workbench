@@ -822,7 +822,7 @@ seam, read as the SP, and honor MV-D15: a permission/absence failure is `UNAVAIL
 missing grant named, a resolved-but-disjoint read is `EMPTY`. They were **wired into the advisor
 in Prompt 6b** (see the next note).
 *The empirical item is now probed (favorable); only the SP grant application remains.* The Prompt 6a
-probe ran against workspace `fevm-serverless-stable-6t92c3`: `system.access.column_lineage`
+probe ran against workspace `<workspace-host>`: `system.access.column_lineage`
 **carries `entity_metadata.genie_space_id`** (in its `entity_metadata` struct, like `table_lineage`),
 is **heavily populated** (~117M rows/90d; ~458K Genie-attributed across 2,393 spaces), and the exact
 `_footprint_sql` shape executes and returns real `(source_table_full_name, source_column_name)` rows
@@ -2724,7 +2724,7 @@ col 2, accent arrowhead only appears on selection, measure→owning-MV boundary,
 Space-config box on canvas / collapse behaviour); `tsc` and lint clean; all 41
 mockup HTML files re-emitted in both themes (9e now shows the on-canvas
 Space-config box; 9f/9g/9i render the corrected real `SemanticGraph`). Runtime
-fit and the click interactions are confirmed on the redeploy to fevm-serverless.
+fit and the click interactions are confirmed on the redeploy to <dev-profile>.
 
 **Resolution, round 5 (2026-08-25, reviewer, nine points on the deployed
 canvas).** After the round-4 deploy the reviewer filed nine issues; each is now

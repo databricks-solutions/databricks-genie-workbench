@@ -1,0 +1,188 @@
+version: "1.3"   # 1.3 (lane H1, numbered by the lead at merge): the listing lags deletes; a 404 on deleting an ID the caller's own listing returned means already deleted. 1.2 (the lead, 2026-12-02; the human's choice L3, .harness/requests/human/2026-12-02-lead-human-5-2-ask-as-persona.md; spike .harness/reports/2026-12-02-spike-genie-one-api-ask.md): additive: the ask (POST responses, with user_timezone and warehouse_id), its event stream and Response object, and the response read, for 5.2 (F-103, AC-WI-M3-18.1 to 18.5). 1.1: the empty page, and next_page_token absent on the last page (qa E-21, slice 005)
+owner: ai-engineer            # the only caller: packages/genie-one-eval/src/genie_one_eval/targets/genie_one_api.py (WI-M2-29; 1.2 its ask, WI-M3-18)
+# 1.3 (F-065 on dev 2026-12-06; numbered by the lead at merge): text only, no shape change. The list lags
+#   an acknowledged delete: a deleted conversation can stay listed for minutes, and while it is listed, its delete
+#   answers 404. A 404 on deleting an ID the caller's own listing just returned means that conversation is already
+#   deleted (the list holds only the caller's own, so it is never another identity's): it counts as deleted, and the
+#   listing after the deletes decides, as for any delete.
+endpoint: ${workspace.host}   # the workspace's REST API; never a literal host
+kind: agent-bricks            # placeholder; the checker has no REST-API kind (ADR-102)
+x-kind: workspace-rest-api
+x-paths:
+  list: GET /api/2.0/genie/one/conversations
+  get: GET /api/2.0/genie/one/conversations/{conversation_id}
+  delete: DELETE /api/2.0/genie/one/conversations/{conversation_id}
+  ask: POST /api/2.0/genie/one/responses            # 1.2: create and stream a response (text/event-stream)
+  get_response: GET /api/2.0/genie/one/conversations/{conversation_id}/responses/{response_id}   # 1.2: the same Response object
+x-preview: Genie One API (Beta); a workspace admin turns it on, for the whole workspace. Off -> every call answers 404.
+# Source: ADR-037 (Accepted 2026-10-30), and the human's scrubbed sample of
+# 2026-10-30 (two GETs on the dev workspace, over the human's own history). Only the fields that
+# sample shows are pinned here. Docs: https://docs.databricks.com/aws/en/genie-one/api
+# Who: the caller sees and deletes only its own Genie One conversations; another identity's
+#   conversation ID answers 404, admins included. Genie Agent conversations are never listed.
+# Auth: Authorization: Bearer <token>, the evaluation identity's own token (the asks' credential
+#   provider); the API accepts tokens with the `genie` OAuth scope. User-Agent carries the run
+#   marker, as for MCP (genie-one-eval/<version> (run=<run_id>)).
+# List: page_size 1..100 (default 20); the next page is requested with page_token = the previous
+#   response's next_page_token. Ordered by update_time, most recent first.
+#   1.1, the last page: next_page_token is absent (the API reference: it "appears only when another
+#   page is available"). A present next_page_token must be a non-empty string; "" or a non-string
+#   is an error, never the last page.
+#   1.1, the empty page: a 200 whose body has no `conversations` key and no next_page_token is a
+#   page with no conversations (Databricks REST APIs leave an empty repeated field out, proto3 JSON;
+#   qa E-21). On the first page that means the identity has no history: cleared, deleted 0.
+#   Everything else stays an error that stops clearing (fail closed): no `conversations` key with
+#   a next_page_token, `conversations` present but not a list (null included), an item without
+#   conversation_id or update_time, a duplicate conversation_id across pages, a repeated
+#   page_token, or more than 1000 pages. A body that isn't a JSON object is an error too.
+# Times: create_time and update_time are RFC 3339 in UTC with milliseconds, for example
+#   2026-10-31T02:30:50.340Z. Clearing compares update_time with the run's guard_at.
+# Title: returned, never read. The engine never stores, logs or compares `title`.
+# Delete: success is any 2xx; the body isn't read (the sample shows none). A deleted conversation
+#   leaves the list and reads of it answer 404.
+#   1.3, the lag: it leaves the list late. qa's dev run R4 listed one in the same second as the last
+#   acknowledged delete, and it was gone by R6 (about 20 minutes later); on 2026-12-06 four acknowledged deletes were
+#   still listed across three listings in 30 s. While it is still listed, deleting it again answers 404. So a 404 on
+#   deleting an ID the caller's own listing returned is "already deleted", never a failure and never another
+#   identity's (Who): the delete is counted, and clearing's listing after the deletes, with its bound (VERIFY_BOUND_S,
+#   history.py), decides whether the conversation is shown gone.
+# 1.2, the ask (API reference https://docs.databricks.com/api/genie-one/v1/response; spike 2026-12-02 on dev).
+#   Body: exactly the fields of AskBody below. The API refuses any unknown field (INVALID_PARAMETER_VALUE), so the
+#   engine never adds one. `input` is the question as one nonblank string (at most 25,000 UTF-8 bytes). `user_timezone`
+#   is the question set's IANA zone, sent when the set has one and omitted when it has none (the run records `unset`,
+#   AC-WI-M3-18.2). `warehouse_id` is the run's warehouse. `enable_viz` is omitted (only false is
+#   accepted). `conversation_id` is sent only for a follow-up turn. Never the CLI's internal
+#   /api/2.0/data-rooms/tools/onechat/responses path, whose body differs (warehouseId, source).
+#   Stream: response.created (response.id, conversation_id), then response.output_item.added, .updated, .done, each
+#   carrying the whole message at output_index (replace, never append), then exactly one terminal event:
+#   response.completed, response.failed or response.incomplete, then `data: [DONE]`. The answer is the output
+#   message(s) with phase final_answer; commentary is progress and never the answer. A failure after acceptance is
+#   HTTP 200 ending in response.failed, with response.error {type, message, code, retryable}.
+#   Recovery: a broken stream is read back with get_response, polled while status is in_progress; the POST is never
+#   resent (each POST starts a new response). There is no cancel: disconnecting doesn't stop a response. A second ask
+#   in a conversation with an active response is HTTP 409.
+#   Who: the role token or the evaluation identity's token, held for one request's header only.
+# Errors: 404 -> preview off, or not the caller's conversation (1.3: on a delete of an ID the caller's own
+#   listing returned, already deleted; see Delete); 401 -> refresh the token, retry
+#   once; 403 -> forbidden; 429 and 5xx -> back off 1, 2, 4, 8, 16 s as for MCP, then give up.
+request:
+  type: object
+  required: [method, path]
+  properties:
+    method: {type: string, enum: [GET, DELETE, POST]}   # 1.2: POST, the ask
+    path: {type: string, pattern: "^/api/2\\.0/genie/one/(conversations(/[^/]+)?|conversations/[^/]+/responses/[^/]+|responses)$"}   # 1.2: the ask and the response read
+    body: {$ref: "#/$defs/AskBody"}   # 1.2: the ask's body, only on POST
+    query:
+      type: object
+      properties:
+        page_size: {type: integer, minimum: 1, maximum: 100}
+        page_token: {type: string}
+response:
+  type: object
+  properties:
+    conversations:
+      type: array
+      items: {$ref: "#/$defs/Conversation"}
+    next_page_token: {type: string}
+    conversation_id: {type: string}
+    title: {type: string}
+    create_time: {type: string, format: date-time}
+    update_time: {type: string, format: date-time}
+$defs:
+  AskBody:   # 1.2: exactly these fields; any other is refused by the API
+    type: object
+    additionalProperties: false
+    required: [input]
+    properties:
+      input: {type: string, minLength: 1, description: "The question, one nonblank string, at most 25,000 UTF-8 bytes."}
+      conversation_id: {type: string, maxLength: 128, pattern: "^[A-Za-z0-9_-]+$", description: "Only for a follow-up turn."}
+      warehouse_id: {type: string, minLength: 1, description: "The run's warehouse (AC-WI-M3-18.5)."}
+      user_timezone: {type: string, minLength: 1, maxLength: 255, description: "The question set's IANA zone (AC-WI-M3-18.1); omitted when the set has none."}
+  Response:   # 1.2: the terminal event's response, and get_response's body
+    type: object
+    required: [id, status, conversation_id]
+    properties:
+      id: {type: string}
+      object: {type: string, enum: [response]}
+      model: {type: string}
+      status: {type: string, enum: [in_progress, completed, failed, incomplete]}
+      conversation_id: {type: string}
+      create_time: {type: string, format: date-time}
+      previous_response_id: {type: string}
+      output:
+        type: array
+        items:
+          type: object
+          required: [type, role, content]
+          properties:
+            type: {type: string, enum: [message]}
+            id: {type: string}
+            role: {type: string, enum: [assistant]}
+            status: {type: string}
+            phase: {type: string, enum: [commentary, final_answer]}
+            content:
+              type: array
+              items:
+                type: object
+                required: [type, text]
+                properties:
+                  type: {type: string, enum: [output_text]}
+                  text: {type: string}
+                  annotations: {type: array}
+      error:
+        type: object
+        properties:
+          type: {type: string}
+          message: {type: string}
+          code: {type: string}
+          retryable: {type: boolean}
+  Conversation:
+    type: object
+    required: [conversation_id, update_time]
+    properties:
+      conversation_id: {type: string}
+      title: {type: string, description: "Never stored, logged or compared."}
+      create_time: {type: string, format: date-time}
+      update_time: {type: string, format: date-time}
+examples:
+  - request:
+      method: GET
+      path: /api/2.0/genie/one/conversations
+      query: {page_size: 3}
+    response:
+      conversations:
+        - {conversation_id: conv-a, title: "<title>", create_time: "2026-10-31T02:29:59.439Z", update_time: "2026-10-31T02:30:50.340Z"}
+      next_page_token: "<opaque token>"
+    x-note: "The human's sample; its other two items are elided, as in the sample."
+  - request:
+      method: GET
+      path: /api/2.0/genie/one/conversations
+      query: {page_size: 100}
+    response: {}
+    x-note: "1.1: an empty history (no conversations key, no next_page_token) is an empty last page. Not sampled live; from the proto3 JSON convention (qa E-21)."
+  - request:
+      method: GET
+      path: /api/2.0/genie/one/conversations/conv-a
+    response:
+      conversation_id: conv-a
+      title: "<title>"
+      create_time: "2026-10-31T02:29:59.439Z"
+      update_time: "2026-10-31T02:30:50.340Z"
+  - request:
+      method: DELETE
+      path: /api/2.0/genie/one/conversations/conv-a
+    response: {}
+    x-note: "Shape not sampled: success is any 2xx, and the body isn't read."
+  - request:
+      method: POST
+      path: /api/2.0/genie/one/responses
+      body: {input: "What is today's date?", user_timezone: America/Los_Angeles, warehouse_id: "<warehouse id>"}
+    response:
+      id: "<response id>"
+      object: response
+      model: genie-one
+      status: completed
+      conversation_id: conv-b
+      output:
+        - {type: message, role: assistant, phase: final_answer, content: [{type: output_text, text: "Today's date is Wednesday, December 2, 2026, and I'm using the America/Los_Angeles (Pacific Time) timezone.", annotations: []}]}
+    x-note: "1.2: the terminal event's response from the dev spike of 2026-12-02 (IDs replaced); the stream's events are in the header note."

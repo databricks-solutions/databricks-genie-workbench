@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 800" width="1160" height="800" role="img" aria-labelledby="t d" font-family="DM Sans, Helvetica Neue, Helvetica, Arial, sans-serif">
+<title id="t">Genie One Eval: components by layer, and what crosses each link</title>
+<desc id="d">The Genie One Eval view calls the Eval API over REST. The API starts the genie-one-eval-runner job (prepare, ask, grade, publish) and reads the Delta run store as the app service principal. The ask task calls Genie One MCP through Unity Gateway as the evaluation identity; grading reads Unity Catalog metadata and system tables. MLflow and the Genie Agents Conversation API arrive in M2 and are drawn dashed.</desc>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A8580"/></marker>
+</defs>
+<rect x="0" y="0" width="1160" height="800" fill="#F9F7F4"/>
+<text x="32" y="40" font-size="22" fill="#1B3139" font-weight="700" letter-spacing="-0.4">Genie One Eval: how the pieces meet</text>
+<text x="32" y="64" font-size="13" fill="#5A5755">Solid parts ship in M1; dashed parts arrive in M2. Each link names what crosses it and, where it matters, the identity it runs as.</text>
+
+<!-- Layer bands -->
+<rect x="24" y="88" width="1112" height="108" rx="10" fill="#F1EFEB"/>
+<text x="40" y="108" font-size="11" fill="#5A5755" font-weight="700" letter-spacing="1.2">APP</text>
+<rect x="24" y="208" width="1112" height="244" rx="10" fill="#F1EFEB"/>
+<text x="40" y="226" font-size="11" fill="#5A5755" font-weight="700" letter-spacing="1.2">JOB</text>
+<rect x="24" y="464" width="1112" height="136" rx="10" fill="#F1EFEB"/>
+<text x="40" y="484" font-size="11" fill="#5A5755" font-weight="700" letter-spacing="1.2">DATA</text>
+<rect x="24" y="612" width="1112" height="118" rx="10" fill="#F1EFEB"/>
+<text x="40" y="632" font-size="11" fill="#5A5755" font-weight="700" letter-spacing="1.2">PLATFORM (READ ONLY)</text>
+
+<!-- App layer -->
+<rect x="200" y="120" width="240" height="56" rx="8" fill="#FFFFFF" stroke="#C9C6BF" stroke-width="1"/>
+<text x="320" y="143" font-size="14" fill="#1B3139" font-weight="700" text-anchor="middle">Genie One Eval view</text>
+<text x="320" y="162" font-size="11" fill="#5A5755" text-anchor="middle">top-level view, behind the feature flag</text>
+<rect x="760" y="120" width="320" height="56" rx="8" fill="#FFFFFF" stroke="#C9C6BF" stroke-width="1"/>
+<text x="920" y="143" font-size="14" fill="#1B3139" font-weight="700" text-anchor="middle">Eval API</text>
+<text x="920" y="162" font-size="11" fill="#5A5755" text-anchor="middle">/api/genie-one-eval/*, require_eval_access</text>
+
+<line x1="440" y1="148" x2="758" y2="148" stroke="#8A8580" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="600" y="140" font-size="12" fill="#1B3139" text-anchor="middle">REST, models.py types</text>
+
+<!-- Job layer -->
+<rect x="60" y="232" width="660" height="208" rx="10" fill="#FFFFFF" stroke="#FF3621" stroke-width="1.8"/>
+<text x="76" y="254" font-size="14" fill="#FF3621" font-weight="700">genie-one-eval-runner job</text>
+<text x="268" y="254" font-size="11" fill="#5A5755">serverless, four tasks keyed by run_id</text>
+
+<rect x="80" y="266" width="140" height="44" rx="6" fill="#EEEDE9" stroke="#D8D5CF" stroke-width="1"/>
+<text x="150" y="293" font-size="13" fill="#1B3139" font-weight="700" text-anchor="middle">prepare</text>
+<rect x="240" y="266" width="140" height="44" rx="6" fill="#EEEDE9" stroke="#D8D5CF" stroke-width="1"/>
+<text x="310" y="293" font-size="13" fill="#1B3139" font-weight="700" text-anchor="middle">ask</text>
+<rect x="400" y="266" width="140" height="44" rx="6" fill="#EEEDE9" stroke="#D8D5CF" stroke-width="1"/>
+<text x="470" y="293" font-size="13" fill="#1B3139" font-weight="700" text-anchor="middle">grade</text>
+<rect x="560" y="266" width="140" height="44" rx="6" fill="#EEEDE9" stroke="#D8D5CF" stroke-width="1"/>
+<text x="630" y="293" font-size="13" fill="#1B3139" font-weight="700" text-anchor="middle">publish</text>
+<line x1="220" y1="288" x2="238" y2="288" stroke="#8A8580" stroke-width="1.4" marker-end="url(#arr)"/>
+<line x1="380" y1="288" x2="398" y2="288" stroke="#8A8580" stroke-width="1.4" marker-end="url(#arr)"/>
+<line x1="540" y1="288" x2="558" y2="288" stroke="#8A8580" stroke-width="1.4" marker-end="url(#arr)"/>
+
+<rect x="200" y="352" width="220" height="56" rx="8" fill="#FFFFFF" stroke="#C9C6BF" stroke-width="1"/>
+<text x="310" y="375" font-size="13" fill="#1B3139" font-weight="700" text-anchor="middle">Genie One target</text>
+<text x="310" y="394" font-size="11" fill="#5A5755" text-anchor="middle">targets/, at most 4 asks in flight</text>
+<rect x="440" y="352" width="260" height="56" rx="8" fill="#FFFFFF" stroke="#C9C6BF" stroke-width="1"/>
+<text x="570" y="375" font-size="13" fill="#1B3139" font-weight="700" text-anchor="middle">Graders and diagnosis</text>
+<text x="570" y="394" font-size="11" fill="#5A5755" text-anchor="middle">exact checks (M1), AI graders and diagnosis (M2)</text>
+<line x1="310" y1="310" x2="310" y2="350" stroke="#8A8580" stroke-width="1.4" marker-end="url(#arr)"/>
+<line x1="470" y1="310" x2="470" y2="350" stroke="#8A8580" stroke-width="1.4" marker-end="url(#arr)"/>
+
+<!-- API to job -->
+<path d="M800,176 V300 H722" fill="none" stroke="#8A8580" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="808" y="216" font-size="12" fill="#1B3139">jobs.run_now, job parameters</text>
+<text x="808" y="232" font-size="12" fill="#5A5755">(app SP)</text>
+
+<!-- API to run store -->
+<line x1="1040" y1="176" x2="1040" y2="506" stroke="#8A8580" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="1032" y="356" font-size="12" fill="#1B3139" text-anchor="end">SQL warehouse reads</text>
+<text x="1032" y="372" font-size="12" fill="#5A5755" text-anchor="end">(app SP)</text>
+
+<!-- Job tasks to run store -->
+<path d="M720,420 H900 V506" fill="none" stroke="#8A8580" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="810" y="412" font-size="12" fill="#1B3139" text-anchor="middle">Delta writes (all tasks)</text>
+
+<!-- Job to MLflow (M2) -->
+<line x1="620" y1="440" x2="620" y2="506" stroke="#8A8580" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+<text x="628" y="480" font-size="12" fill="#1B3139">traces, evaluate (M2)</text>
+
+<!-- Target to Genie One MCP -->
+<line x1="310" y1="408" x2="310" y2="642" stroke="#8A8580" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="300" y="504" font-size="12" fill="#1B3139" text-anchor="end">JSON-RPC, User-Agent run marker</text>
+<text x="300" y="520" font-size="12" fill="#5A5755" text-anchor="end">(evaluation identity)</text>
+
+<!-- Grade to UC and system tables -->
+<line x1="470" y1="408" x2="470" y2="642" stroke="#8A8580" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="462" y="566" font-size="12" fill="#1B3139" text-anchor="end">reads (app SP)</text>
+
+<!-- Data layer -->
+<rect x="500" y="508" width="220" height="68" rx="8" fill="#FFFFFF" stroke="#8A8580" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="610" y="536" font-size="13" fill="#1B3139" font-weight="700" text-anchor="middle">MLflow experiment</text>
+<text x="610" y="554" font-size="11" fill="#5A5755" text-anchor="middle">one per scope; traces, datasets</text>
+<rect x="680" y="512" width="32" height="18" rx="4" fill="#1B3139"/>
+<text x="696" y="525" font-size="10" fill="#FFFFFF" font-weight="700" text-anchor="middle">M2</text>
+
+<rect x="760" y="508" width="340" height="68" rx="8" fill="#FFFFFF" stroke="#C9C6BF" stroke-width="1"/>
+<text x="930" y="536" font-size="13" fill="#1B3139" font-weight="700" text-anchor="middle">Run store</text>
+<text x="930" y="554" font-size="11" fill="#5A5755" text-anchor="middle">Delta in &lt;catalog&gt;.genie_one_eval + volumes</text>
+
+<!-- Platform layer -->
+<rect x="200" y="644" width="220" height="68" rx="8" fill="#FFFFFF" stroke="#C9C6BF" stroke-width="1"/>
+<text x="310" y="672" font-size="13" fill="#1B3139" font-weight="700" text-anchor="middle">Genie One MCP</text>
+<text x="310" y="690" font-size="11" fill="#5A5755" text-anchor="middle">via Unity Gateway</text>
+
+<rect x="440" y="644" width="280" height="68" rx="8" fill="#FFFFFF" stroke="#C9C6BF" stroke-width="1"/>
+<text x="580" y="672" font-size="13" fill="#1B3139" font-weight="700" text-anchor="middle">Unity Catalog metadata</text>
+<text x="580" y="690" font-size="11" fill="#5A5755" text-anchor="middle">and system tables: audit, gateway, query, billing</text>
+
+<rect x="760" y="644" width="340" height="68" rx="8" fill="#FFFFFF" stroke="#8A8580" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="930" y="672" font-size="13" fill="#1B3139" font-weight="700" text-anchor="middle">Genie Agents Conversation API</text>
+<text x="930" y="690" font-size="11" fill="#5A5755" text-anchor="middle">hand-offs</text>
+<rect x="1060" y="648" width="32" height="18" rx="4" fill="#1B3139"/>
+<text x="1076" y="661" font-size="10" fill="#FFFFFF" font-weight="700" text-anchor="middle">M2</text>
+
+<!-- Legend -->
+<rect x="24" y="744" width="1112" height="40" rx="8" fill="#FFFFFF" stroke="#E4E2DD" stroke-width="1"/>
+<text x="40" y="769" font-size="11" fill="#5A5755" font-weight="700" letter-spacing="1.2">LEGEND</text>
+<rect x="120" y="756" width="40" height="18" rx="4" fill="#FFFFFF" stroke="#C9C6BF" stroke-width="1"/>
+<line x1="172" y1="765" x2="216" y2="765" stroke="#8A8580" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="226" y="769" font-size="12" fill="#1B3139">solid: M1</text>
+<rect x="320" y="756" width="40" height="18" rx="4" fill="#FFFFFF" stroke="#8A8580" stroke-width="1.2" stroke-dasharray="6 4"/>
+<line x1="372" y1="765" x2="416" y2="765" stroke="#8A8580" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+<rect x="426" y="756" width="32" height="18" rx="4" fill="#1B3139"/>
+<text x="442" y="769" font-size="10" fill="#FFFFFF" font-weight="700" text-anchor="middle">M2</text>
+<text x="468" y="769" font-size="12" fill="#1B3139">dashed: added in M2</text>
+<rect x="640" y="756" width="40" height="18" rx="4" fill="#FFFFFF" stroke="#FF3621" stroke-width="1.8"/>
+<text x="690" y="769" font-size="12" fill="#1B3139">one deployable job and its tasks</text>
+<text x="1120" y="769" font-size="11" fill="#5A5755" text-anchor="end">SP = service principal</text>
+</svg>

@@ -1,0 +1,276 @@
+{
+ "question": "Which product sold the most units in the bakehouse sales transactions?",
+ "conversation_id": "00000000000000000000000000000010",
+ "response_id": "00000000000000000000000000000011",
+ "status": "completed",
+ "polls": 5,
+ "secs": 35.5,
+ "exchanges": [
+  {
+   "at": 0.0,
+   "method": "initialize",
+   "params": {
+    "protocolVersion": "2025-06-18",
+    "capabilities": {},
+    "clientInfo": {
+     "name": "g1e-spike-recorder",
+     "version": "0.1"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 251,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+     "protocolVersion": "2025-06-18",
+     "capabilities": {
+      "tools": {
+       "listChanged": true
+      }
+     },
+     "serverInfo": {
+      "name": "genie_chat",
+      "version": "1.0.0"
+     },
+     "instructions": "Answer natural-language data questions over the user's Databricks workspace. Use `genie_ask` to start a question and `genie_poll_response` to retrieve the answer. Best for any question about enterprise data, tables, SQL, or dashboards."
+    }
+   }
+  },
+  {
+   "at": 0.252,
+   "method": "notifications/initialized",
+   "params": null,
+   "http_status": 204,
+   "content_type": "",
+   "ms": 274,
+   "response": null
+  },
+  {
+   "at": 0.527,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_ask",
+    "arguments": {
+     "question": "Which product sold the most units in the bakehouse sales transactions?"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 737,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "{\"response_id\":\"00000000000000000000000000000011\",\"conversation_id\":\"00000000000000000000000000000010\",\"status\":\"in_progress\"}"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000011",
+      "conversation_id": "00000000000000000000000000000010",
+      "status": "in_progress"
+     }
+    }
+   }
+  },
+  {
+   "at": 5.299,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000010",
+     "response_id": "00000000000000000000000000000011"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3419,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running — no progress steps yet. Call `genie_poll_response` again silently; no need to narrate yet.\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000010?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000011",
+      "conversation_id": "00000000000000000000000000000010",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000010?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": null,
+      "narration_instruction": null,
+      "query_items": null
+     }
+    }
+   }
+  },
+  {
+   "at": 12.787,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000010",
+     "response_id": "00000000000000000000000000000011"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3572,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 4,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running. 1 progress step so far:\n\n  • Thinking: One entity, simple SUM; I'll reuse the Test_Bakehouse Genie space from the prior conversation and verify it directly.\n\nBriefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.\n\n<details><summary>Genie's reasoning</summary>\n\nOne entity, simple SUM; I'll reuse the Test_Bakehouse Genie space from the prior conversation and verify it directly.\n\n</details>\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000010?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000011",
+      "conversation_id": "00000000000000000000000000000010",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000010?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": [
+       "Thinking: One entity, simple SUM; I'll reuse the Test_Bakehouse Genie space from the prior conversation and verify it directly."
+      ],
+      "narration_instruction": "Briefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.",
+      "query_items": null
+     }
+    }
+   }
+  },
+  {
+   "at": 20.428,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000010",
+     "response_id": "00000000000000000000000000000011"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3378,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 5,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running. 1 progress step so far:\n\n  • Thinking: One entity, simple SUM; I'll reuse the Test_Bakehouse Genie space from the prior conversation and verify it directly.\n\nBriefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.\n\n<details><summary>Genie's reasoning</summary>\n\nOne entity, simple SUM; I'll reuse the Test_Bakehouse Genie space from the prior conversation and verify it directly.\n\n</details>\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000010?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000011",
+      "conversation_id": "00000000000000000000000000000010",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000010?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": [
+       "Thinking: One entity, simple SUM; I'll reuse the Test_Bakehouse Genie space from the prior conversation and verify it directly."
+      ],
+      "narration_instruction": "Briefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.",
+      "query_items": null
+     }
+    }
+   }
+  },
+  {
+   "at": 27.867,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000010",
+     "response_id": "00000000000000000000000000000011"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3322,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 6,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running. 1 progress step so far:\n\n  • Thinking: One entity, simple SUM; I'll reuse the Test_Bakehouse Genie space from the prior conversation and verify it directly.\n\nBriefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.\n\n<details><summary>Genie's reasoning</summary>\n\nOne entity, simple SUM; I'll reuse the Test_Bakehouse Genie space from the prior conversation and verify it directly.\n\n</details>\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000010?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000011",
+      "conversation_id": "00000000000000000000000000000010",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000010?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": [
+       "Thinking: One entity, simple SUM; I'll reuse the Test_Bakehouse Genie space from the prior conversation and verify it directly."
+      ],
+      "narration_instruction": "Briefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.",
+      "query_items": null
+     }
+    }
+   }
+  },
+  {
+   "at": 35.202,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000010",
+     "response_id": "00000000000000000000000000000011"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 306,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 7,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "<!-- agent: Genie has finished. Your reply MUST include the [Explore in Databricks](url) link rendered verbatim as a markdown link — do not paraphrase it. Also include any other cited artifact links from the body, and bold the key numbers. -->\n\n**Status:** completed\n\n<details><summary>Genie's reasoning</summary>\n\nOne entity, simple SUM; I'll reuse the Test_Bakehouse Genie space from the prior conversation and verify it directly.\n\n</details>\n\n## Golden Gate Ginger sold the most units\n\n**Golden Gate Ginger** sold the most: **3,865 units** across all bakehouse sales transactions. [Query Result](https://workspace.example.com/one/chat/threads/00000000000000000000000000000010?o=1234567890123456#embed-query_sivofz) [Test_Bakehouse](https://workspace.example.com/genie/rooms/00000000000000000000000000000012?isDbOne=true&utm_source=one-chat&o=1234567890123456)\n\nOutback Oatmeal was second with 3,733 units, followed by Austin Almond Biscotti with 3,716. The six products are close together, from 3,586 to 3,865 units, so no product is far ahead of the others.\n\n| product | total_quantity |\n| --- | --- |\n| Golden Gate Ginger | 3865 |\n| Outback Oatmeal | 3733 |\n| Austin Almond Biscotti | 3716 |\n| Tokyo Tidbits | 3662 |\n| Pearly Pies | 3595 |\n| Orchard Oasis | 3586 |\n\n\"Units sold\" here means the total quantity for each product across all transactions, with no date filter. It doesn't count transactions or measure revenue. This matches the answer from your earlier conversation. [Earlier bakehouse units-sold question](https://workspace.example.com/one/chat/threads/00000000000000000000000000000013?o=1234567890123456)\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000010?o=1234567890123456&utm_source=genie_chat_mcp)\n\n<!-- agent: Tool-call IDs for your follow-up Genie tool calls; not user-facing — do not repeat them in your reply.\n- `conversation_id`: `00000000000000000000000000000010`\n- `response_id`: `00000000000000000000000000000011`\n-->"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000011",
+      "conversation_id": "00000000000000000000000000000010",
+      "status": "completed",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000010?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": "## Golden Gate Ginger sold the most units\n\n**Golden Gate Ginger** sold the most: **3,865 units** across all bakehouse sales transactions. [Query Result](https://workspace.example.com/one/chat/threads/00000000000000000000000000000010?o=1234567890123456#embed-query_sivofz) [Test_Bakehouse](https://workspace.example.com/genie/rooms/00000000000000000000000000000012?isDbOne=true&utm_source=one-chat&o=1234567890123456)\n\nOutback Oatmeal was second with 3,733 units, followed by Austin Almond Biscotti with 3,716. The six products are close together, from 3,586 to 3,865 units, so no product is far ahead of the others.\n\n| product | total_quantity |\n| --- | --- |\n| Golden Gate Ginger | 3865 |\n| Outback Oatmeal | 3733 |\n| Austin Almond Biscotti | 3716 |\n| Tokyo Tidbits | 3662 |\n| Pearly Pies | 3595 |\n| Orchard Oasis | 3586 |\n\n\"Units sold\" here means the total quantity for each product across all transactions, with no date filter. It doesn't count transactions or measure revenue. This matches the answer from your earlier conversation. [Earlier bakehouse units-sold question](https://workspace.example.com/one/chat/threads/00000000000000000000000000000013?o=1234567890123456)",
+      "progress_steps": null,
+      "narration_instruction": null,
+      "query_items": null
+     }
+    }
+   }
+  }
+ ],
+ "qid": "q06",
+ "schema_version": 1,
+ "recorded_on": "demo data (SPK-06)"
+}

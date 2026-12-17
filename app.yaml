@@ -22,13 +22,13 @@ command:
 
 user_api_scopes:
   - "sql"
-  - "dashboards.genie"
-  - "serving.serving-endpoints"
+  - "model-serving"
   - "ai-gateway"
   - "catalog.catalogs:read"
   - "catalog.schemas:read"
   - "catalog.tables:read"
-  - "files.files"
+  - "files"
+  - "genie"
 
 env:
   # ---------------------------------------------------------------------------
@@ -60,7 +60,7 @@ env:
   # CONTROL_SCHEMA from the GSO location (the VC control tables are colocated in
   # the GSO schema — grant_permissions.py creates them and the app SP's
   # schema-level grants cover them), and SP_PRINCIPAL_ID from the created app SP.
-  # If host/workspace-id cannot be resolved, deploy.sh substitutes EMPTY so the
+  # If host/workspace-id cannot be resolved, deploy.sh substitutes empty so the
   # observe runtime stays fail-closed rather than blocking the core deploy.
   # ---------------------------------------------------------------------------
   - name: VC_OBSERVE_WORKSPACE_ID
@@ -180,6 +180,73 @@ env:
     value: "__GSO_JOB_ID__"
   - name: GSO_WAREHOUSE_ID
     valueFrom: sql-warehouse
+
+  # ---------------------------------------------------------------------------
+  # Genie One Eval
+  # Off until a person turns it on. GENIE_ONE_EVAL_GROUP is an optional access
+  # group; empty means workspace admins only. Both installers patch the two
+  #: GENIE_ONE_EVAL_ENABLED / genie_one_eval_enabled, default
+  # "false", and GENIE_ONE_EVAL_GROUP / genie_one_eval_group, default empty.
+  # Deployed without an installer, the flag stays a placeholder, which the app
+  # reads as off. G1E_JOB_ID is patched by both installers like GSO_JOB_ID (the
+  # app resolves the job by ID, never by name). Tables live in
+  # <GSO_CATALOG>.<G1E_SCHEMA>.
+  # The router sends these as the job's llm_endpoint and
+  # experiment_folder, only when they're non-empty. G1E_LLM_ENDPOINT empty falls
+  # back to LLM_MODEL. Both installers patch G1E_EXPERIMENT_FOLDER (default
+  # /Users/<app-sp-application-id>/genie-one-eval, never under /Shared) from the
+  # same value they provision with. The evaluation runs as the asking group.
+  # ---------------------------------------------------------------------------
+  - name: GENIE_ONE_EVAL_ENABLED
+    value: "__GENIE_ONE_EVAL_ENABLED__"
+  - name: GENIE_ONE_EVAL_GROUP
+    value: "__GENIE_ONE_EVAL_GROUP__"
+  - name: G1E_JOB_ID
+    value: "__G1E_JOB_ID__"
+  # M3-G: the generate job, patched by both installers the same
+  # way as G1E_JOB_ID.
+  - name: G1E_GENERATE_JOB_ID
+    value: "__G1E_GENERATE_JOB_ID__"
+  - name: G1E_SCHEMA
+    value: "genie_one_eval"
+  - name: G1E_LLM_ENDPOINT
+    value: "__G1E_LLM_ENDPOINT__"
+  - name: G1E_EXPERIMENT_FOLDER
+    value: "__G1E_EXPERIMENT_FOLDER__"
+  # M3-G: the round-trip model route, a different family from the
+  # phraser's, sent as the generate job's round_trip_endpoint. Both installers
+  # patch it from scripts/deploy_lib/config.py's G1E_ROUND_TRIP_ENDPOINT.
+  # Deployed without an installer it stays a placeholder, which the app reads
+  # as empty: no generated item qualifies.
+  - name: G1E_ROUND_TRIP_ENDPOINT
+    value: "__G1E_ROUND_TRIP_ENDPOINT__"
+  # The default asking group, offered to admins and named
+  # curators for runs with no group of their own. Both installers patch it from
+  # GENIE_G1E_DEFAULT_ASK_GROUP / the g1e_default_ask_group widget ("Genie One
+  # Eval tester" by default); empty means none. Deployed without an installer
+  # it stays a placeholder, which reads as none.
+  - name: G1E_DEFAULT_ASK_GROUP
+    value: "__G1E_DEFAULT_ASK_GROUP__"
+  # The account ID the Act-as rule-set reads
+  # (accounts/<id>/groups/<id>/ruleSets/default). Both installers patch it from
+  # GENIE_G1E_ACCOUNT_ID / the g1e_account_id widget. Empty fails closed to
+  # membership. Not verified: whether Databricks Apps already injects it.
+  - name: DATABRICKS_ACCOUNT_ID
+    value: "__DATABRICKS_ACCOUNT_ID__"
+  # The trace read. Both installers render the filtered
+  # view they create over the trace table (g1e_genie_one_trace in the engine
+  # schema) when GENIE_G1E_TRACE_TABLE / the g1e_trace_table widget names one;
+  # empty is off. Dev has no trace table. TS-1: this is the starting value
+  # only. The setting lives in the engine schema's app_settings (the installer
+  # writes it too); the app saves this value there once, when no row exists,
+  # and from then on the row wins. Change it in the app: Setup, Trace table.
+  - name: G1E_TRACE_TABLE
+    value: "__G1E_TRACE_TABLE__"
+  # Runs grants as the authenticated user (ship guard for the in-app check).
+  # On for dev; if the app's own OAuth client can't carry the user's GRANT
+  # there, this goes back to off and only Copy is shown.
+  - name: G1E_RUN_GRANTS_AS_ME
+    value: "true"
 
 # ---------------------------------------------------------------------------
 # Resources

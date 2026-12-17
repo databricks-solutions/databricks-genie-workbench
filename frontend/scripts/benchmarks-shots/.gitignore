@@ -1,0 +1,2 @@
+# The Benchmarks screen's render harness writes its pages here (review only, never committed).
+.out/

@@ -23,7 +23,8 @@
    ```
    ---
    description: Non-negotiables for the metric view advisor feature
-   alwaysApply: true
+   globs: **/packages/genie-space-optimizer/**,**/docs/design/mv-advisor-*.md,**/docs/design/metric-view-suggestion-engine-pov.md,**/backend/services/mv_*.py,**/backend/routers/auto_optimize.py,**/backend/tests/test_mv_*.py,**/backend/tests/test_semantic_graph.py,**/frontend/src/components/auto-optimize/**,**/frontend/src/components/model/**,**/tests/e2e/test_mv_advisor_e2e.py,**/scripts/e2e/mv_advisor_e2e.md,**/scripts/gap_report_counts.py,**/scripts/deploy_lib/gso_job.py,**/databricks.yml
+   alwaysApply: false
    ---
    Paths below are under databricks-genie-workbench/ from this workspace root.
    Repo reality (and the gap report) wins over older POV wording. Do not
@@ -574,7 +575,7 @@ Both halves of that were demonstrated by reintroducing the defect rather than ar
 - **(a) Table-grain L on the existing grant.** No install change and no new permission ask — but `LineageOverlap` and `lineage_overlap_score` (`mv_scoring.py:169`, `:445`) are written and documented for *column* sets, so the normalization and every docstring that says "column" would have to be restated for table grain, and the POV Part 3 arithmetic re-derived at that grain. The recon's RECOMMENDATION sanctioned this as the shippable first version.
 - **(b) Column-grain L.** Matches POV Part 3 as written, at the cost of a new grant row in `WATCH_SYSTEM_GRANTS`, an upgrade path for existing installs (re-run `grant_permissions.py`), and a documented degradation when the grant is absent: the read fails, L is `UNAVAILABLE` with the missing grant named in the recorded reason — never a silent zero.
 
-**Resolution: (b) column grain. Table grain was rejected as a correctness finding, not a cost preference** — record it this way so a future reader does not reopen it as "why didn't they just take the free grant." `lineage_overlap_score` (`mv_scoring.py:445`) is `Jaccard(candidate_columns, reference_columns)` by construction, and grain changes what that number *means*, not just its resolution. Walk the dominant candidate type, `NEW_METRIC_VIEW → REFERENCE_LINEAGE_FOOTPRINT`: at table grain the reference set is every source table the space's queries touch, and the candidate's tables are — necessarily, since the candidate was mined from the space's own SQL — a subset of that footprint. Intersection collapses to the candidate's tables and union to the footprint, so L degenerates to `|candidate_tables| / |footprint_tables|`: it stops answering "how squarely does this measure sit on established lineage" and starts scoring "how large a fraction of the estate does this candidate sprawl across" — penalizing the clean single-table measure (usually the best metric-view candidate) and rewarding sprawl. The signal is not merely coarsened; for the primary case it is **inverted**, and no other table-grain operator rescues it (coverage `|cand ∩ footprint| / |cand|` goes to ~1.0 for every candidate — no discrimination). Table grain remains meaningful only for the governed-MV reference cases (`REPLACE_RAW_TABLE` / `ADD_MEASURE`, a small candidate set vs a specific MV's small set), which are not the volume. A table-grain L would report `COMPUTED` and lift the coverage cap — potentially to HIGH — on a number that is noise-or-inverted at 0.35 weight, which is the exact failure MV-D15 exists to prevent ("a signal never measured is not a signal measured zero"): an honest `UNAVAILABLE` renormalizes the weight away and keeps the ranking trustworthy at MEDIUM, while a false `COMPUTED` poisons the top of the ranking and claims a confidence tier it did not earn. Column grain is also the **lower-churn** option inside the code: the `LineageOverlap` fields were written for columns, so (b) needs zero docstring restatement, zero POV Part 3 re-derivation, and no touch to the `LineageOverlap` construction sites in `test_mv_scoring.py` — the mv_scoring churn is entirely a cost of (a). Its only real cost is external: one `WATCH_SYSTEM_GRANTS` row for `system.access.column_lineage` SELECT plus the re-run-`grant_permissions.py` upgrade path — the same path every other system grant in that list already relies on. *Empirical caveat, folded into 6a rather than discovered at deploy — and now probed.* `system.access.column_lineage` is Public Preview with a one-year retention window (POV Caveat 8), so column-grain L will be `UNAVAILABLE` in workspaces where the grant or the data is absent — which is honest (coverage falls back to 0.65, cap MEDIUM) and still strictly better than an always-present inverted signal. The Prompt 6a probe was run against workspace `fevm-serverless-stable-6t92c3` and came back favorable on every point that shapes the read: (1) the table **carries `entity_metadata.genie_space_id`** inside its `entity_metadata` struct — the same field `table_lineage` exposes — so `_footprint_sql`'s space-scoping is correct and no source-table-only fallback is needed; (2) it is **heavily populated** — ~117M rows in the last 90 days, of which ~458K are Genie-attributed across **2,393 distinct spaces** — so L will genuinely contribute rather than being perpetually `UNAVAILABLE`; and (3) the exact `SELECT DISTINCT source_table_full_name, source_column_name … WHERE entity_metadata.genie_space_id = … AND source_table_full_name IN (…)` shape executes and returns real `(table, column)` footprint rows for a live space (column names arrive upper-case, which is why the producer lower-cases both sides before the Jaccard). The probe ran as an interactive user with the necessary grants; the one remaining deploy step is applying the new `WATCH_SYSTEM_GRANTS` row to the **app service principal** via `grant_permissions.py`, and MV-D15 still gives the graceful landing (`UNAVAILABLE`, grant named) on any workspace where that has not yet run.
+**Resolution: (b) column grain. Table grain was rejected as a correctness finding, not a cost preference** — record it this way so a future reader does not reopen it as "why didn't they just take the free grant." `lineage_overlap_score` (`mv_scoring.py:445`) is `Jaccard(candidate_columns, reference_columns)` by construction, and grain changes what that number *means*, not just its resolution. Walk the dominant candidate type, `NEW_METRIC_VIEW → REFERENCE_LINEAGE_FOOTPRINT`: at table grain the reference set is every source table the space's queries touch, and the candidate's tables are — necessarily, since the candidate was mined from the space's own SQL — a subset of that footprint. Intersection collapses to the candidate's tables and union to the footprint, so L degenerates to `|candidate_tables| / |footprint_tables|`: it stops answering "how squarely does this measure sit on established lineage" and starts scoring "how large a fraction of the estate does this candidate sprawl across" — penalizing the clean single-table measure (usually the best metric-view candidate) and rewarding sprawl. The signal is not merely coarsened; for the primary case it is **inverted**, and no other table-grain operator rescues it (coverage `|cand ∩ footprint| / |cand|` goes to ~1.0 for every candidate — no discrimination). Table grain remains meaningful only for the governed-MV reference cases (`REPLACE_RAW_TABLE` / `ADD_MEASURE`, a small candidate set vs a specific MV's small set), which are not the volume. A table-grain L would report `COMPUTED` and lift the coverage cap — potentially to HIGH — on a number that is noise-or-inverted at 0.35 weight, which is the exact failure MV-D15 exists to prevent ("a signal never measured is not a signal measured zero"): an honest `UNAVAILABLE` renormalizes the weight away and keeps the ranking trustworthy at MEDIUM, while a false `COMPUTED` poisons the top of the ranking and claims a confidence tier it did not earn. Column grain is also the **lower-churn** option inside the code: the `LineageOverlap` fields were written for columns, so (b) needs zero docstring restatement, zero POV Part 3 re-derivation, and no touch to the `LineageOverlap` construction sites in `test_mv_scoring.py` — the mv_scoring churn is entirely a cost of (a). Its only real cost is external: one `WATCH_SYSTEM_GRANTS` row for `system.access.column_lineage` SELECT plus the re-run-`grant_permissions.py` upgrade path — the same path every other system grant in that list already relies on. *Empirical caveat, folded into 6a rather than discovered at deploy — and now probed.* `system.access.column_lineage` is Public Preview with a one-year retention window (POV Caveat 8), so column-grain L will be `UNAVAILABLE` in workspaces where the grant or the data is absent — which is honest (coverage falls back to 0.65, cap MEDIUM) and still strictly better than an always-present inverted signal. The Prompt 6a probe was run against workspace `<workspace-host>` and came back favorable on every point that shapes the read: (1) the table **carries `entity_metadata.genie_space_id`** inside its `entity_metadata` struct — the same field `table_lineage` exposes — so `_footprint_sql`'s space-scoping is correct and no source-table-only fallback is needed; (2) it is **heavily populated** — ~117M rows in the last 90 days, of which ~458K are Genie-attributed across **2,393 distinct spaces** — so L will genuinely contribute rather than being perpetually `UNAVAILABLE`; and (3) the exact `SELECT DISTINCT source_table_full_name, source_column_name … WHERE entity_metadata.genie_space_id = … AND source_table_full_name IN (…)` shape executes and returns real `(table, column)` footprint rows for a live space (column names arrive upper-case, which is why the producer lower-cases both sides before the Jaccard). The probe ran as an interactive user with the necessary grants; the one remaining deploy step is applying the new `WATCH_SYSTEM_GRANTS` row to the **app service principal** via `grant_permissions.py`, and MV-D15 still gives the graceful landing (`UNAVAILABLE`, grant named) on any workspace where that has not yet run.
 
 *Settled regardless of grain, per the recon's contradiction #3 (POV:266):* lineage evidence is **computed under the SP and filtered at presentation** per the viewing user's grants — never computed under OBO in-job, which the job's identity makes impossible anyway (MV-D1). And per MV-D15's vocabulary: a lineage read that runs and resolves to genuinely disjoint sets is `EMPTY` (a measurement); a read that could not run is `UNAVAILABLE` with a recorded reason. One-year lineage retention and Public Preview status (POV Caveat 8) are reasons, not surprises.
 
@@ -736,7 +737,7 @@ Jaccard threshold even when quoted, so the gate pin uses a short `'X'` CASE
 instead. Fidelity frame `m3-a` matched reference 7b in both themes.
 
 **Dry run (2026-09-29, owner-approved, warehouse `41cfe645e10807a4`, schema
-`serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold`).** Both
+`<dev-catalog>.demo_user_wanderbricks_gold`).** Both
 unprofiled (bare quoted columns) and profiled (`source.`-qualified) bodies
 created as one 4-measure bundle with source
 `` `cat`.`sch`.`m3_dry_run_orders` ``; `DESCRIBE EXTENDED` reported
@@ -3219,9 +3220,9 @@ its residual "The live UC proof of the join rungs").**
   passes join hops stays, so the rungs stay unproposable. A tracking item covers
   wiring join hops from the space's join specs.
 - **f_where = m3_schema.** Objects are created in
-  `serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold` with an `m7f_`
+  `<dev-catalog>.demo_user_wanderbricks_gold` with an `m7f_`
   prefix, on Serverless Starter Warehouse `fda7c3ad00bfac47`, under
-  `--profile fevm-serverless`, and every object is dropped at the end. The owner
+  `--profile <dev-profile>`, and every object is dropped at the end. The owner
   approved this workspace mutation.
 - **f_subquery = fix_reprove** (during execution, after FINDING-1). Fix
   `_deduplicated_relation` in M7f, re-prove `subquery_source` live with the
@@ -3458,7 +3459,7 @@ wrong):
     not trusted. Cost if wrong: none found; every proven golden validates with
     no downgrade except nested on a warehouse.
 19. The golden keeps the proven catalog and schema names
-    (`serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold`), because
+    (`<dev-catalog>.demo_user_wanderbricks_gold`), because
     byte identity with the created body is the proof, and the names already
     appear in this playbook and `scripts/e2e/mv_advisor_e2e.md`. Cost if wrong:
     a rename of every name in the golden plus a re-capture, with no re-proof,
@@ -5679,11 +5680,11 @@ MvProposalCard.tsx`, unwired from the app, retain the word); zero emitted
 render only inside the `showRaw` block. Fidelity exports regenerated (43 frames,
 both themes) — the real-component frames `15.8a`/`15.8b` now show "show raw ids"
 and no percent. REMAINING: MV-D9 bookkeeping, baseline lockstep, live redeploy to
-fevm-serverless, and `-k scenario_d` incl. the create-at-approval sub-leg (first
+<dev-profile>, and `-k scenario_d` incl. the create-at-approval sub-leg (first
 reachable now that (a) is fixed).*
 
 *Execution note — deployed review of 15.9 (2026-08-25). Four points on the
-fevm-serverless deploy; two were regressions from (c)/(d), two were design calls.*
+<dev-profile> deploy; two were regressions from (c)/(d), two were design calls.*
 
 *1. "Why so many grants?" — the card emitted one GRANT per space-ACL principal
 (a group UUID, `users`, `admins`, and a self-grant to the app SP). Reviewer's
@@ -5724,12 +5725,12 @@ auto_optimize_router"` 176 passed; frontend auto-optimize+model 330 passed; tsc
 clean; eslint clean. Not yet redeployed.*
 
 *Execution note — deployed review round 2 (2026-08-26). Six points on the full
-fevm-serverless deploy; #3 (grants) confirmed good. One was a real create-path
+<dev-profile> deploy; #3 (grants) confirmed good. One was a real create-path
 bug verified against the live workspace; the rest were surface polish + a feature.*
 
 *4a. "Create failed — no access, but I DO have access." — VERIFIED false negative.
-Against fevm-serverless the signed-in user OWNS the target schema
-(`serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold`) and holds
+Against <dev-profile> the signed-in user OWNS the target schema
+(`<dev-catalog>.demo_user_wanderbricks_gold`) and holds
 `ALL_PRIVILEGES`+`MANAGE` on the catalog (a full-token CLI read as the same
 identity returns them). The probe (`mv_entitlement.probe`) nonetheless denied all
 three of USE CATALOG / USE SCHEMA / CREATE TABLE: it relied solely on
@@ -5920,7 +5921,7 @@ new pins `test_happy_path_creates_and_attaches_at_the_consented_name`,
 `test_mark_attached_flags_only_proposals_on_the_config`,
 `test_create_route_returns_created_attached_and_grant`); frontend `tsc` + ESLint
 clean; `MvSharedAcceptFlow`/`MvOutputPanels`/`mockups` vitest green (incl. the
-attached-terminal pin). Deploying to fevm-serverless for the deployed eyeball.*
+attached-terminal pin). Deploying to <dev-profile> for the deployed eyeball.*
 
 *Execution note — deployed review round 6 (2026-08-26). The round-5 deploy left
 one dead end the user hit immediately: a proposal for a view that ALREADY EXISTS
@@ -5957,7 +5958,7 @@ nothing created/dropped), plus route pin
 2222 passed. Frontend `tsc` + ESLint clean; full vitest 404 passed. The changed
 copy lives in the interaction-only created terminal (reached only after the async
 create), so — per the round-5 precedent for that terminal — it is proven by the
-component/backend tests, not a new static frame. Deploying to fevm-serverless.*
+component/backend tests, not a new static frame. Deploying to <dev-profile>.*
 
 *Execution note — deployed review round 7 (2026-08-26). Three polish points on the
 round-6 create-and-attach terminal + consent modal.*
@@ -5993,7 +5994,7 @@ its `break-all` block.*
 attached terminal). All three are interaction-only states (consent modal, created
 terminal) or the statically-pinned attached terminal, so — per the round-5/6
 precedent — they are proven by component tests, not new static frames. Deploying to
-fevm-serverless.*
+<dev-profile>.*
 
 *Execution note — deployed review round 8 (2026-08-26). Two points: attached views
 kept re-appearing as suggestions, and there was no link to the new view.*
@@ -6037,11 +6038,11 @@ assertion on the create route, +a backtick-normalization pin on `_mv_mark_attach
 the `client` fixture stubs `get_workspace_client` so the host resolves
 deterministically); MV/auto-optimize suite 848 passed. Frontend `tsc` + ESLint clean;
 `MvAttachedSummary` exported and pinned (attached views are confirmed by name, the
-all-attached terminal is positive, empty renders nothing). Deploying to fevm-serverless.*
+all-attached terminal is positive, empty renders nothing). Deploying to <dev-profile>.*
 
 *Execution note — deployed review round 9 (2026-08-26). Round 8 STILL showed
 attached views as suggestions after a re-scan — so I stopped guessing and read the
-deployed state directly (fevm-serverless, via the SQL Statement Execution API +
+deployed state directly (<dev-profile>, via the SQL Statement Execution API +
 the Genie export).*
 
 *Root cause (found in the field, not the code): the `genie_opt_mv_created_objects`
@@ -6079,7 +6080,7 @@ muted line. Layout unchanged; the visual hierarchy is clearer.*
 
 *VERIFY (local): backend MV/marking/suggest 39 passed (+a tables-referenced marker
 pin); full frontend vitest 411 passed (+`Proposed`-tag pins, both attached and not);
-`tsc` + ESLint clean. Deploying to fevm-serverless.*
+`tsc` + ESLint clean. Deploying to <dev-profile>.*
 
 *Execution note — deployed review round 10 (2026-08-26). Round 9 left an open
 question flagged in review: because this space keeps metric views under `tables`,
@@ -6090,7 +6091,7 @@ if it collapses, the bucket is cosmetic. So I stopped inferring and ran a
 controlled round-trip.*
 
 *Evidence 1 — corpus scan (read-only). Downloaded all 16 `serialized_space` configs
-in fevm-serverless. EVERY one is version 2 with `data_sources` keys = `['tables']`
+in <dev-profile>. EVERY one is version 2 with `data_sources` keys = `['tables']`
 only; NOT ONE emits a `metric_views` key. Genuine UC `METRIC_VIEW` objects added via
 the Genie UI (e.g. `customer_/property_/revenue_analytics_metrics` in the Wanderbricks
 and Vacation Rental spaces) sit under `tables` WITH full `column_configs` — so even
@@ -6101,7 +6102,7 @@ view is indistinguishable from a table in `serialized_space` (you must resolve
 
 *Evidence 2 — controlled round-trip (write, throwaway space `mv-e2e-empty-bare`
 / `01f1a02f90151e9abc8b8a8914707dab`). PATCHed a real `METRIC_VIEW`
-(`…prashanth_wanderbricks_gold.host_analytics_metrics`) EXPLICITLY under
+(`…demo_user_wanderbricks_gold.host_analytics_metrics`) EXPLICITLY under
 `data_sources.metric_views`. The PATCH was accepted (fresh `etag`, no error). The
 immediate read-back returned it under `data_sources.tables` with `metric_views`
 empty/absent. VERDICT: `COLLAPSED into tables`. Restored the space to its original
@@ -6127,7 +6128,7 @@ the attach lands in `tables` and never creates a `metric_views` bucket, and the
 cross-bucket idempotency (legacy `metric_views` entry ⇒ no-op).*
 
 *VERIFY (local): backend MV suite green (idempotency rewritten for tables +
-new write-target pin). Deploying to fevm-serverless.*
+new write-target pin). Deploying to <dev-profile>.*
 
 ### Prompt 15.10 — PR #332 review remediation, M5: availability and deploy (findings 16–20b)
 

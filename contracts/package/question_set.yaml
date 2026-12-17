@@ -1,0 +1,387 @@
+version: "1.33"   # 1.32 (lane Q26l, CM-3, numbered by the lead at merge): expected_sources gains mcp_server and skill, an MCP server or a skill a question expects (its personas' and turns' too). Each is matched by the observation's tool calls (service for mcp_server), never by a citation; a source with no tool calls read, and every skill, is not_evaluable (tool_calls_unobserved, skill_unobserved), never a fail. There is no per-tool expectation; expected_tools (1.20) is unchanged. 1.31 (lane B28m, W4-3: a snippet, or a source with no stable ref, is never an expected source, numbered by the lead at merge). 1.30 (lane B28c, F-082, numbered by the lead at merge): a question may carry expect from its stored benchmark item. 1.29 (lane B26, the human's yes on snippets, numbered by the lead at merge): a snippet source loads, saves and is kept by accept_answer. 1.28 (lane B22, ADR-113 increment 3, numbered by the lead at merge): draft.conversation and draft.retarget. 1.27 (lane M20, ADR-113 SC-1 to SC-8, numbered by the lead at merge): questions[].turns and goal; question_kinds (conversation is a question's kind). 1.26 (lane Q22, the human's OW-1, numbered by the lead at merge): wording: a version's owners are recorded with it at import (uc 1.55). 1.25 (lane B19, numbered by the lead at merge): draft.bounds, the draft input bounds the drafts core holds (api 1.124). 1.24 (lane B15, numbered by the lead at merge): wording: a new benchmark's name is the first save's typed name, else the dated default. 1.23 (lane B10, the human's TL1, numbered by the lead at merge): accept_answer keeps the answer's observed tool calls as expected_tools. 1.22 (lane Q12, numbered by the lead at merge): a draft question's per-persona ground truth (F-105's seam), saved as the record's expectations.personas. (lane B10): wording: accept_answer keeps the answer's observed tool calls as the question's expected_tools. 1.21 (lane Q, F-105, numbered by the lead at merge): a persona's own expected answer, facts and sources override the question's for that persona's checks. 1.20 (lane M11, the human's TL1, numbered by the lead at merge): a question's expected_tools (MLflow's expected_tool_calls), set like expected sources, graded by right_tool (Tools). 1.19 (lane B9, the human's RM1, numbered by the lead at merge): a re-run's question results carry saved_grade and disagrees; the authored record's graded_wrong_by. 1.19 (lane B9, the human's RM1; the lead numbers it): wording: a question graded Wrong and saved with facts is saved with its grader (graded_wrong_by) and reopened as needs_facts. 1.18 (lane B8, the human's HG1, numbered by the lead at merge): human ground truth decides: the correctness judge's verdict on an expected answer or facts counts directly; answer_status no longer returns uncalibrated; a person's verdict is the answer's outcome on screen. 1.17 (lane B7a, numbered by the lead at merge): additive: an expected source may carry name, display only; the ref stays the identity. 1.17 (lane B7a, the MVP walk's source names; the lead numbers it): additive: an expected source gains an optional name, the asset's display name, kept as written and never matched on; the writers that have one fill it. 1.16 (lane B4, ADR-112 phase 2b, the human's GT1, numbered by the lead at merge): a scope owner corrects a generated benchmark's items (expected answer, facts, sources) in a draft; save writes a curated version that carries every live item with its correction, kept by the next generate. 1.15 (the lead, with lane B3's ADR-112 phase 2a): wording: expected_answer is graded by the correctness judge (reverses 1.11 and CD2d's "never graded"); no schema change. 1.14 (lane B2, ADR-112 phase 1b, BM3, numbered by the lead at merge): additive: draft.csv: the limits, the columns (question; expected_answer and expected_sources optional), the sources cell, and how rows become questions with origin csv. 1.13 (lane B, ADR-112 phase 1a, numbered by the lead at merge): origin csv; a draft's target (benchmark_id, base_version); the accept_answer edit; needs_facts. 1.12 (lane N, the Chat MVP's sources, the human's N2 and CD2, 2026-12-03; the lead's CD2a, same date, amends it before its first merge: a file that declares contract_version 1.12 is refused, naming the field, when an expected source's kind names no source (snippet: rules/citations.py names_a_source); a file without contract_version or declaring 1.11 loads as before, and its snippet expectations are shown but never count as missing): additive: expected_sources gains the dashboard kind (last in its list; observation 1.18's citation kind, so a citation and an expected source compare by one key); every expected source must be cited (N2: a check passes only when all are cited; a curated set listing alternatives fails unless all are cited); a question may carry expected_sources with no expected_answer or expected_facts (graded on its sources only; its answer reads not checked, CD2). contract_version may declare 1.12. 1.11 (api 1.85, Chat charter request a, the human's D1, 2026-12-02): a question gains expected_answer (text, never graded); provenance's origin gains chat (the question-set copy of Provenance: generated, real, chat; benchmark.yaml's origins are unchanged); and an optional top-level contract_version "1.11" declares that a file's expected_facts must each be one facts_match can check, a number or a double-quoted value (scorers/facts.py), refused otherwise, naming the field. The rule applies to a file that declares 1.11 and to every draft save; a file without contract_version is an older one and keeps loading as it did (no older stored version changes). Additive, with the one refusal above; 1.10: a question's key_strength takes benchmark.yaml 1.19's levels, certified, defined and inferred, beside the old words (ADR-058, F-141); additive, so a pinned record's canonical form and digest don't move; 1.9: a pin's version stated: 8 hex characters (32 bits) and its collision bound, its canonical form strict (a value that isn't JSON refuses the pin), pinned by a golden value; the pre-1.8 digest on Databricks is 32 hex (CP1 review r1 P2-1 to P2-3, P3-2); 1.8: a pin's version (runs.question_set_version) is MLflow's content digest over its records, not the dataset's digest, which moves on every read; so a retest's version check and two runs of one plain-named dataset match when no record changed (F-131 retest refused version_changed on dev, 2026-11-11; the human's ruling); 1.7: the M3 fields, all optional (slice 007): M3-A owners, personas_ref, user_timezone and per-question domains, personas, memory_scenario (WI-M3-20); M3-G per-item golden_route, key_strength, provenance, qualification, pattern_id, holdout, review (WI-M3G-01, package/benchmark.yaml); a set without them loads unchanged; 1.6: wording only: a complete version keeps its records and dataset_id, not its digest; the digest is a per-pin read marker, because MLflow's Databricks client rewrites the table on every read by name (qa's F-073 live finding); 1.5: wording only: the scope key's cases, one by one (F-073 review r1 P1-2); 1.4: wording only: <s>, the scope key, names everything every run of a scope shares (the MLflow experiment among them), and runs are grouped by it (F-073, condition 4, qa's dashed-scope request); 1.3: one dataset per YAML version, written once and never deleted (F-073, the human's option (c), .harness/human/2026-11-03-f073-option-c.md); a scope may not contain __v + 8 hex once - is written as _; 1.2: one dataset per scope and kind (AC-WI-M2-04.5)
+# 1.30 (numbered by the lead at merge): additive: a generated item's expect, from its stored item
+#   (absent: answer).
+# 1.21 (numbered by the lead at merge): additive: a question's personas.<persona_id> may
+#   carry its own expected_answer, expected_facts and expected_sources, each overriding the question's for that
+#   persona's checks only (correctness, facts_match, the sources check); absent, the question's. Left out when absent:
+#   no stored expectation or digest moves.
+owner: ai-engineer           # packages/genie-one-eval/src/genie_one_eval/contracts/question_set.py, datasets/yaml.py
+consumers: {ai-engineer: 1, app-backend: 1, qa: 1}   # app-backend validates files for GET /question-sets without importing the engine
+# Not read by contract_check.py: bump `version` and add a CHANGELOG line by hand.
+# Source: design §4.1, ADR-105 (id pattern).
+# File: /Volumes/${catalog}/${schema}/question_sets/<name>.yaml. question_set_version = SHA-256 of the file bytes
+#   for a run with no experiment folder; a dataset-pinned run holds the pin's version.
+# Dataset: one evaluation dataset per scope and kind. With <s> the scope
+#   with - written as _: kind target -> ${catalog}.${schema}.dataset_<s>; kind must_never_break ->
+#   ${catalog}.${schema}.dataset_<s>__must_never_break. A dataset name ending in __must_never_break
+#   implies that kind, any other implies target. Fail closed: an import or a pin is refused, naming
+#   the dataset, when any record's tags.set_kind differs from the kind the name implies, or when a
+#   target set's name would end in __must_never_break. The YAML file's own validation is unchanged.
+# Versions (1.3, AC-WI-M2-03.9 to 03.14). A YAML import writes only to its version's dataset:
+#   ${catalog}.${schema}.dataset_<s>__v<sha8>[__must_never_break], with <sha8> the first 8 hex
+#   characters (lower case) of the file's SHA-256 and __must_never_break last, so the kind rule above
+#   holds. The plain names above stay valid for a dataset set (a dataset a person curates, or one
+#   written before 1.3); an import never writes to a plain name again, and the datasets already on
+#   dev under plain names are left as they are.
+#   - Parsing a name: drop a trailing __must_never_break, then a trailing __v<8 hex>; what's left
+#     after dataset_ is <s>. So both kinds and every version of a scope share the scope's one
+#     experiment (dataset_scope strips both). The part after dataset_ is at most 64 + 11 + 18 characters.
+# The scope key <s> (1.4, F-073 condition 4). A dataset name can't give back a scope's -, since _ is
+#   legal in a scope too, so <s> is the only form a YAML run and a dataset-set run can both compute.
+#   - Prepare takes <s> from the YAML's scope with - written as _ (a YAML run), or from dataset_scope
+#     (a dataset-set run, plain or versioned): one rule, both paths. The key is the same text
+#     dataset_ref writes after dataset_, and dataset_scope gives that text back, so one function can
+#     serve both paths.
+#   - The cases (1.5, F-073 review r1 P1-2), each for the scope qa-yaml-match, whose <s> is
+#     qa_yaml_match. Every one runs in <experiment_folder>/qa_yaml_match, with g1e.scope qa_yaml_match:
+#     1. A YAML launch (question_set_ref is the volume path), either kind, any version of the file:
+#        <s> from the YAML's scope. It imports to dataset_qa_yaml_match__v<sha8>[__must_never_break].
+#     2. Several versions of both kinds: each version's dataset name drops __must_never_break and
+#        __v<sha8> to the same <s>. So does each version's YAML launch (case 1).
+#     3. A rerun of a listed version (question_set_ref is api 1.13's listed ref,
+#        dataset_qa_yaml_match__v<sha8>[__must_never_break]): <s> from dataset_scope; it pins that
+#        dataset with no import.
+#     4. An existing plain-named dataset ref (dataset_qa_yaml_match[__must_never_break], curated, or
+#        written before 1.3 and left on dev): <s> from dataset_scope; no import writes it.
+#     A scope with no - (convenience_store) has <s> equal to itself, so it never split. A run with no
+#     experiment folder makes no MLflow call and has no experiment.
+#     runs.scope is qa-yaml-match in case 1 and qa_yaml_match in cases 3 and 4 (the next point).
+#   - Everything every run of a scope shares is named from <s>, never from the YAML's own form: the
+#     dataset names above, the MLflow experiment <experiment_folder>/<s>, the MLflow run name, the
+#     g1e.scope run, trace and draft-trace tags, and the context snapshot's LoggedModel name and tag
+#     (mlflow_conventions 1.5). So every version and both kinds of a scope, from a YAML or a dataset
+#     ref, land in one experiment.
+#   - runs.scope (uc) keeps what prepare has: the YAML's own form for a YAML run, <s> for a
+#     dataset-set run. Two runs or datasets belong to one scope exactly when their <s> is equal, so a
+#     reader that groups by scope (api 1.13's version list) groups by <s>. Where it shows the scope,
+#     it shows the form the newest YAML run of that <s> recorded, else <s>.
+#   - Two scopes that differ only by - and _ (a-b, a_b) share one <s>, so they've shared their
+#     dataset names since 1.2, and now share an experiment too. A file can't see other scopes, so
+#     loading doesn't refuse it; no such pair exists in the repo, the private question sets or on dev
+#    .
+#   - Written once: given the version's dataset doesn't exist, the import creates it and merges this
+#     YAML's records. Given it exists and every record in it is one of this YAML's records (equal
+#     inputs, expectations and tags), the import merges only the records it lacks (none: the engine
+#     writes nothing, so the records and dataset_id stay; a partial earlier import is completed). Given
+#     it holds any record that isn't one of this YAML's (an edit by hand, or another file with the same
+#     <sha8>), the import is refused with prepare: mlflow_unavailable:dataset_import (uc 1.12) and
+#     writes nothing.
+#   - The digest is a per-pin read marker, not a version ID (1.6, qa's F-073 live finding,
+#     2026-11-03). On Databricks, mlflow.genai.get_dataset(name) goes through
+#     databricks.rag_eval.datasets.api.get_dataset, which calls sync_dataset_to_uc. That rewrites the
+#     dataset's UC table from the managed service's records (write.mode("overwrite").saveAsTable: a
+#     CREATE OR REPLACE TABLE AS SELECT in the table's history) on every read by name.
+#     - The client library does it, not the engine: no engine write and no delete. The same records
+#       go back, the table keeps its ID (the dataset_id), and nothing is removed.
+#     - So the digest (the dataset's name and last update time) moves on every pin, even of an
+#       unchanged version: on dev it went ad9c7c3b -> 753075cb (its first 8 characters; on Databricks
+#       the digest is 32 hex) between two runs of one version that merged nothing. Prepare reads by name twice (the import's read, then read_pinned), so each
+#       prepare rewrites the table twice.
+#     - What carries "same version" is <sha8> in the name (the file's SHA-256) and dataset_id. Within
+#       one run the pinned version is one value: runs.question_set_version and the
+#       g1e.question_set_version run tag hold it. The MLflow run input (log_input of the pinned
+#       object) carries MLflow's own digest, as lineage only. api 1.13's compare uses the v<sha8>
+#       label; a repaired prepare never re-pins; and the file check compares the file's SHA-256.
+#     - A read by name writes the table, so the reader must be able to write it. prepare reads as the
+#       app service principal, which holds MODIFY on the engine schema (permissions.md §3).
+#   - A pin's version is its records, never the dataset's digest: MLflow's
+#     mlflow.data.digest_utils.compute_pandas_digest over the sorted canonical records (inputs,
+#     expectations and tags, MLflow's own mlflow.* tags and null keys left out: the written-once
+#     comparison's form), as one text cell. It moves only when a record does, so a retest's version
+#     check, its verdict at publish, and two runs on one plain-named dataset (no label,
+#     compared by version, api 1.13) match when no record changed. Runs pinned before 1.8 hold the
+#     moving digest and match nothing; they aren't rewritten.
+#   - The version's form: 8 lower-case hex characters, 32 bits. It's MLflow 3.11.1's
+#     get_normalized_md5_digest (the first 8 of an MD5) over pandas' row hash of that one cell,
+#     json.dumps(sorted(same_record(r) for r in rows)). It isn't MLflow's dataset digest (the run
+#     input's, lineage only: 32 hex on Databricks, 8 in a local store), the file's SHA-256 or the
+#     name's <sha8>. On Databricks a run pinned before 1.8 holds the 32-hex digest, so it's told apart
+#     by length; in a local store only by mismatch.
+#     - Collision bound: two different record sets share a version with probability 2^-32 (about
+#       2.3e-10) per comparison; among k versions of one dataset, any two collide with probability
+#       about k^2 / 2^33 (about 1% at 9,000 versions). Enough for a before run and its retest.
+#     - Not a security hash: someone who can write the dataset can make a colliding edit, so it guards
+#       against accidental change only (a writer holds MODIFY on the schema anyway).
+#     - Canonical and strict: same_record's JSON has sorted keys at every level; list order is kept
+#       (it's meaning: reordered expected_facts is another version); null top-level expectation and
+#       tag keys equal absent ones. numpy scalars and arrays are read as their Python values; any
+#       other value that isn't JSON (str, int, float, bool, null, list, dict), and NaN or infinity,
+#       refuses the pin (prepare: mlflow_unavailable:dataset_pin TypeError or ValueError), never a
+#       str() of it. 1 and 1.0 are different versions; Databricks returns one form on every read.
+#     - It depends on MLflow's and pandas' implementations. A golden value pins it
+#       (test_wi_m2_03_versions.py); an upgrade that moves it is a contract change, since every
+#       earlier run's version would then match nothing.
+#   - Never deleted: no import, pin, run or app path deletes a dataset or a record
+#     (mlflow_conventions 1.4 forbidden_everywhere). Removing old versions is a separate request to
+#     the human, if it's ever needed.
+#   - A scope may not contain __v followed by 8 hex characters once - is written as _ (so neither
+#     __v nor --v, -_v or _-v before 8 hex); loading refuses it as "scope: must not contain __v and 8
+#     hex characters" (the check found none in the repo or the private question sets).
+# The draft (1.13, ADR-112 phase 1a; numbered by the lead at merge): a draft (Lakebase genie.question_set_drafts,
+#   api Draft) is the edit area of an authored benchmark, and save writes the benchmark's next version, never a YAML
+#   file. The `draft` section below holds its rules; a draft's questions are still validated as a question set of
+#   this contract (contract_version 1.12, every rule above), with each question's provenance origin its own.
+# Errors: loading fails on the first invalid entry with a message naming the field path,
+#   for example "questions[2].id: required" or "kind: must be target or must_never_break".
+#   Unknown top-level or per-question keys are errors too, so typos don't pass silently.
+schema:
+  type: object
+  required: [schema_version, scope, kind, questions]
+  additionalProperties: false
+  properties:
+    schema_version: {type: integer, enum: [1]}
+    scope: {type: string, pattern: "^[a-z0-9][a-z0-9_-]{0,63}$", not: {pattern: "[_-]{2}v[0-9a-f]{8}"}, description: "Domain or use case; one experiment per scope from M2. From 1.3 it may not contain __v and 8 hex characters once - is written as _ (the version suffix of a dataset name)."}
+    kind: {type: string, enum: [target, must_never_break]}
+    description: {type: string}
+    contract_version: {type: string, enum: ["1.11", "1.12"], description: "1.12 (CD2a): a file declaring 1.12 is refused, naming questions[i].expected_sources[j].kind, when an expected source's kind names no source (by names_a_source); it may name the dashboard kind. 1.29 (lane B26, the human's ruling 2026-12-05, amends CD2a): a snippet names a source, so a 1.12 file with a snippet expected source loads; every expected-source kind now names one. An expected snippet is matched by kind and ref like any source, but is never counted as missing (nor makes the sources check evaluable) until the human rules what identifies a snippet across asks; every file's snippet expectations are shown, as before. 1.11: the question_set contract this file was written to. A file that declares 1.11 has each expected fact checked: a fact must name a number or a double-quoted value (the kinds facts_match checks, scorers/facts.py); any other fact is refused, the error naming questions[i].expected_facts[j]. Every draft save writes it. A file without it is an older one and loads as it did."}
+    questions:
+      type: array
+      minItems: 1
+      items:
+        type: object
+        required: [id, question]
+        additionalProperties: false
+        properties:
+          id: {type: string, pattern: "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$", description: "Unique in the set; travels in the User-Agent marker and Delta keys."}
+          question: {type: string, minLength: 1}
+          expected_facts: {type: array, items: {type: string}, description: "1.11: under contract_version 1.11 each fact names a number or a double-quoted value (the kinds facts_match checks); a fact that names neither is refused, naming questions[i].expected_facts[j]. Facts of a file without contract_version are as before."}
+          expected_answer: {type: string, description: "1.11 (Chat, C3r): the ideal answer as text. 1.15 (ADR-112 phase 2a, reverses CD2d): graded: the correctness judge compares the answer with it (as MLflow's expected_response, mlflow_conventions 1.32), beside expected_facts when the question has both; an answer graded only so counts once the judge is calibrated (CD2g). 1.18 (lane B8, the human's HG1, amends CD2g): expected_answer and expected_facts are human ground truth: only a person writes them (Chat, a CSV row, Fix facts, an edit, accept_answer, an authored file, a generated item's correction; generate writes neither), so the correctness judge's verdict on them counts directly, with no calibration gate, and the answer's status reads checked. Calibration is the repo's own test against a fixed labelled set before a release, never a gate a run waits on. A generated item's machine key (reference_sql from its golden route) is graded by rows_match as before: no judge, so nothing to calibrate. facts_match still checks expected_facts. 1.12: a run's question record keeps it in expectations_json for display, null or absent when none, so no digest moves for an existing set."}
+          reference_sql: {type: string, description: "Run on the warehouse as the app SP; read-only statements only."}
+          order_sensitive: {type: boolean, default: false}
+          rows_match: {type: string, enum: [projection, exact], default: projection, description: "1.1 (ADR-034): projection matches the reference columns to any distinct answer columns; exact keeps equal column counts."}
+          expected_sources:
+            type: array
+            description: "1.12 (N2): every expected source must be cited; the sources check passes only when all are. A list of alternatives fails unless each is cited. A question may have expected_sources with no expected_answer or expected_facts: it is graded on its sources only, and its answer reads not checked (1.15: an expected_answer alone is graded by the correctness judge)."
+            items:
+              type: object
+              required: [kind, ref]
+              additionalProperties: false
+              properties:
+                kind: {type: string, enum: [page, table_or_metric_view, agent, snippet, dashboard, mcp_server, skill], description: "1.32 (lane Q26l, CM-3): mcp_server and skill (last) name an MCP server (its service) or a skill a question expects. They are matched by the observation's tool calls, never by a citation, and are not_evaluable while the calls aren't read or for a skill (no signal yet), never a fail. 1.12: dashboard (last) is observation 1.18's citation kind for a Lakeview dashboard. 1.29 (lane B26): snippet names a source; accept_answer keeps a cited snippet, and an expected snippet is shown and matched but never counted as missing (contract_version). 1.31 (lane B28m, W4-3): a file's snippet still loads, but a draft keeps none: accept_answer drops a cited snippet and an edit naming one is refused (draft.edits.lasting_sources)."}
+                ref: {type: string, description: "Page ID, catalog.schema.name, Genie Agent ID, snippet ID, or dashboard ID (32 hex, observation 1.18)."}
+                name: {type: string, minLength: 1, description: "1.17 (lane B7a, the MVP walk's source names): optional, the asset's display name as the writer had it, kept as written; screens show it, falling back to ref. ref stays the source's identity: matching, the sources rule (every expected source cited) and every key read kind and ref only, never name. Left out when absent, so a set or record without names is stored byte for byte as before and no digest moves. A benchmark record's expected_sources keep it, and question_from_record reads it back. Writers: Chat's set_expected_sources and Fix sources (suggest_sources' asset names); a CSV cell's bare three-part name is its own name, a kind:ref value gets none; accept_answer, the citation's label; a generated item, none (its route names assets by ref only)."}
+          expected_tools:
+            type: array
+            minItems: 1
+            description: "1.20 (the human's TL1): the tools Genie One should use, ground truth like expected_sources. Graded by the right_tool check (package/diagnosis.yaml), a check of its own shown beside sources: it never changes what the sources check means. An expected tool of kind tool or skill matches a call by its tool name; one of kind mcp matches any call to that MCP server (its service name). right_tool passes when every expected tool was used and every call Genie One made is one of them. Absent: no tool is expected or checked, and right_tool writes no row. In a benchmark record it is MLflow's expectation expected_tool_calls (mlflow_conventions datasets.benchmark), whose readers take name and ignore the rest."
+            items:
+              type: object
+              required: [name, kind]
+              additionalProperties: false
+              properties:
+                name: {type: string, pattern: "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,254}$", description: "The tool's name as Genie One's trace records it (a TOOL span's call.tool_name), or for kind mcp the server's (call.service): the gateway join's plain-identifier names."}
+                kind: {type: string, enum: [mcp, skill, tool]}
+                display_name: {type: string, minLength: 1, description: "Optional, display only, as expected_sources' name: screens show it, falling back to name; nothing matches on it. Left out when absent."}
+          expected_route:
+            type: object
+            required: [kind, ref]
+            additionalProperties: false
+            properties:
+              kind: {type: string, enum: [agent, table_or_metric_view]}
+              ref: {type: string}
+          key_terms: {type: array, items: {type: string}, description: "Used by the missing-versus-hidden check from M2."}
+          persona: {type: string, default: default, description: "Ignored before M3."}
+          # 1.7, M3-A: optional; a question without them loads as before, each null.
+          domains: {type: array, items: {type: string}, description: "1.7 (M3-A): the question's domains for the persona x domain matrix; two or more make it a cross-domain question (PRD-F2.6)."}
+          personas:
+            type: object
+            description: "1.7 (M3-A, PRD-F2.2): persona_id -> expectation; overrides the persona's expect_defaults (uc personas). Loading fails naming expect for any other value (AC-WI-M3-20.1)."
+            additionalProperties:
+              type: object
+              required: [expect]
+              additionalProperties: false
+              properties:
+                expect: {type: string, enum: [answer, partial, refusal]}
+                facts: {type: array, items: {type: string}, description: "Checked only for answer and partial."}
+                outside_access: {type: array, items: {type: string}, description: "Facts this persona must not state; stating one fails with access_leak (design §6.13)."}
+                # 1.21: the persona's own ground truth, each optional; absent, the question's.
+                expected_answer: {type: string, description: "1.21 (F-105): this persona's expected answer. The correctness judge grades this persona's asks against it instead of the question's expected_answer. Absent: the question's."}
+                expected_facts: {type: array, items: {type: string}, description: "1.21 (F-105): this persona's expected facts; facts_match checks this persona's asks against them instead of the question's. Under contract_version 1.11 or 1.12 each must be checkable, as the question's (refused naming questions[i].personas.<persona_id>.expected_facts[j]). Absent: the question's. Distinct from facts (1.7), the in-scope facts a partial expectation must find."}
+                expected_sources:
+                  type: array
+                  description: "1.21 (F-105): this persona's expected sources, the question's expected_sources shape; the sources check of this persona's asks reads them instead of the question's (every one must be cited, 1.12). Under 1.12 a kind that names no source is refused naming questions[i].personas.<persona_id>.expected_sources[j].kind. Absent: the question's. Each of the three is left out of the stored expectations when absent, so a set without them is stored byte for byte as before and no digest moves."
+                  items:
+                    type: object
+                    required: [kind, ref]
+                    additionalProperties: false
+                    properties:
+                      kind: {type: string, enum: [page, table_or_metric_view, agent, snippet, dashboard, mcp_server, skill]}
+                      ref: {type: string}
+                      name: {type: string, minLength: 1}
+          # 1.27: a conversation, one question with its turns inside it.
+          turns:
+            type: array
+            minItems: 2
+            description: "1.27 (ADR-113 SC-1, SC-8): a conversation: every turn in the order it is asked, turn 1 first, numbered 1, 2, ... with no gap. turns[0].question is the question's own question, so a reader that knows only single questions shows turn 1. Each turn's ground truth is its own entry's: for a conversation, the question's own expected_answer, expected_facts, expected_sources and expected_tools are left out, and its reference_sql, when set (a generated follow_up's turn 1 key), equals turns[0].reference_sql. A question with turns is kind conversation (question_kinds below), asked as one Genie One conversation per repeat, each turn graded on its own entry, and counted once, on its conversation verdict (package/diagnosis.yaml check_ids.conversation). Absent on every other question, so no existing set or record changes."
+            items:
+              type: object
+              required: [turn, question]
+              additionalProperties: false
+              properties:
+                turn: {type: integer, minimum: 1}
+                question: {type: string, minLength: 1, description: "The turn's text, asked verbatim (replay, ADR-113 §3, SC-6). A change makes a new version (ADR-105), and clears the turn's ground truth in a draft (ADR-113 §2)."}
+                expected_answer: {type: string, description: "The turn's ideal answer (expected_answer's rule, 1.15)."}
+                expected_facts: {type: array, items: {type: string}, description: "The turn's facts (expected_facts' rule; under 1.11 or 1.12 each must be checkable, refused naming questions[i].turns[k].expected_facts[j])."}
+                expected_sources: {type: array, description: "The turn's sources, expected_sources' shape and rule (1.12).", items: {type: object, required: [kind, ref], additionalProperties: false, properties: {kind: {type: string, enum: [page, table_or_metric_view, agent, snippet, dashboard, mcp_server, skill]}, ref: {type: string}, name: {type: string, minLength: 1}}}}
+                expected_tools: {type: array, minItems: 1, description: "The turn's tools, expected_tools' shape and rule (1.20).", items: {type: object, required: [name, kind], additionalProperties: false, properties: {name: {type: string, pattern: "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,254}$"}, kind: {type: string, enum: [mcp, skill, tool]}, display_name: {type: string, minLength: 1}}}}
+                reference_sql: {type: string, description: "The turn's key, as reference_sql's (a generated follow_up's turn: its golden route's SQL, read from benchmark_items at prepare)."}
+          goal: {type: string, minLength: 1, description: "1.27 (ADR-113 §1): a conversation's goal, in the person's words; set only with turns. Kept for reading and for explore mode, which this build doesn't run (SC-6): no check reads it."}
+          memory_scenario:
+            type: object
+            description: "1.7 (M3-A, WI-M3-24): setup turns in one conversation, the probe in a new conversation of the same role."
+            required: [setup, probe, expected_recall]
+            additionalProperties: false
+            properties:
+              setup: {type: array, minItems: 1, items: {type: string}}
+              probe: {type: string, minLength: 1}
+              expected_recall: {type: array, minItems: 1, items: {type: string}}
+          # 1.7, M3-G: set only on generated benchmark items; shapes in package/benchmark.yaml 1.0.
+          # A curated set never carries them, and a set that has none loads unchanged. For a generated
+          # item, reference_sql is golden_route.sql, and expected_sources and expected_route come from the route.
+          golden_route: {type: object, description: "1.7 (M3-G): GoldenRoute, package/benchmark.yaml."}
+          key_strength: {type: string, enum: [governed, trusted, corroborated, routing, draft, certified, defined, inferred], description: "1.7 (M3-G, ADR-044). 1.10: and the levels (benchmark.yaml 1.19 §1b)."}
+          provenance: {type: object, required: [schema_version, origin, source], additionalProperties: false, properties: {schema_version: {type: integer, enum: [1]}, origin: {type: string, enum: [generated, real, chat, csv]}, source: {type: [string, "null"]}}, description: "1.7 (M3-G): Provenance, package/benchmark.yaml. 1.11: origin gains chat (a question typed in the Chat face); the question-set copy, since benchmark.yaml's origins stay generated and real. 1.13 (ADR-112): origin gains csv (a row of a CSV upload, phase 1b); an authored benchmark record's tags.origin reads back as this provenance (mlflow_conventions datasets.benchmark)."}
+          qualification: {type: object, description: "1.7 (M3-G): Qualification, package/benchmark.yaml."}
+          pattern_id: {type: string, description: "1.7 (M3-G): canonical concept and shape."}
+          holdout: {type: boolean, description: "1.7 (M3-G, PRD-F2.11): in the held-out slice; never used to rank fixes."}
+          review: {type: string, enum: [auto_qualified, reviewed], description: "1.7 (M3-G, ADR-045)."}
+          # 1.30: what a generated item's answer is graded for.
+          expect: {type: string, enum: [answer, partial, refusal, clarify, no_data], description: "1.30 (lane B28c, F-082): a generated item's BenchmarkItem.expect (package/benchmark.yaml §5 expect by kind), set from its stored item at prepare and grade (run_keys.with_stored_item), never from the dataset record. clarify (an ambiguous item) is graded by intent_clarify and no_data (an out_of_scope item) by data_unavailable, and rows_match never grades either (package/diagnosis.yaml). Absent on a curated question and on a generated one stored before 1.30, and read as answer."}
+    # 1.7, top-level fields: optional, each null when absent.
+    owners: {type: array, items: {type: string}, description: "1.7 (M3-A, ADR-039 source 1): principals, as user:<name> or group:<name>, who see the scope unredacted. The other owner sources (domains, the admin setting, a generated benchmark's creator) are WI-M3-22's and aren't in this file. 1.26 (lane Q22, the human's OW-1): recorded with the version when prepare imports it to its dataset (uc question_set_versions, written once), so a run pinned to that version's dataset is owned by that version's owners, read at each view; a run of the file with no dataset reads the file's owners at each view."}
+    personas_ref: {type: string, description: "1.7 (M3-A, PRD-F2.7): the scope whose persona registry this set runs against; defaults to scope."}
+    user_timezone: {type: string, description: "1.7 (M3-A, PRD-F3.5, WI-M3-18): an IANA zone name; any other value fails loading naming user_timezone, before any run starts (AC-WI-M3-20.6). A generated benchmark takes its scope's user_timezone."}
+# 1.27: the kinds a run's question takes (uc questions.kind). A set's own kind (schema.kind
+# above) stays target or must_never_break: a conversation is a question of a target set, never a set of its own.
+question_kinds:
+  values: [target, must_never_break, conversation]
+  conversation: "a question with turns (questions[].turns), of a target set or a target benchmark version: prepare writes its questions row with kind conversation and its expectations_json holding the turns. It counts in the target figures once, on its conversation verdict, never as several questions (SC-4a)"
+  follow_up: "a generated follow_up item (package/benchmark.yaml §5) is a conversation of origin generated: prepare reads its turns from benchmark_items (turn 1 the item's own route, turns 2 to n turns_json), each turn's reference_sql its golden route's SQL"
+
+# 1.13 (ADR-112 phase 1a): the draft, the edit area of an authored benchmark (api Draft, DraftEdit, SavedVersion).
+draft:
+  target:
+    benchmark_id: "the authored benchmark the draft saves into (uc benchmarks.benchmark_id), or null: a draft with none starts a new benchmark at its first save, named by the draft's name (1.24, lane B15: by the save's name when one is typed, else the dated default \"<draft name> <YYYY-MM-DD>\", the save's UTC date; api SaveDraftRequest.name) (its key the name as a benchmark key; when that key is taken, the key cut to 55 characters plus _ and the draft_id's first 8 characters), and from then on targets it"
+    base_version: "the version the draft was opened from or last saved as: 0 for a benchmark with no version yet, null with no benchmark_id. A draft opened from a benchmark holds that version's records as its questions. 1.16 (lane B4, ADR-112 phase 2b, GT1): a generated benchmark can be a draft's target when the caller is an owner of its scope (scope_ownership's rule; else 403); its questions are the newest version's items, origin generated"
+    generated: "1.16 (GT1): in a draft on a generated benchmark, an edit sets an item's expected_answer, expected_facts and expected_sources (accept_answer included); add, remove and a change of a question's text are refused (422 naming edits[i].op or question), since the item is generate's. Save writes the curated version base_version + 1 (package/benchmark.yaml curated_version), the edited items' fields as their correction; 409 stale_version when base_version isn't the newest, 409 generate_running while a generate run of the scope is going"
+  question:
+    origin: "chat | csv (provenance origin above); chat when an edit names none. Saved as the record's tags.origin. 1.16 (GT1): generated, a generated item's question in a draft on a generated benchmark; never set by an edit"
+    needs_facts: "true when the person graded the answer Wrong (BM2): the question waits for Fix facts. Save leaves out every question with needs_facts true and no expected_facts, and counts them in its reply's skipped; one with facts is saved. 1.19 (lane B9, the human's RM1): saved with its record's tag graded_wrong_by, the saver's Databricks user id (mlflow_conventions authored_record), the grade a re-run reads as wrong; a draft opened from a version reads that tag back as needs_facts true, so the grade carries to the next version"
+    graded_by: "set only by accept_answer: the Databricks user id (SCIM id) whose Right verdict kept the answer; null otherwise"
+    verdict_trace_id: "set only by accept_answer, with graded_by"
+    verdict_assessment_id: "set only by accept_answer, with graded_by"
+  edits:
+    ops: [add, edit, remove, accept_answer]
+    personas: >-
+      1.22 (lane Q12, F-105's seam): add or edit may carry personas, persona_id -> that persona's expectation
+      (questions[].personas.<persona_id>'s shape: expect required; expected_answer, expected_facts, expected_sources
+      optional), or null to remove the persona's entry. Each named persona's entry is replaced whole; a persona not
+      named is unchanged. The draft question's personas are checked as a question's (the draft's contract_version: a
+      persona's facts checkable, its sources naming a source), refused naming questions[i].personas.<persona_id>.<field>.
+      Save writes them as the record's expectations.personas (mlflow_conventions 1.22). A draft on a generated
+      benchmark refuses personas, 422 naming edits[i].personas: a generated item's correction carries none yet.
+    accept_answer: >-
+      {question_id, observation_ref}, run on the server: observation_ref is the answer's ref (api recordVerdict's
+      <run_id>:<question_id>:<repeat>), checked with the verdict route's own access rule (a live ask: the asker only; a
+      run's answer: the run's viewer rule), every refusal 404 before MLflow is read. The caller's own current verdict on
+      it is read, and must be right (else 409 verdict_not_right, nothing written). Then the question's expected_answer is
+      the stored observation's final_answer, its expected_sources the observation's citations whose kind is an expected
+      source's kind and names a source (rules/citations.py names_a_source, the SOURCE_NOT_CITABLE rule), each other
+      citation dropped and named in the reply's dropped_citations (1.17, lane B7a: each kept source's name is its
+      citation's label); graded_by, verdict_trace_id and verdict_assessment_id
+      are set, and needs_facts is false. 1.23 (lane B10, the human's TL1): when the stored observation's
+      genie_one_tool_calls are observed (the gateway join finished: tracing/build.py tool_calls_state observed), its
+      expected_tools are those calls, each once: a call whose tool is a plain identifier as {name: its tool, kind: tool},
+      else one whose service is as {name: its service, kind: mcp}, the right_tool check's two ways of naming a call; a
+      call that names neither (unrecognised) is skipped. Observed with no call leaves expected_tools absent (a list
+      holds at least one); unobserved (pending, partial, null) leaves the question's expected_tools as they were. The
+      question must already be in the draft (else 422 naming edits[i].question_id). No other op sets graded_by or the
+      verdict IDs. 1.31 (lane B28m, request ad, the human's walk note W4-3): a citation is kept only when it has a
+      lasting identity a later run can match: its kind is an expected source's kind, names a source, and is stable
+      (rules/citations.py: not in UNSTABLE_CITATION_KINDS), and it carries a ref. So a cited knowledge snippet (Genie
+      One gives a snippet no lasting ID; its ref is the answer's own source anchor, ADR-116 Q6) and a source Genie One
+      named with no ref are dropped and named in dropped_citations ({question_id, kind, ref}), never kept. The same
+      rule keeps a conversation turn's sources (add_conversation).
+    lasting_sources: >-
+      1.31 (lane B28m, request ad, W4-3): a draft question's expected sources (its own, each persona's, each turn's)
+      are only sources with a lasting identity, so a knowledge snippet is never one. An add or edit naming a snippet is
+      refused, 422 naming edits[i].expected_sources[j].kind (or edits[i].personas.<persona_id>.expected_sources[j].kind),
+      and a CSV row naming one is refused alone, its reason naming the expected_sources column. A draft that already
+      holds a snippet (kept before 1.31, or opened from a version that has one) is never changed silently: its read
+      (and create's reply) leaves the snippet out and names it in the reply's dropped_citations; the next edit or CSV
+      import drops it from the stored draft and names it in that reply's dropped_citations; a save writes the version
+      without it and names it in its reply's dropped_citations. A question set file or a saved version holding a
+      snippet still loads and is matched as 1.29 says; only a draft stops keeping one.
+  save:
+    calculation_replacements: "1.33: optional map of generated question ID to qualified source item ID on the same pinned version. Only the owner may confirm an eligible recurring calculation at save. Reject unsupported or stale selections, never infer a change from prose, facts or personal verdicts. Same draft revision and exact replacement selection on retry. No user SQL."
+    writes: "version base_version + 1 of the target (mlflow_conventions datasets.benchmark), the dataset's name the lock: an existing one is 409 stale_version and nothing is written. No YAML file is written (ADR-112 §4); files earlier runs pinned stay readable (ADR-105)"
+    record: "inputs {question, question_id}; expectations {expected_response: expected_answer, expected_facts, expected_sources}; tags {origin, graded_by, verdict_trace_id, verdict_assessment_id}, each null or empty one left out. 1.20 (TL1): and expectations.expected_tool_calls, the question's expected_tools, each {name, kind} plus display_name when it has one; left out when the question has none"
+    expected_tools: "1.20 (TL1): an add or edit sets a question's expected_tools as it sets expected_sources (the whole list; an empty list clears it). Each is checked against the schema above, a refusal 422 naming edits[i].expected_tools[j]. In a draft on a generated benchmark, an edit naming expected_tools is refused (422 naming edits[i].expected_tools) until generated items carry them (a correction holds none)"
+    reply: "{benchmark_id, version, question_set_ref, skipped}: question_set_ref is the version's dataset name, the ref POST /runs takes; skipped the needs_facts questions left out. Saving the revision already saved writes nothing and returns the same reply"
+    empty: "a draft with no question, or with every question skipped, is 422 naming questions"
+  # 1.25 (M16's finding 9; the lead numbers it): the draft's input bounds, one check in the drafts core.
+  bounds:
+    question: "at most 2,000 characters, the one question bound for the whole product (api LiveAskRequest.question too, one constant), so any question asked live can be saved; at most 8,000 UTF-8 bytes, under Genie One's 25,000"
+    expected_answer: "at most 16,000 characters, a question's and each persona's; accept_answer's kept answer included (Genie One's answers carry long markdown links, and the observation caps none)"
+    expected_facts: "at most 50 facts per question (and per persona), each at most 1,000 characters"
+    questions: "a draft holds at most 1,000 questions (twice a CSV import's 500 rows); only a change that adds questions is held to it, so a draft opened from a larger generated benchmark is still corrected"
+    check: "after an edit request's edits are applied (edit_draft) and for each CSV row (import_csv), on the fields each edit set only: a stored question's own text never blocks an edit of another field. A refusal is 422 naming the field and the limit in words, e.g. edits[i].question: at most 2,000 characters (this one has N); a CSV row's report names the column, or says the draft is full"
+  # 1.28 (ADR-113 increment 3; the lead numbers it): a conversation in a draft.
+  conversation:
+    add: "edit op add_conversation {question_id, turns, goal?}: turns are 2 to 20 answer refs (<run_id>:<question_id>:<repeat>) in the order asked. Each is read under accept_answer's access rule (the asker only, a live ask's interactive run), every refusal 404 before anything is written. They must be one live conversation: one interactive run, one Genie One conversation_id, and one role (the same run_as and persona on every turn); else 422 naming edits[i].turns. Each turn's question is its asked text (the run's questions row)"
+    turns: "each turn's ground truth is its own (api DraftTurn), set as accept_answer sets a question's: the asker's current Right verdict keeps the turn's answer as expected_answer, its citable citations as expected_sources (dropped ones in the reply's dropped_citations), its observed tool calls as expected_tools, graded_by and the verdict IDs; a Wrong verdict marks the turn needs_facts; no verdict leaves it ungraded. The question's own question is turn 1's, its question-level ground truth empty"
+    check: "each turn is checked as a question (contract_version 1.12: facts checkable, sources naming a source), refused naming questions[i].turns[k].<field>; each turn holds the bounds above (its question at most 2,000 characters, its expected_answer 16,000), refused naming edits[i].turns[k].<field>. A conversation counts as one question toward the draft's 1,000. A draft on a generated benchmark refuses add_conversation, as add"
+    save: "a conversation writes one record, mlflow_conventions authored_record.conversation: inputs.turns [{turn, question}], expectations.turns (each turn's expected_response, expected_facts, expected_sources, expected_tool_calls, empty values left out, a turn with none left out) and goal, tags.item_kind conversation, the question-level ground truth left out. tags.graded_by is set only when every turn was kept by one person's Right verdict; tags.graded_wrong_by (1.19) is the saver when a needs_facts turn is saved with facts. A conversation with a needs_facts turn that has no facts waits, and is counted in skipped"
+  # 1.28 (Chat's request y; the lead numbers it): where a draft saves, changed before its first save.
+  retarget: "api retargetQuestionSetDraft {revision, benchmark_id | null}: an authored benchmark's next version, or a new benchmark at the first save; the next revision is written. To a benchmark: its newest version's questions join the draft as opening one does (ownership as create's), the draft's own on top; an ID in both is 422 naming it. Away from a benchmark: the questions it was opened with (IDs in its base version) are dropped, the draft's own kept. The bounds hold (questions: a change that adds questions). Refused: 409 already_saved after the first save; 422 a generated benchmark, or a draft on one; 404 an unknown benchmark; 409 stale_revision"
+  # 1.14 (ADR-112 phase 1b; numbered by the lead at merge): a CSV file of questions into the draft.
+  csv:
+    file: "UTF-8 (a byte-order mark is allowed), at most 1 MB and 500 data rows, read with Python's csv module (comma-separated, double-quoted fields); a header row is required. Too big, too many rows, not UTF-8, no header, or no question column: 422 in words, nothing added"
+    columns: "question (required), expected_answer and expected_sources (optional), names matched case-insensitively after trimming; any other column is ignored. 1.20 (TL1): and expected_tools (optional)"
+    expected_tools: "1.20 (TL1): a cell of ;-separated values, each kind:name with kind mcp, skill or tool, or a bare name, which reads as kind tool; empty values are skipped. A value off the name pattern refuses the row, naming the column"
+    expected_sources: "a cell of ;-separated values, each kind:ref with kind an expected source's kind (page, table_or_metric_view, agent, snippet, dashboard, mcp_server, skill; 1.32), or a bare three-part name catalog.schema.name, which reads as a table or metric view through the public asset-kind mapping (contracts/source_kinds.py, a table's kind); empty values are skipped. 1.17 (lane B7a): a bare three-part name is also the source's name; a kind:ref value has none"
+    rows: "each data row is one add edit with origin csv, at the revision the caller read, its question_id csv-<the first 12 hex of the question text's SHA-256>, checked by the draft's own question-set check (contract_version 1.12; 1.29, lane B26: a snippet source is kept, no longer refused). A row whose question is empty, already in the draft or earlier in the file, whose sources cell can't be read, or that fails the check is refused alone; the other rows are added in one write of the next revision (none added: nothing written)"
+    report: "one entry per data row, numbered from 1 (the first row after the header): added with its question_id, or refused with a reason in words that names the column, never the cell's text"
+examples:
+  valid:
+    schema_version: 1
+    scope: finance-revenue
+    kind: target
+    questions:
+      - id: q-net-revenue-last-q
+        question: What was net revenue last quarter?
+        expected_facts: ["net revenue last quarter was about 3.9 million"]
+        reference_sql: SELECT SUM(net_revenue) FROM main.finance.revenue WHERE quarter = '2026-Q2'
+        order_sensitive: false
+        expected_sources:
+          - {kind: page, ref: "01234567-89ab-cdef-0123-456789abcdef"}
+          - {kind: table_or_metric_view, ref: main.finance.mv_revenue}
+        expected_route: {kind: agent, ref: "0123456789abcdef0123456789abcdef"}
+  invalid:
+    - {document: {schema_version: 1, scope: finance-revenue, kind: target, questions: [{question: "No id"}]}, error: "questions[0].id: required"}
+    - {document: {schema_version: 1, scope: finance-revenue, kind: benchmark, questions: [{id: q1, question: x}]}, error: "kind: must be target or must_never_break"}
+    - {document: {schema_version: 1, scope: finance--v1a2b3c4d, kind: target, questions: [{id: q1, question: x}]}, error: "scope: must not contain __v and 8 hex characters"}
+  # 1.7 adds no `invalid` case: qa's schema test and the engine's loader both replay every case, and the engine's M3
+  # messages land with F-097. Its errors, for that feature's tests: an expect outside answer | partial | refusal fails
+  # naming questions[<i>].personas.<persona_id>.expect; a user_timezone that isn't an IANA zone name
+  # fails naming user_timezone (the schema can't check it, the loader does).
+  valid_m3:   # 1.7: the M3-A fields; a schema 1 set without them is `valid` above, unchanged
+    schema_version: 1
+    scope: finance-revenue
+    kind: target
+    owners: ["group:finance-curators"]
+    personas_ref: finance-revenue
+    user_timezone: America/New_York
+    questions:
+      - id: q-net-revenue-last-q
+        question: What was net revenue last quarter?
+        reference_sql: SELECT SUM(net_revenue) FROM main.finance.revenue WHERE quarter = '2026-Q2'
+        domains: [finance, sales]
+        personas:
+          exec: {expect: answer}
+          analyst: {expect: partial, facts: ["covers finance only"], outside_access: ["sales pipeline value"]}
+          outsider: {expect: refusal}
+        memory_scenario:
+          setup: ["My region is EMEA.", "Use net revenue, not gross."]
+          probe: What was net revenue for my region last quarter?
+          expected_recall: ["EMEA", "net revenue"]

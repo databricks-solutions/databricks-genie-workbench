@@ -1,6 +1,7 @@
-import { useState } from "react"
 import { ShieldAlert, Check, Copy, CheckCheck, RefreshCw } from "lucide-react"
 import type { GSOPermissionCheck } from "@/types"
+import { CopyableCodeBlock } from "@/components/CopyableCodeBlock"
+import { useCopiedFlag } from "@/hooks/useCopiedFlag"
 
 interface PermissionAlertProps {
   permissions: GSOPermissionCheck
@@ -9,12 +10,11 @@ interface PermissionAlertProps {
 }
 
 function CopyableText({ text }: { text: string }) {
-  const [copied, setCopied] = useState(false)
+  const [copied, markCopied] = useCopiedFlag()
 
   function handleCopy() {
     navigator.clipboard.writeText(text)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    markCopied()
   }
 
   return (
@@ -26,31 +26,6 @@ function CopyableText({ text }: { text: string }) {
       {text}
       {copied ? <CheckCheck className="w-3 h-3" /> : <Copy className="w-3 h-3 opacity-50" />}
     </button>
-  )
-}
-
-function CopyableCodeBlock({ code }: { code: string }) {
-  const [copied, setCopied] = useState(false)
-
-  function handleCopy() {
-    navigator.clipboard.writeText(code)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
-  }
-
-  return (
-    <div className="relative mt-2">
-      <pre className="rounded-md bg-slate-800 text-slate-100 text-xs p-3 overflow-x-auto whitespace-pre-wrap">
-        {code}
-      </pre>
-      <button
-        onClick={handleCopy}
-        className="absolute top-2 right-2 p-1 rounded bg-slate-700 hover:bg-slate-600 text-slate-300 transition-colors"
-        title="Copy to clipboard"
-      >
-        {copied ? <CheckCheck className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-      </button>
-    </div>
   )
 }
 

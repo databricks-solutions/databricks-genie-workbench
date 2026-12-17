@@ -1,0 +1,139 @@
+/* Loaded with Write. Keep the shared Markdown and Create typography untouched. */
+.g1e-write-turns > li + li { margin-block-start: .75rem; }
+.g1e-write-turns > li + [data-kind="user"] { margin-block-start: 1.75rem; }
+.g1e-write-turns > [data-kind="user"] + li { margin-block-start: 1rem; }
+.g1e-write-turns [data-question-turn] { scroll-margin-block: .5rem; }
+.g1e-reply .prose-chat {
+  font-size: inherit;
+  line-height: inherit;
+}
+.g1e-reply :is(.g1e-write-markdown, .prose-chat) + :is(.g1e-write-markdown, .prose-chat),
+.g1e-reply .g1e-write-range + .g1e-write-range,
+.g1e-reply .prose-chat :is(p, ul, ol, blockquote) { margin-block: .75em; }
+.g1e-reply .prose-chat [data-md-rank] {
+  font-size: 1.0625em;
+  line-height: 1.35;
+  margin-block: 1em .4em;
+}
+.g1e-reply .prose-chat [data-md-rank="1"] { font-size: 1.25em; }
+.g1e-reply .prose-chat [data-md-rank="2"] { font-size: 1.125em; }
+.g1e-reply .prose-chat [data-testid="g1e-md-body"] > :first-child { margin-top: 0; }
+.g1e-reply .prose-chat [data-testid="g1e-md-body"] > :last-child { margin-bottom: 0; }
+.g1e-reply .prose-chat :is(table, pre) { font-size: .8125rem; }
+.g1e-reply .prose-chat pre code { font-size: inherit; }
+.g1e-reply .prose-chat [role="region"]:focus-visible {
+  outline: 2px solid var(--accent-current);
+  outline-offset: -2px;
+}
+.g1e-reply .prose-chat blockquote { font-size: inherit; }
+
+.g1e-composer textarea { max-height: clamp(2.5rem, var(--chat-height) * .25, 10rem); }
+.g1e-composer [role="listbox"] { max-height: min(44dvh, var(--chat-height) * .55); }
+.g1e-composer .g1e-compose-action { width: 8.75rem; height: 44px; }
+.g1e-composer .g1e-compose-action.gradient-accent { background: var(--color-accent); }
+.g1e-write-chip {
+  min-height: 44px;
+  border-color: color-mix(in srgb, var(--accent-current) 40%, transparent);
+  background: color-mix(in srgb, var(--accent-current) 5%, transparent);
+}
+.g1e-write-chip:hover, .g1e-write-chip:focus-visible {
+  border-color: var(--accent-current);
+  background: color-mix(in srgb, var(--accent-current) 10%, transparent);
+}
+[data-testid="g1e-chat-face"] .g1e-write-primary {
+  min-height: 40px;
+  background: var(--color-accent);
+  box-shadow: none;
+}
+@media (pointer: fine) {
+  .g1e-write-chip { min-height: 40px; }
+  .g1e-composer .g1e-compose-action { height: 38px; }
+}
+@media (max-width: 360px) {
+  /* Two short lines fit beside the touch action without hiding the model. */
+  .g1e-composer [aria-haspopup="listbox"] > .truncate {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.125rem;
+    text-align: left;
+  }
+}
+.g1e-reading-space [data-testid="chat-pane"] {
+  min-height: 4.25rem;
+  /* The conversation preserves its own selected or visible block across reflow. */
+  overflow-anchor: none;
+}
+.g1e-reading-space [data-testid="chat-activity"] summary { font-size: .9375rem; }
+.g1e-reading-space [data-testid="chat-tool-error"] {
+  margin: .25rem 0;
+  border-inline-start: 3px solid var(--accent-current);
+  background: var(--bg-elevated);
+  padding: .5rem .75rem;
+  font-size: .9375rem;
+}
+[data-short-chat] :is([data-testid="g1e-chat-column"], .g1e-reading-space) { gap: .25rem; }
+[data-short-chat] [data-testid="chat-empty"] { margin-bottom: .5rem; }
+[data-short-chat] .g1e-composer textarea { max-height: clamp(2.5rem, var(--chat-height) * .22, 5rem); }
+[data-short-chat] [data-testid="g1e-chat-header"] { gap: 0; }
+[data-short-chat] [data-testid="g1e-chat-header"] button { padding-block: .125rem; }
+[data-short-chat] [data-testid="g1e-chat-workspace-toggle"] {
+  min-height: 2rem;
+  padding-inline: .5rem;
+  font-size: .8125rem;
+}
+
+/* Before its toolbar ref attaches, the compact CSV button must not add
+   a transient row to the first question's pin measurement. */
+.g1e-composer + div > [data-testid="g1e-chat-csv"] { position: absolute; }
+
+/* Leave room for both the last question line and a real reply heading. */
+[data-short-chat] .g1e-reading-space + div { container: write-input / inline-size; }
+@container write-input (min-width: 34rem) {
+  .g1e-composer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 21rem;
+    align-items: center;
+  }
+  .g1e-composer > div { grid-area: 1 / 2; }
+  .g1e-composer #chat-composer-count { grid-column: 1 / -1; }
+}
+@media (max-width: 36rem) {
+  [data-short-chat] .g1e-reading-space [data-testid="g1e-chat-header"] {
+    /* The draft toggle wraps to its own line on confirmation. */
+    min-height: 4rem;
+    align-content: flex-end;
+  }
+}
+@media (max-height: 41rem) {
+  .g1e-write-turns [data-question-turn] { padding: .25rem .5rem; }
+  .g1e-write-turns > [data-kind="user"] + li { margin-block-start: .25rem; }
+  .g1e-write-turns :is([data-testid="g1e-chat-added-line"], [data-testid="g1e-chat-edited-line"]) {
+    padding-block: .25rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .g1e-progress-label {
+    background: linear-gradient(100deg, var(--text-secondary) 35%, var(--accent-current) 50%, var(--text-secondary) 65%);
+    background-size: 250% 100%;
+    background-clip: text;
+    color: transparent;
+    animation: g1e-label-shimmer 2s ease-out infinite;
+  }
+}
+@keyframes g1e-label-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+@media (forced-colors: active) {
+  .g1e-progress-label { animation: none; color: CanvasText; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-testid="g1e-chat-column"] :is(button, [data-testid="chat-pane"]) {
+    transition: none;
+    scroll-behavior: auto;
+  }
+}

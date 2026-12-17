@@ -1,12 +1,8 @@
-import js from '@eslint/js'
-import globals from 'globals'
-import reactHooks from 'eslint-plugin-react-hooks'
-import reactRefresh from 'eslint-plugin-react-refresh'
-import tseslint from 'typescript-eslint'
-import { defineConfig, globalIgnores } from 'eslint/config'
+// The lint tools live in frontend/lint (its own package and lockfile), out of the app's install.
+import { js, globals, reactHooks, reactRefresh, tseslint, defineConfig, globalIgnores } from './lint/plugins.js'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(['dist', 'lint']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

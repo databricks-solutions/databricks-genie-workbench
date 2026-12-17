@@ -1,0 +1,54 @@
+{
+  "_note": "Synthetic (lane resolve, F-075): one domain, one Genie Agent, one dashboard, one explicit metric view. No real names or IDs.",
+  "definition": {
+    "schema_version": 1,
+    "scope_id": "demo-finance",
+    "version": 2,
+    "name": "Demo finance",
+    "domains": [{"domain_id": "dom-finance", "tag_key": "finance", "name": null}],
+    "assets": [
+      {"kind": "genie_agent", "ref": "agent-finance-01"},
+      {"kind": "dashboard", "ref": "dash-revenue-01"},
+      {"kind": "metric_view", "ref": "main.demo.mv_revenue"}
+    ],
+    "personas": ["analyst"],
+    "owners": ["demo-finance-owners"],
+    "rubric_items": ["must state the fiscal period"],
+    "user_timezone": "America/New_York",
+    "asset_cap": 500,
+    "cost_cap": {"asks": 2000, "model_calls": 5000},
+    "created_by": "demo-user",
+    "created_at": "2026-11-04T10:00:00Z"
+  },
+  "table_tags": [
+    {"catalog_name": "main", "schema_name": "demo", "table_name": "orders", "tag_name": "finance", "tag_value": null},
+    {"catalog_name": "main", "schema_name": "demo", "table_name": "MV_Revenue", "tag_name": "finance", "tag_value": ""},
+    {"catalog_name": "main", "schema_name": "demo", "table_name": "mv_revenue", "tag_name": "certified", "tag_value": "true"},
+    {"catalog_name": "main", "schema_name": "demo", "table_name": "orders", "tag_name": "system.certification_status", "tag_value": "deprecated"},
+    {"catalog_name": "main", "schema_name": "demo", "table_name": "orders", "tag_name": "certified", "tag_value": "true"},
+    {"catalog_name": "main", "schema_name": "ops", "table_name": "tickets", "tag_name": "support", "tag_value": null}
+  ],
+  "metadata": {
+    "main.demo.orders": {"kind": "table", "comment": "One row per order."},
+    "main.demo.mv_revenue": {"kind": "metric_view", "comment": "Net revenue, governed."},
+    "main.demo.customers": {"kind": "table", "comment": "  "},
+    "main.demo.v_daily": {"kind": "view", "comment": null}
+  },
+  "use_30d": {"main.demo.orders": 40, "main.demo.mv_revenue": 140},
+  "serialized_space": {
+    "data_sources": {
+      "tables": [{"identifier": "main.demo.orders"}, {"identifier": "main.demo.customers"}],
+      "metric_views": [{"identifier": "main.demo.mv_revenue"}]
+    },
+    "benchmarks": {"questions": [
+      {"id": "bench-1", "question": ["Net revenue last quarter?"], "answer": [{"format": "SQL", "content": ["SELECT 1"]}]},
+      {"id": "bench-2", "question": ["Orders by region?"], "answer": [{"format": "SQL", "content": ["SELECT 2"]}]}
+    ]}
+  },
+  "serialized_dashboard": {
+    "datasets": [
+      {"name": "d1", "displayName": "Daily", "queryLines": ["WITH d AS (SELECT * FROM main.demo.v_daily)\n", "SELECT EXTRACT(YEAR FROM day) AS y FROM d"]},
+      {"name": "d2", "displayName": "Orders", "queryLines": ["SELECT o.* FROM `main`.demo.orders o JOIN main.demo.customers c ON o.c = c.id"]}
+    ]
+  }
+}

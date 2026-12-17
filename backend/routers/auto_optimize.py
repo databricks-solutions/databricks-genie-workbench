@@ -63,6 +63,7 @@ from backend.services.auth import (
     require_obo_workspace_client,
 )
 from backend.services import gso_lakebase
+from backend.services.llm_utils import get_llm_model
 from backend.services import lakebase as workbench_lakebase
 from backend.services.config_fingerprint import benchmark_fingerprint, config_fingerprint
 from backend.services.genie_client import get_genie_space, get_serialized_space
@@ -738,7 +739,7 @@ def _build_gso_config(llm_model_override: str | None = None) -> IntegrationConfi
         schema_name=os.environ.get("GSO_SCHEMA", "genie_space_optimizer"),
         warehouse_id=os.environ.get("GSO_WAREHOUSE_ID") or os.environ.get("SQL_WAREHOUSE_ID", ""),
         job_id=int(os.environ["GSO_JOB_ID"]) if os.environ.get("GSO_JOB_ID", "").isdigit() else None,
-        llm_model=llm_model_override or os.environ.get("LLM_MODEL", "databricks-claude-sonnet-4-6"),
+        llm_model=llm_model_override or get_llm_model(),
     )
 
 

@@ -1,0 +1,336 @@
+{
+ "question": "What is the total order value by order priority in TPC-H?",
+ "conversation_id": "0000000000000000000000000000000d",
+ "response_id": "0000000000000000000000000000000e",
+ "status": "completed",
+ "polls": 4,
+ "secs": 33.1,
+ "exchanges": [
+  {
+   "at": 0.0,
+   "method": "initialize",
+   "params": {
+    "protocolVersion": "2025-06-18",
+    "capabilities": {},
+    "clientInfo": {
+     "name": "g1e-spike-recorder",
+     "version": "0.1"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 268,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+     "protocolVersion": "2025-06-18",
+     "capabilities": {
+      "tools": {
+       "listChanged": true
+      }
+     },
+     "serverInfo": {
+      "name": "genie_chat",
+      "version": "1.0.0"
+     },
+     "instructions": "Answer natural-language data questions over the user's Databricks workspace. Use `genie_ask` to start a question and `genie_poll_response` to retrieve the answer. Best for any question about enterprise data, tables, SQL, or dashboards."
+    }
+   }
+  },
+  {
+   "at": 0.268,
+   "method": "notifications/initialized",
+   "params": null,
+   "http_status": 204,
+   "content_type": "",
+   "ms": 287,
+   "response": null
+  },
+  {
+   "at": 0.556,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_ask",
+    "arguments": {
+     "question": "What is the total order value by order priority in TPC-H?"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 600,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "{\"response_id\":\"0000000000000000000000000000000e\",\"conversation_id\":\"0000000000000000000000000000000d\",\"status\":\"in_progress\"}"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "0000000000000000000000000000000e",
+      "conversation_id": "0000000000000000000000000000000d",
+      "status": "in_progress"
+     }
+    }
+   }
+  },
+  {
+   "at": 5.226,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "0000000000000000000000000000000d",
+     "response_id": "0000000000000000000000000000000e"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3777,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running — no progress steps yet. Call `genie_poll_response` again silently; no need to narrate yet.\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/0000000000000000000000000000000d?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "0000000000000000000000000000000e",
+      "conversation_id": "0000000000000000000000000000000d",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/0000000000000000000000000000000d?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": null,
+      "narration_instruction": null,
+      "query_items": null
+     }
+    }
+   }
+  },
+  {
+   "at": 13.074,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "0000000000000000000000000000000d",
+     "response_id": "0000000000000000000000000000000e"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3638,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 4,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running. 1 progress step so far:\n\n  • Thinking: I'll look at `samples.tpch.orders` next to confirm the columns.\n\nBriefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.\n\n<details><summary>Genie's reasoning</summary>\n\nI'll look at `samples.tpch.orders` next to confirm the columns.\n\n</details>\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/0000000000000000000000000000000d?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "0000000000000000000000000000000e",
+      "conversation_id": "0000000000000000000000000000000d",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/0000000000000000000000000000000d?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": [
+       "Thinking: I'll look at `samples.tpch.orders` next to confirm the columns."
+      ],
+      "narration_instruction": "Briefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.",
+      "query_items": null
+     }
+    }
+   }
+  },
+  {
+   "at": 20.784,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "0000000000000000000000000000000d",
+     "response_id": "0000000000000000000000000000000e"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 4358,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 5,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running. 3 progress steps so far:\n\n  • Thinking: I'll look at `samples.tpch.orders` next to confirm the columns.\n  • Running SQL: SELECT `o_orderpriority` AS order_priority, COUNT(DISTINCT `o_orderkey`) AS order_count, SUM(`o_totalprice`) AS total_order_value, ROUND(100 * SUM(`o_totalprice`) / SUM(SUM(`o_totalprice`)) OVER (), 2) AS pct_of_total FROM `samples`.`tpch`.`orders` GROUP BY `o_orderpriority` ORDER BY `o_orderpriority`\n  • Query result: Query returned 5 rows: <!-- begin:query_eb0f15 -- > | order_priority | order_count | total_order_value | pct_of_total | | --- | --- | --- | --- | | 1-URGENT | 1501100 | 226905605646.07 | 20.02 | | 2-HIGH | 1499192 | 226785170189.44 | 20.01 | | 3-MEDIUM | 1498710 | 226291403383.43 | 19.97 | | 4-NOT SPECIFIED | 1501281 | 226828528845.12 | 20.01 | | 5-LOW | 1499717 | 226628507182.19 | 19.99 | <!-- end:query_eb0f15 -- >\n\nBriefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.\n\n<details><summary>Genie's reasoning</summary>\n\nI'll look at `samples.tpch.orders` next to confirm the columns.\n\n</details>\n\n```sql\nSELECT `o_orderpriority` AS order_priority,\n       COUNT(DISTINCT `o_orderkey`) AS order_count,\n       SUM(`o_totalprice`) AS total_order_value,\n       ROUND(100 * SUM(`o_totalprice`) / SUM(SUM(`o_totalprice`)) OVER (), 2) AS pct_of_total\nFROM `samples`.`tpch`.`orders`\nGROUP BY `o_orderpriority`\nORDER BY `o_orderpriority`\n```\n\nQuery returned 5 rows:\n\n<!-- begin:query_eb0f15 -->\n| order_priority | order_count | total_order_value | pct_of_total |\n| --- | --- | --- | --- |\n| 1-URGENT | 1501100 | 226905605646.07 | 20.02 |\n| 2-HIGH | 1499192 | 226785170189.44 | 20.01 |\n| 3-MEDIUM | 1498710 | 226291403383.43 | 19.97 |\n| 4-NOT SPECIFIED | 1501281 | 226828528845.12 | 20.01 |\n| 5-LOW | 1499717 | 226628507182.19 | 19.99 |\n<!-- end:query_eb0f15 -->\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/0000000000000000000000000000000d?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "0000000000000000000000000000000e",
+      "conversation_id": "0000000000000000000000000000000d",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/0000000000000000000000000000000d?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": [
+       "Thinking: I'll look at `samples.tpch.orders` next to confirm the columns.",
+       "Running SQL: SELECT `o_orderpriority` AS order_priority, COUNT(DISTINCT `o_orderkey`) AS order_count, SUM(`o_totalprice`) AS total_order_value, ROUND(100 * SUM(`o_totalprice`) / SUM(SUM(`o_totalprice`)) OVER (), 2) AS pct_of_total FROM `samples`.`tpch`.`orders` GROUP BY `o_orderpriority` ORDER BY `o_orderpriority`",
+       "Query result: Query returned 5 rows: <!-- begin:query_eb0f15 -- > | order_priority | order_count | total_order_value | pct_of_total | | --- | --- | --- | --- | | 1-URGENT | 1501100 | 226905605646.07 | 20.02 | | 2-HIGH | 1499192 | 226785170189.44 | 20.01 | | 3-MEDIUM | 1498710 | 226291403383.43 | 19.97 | | 4-NOT SPECIFIED | 1501281 | 226828528845.12 | 20.01 | | 5-LOW | 1499717 | 226628507182.19 | 19.99 | <!-- end:query_eb0f15 -- >"
+      ],
+      "narration_instruction": "Briefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.",
+      "query_items": [
+       {
+        "item_id": "pub_toolu_bdrk_01LVntE8E9KhSShx64Pi38VB_output",
+        "sql": "SELECT `o_orderpriority` AS order_priority,\n       COUNT(DISTINCT `o_orderkey`) AS order_count,\n       SUM(`o_totalprice`) AS total_order_value,\n       ROUND(100 * SUM(`o_totalprice`) / SUM(SUM(`o_totalprice`)) OVER (), 2) AS pct_of_total\nFROM `samples`.`tpch`.`orders`\nGROUP BY `o_orderpriority`\nORDER BY `o_orderpriority`"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "at": 29.194,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "0000000000000000000000000000000d",
+     "response_id": "0000000000000000000000000000000e"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3343,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 6,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "<!-- agent: Genie has finished. Your reply MUST include the [Explore in Databricks](url) link rendered verbatim as a markdown link — do not paraphrase it. Also include any other cited artifact links from the body, and bold the key numbers. -->\n\n**Status:** completed\n\n<details><summary>Genie's reasoning</summary>\n\nI'll look at `samples.tpch.orders` next to confirm the columns.\n\n</details>\n\n```sql\nSELECT `o_orderpriority` AS order_priority,\n       COUNT(DISTINCT `o_orderkey`) AS order_count,\n       SUM(`o_totalprice`) AS total_order_value,\n       ROUND(100 * SUM(`o_totalprice`) / SUM(SUM(`o_totalprice`)) OVER (), 2) AS pct_of_total\nFROM `samples`.`tpch`.`orders`\nGROUP BY `o_orderpriority`\nORDER BY `o_orderpriority`\n```\n\nQuery returned 5 rows:\n\n<!-- begin:query_eb0f15 -->\n| order_priority | order_count | total_order_value | pct_of_total |\n| --- | --- | --- | --- |\n| 1-URGENT | 1501100 | 226905605646.07 | 20.02 |\n| 2-HIGH | 1499192 | 226785170189.44 | 20.01 |\n| 3-MEDIUM | 1498710 | 226291403383.43 | 19.97 |\n| 4-NOT SPECIFIED | 1501281 | 226828528845.12 | 20.01 |\n| 5-LOW | 1499717 | 226628507182.19 | 19.99 |\n<!-- end:query_eb0f15 -->\n\n# Total order value by order priority (TPC-H)\n\nOrder value is spread almost evenly across the five priority levels. Each one accounts for about $226–227B, or about 20% of the total. **1-URGENT is the highest at $226.91B** and 3-MEDIUM is the lowest at $226.29B. [Query Result](https://workspace.example.com/one/chat/threads/0000000000000000000000000000000d?o=1234567890123456#embed-query_eb0f15)\n\n| order_priority | order_count | total_order_value | pct_of_total |\n| --- | --- | --- | --- |\n| 1-URGENT | 1501100 | 226905605646.07 | 20.02 |\n| 2-HIGH | 1499192 | 226785170189.44 | 20.01 |\n| 3-MEDIUM | 1498710 | 226291403383.43 | 19.97 |\n| 4-NOT SPECIFIED | 1501281 | 226828528845.12 | 20.01 |\n| 5-LOW | 1499717 | 226628507182.19 | 19.99 |\n\n- **Small gap:** the highest and lowest priority levels differ by only about $0.6B, or less than 0.3%. Each level also has about 1.5M orders.\n- **How it's measured:** order value is the sum of each order's total price in the `samples.tpch.orders` table. [samples.tpch.orders](https://workspace.example.com/explore/data/samples/tpch/orders?isDbOne=true&utm_source=one-chat&o=1234567890123456) The five priority labels are exactly `1-URGENT`, `2-HIGH`, `3-MEDIUM`, `4-NOT SPECIFIED` and `5-LOW`. [Knowledge snippet](#snippet-00000000-0000-4000-8000-000000000001)\n- **Different measure:** the RevenueScope Genie space reports net revenue instead. That figure is calculated from line items, excludes tax and takes discounts into account, so it will come out lower than these totals. [RevenueScope — Order & Revenue Analytics](https://workspace.example.com/genie/rooms/0000000000000000000000000000000f?isDbOne=true&utm_source=one-chat&o=1234567890123456) [Knowledge snippet](#snippet-00000000-0000-4000-8000-000000000002)\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/0000000000000000000000000000000d?o=1234567890123456&utm_source=genie_chat_mcp)\n\n<!-- agent: Tool-call IDs for your follow-up Genie tool calls; not user-facing — do not repeat them in your reply.\n- `conversation_id`: `0000000000000000000000000000000d`\n- `response_id`: `0000000000000000000000000000000e`\n- To fetch the full rows for a query above, call `genie_get_query_result` with the ids above plus one `item_id` from this list (never use a `query_*` embed id as `item_id`):\n  - `item_id`: `pub_toolu_bdrk_01LVntE8E9KhSShx64Pi38VB_output` — runs: SELECT `o_orderpriority` AS order_priority, COUNT(DISTINCT `o_orderkey`) AS order_count, SUM(`o_totalprice`) AS total_order_value, ROUND(100 * SUM(`o_totalprice`) / SUM(SUM(`o_totalprice`)) OVER (), 2) AS pct_of_total FROM `samples`.`tpch`.`orders` GROUP BY `o_orderpriority` ORDER BY `o_orderpriority`\n-->"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "0000000000000000000000000000000e",
+      "conversation_id": "0000000000000000000000000000000d",
+      "status": "completed",
+      "deep_link": "https://workspace.example.com/one/chat/threads/0000000000000000000000000000000d?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": "# Total order value by order priority (TPC-H)\n\nOrder value is spread almost evenly across the five priority levels. Each one accounts for about $226–227B, or about 20% of the total. **1-URGENT is the highest at $226.91B** and 3-MEDIUM is the lowest at $226.29B. [Query Result](https://workspace.example.com/one/chat/threads/0000000000000000000000000000000d?o=1234567890123456#embed-query_eb0f15)\n\n| order_priority | order_count | total_order_value | pct_of_total |\n| --- | --- | --- | --- |\n| 1-URGENT | 1501100 | 226905605646.07 | 20.02 |\n| 2-HIGH | 1499192 | 226785170189.44 | 20.01 |\n| 3-MEDIUM | 1498710 | 226291403383.43 | 19.97 |\n| 4-NOT SPECIFIED | 1501281 | 226828528845.12 | 20.01 |\n| 5-LOW | 1499717 | 226628507182.19 | 19.99 |\n\n- **Small gap:** the highest and lowest priority levels differ by only about $0.6B, or less than 0.3%. Each level also has about 1.5M orders.\n- **How it's measured:** order value is the sum of each order's total price in the `samples.tpch.orders` table. [samples.tpch.orders](https://workspace.example.com/explore/data/samples/tpch/orders?isDbOne=true&utm_source=one-chat&o=1234567890123456) The five priority labels are exactly `1-URGENT`, `2-HIGH`, `3-MEDIUM`, `4-NOT SPECIFIED` and `5-LOW`. [Knowledge snippet](#snippet-00000000-0000-4000-8000-000000000001)\n- **Different measure:** the RevenueScope Genie space reports net revenue instead. That figure is calculated from line items, excludes tax and takes discounts into account, so it will come out lower than these totals. [RevenueScope — Order & Revenue Analytics](https://workspace.example.com/genie/rooms/0000000000000000000000000000000f?isDbOne=true&utm_source=one-chat&o=1234567890123456) [Knowledge snippet](#snippet-00000000-0000-4000-8000-000000000002)",
+      "progress_steps": null,
+      "narration_instruction": null,
+      "query_items": [
+       {
+        "item_id": "pub_toolu_bdrk_01LVntE8E9KhSShx64Pi38VB_output",
+        "sql": "SELECT `o_orderpriority` AS order_priority,\n       COUNT(DISTINCT `o_orderkey`) AS order_count,\n       SUM(`o_totalprice`) AS total_order_value,\n       ROUND(100 * SUM(`o_totalprice`) / SUM(SUM(`o_totalprice`)) OVER (), 2) AS pct_of_total\nFROM `samples`.`tpch`.`orders`\nGROUP BY `o_orderpriority`\nORDER BY `o_orderpriority`"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "at": 32.538,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_get_query_result",
+    "arguments": {
+     "conversation_id": "0000000000000000000000000000000d",
+     "response_id": "0000000000000000000000000000000e",
+     "item_id": "pub_toolu_bdrk_01LVntE8E9KhSShx64Pi38VB_output"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 539,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 7,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "{\"conversation_id\":\"0000000000000000000000000000000d\",\"response_id\":\"0000000000000000000000000000000e\",\"item_id\":\"pub_toolu_bdrk_01LVntE8E9KhSShx64Pi38VB_output\",\"statement_state\":\"SUCCEEDED\",\"ready\":true,\"columns\":[{\"name\":\"order_priority\",\"type_text\":\"STRING\"},{\"name\":\"order_count\",\"type_text\":\"BIGINT\"},{\"name\":\"total_order_value\",\"type_text\":\"DECIMAL(28,2)\"},{\"name\":\"pct_of_total\",\"type_text\":\"DECIMAL(35,2)\"}],\"rows\":[[\"1-URGENT\",\"1501100\",\"226905605646.07\",\"20.02\"],[\"2-HIGH\",\"1499192\",\"226785170189.44\",\"20.01\"],[\"3-MEDIUM\",\"1498710\",\"226291403383.43\",\"19.97\"],[\"4-NOT SPECIFIED\",\"1501281\",\"226828528845.12\",\"20.01\"],[\"5-LOW\",\"1499717\",\"226628507182.19\",\"19.99\"]],\"total_row_count\":5,\"truncated\":false}"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "conversation_id": "0000000000000000000000000000000d",
+      "response_id": "0000000000000000000000000000000e",
+      "item_id": "pub_toolu_bdrk_01LVntE8E9KhSShx64Pi38VB_output",
+      "statement_state": "SUCCEEDED",
+      "ready": true,
+      "columns": [
+       {
+        "name": "order_priority",
+        "type_text": "STRING"
+       },
+       {
+        "name": "order_count",
+        "type_text": "BIGINT"
+       },
+       {
+        "name": "total_order_value",
+        "type_text": "DECIMAL(28,2)"
+       },
+       {
+        "name": "pct_of_total",
+        "type_text": "DECIMAL(35,2)"
+       }
+      ],
+      "rows": [
+       [
+        "1-URGENT",
+        "1501100",
+        "226905605646.07",
+        "20.02"
+       ],
+       [
+        "2-HIGH",
+        "1499192",
+        "226785170189.44",
+        "20.01"
+       ],
+       [
+        "3-MEDIUM",
+        "1498710",
+        "226291403383.43",
+        "19.97"
+       ],
+       [
+        "4-NOT SPECIFIED",
+        "1501281",
+        "226828528845.12",
+        "20.01"
+       ],
+       [
+        "5-LOW",
+        "1499717",
+        "226628507182.19",
+        "19.99"
+       ]
+      ],
+      "total_row_count": 5,
+      "truncated": false
+     }
+    }
+   }
+  }
+ ],
+ "qid": "q05",
+ "schema_version": 1,
+ "recorded_on": "demo data (SPK-06)"
+}

@@ -1,0 +1,176 @@
+version: "1.5"   # 1.5 (lane CV3, numbered by the lead at merge): every genie_poll_response, genie_get_query_result, settle poll and genie_cancel_response of an ask names the conversation_id and response_id its own genie_ask result returned, never the conversation_id it sent (a follow-up may be answered in another conversation; observation 1.35 records that turn conversation_not_continued). A genie_ask result with no conversation_id or no response_id fails the repeat at once, tool_error, fixed words; nothing is polled. 1.4 (lane FD-17, the human's decision of 2026-12-08): the -32003 guardrail note in the header
+owner: ai-engineer          # the only caller: packages/genie-one-eval/src/genie_one_eval/targets/genie_one_mcp.py
+endpoint: ${genie_one_mcp_service}   # Unity Gateway MCP service system.ai.genie_one_mcp
+kind: agent-bricks            # placeholder; the checker has no MCP kind (ADR-102)
+x-kind: unity-gateway-mcp-service
+x-path: /ai-gateway/mcp-services/system.ai.genie_one_mcp   # never the deprecated /api/2.0/mcp/genie
+latency_ms_p95: 43000         # one full ask, ask to final poll; design §6.1 validated p90 43 s, max 67 s. Informational, gates nothing
+# Code -32003 is the Unity Gateway MCP policy's guardrail refusing the ask (a custom
+#   data-exfiltration policy, which customers can configure). The target records that repeat as error
+#   code guardrail_refused (observation.yaml), with the fixed words of contracts/observation's
+#   GUARDRAIL_WORDS and never the policy's message. Exactly -32003 maps to it; every other JSON-RPC
+#   error keeps tool_error. It is not retried. A run whose API target is available switches to the
+#   Genie One API for this repeat and every repeat after it (uc runs.config_json.target); the API
+#   is never asked by this route. Shapes pinned from the SPK-06 fixtures in
+# packages/genie-one-eval/tests/fixtures/mcp/ (q13 for the examples, fail-bogus-poll for isError).
+# Transport: MCP over streamable HTTP, JSON-RPC 2.0, POST to x-path with ?o=<workspace-id>.
+# Headers: Authorization: Bearer <token>; Content-Type: application/json;
+#   Accept: application/json, text/event-stream; Mcp-Session-Id once the server returns one;
+#   User-Agent: genie-one-eval/<version> (run=<run_id>; q=<question_id>; r=<repeat>)  (gateway join key).
+# Sequence per ask: initialize -> notifications/initialized -> tools/call genie_ask ->
+#   tools/call genie_poll_response every 4 s until completed|failed|incomplete or 60 polls ->
+#   tools/call genie_get_query_result per query_items entry.
+# When the 60th poll returns neither completed, failed nor incomplete, call
+#   genie_cancel_response {conversation_id} once, then record the repeat as status error, code timeout,
+#   as before. The cancel is best effort: an error, an isError result or a timeout on it is logged
+#   with the run, question and repeat, changes nothing on the observation and isn't retried
+#   (observation.yaml has no cancel field). Never cancel in any other case. Its only argument is
+#   conversation_id (required), as the server's tools/list declares it (fixture fail-bogus-poll.json).
+# After a repeat stops before a final status (timeout above, after its cancel, or an error once
+#   genie_ask has returned the conversation and response IDs), call genie_poll_response every 4 s
+#   until completed|failed|incomplete or 30 polls. The first final status is the observation's
+#   settled_at; 30 polls with none, or no IDs to poll, is its settle_expired_at (observation 1.14).
+#   A settle poll that errors counts toward the 30 and is never retried; nothing it returns changes
+#   the repeat's status, answer or evidence. A result fetch that fails after the final status
+#   needs no wait.
+# Responses arrive as JSON or as an SSE stream (take the last data: event). Read
+#   result.structuredContent when present, else parse result.content[0].text as JSON.
+# Errors: HTTP 401 -> refresh token, retry once; HTTP 429 and 5xx -> back off 1, 2, 4, 8, 16 s, then fail
+#   the repeat; result.isError true -> the repeat fails with the tool's text.
+request:
+  type: object
+  required: [jsonrpc, id, method]
+  properties:
+    jsonrpc: {type: string, enum: ["2.0"]}
+    id: {type: integer}
+    method: {type: string, enum: [initialize, tools/list, tools/call]}
+    params:
+      type: object
+      properties:
+        name: {type: string, enum: [genie_ask, genie_poll_response, genie_get_query_result, genie_cancel_response]}
+        arguments:
+          type: object
+          properties:
+            question: {type: string}
+            conversation_id: {type: string}
+            response_id: {type: string}
+            item_id: {type: string}
+response:
+  type: object
+  required: [jsonrpc, id]
+  properties:
+    jsonrpc: {type: string}
+    id: {type: integer}
+    result:
+      type: object
+      properties:
+        isError: {type: boolean}
+        content: {type: array, items: {type: object}}
+        structuredContent:
+          type: object
+          properties:
+            conversation_id: {type: string}
+            response_id: {type: string}
+            status: {type: string, enum: [in_progress, completed, failed, incomplete]}
+            final_answer: {type: [string, "null"]}
+            progress_steps: {type: [array, "null"], items: {type: string}}
+            query_items:
+              type: [array, "null"]
+              items:
+                type: object
+                properties:
+                  item_id: {type: string}
+                  sql: {type: string}
+            deep_link: {type: [string, "null"]}
+            narration_instruction: {type: [string, "null"]}
+            item_id: {type: string}
+            statement_state: {type: string}
+            ready: {type: boolean}
+            columns:
+              type: array
+              items:
+                type: object
+                properties:
+                  name: {type: string}
+                  type_text: {type: string}
+            rows: {type: array, items: {type: array}}
+            total_row_count: {type: [integer, "null"]}
+            truncated: {type: boolean}
+    error:
+      type: object
+      description: "1.4 (FD-17): code -32003 is the gateway guardrail's refusal of the ask, recorded as guardrail_refused; any other code is tool_error. The message is never copied into a score or a reason."
+      properties:
+        code: {type: integer}
+        message: {type: string}
+examples:
+  - request:
+      jsonrpc: "2.0"
+      id: 2
+      method: tools/call
+      params: {name: genie_ask, arguments: {question: "Which route has the highest load factor?"}}
+    response:
+      jsonrpc: "2.0"
+      id: 2
+      result:
+        content: [{type: text, text: "{\"response_id\":\"00000000000000000000000000000026\",\"conversation_id\":\"00000000000000000000000000000025\",\"status\":\"in_progress\"}"}]
+        structuredContent: {response_id: "00000000000000000000000000000026", conversation_id: "00000000000000000000000000000025", status: in_progress}
+  - request:
+      jsonrpc: "2.0"
+      id: 9
+      method: tools/call
+      params: {name: genie_poll_response, arguments: {conversation_id: "00000000000000000000000000000025", response_id: "00000000000000000000000000000026"}}
+    response:
+      jsonrpc: "2.0"
+      id: 9
+      result:
+        content: [{type: text, text: "(same object as structuredContent)"}]
+        structuredContent:
+          response_id: "00000000000000000000000000000026"
+          conversation_id: "00000000000000000000000000000025"
+          status: completed
+          deep_link: "https://workspace.example.com/one/chat/threads/00000000000000000000000000000025?o=1234567890123456&utm_source=genie_chat_mcp"
+          final_answer: "SNA to SFO had the highest load factor in 2025, at 90.6%. [Query Result](https://workspace.example.com/one/chat/threads/00000000000000000000000000000025?o=1234567890123456#embed-query_918374)"
+          progress_steps: null
+          narration_instruction: null
+          query_items:
+            - {item_id: pub_toolu_bdrk_01GgdEFRcvkKJzyf7uS1GZzD_output, sql: "SELECT `origin`, `destination`, ROUND(SUM(`revenue_passenger_miles`)/NULLIF(SUM(`available_seat_miles`),0)*100, 1) AS load_factor_pct FROM `demo_catalog`.`demo_commercial_gold`.`t100_segment` WHERE `year` = 2025 GROUP BY 1,2"}
+  - request:
+      jsonrpc: "2.0"
+      id: 10
+      method: tools/call
+      params: {name: genie_get_query_result, arguments: {conversation_id: "00000000000000000000000000000025", response_id: "00000000000000000000000000000026", item_id: pub_toolu_bdrk_01GgdEFRcvkKJzyf7uS1GZzD_output}}
+    response:
+      jsonrpc: "2.0"
+      id: 10
+      result:
+        content: [{type: text, text: "(same object as structuredContent)"}]
+        structuredContent:
+          conversation_id: "00000000000000000000000000000025"
+          response_id: "00000000000000000000000000000026"
+          item_id: pub_toolu_bdrk_01GgdEFRcvkKJzyf7uS1GZzD_output
+          statement_state: SUCCEEDED
+          ready: true
+          columns: [{name: origin, type_text: STRING}, {name: destination, type_text: STRING}, {name: load_factor_pct, type_text: DOUBLE}]
+          rows: [[SNA, SFO, "90.6"], [SEA, BOS, "90.3"]]
+          total_row_count: null
+          truncated: false
+  - request:
+      jsonrpc: "2.0"
+      id: 3
+      method: tools/call
+      params: {name: genie_poll_response, arguments: {conversation_id: "00000000000000000000000000000041", response_id: "00000000000000000000000000000042"}}
+    response:
+      jsonrpc: "2.0"
+      id: 3
+      result:
+        isError: true
+        content: [{type: text, text: "Your input couldn't be processed: polling Genie response failed with HTTP 404: Conversation not found: 00000000000000000000000000000041. Check the conversation/response IDs and question wording, then try again."}]
+  - request:
+      jsonrpc: "2.0"
+      id: 2
+      method: tools/call
+      params: {name: genie_ask, arguments: {question: "Which routes earn the most per seat?"}}
+    response:
+      jsonrpc: "2.0"
+      id: 2
+      error: {code: -32003, message: "(the gateway's policy text; never recorded: the repeat is guardrail_refused with the fixed words)"}

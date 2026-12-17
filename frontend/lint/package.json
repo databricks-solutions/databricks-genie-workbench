@@ -1,0 +1,16 @@
+{
+  "name": "genie-workbench-frontend-lint",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "The frontend's lint tools, kept out of the app's install: npm ci in frontend/ (and deploy.sh) never fetches them.",
+  "devDependencies": {
+    "@eslint/js": "9.39.3",
+    "eslint": "9.39.3",
+    "eslint-plugin-react-hooks": "7.0.1",
+    "eslint-plugin-react-refresh": "0.5.8",
+    "globals": "16.5.0",
+    "typescript-eslint": "8.75.0",
+    "typescript": "5.9.3"
+  }
+}

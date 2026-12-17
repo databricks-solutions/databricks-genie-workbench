@@ -29,7 +29,25 @@ if os.path.isdir(_GSO_SRC) and _GSO_SRC not in sys.path:
 # notebook installer (scripts/deploy_lib/uc.py) so both install paths stay in step.
 if _SCRIPT_DIR not in sys.path:
     sys.path.insert(0, _SCRIPT_DIR)
-from deploy_lib.uc import WATCH_SYSTEM_GRANTS, vc_observe_statements
+from deploy_lib.uc import WATCH_SYSTEM_GRANTS, vc_observe_statements, watch_grant_sql
+
+# The Genie One Eval schema app.yaml reads (G1E_SCHEMA); not a flag, because
+# nothing patches app.yaml to match another value.
+from deploy_lib.config import G1E_SCHEMA, G1E_SETUP_LABEL
+
+# SP privileges on the Genie One Eval engine schema (permissions.md §3), shared
+# with the notebook installer like WATCH_SYSTEM_GRANTS. Smaller than the GSO set
+# below: no CREATE_MODEL.
+from deploy_lib.uc import (
+    GENIE_ONE_EVAL_SCHEMA_PRIVILEGES,
+    GENIE_ONE_EVAL_VOLUMES,
+    genie_one_eval_grant_sql,
+    experiment_folder_acl,
+    genie_one_eval_m2_fix_steps,
+    genie_one_eval_m2_person_sql,
+    genie_one_eval_m2_person_steps,
+)
+from deploy_lib.config import canonical_g1e_group, resolve_g1e_experiment_folder
 
 # SP privileges on the GSO optimization schema — the SP runs optimization jobs
 # and needs full write access to state tables, MLflow models, and prompts.
@@ -361,6 +379,11 @@ def main() -> int:
     parser.add_argument("--catalog", required=True)
     parser.add_argument("--schema", required=True)
     parser.add_argument("--warehouse-id", default=None)
+    # Genie One Eval: only to print the person's steps with the
+    # deploy's real values; empty means the defaults.
+    parser.add_argument("--g1e-experiment-folder", default="")
+    # The Genie One Eval access group, given CAN_READ on the folder.
+    parser.add_argument("--g1e-group", default="")
     args = parser.parse_args()
 
     # Create schema and volume if warehouse ID provided
@@ -498,11 +521,168 @@ def main() -> int:
 
     print(f"[grant-permissions] SP grants applied: principal={principal} on {schema_fqn}")
 
+    _grant_genie_one_eval(
+        profile=args.profile, catalog=args.catalog, schema=G1E_SCHEMA,
+        principal=principal, warehouse_id=args.warehouse_id,
+    )
+
     # GenieWatch system-table grants — best-effort. Only a workspace admin can
     # issue these, so failures are warnings, not hard errors.
     _grant_watch_system_tables(profile=args.profile, principal=principal)
 
+    # Genie One Eval: the same folder and scope steps as the
+    # notebook installer (deploy_lib/g1e_job.py), through the CLI.
+    experiment_folder = resolve_g1e_experiment_folder(args.g1e_experiment_folder, principal)
+    # The group the app checks: deploy.sh's GENIE_ONE_EVAL_GROUP, the value
+    # app.yaml gets, not the template, which holds a placeholder.
+    group = canonical_g1e_group(args.g1e_group)
+    problems = _provision_genie_one_eval_m2(
+        profile=args.profile, principal=principal, experiment_folder=experiment_folder, group=group,
+    )
+    _print_genie_one_eval_m2_steps(
+        principal=principal, experiment_folder=experiment_folder, group=group, problems=problems,
+    )
+
     return 0
+
+
+def _provision_genie_one_eval_m2(
+    *, profile: str, principal: str, experiment_folder: str, group: str,
+) -> list[str]:
+    """Create the experiment folder with its permissions.
+
+    Best effort, like the notebook installer: each failed step is returned for
+    the person, and the deploy goes on (tracing is optional until a person
+    finishes it).
+    """
+    problems: list[str] = []
+    try:
+        _run(["databricks", "workspace", "mkdirs", experiment_folder, "--profile", profile])
+        status = _run_json([
+            "databricks", "workspace", "get-status", experiment_folder, "--profile", profile, "-o", "json",
+        ])
+        object_id = status.get("object_id")
+        if not object_id:
+            raise RuntimeError("no object_id after mkdirs")
+        _run([
+            "databricks", "api", "patch", f"/api/2.0/permissions/directories/{object_id}",
+            "--profile", profile,
+            "--json", json.dumps({"access_control_list": experiment_folder_acl(principal, group)}),
+        ])
+        print(f"[grant-permissions] Genie One Eval experiment folder ready: {experiment_folder}")
+    except Exception as err:
+        problems.append(f"experiment folder {experiment_folder}: {str(err).splitlines()[-1]}")
+    return problems
+
+
+# Step 4's Genie One Eval headers name ADR-118's model, from the installers' one label (deploy_lib.config).
+
+
+def _print_genie_one_eval_m2_steps(
+    *, principal: str, experiment_folder: str, group: str, problems: list[str],
+) -> None:
+    """Print the grants and workspace steps a person makes (permissions.md §3
+    and §4), and complete fix-up commands for any step that failed.
+    None of the printed grants is applied here, and the system-table grants
+    are already in WATCH_SYSTEM_GRANTS above."""
+    print(f"[grant-permissions] {G1E_SETUP_LABEL}: a person runs this SQL (permissions.md §4):")
+    for line in genie_one_eval_m2_person_sql(principal):
+        print(f"    {line}")
+    print(f"[grant-permissions] {G1E_SETUP_LABEL}: and these workspace steps:")
+    for step in genie_one_eval_m2_person_steps():
+        print(f"    - {step}")
+    if problems:
+        print(
+            f"[grant-permissions] WARNING: {G1E_SETUP_LABEL} setup incomplete:\n"
+            + "".join(f"  - {p}\n" for p in problems)
+            + "  A person runs:",
+            file=sys.stderr,
+        )
+        for step in genie_one_eval_m2_fix_steps(principal, experiment_folder, group):
+            print(f"    {step}", file=sys.stderr)
+
+
+def _grant_genie_one_eval(
+    *, profile: str, catalog: str, schema: str, principal: str, warehouse_id: str | None,
+) -> None:
+    """Create the Genie One Eval schema and volumes and give the app SP its
+    schema privileges, like the notebook installer (deploy_lib/uc.py).
+
+    Best effort: a failure never stops the install; it's a warning that prints
+    the SQL a catalog owner or workspace admin must run.
+    """
+    schema_fqn = f"{catalog}.{schema}"
+    problems: list[str] = []
+    statements = [
+        f"CREATE SCHEMA IF NOT EXISTS {schema_fqn} "
+        "COMMENT 'Genie One Eval runs, questions, observations, and scores'",
+        *(
+            f"CREATE VOLUME IF NOT EXISTS {schema_fqn}.{name} COMMENT '{comment}'"
+            for name, comment in GENIE_ONE_EVAL_VOLUMES.items()
+        ),
+    ]
+    created = False
+    if warehouse_id:
+        for stmt in statements:
+            try:
+                result = _sql_exec(profile=profile, warehouse_id=warehouse_id, statement=stmt)
+            except Exception as err:
+                result = {"status": {"state": "ERROR", "error": {"message": str(err).splitlines()[-1]}}}
+            state = (result.get("status") or {}).get("state", "")
+            if state != "SUCCEEDED":
+                err_msg = (result.get("status") or {}).get("error", {}).get("message", "unknown")
+                problems.append(f"{stmt.split(' COMMENT ')[0]} ({state}): {err_msg}")
+                break
+        else:
+            created = True
+            print(f"[grant-permissions] Genie One Eval schema and volumes ensured: {schema_fqn}")
+    else:
+        problems.append("--warehouse-id not provided; schema and volumes not created")
+
+    try:
+        _update_grants(
+            profile=profile, securable_type="schema",
+            full_name=schema_fqn, principal=principal,
+            add=sorted(GENIE_ONE_EVAL_SCHEMA_PRIVILEGES),
+        )
+    except Exception as err:
+        problems.append(f"schema privileges on {schema_fqn}: {str(err).splitlines()[-1]}")
+
+    try:
+        have = _extract_principal_privileges(
+            _get_grants(profile=profile, securable_type="schema", full_name=schema_fqn), principal,
+        )
+    except Exception as err:
+        problems.append(f"verify {schema_fqn}: {str(err).splitlines()[-1]}")
+        have = set()
+    missing = sorted(GENIE_ONE_EVAL_SCHEMA_PRIVILEGES - have)
+    if missing:
+        problems.append(f"missing on {schema_fqn}: {missing}")
+    # USE_CATALOG comes from the GSO grant on the same catalog above; when that
+    # was denied, the engine schema is unreachable too.
+    try:
+        have_catalog = _extract_principal_privileges(
+            _get_grants(profile=profile, securable_type="catalog", full_name=catalog), principal,
+        )
+    except Exception as err:
+        problems.append(f"verify {catalog}: {str(err).splitlines()[-1]}")
+        have_catalog = set()
+    missing_catalog = sorted(SP_CATALOG_PRIVILEGES - have_catalog)
+    if missing_catalog:
+        problems.append(f"missing on catalog {catalog}: {missing_catalog}")
+
+    if not problems:
+        print(f"[grant-permissions] Genie One Eval grants applied: principal={principal} on {schema_fqn}")
+        return
+    print(
+        "[grant-permissions] WARNING: Genie One Eval schema grants are incomplete:\n"
+        + "".join(f"  - {p}\n" for p in problems)
+        + "  A catalog owner or workspace admin must run:",
+        file=sys.stderr,
+    )
+    for stmt in [*([f"{s};" for s in statements] if not created else []),
+                 *genie_one_eval_grant_sql(catalog, schema, principal)]:
+        print(f"    {stmt}", file=sys.stderr)
 
 
 def _grant_watch_system_tables(*, profile: str, principal: str) -> None:
@@ -512,6 +692,7 @@ def _grant_watch_system_tables(*, profile: str, principal: str) -> None:
     table or a permission denial logs a warning and continues.
     """
     failures: list[str] = []
+    failed_sql: list[str] = []
     for securable_type, full_name, privilege in WATCH_SYSTEM_GRANTS:
         try:
             _update_grants(
@@ -528,6 +709,7 @@ def _grant_watch_system_tables(*, profile: str, principal: str) -> None:
         except Exception as err:
             msg = str(err)
             failures.append(f"{securable_type} {full_name}: {msg.splitlines()[-1]}")
+            failed_sql.append(watch_grant_sql(securable_type, full_name, privilege, principal))
     if failures:
         print(
             "[grant-permissions] WARNING: some GenieWatch system-table grants "
@@ -537,6 +719,9 @@ def _grant_watch_system_tables(*, profile: str, principal: str) -> None:
         )
         for f in failures:
             print(f"  - {f}", file=sys.stderr)
+        print("  SQL to run as a workspace admin:", file=sys.stderr)
+        for stmt in failed_sql:
+            print(f"    {stmt}", file=sys.stderr)
 
 
 if __name__ == "__main__":

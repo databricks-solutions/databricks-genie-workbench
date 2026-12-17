@@ -234,7 +234,7 @@ def call_with_sp_fallback(fn, *, what: str = "genie API call"):
     retry once with the service principal client.
 
     Some Genie Conversation API endpoints (e.g. permissions, message comments)
-    are not covered by the app's ``dashboards.genie`` user_api_scope, so a
+    are not covered by the app's ``genie`` user_api_scope, so a
     correctly-deployed app can still get ``insufficient_scope`` on those calls.
     The SP fallback keeps those reads working. We log a WARNING when it fires so
     a genuine scope/deploy misconfiguration stays visible (the request then runs

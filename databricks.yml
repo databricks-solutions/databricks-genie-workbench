@@ -15,7 +15,7 @@ variables:
     description: "SQL Warehouse ID for query execution"
   llm_model:
     description: "LLM serving endpoint name"
-    default: "databricks-claude-sonnet-4-6"
+    default: "databricks-claude-opus-5-5"
   genie_llm_route:
     description: "LLM route for optimization runs: gateway (Unity AI Gateway) or classic (serving endpoints)"
     default: "gateway"
@@ -26,18 +26,26 @@ sync:
     - .build/**
     - packages/genie-space-optimizer/src/genie_space_optimizer/jobs
     - packages/genie-space-optimizer/src/genie_space_optimizer/jobs/**
+    - packages/genie-one-eval/src/genie_one_eval/jobs
+    - packages/genie-one-eval/src/genie_one_eval/jobs/**
   exclude:
     - backend/**
     - frontend/**
     - tests/**
-    - sql/**
+    - contracts/**
     - packages/genie-space-optimizer/tests/**
     - packages/genie-space-optimizer/src/genie_space_optimizer/backend/**
+    - packages/genie-one-eval/tests/**
 
 artifacts:
   default:
     build: |
       rm -f .build/genie_space_optimizer-*.whl && cd packages/genie-space-optimizer && uv build --wheel --out-dir ../../.build && cd ../.. && cp .build/genie_space_optimizer-*.whl .build/genie_space_optimizer-0.0.0-py3-none-any.whl
+  # Genie One Eval wheel, copied to a fixed filename like the GSO
+  # wheel so the job's dependency line never changes with the package version.
+  genie_one_eval:
+    build: |
+      rm -f .build/genie_one_eval-*.whl && cd packages/genie-one-eval && uv build --wheel --out-dir ../../.build && cd ../.. && cp .build/genie_one_eval-*.whl .build/genie_one_eval-0.0.0-py3-none-any.whl
 
 # ---------------------------------------------------------------------------
 # Resources
@@ -238,6 +246,227 @@ resources:
             dependencies:
               # Locked transitive pins from uv.lock (scripts/export_gso_job_requirements.py).
               - -r ./packages/genie-space-optimizer/requirements-job.txt
+              - .build/genie_space_optimizer-0.0.0-py3-none-any.whl
+
+    # Genie One Eval runner: linear 4-task serverless DAG
+    # prepare -> ask -> grade -> publish. Every task reads the job parameters
+    # and durable Delta state by run_id; no task values. The parameter set is
+    # exactly the job-parameter contract (package/job_params.yaml 1.6):
+    # the keys without eval_identity, then the two optional keys,
+    # default "", then clear_history, default "true": prepare clears the asking
+    # group's own Genie One history before any ask). The job holds no
+    # secret and names no identity: each run asks as the asking group that
+    # runs.config_json records.
+    # scripts/deploy_lib/g1e_job.py
+    # mirrors this job for the notebook installer (parity test in
+    # backend/tests/test_deploy_lib.py). Its tags avoid the patterns that
+    # deploy.sh's cleanup deletes (persistent-dag, deployment-job,
+    # backend-job-launcher). No run_as here, like the GSO job.
+    genie-one-eval-runner:
+      name: "genie-one-eval-runner"
+      description: >-
+        Genie One Eval runner managed by Genie Workbench
+        (prepare -> ask -> grade -> publish).
+        Linear 4-task serverless DAG; every task reads job parameters and
+        durable Delta state by run_id. Writes only to the genie_one_eval
+        schema and its volumes.
+      max_concurrent_runs: 4
+      queue:
+        enabled: true
+      tags:
+        app: "genie-workbench"
+        managed-by: "databricks-bundle"
+        component: "genie-one-eval"
+        pattern: "g1e-linear-dag"
+      parameters:
+        - name: run_id
+          default: ""
+        - name: catalog
+          default: ""
+        - name: schema
+          default: "genie_one_eval"
+        - name: question_set_ref
+          default: ""
+        - name: repeats
+          default: "2"
+        - name: concurrency
+          default: "4"
+        - name: warehouse_id
+          default: ""
+        - name: llm_endpoint
+          default: ""
+        - name: experiment_folder
+          default: ""
+        - name: clear_history
+          default: "true"
+      tasks:
+        - task_key: prepare
+          notebook_task:
+            notebook_path: ./packages/genie-one-eval/src/genie_one_eval/jobs/run_prepare.py
+            base_parameters:
+              run_id: "{{job.parameters.run_id}}"
+              catalog: "{{job.parameters.catalog}}"
+              schema: "{{job.parameters.schema}}"
+              question_set_ref: "{{job.parameters.question_set_ref}}"
+              repeats: "{{job.parameters.repeats}}"
+              concurrency: "{{job.parameters.concurrency}}"
+              warehouse_id: "{{job.parameters.warehouse_id}}"
+              llm_endpoint: "{{job.parameters.llm_endpoint}}"
+              experiment_folder: "{{job.parameters.experiment_folder}}"
+              clear_history: "{{job.parameters.clear_history}}"
+          environment_key: default
+          timeout_seconds: 7200
+          max_retries: 0
+        - task_key: ask
+          depends_on:
+            - task_key: prepare
+          notebook_task:
+            notebook_path: ./packages/genie-one-eval/src/genie_one_eval/jobs/run_ask.py
+            base_parameters:
+              run_id: "{{job.parameters.run_id}}"
+              catalog: "{{job.parameters.catalog}}"
+              schema: "{{job.parameters.schema}}"
+              question_set_ref: "{{job.parameters.question_set_ref}}"
+              repeats: "{{job.parameters.repeats}}"
+              concurrency: "{{job.parameters.concurrency}}"
+              warehouse_id: "{{job.parameters.warehouse_id}}"
+              llm_endpoint: "{{job.parameters.llm_endpoint}}"
+              experiment_folder: "{{job.parameters.experiment_folder}}"
+              clear_history: "{{job.parameters.clear_history}}"
+          environment_key: default
+          timeout_seconds: 7200
+          max_retries: 0
+        - task_key: grade
+          depends_on:
+            - task_key: ask
+          notebook_task:
+            notebook_path: ./packages/genie-one-eval/src/genie_one_eval/jobs/run_grade.py
+            base_parameters:
+              run_id: "{{job.parameters.run_id}}"
+              catalog: "{{job.parameters.catalog}}"
+              schema: "{{job.parameters.schema}}"
+              question_set_ref: "{{job.parameters.question_set_ref}}"
+              repeats: "{{job.parameters.repeats}}"
+              concurrency: "{{job.parameters.concurrency}}"
+              warehouse_id: "{{job.parameters.warehouse_id}}"
+              llm_endpoint: "{{job.parameters.llm_endpoint}}"
+              experiment_folder: "{{job.parameters.experiment_folder}}"
+              clear_history: "{{job.parameters.clear_history}}"
+          environment_key: default
+          timeout_seconds: 7200
+          max_retries: 0
+        - task_key: publish
+          depends_on:
+            - task_key: grade
+          notebook_task:
+            notebook_path: ./packages/genie-one-eval/src/genie_one_eval/jobs/run_publish.py
+            base_parameters:
+              run_id: "{{job.parameters.run_id}}"
+              catalog: "{{job.parameters.catalog}}"
+              schema: "{{job.parameters.schema}}"
+              question_set_ref: "{{job.parameters.question_set_ref}}"
+              repeats: "{{job.parameters.repeats}}"
+              concurrency: "{{job.parameters.concurrency}}"
+              warehouse_id: "{{job.parameters.warehouse_id}}"
+              llm_endpoint: "{{job.parameters.llm_endpoint}}"
+              experiment_folder: "{{job.parameters.experiment_folder}}"
+              clear_history: "{{job.parameters.clear_history}}"
+          environment_key: default
+          timeout_seconds: 7200
+          max_retries: 0
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies:
+              # Locked transitive pins from uv.lock
+              # (scripts/export_gso_job_requirements.py --package genie-one-eval).
+              - -r ./packages/genie-one-eval/requirements-job.txt
+              # The AI graders import Auto-Optimize's llm_route (scorers/ai.py), so the
+              # runner also installs the Auto-Optimize wheel, with Auto-Optimize's own
+              # locked pins from the same uv.lock. g1e_job.py lists the same four.
+              - -r ./packages/genie-space-optimizer/requirements-job.txt
+              - .build/genie_one_eval-0.0.0-py3-none-any.whl
+              - .build/genie_space_optimizer-0.0.0-py3-none-any.whl
+
+    # Genie One Eval benchmark generation: one serverless
+    # task that builds a benchmark version from a scope's plan, apart from any
+    # run. The parameter set is exactly job_params 1.5's generate_job, every
+    # parameter passed to the task as the runner's are. Deployed like the
+    # runner on both install paths: scripts/deploy_lib/g1e_job.py mirrors it
+    # for the notebook installer, and the app finds it by G1E_GENERATE_JOB_ID
+    # (parity test in scripts/tests/test_wi_m3g_10_generate_job_parity.py).
+    # The runner's environment, so the task imports the same package and
+    # Auto-Optimize wheels. One run at a time with the queue on (Proposed);
+    # no run_as here, which the app sets at startup, as for the runner.
+    genie-one-eval-generate:
+      name: "genie-one-eval-generate"
+      description: >-
+        Genie One Eval benchmark generation managed by Genie Workbench.
+        One serverless task builds a benchmark version from a scope and its
+        plan; it reads and writes durable Delta state by generate_run_id and
+        writes only to the genie_one_eval schema and its volumes.
+      max_concurrent_runs: 1
+      queue:
+        enabled: true
+      tags:
+        app: "genie-workbench"
+        managed-by: "databricks-bundle"
+        component: "genie-one-eval"
+        pattern: "g1e-generate"
+      parameters:
+        - name: generate_run_id
+          default: ""
+        - name: catalog
+          default: ""
+        - name: schema
+          default: "genie_one_eval"
+        - name: scope_id
+          default: ""
+        - name: scope_version
+          default: ""
+        - name: plan_version
+          default: ""
+        - name: warehouse_id
+          default: ""
+        - name: llm_endpoint
+          default: ""
+        - name: round_trip_endpoint
+          default: ""
+        - name: experiment_folder
+          default: ""
+        - name: holdout_seed
+          default: "0"
+        - name: holdout_share
+          default: "0.2"
+      tasks:
+        - task_key: generate
+          notebook_task:
+            notebook_path: ./packages/genie-one-eval/src/genie_one_eval/jobs/run_generate.py
+            base_parameters:
+              generate_run_id: "{{job.parameters.generate_run_id}}"
+              catalog: "{{job.parameters.catalog}}"
+              schema: "{{job.parameters.schema}}"
+              scope_id: "{{job.parameters.scope_id}}"
+              scope_version: "{{job.parameters.scope_version}}"
+              plan_version: "{{job.parameters.plan_version}}"
+              warehouse_id: "{{job.parameters.warehouse_id}}"
+              llm_endpoint: "{{job.parameters.llm_endpoint}}"
+              round_trip_endpoint: "{{job.parameters.round_trip_endpoint}}"
+              experiment_folder: "{{job.parameters.experiment_folder}}"
+              holdout_seed: "{{job.parameters.holdout_seed}}"
+              holdout_share: "{{job.parameters.holdout_share}}"
+          environment_key: default
+          timeout_seconds: 7200
+          max_retries: 0
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies:
+              - -r ./packages/genie-one-eval/requirements-job.txt
+              - -r ./packages/genie-space-optimizer/requirements-job.txt
+              - .build/genie_one_eval-0.0.0-py3-none-any.whl
               - .build/genie_space_optimizer-0.0.0-py3-none-any.whl
 
 # ---------------------------------------------------------------------------

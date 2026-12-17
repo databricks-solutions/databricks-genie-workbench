@@ -1,0 +1,954 @@
+{
+ "_source": "Build qa's F-062 fixtures from the human's M1 runs T1 (terminal) and I1 (installer).\n\nWhat the human's files carry, and so what is copied: per question and repeat, which answer query items\nthe row check compared, each item's column count, and the reference's column count (1), plus each\nquestion's combined outcome before the change (`rows-match-scores-*.json`). What they don't carry is any\nvalue: no answer rows and no reference result. So the values are synthetic. The reference holds one\nvalue, as the single-value reference queries do. Each repeat's first item carries that value in one\ncolumn, and every other cell, and the other items, carry unrelated values.\n\nAssumption, written into the fixture: every item has 1 row, like the single-value reference; the\nhuman's files have no row counts. Ids are synthetic; there's no host, catalog, question text or name.",
+ "runs": {
+  "T1": [
+   {
+    "question_id": "q-01",
+    "before": {
+     "outcome": "fail",
+     "reason": "column_count"
+    },
+    "reference": {
+     "columns": [
+      {
+       "name": "v",
+       "type_text": "DOUBLE"
+      }
+     ],
+     "rows": [
+      [
+       "76671.69"
+      ]
+     ]
+    },
+    "repeats": [
+     {
+      "repeat": 1,
+      "items": [
+       {
+        "item_id": "t1-q-01-r1-i1",
+        "columns": [
+         {
+          "name": "c0",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c1",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c2",
+          "type_text": "INT"
+         },
+         {
+          "name": "c3",
+          "type_text": "DOUBLE"
+         },
+         {
+          "name": "c4",
+          "type_text": "BIGINT"
+         }
+        ],
+        "row_count": 1,
+        "rows": [
+         [
+          "x8361",
+          "76671.69",
+          "x9072",
+          "x7345",
+          "x9168"
+         ]
+        ],
+        "reason_before": "column_count"
+       },
+       {
+        "item_id": "t1-q-01-r1-i2",
+        "columns": [
+         {
+          "name": "c0",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c1",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c2",
+          "type_text": "INT"
+         },
+         {
+          "name": "c3",
+          "type_text": "DOUBLE"
+         }
+        ],
+        "row_count": 1,
+        "rows": [
+         [
+          "x808",
+          "x2906",
+          "x6812",
+          "x4626"
+         ]
+        ],
+        "reason_before": "column_count"
+       }
+      ]
+     },
+     {
+      "repeat": 2,
+      "items": [
+       {
+        "item_id": "t1-q-01-r2-i1",
+        "columns": [
+         {
+          "name": "c0",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c1",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c2",
+          "type_text": "INT"
+         },
+         {
+          "name": "c3",
+          "type_text": "DOUBLE"
+         },
+         {
+          "name": "c4",
+          "type_text": "BIGINT"
+         },
+         {
+          "name": "c5",
+          "type_text": "STRING"
+         }
+        ],
+        "row_count": 1,
+        "rows": [
+         [
+          "x2765",
+          "x1912",
+          "x2263",
+          "x8825",
+          "76671.69",
+          "x1297"
+         ]
+        ],
+        "reason_before": "column_count"
+       },
+       {
+        "item_id": "t1-q-01-r2-i2",
+        "columns": [
+         {
+          "name": "c0",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c1",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c2",
+          "type_text": "INT"
+         },
+         {
+          "name": "c3",
+          "type_text": "DOUBLE"
+         },
+         {
+          "name": "c4",
+          "type_text": "BIGINT"
+         }
+        ],
+        "row_count": 1,
+        "rows": [
+         [
+          "x5618",
+          "x7112",
+          "x8941",
+          "x5154",
+          "x8508"
+         ]
+        ],
+        "reason_before": "column_count"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "question_id": "q-02",
+    "before": {
+     "outcome": "fail",
+     "reason": "column_count"
+    },
+    "reference": {
+     "columns": [
+      {
+       "name": "v",
+       "type_text": "DOUBLE"
+      }
+     ],
+     "rows": [
+      [
+       "13585.25"
+      ]
+     ]
+    },
+    "repeats": [
+     {
+      "repeat": 1,
+      "items": [
+       {
+        "item_id": "t1-q-02-r1-i1",
+        "columns": [
+         {
+          "name": "c0",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c1",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c2",
+          "type_text": "INT"
+         },
+         {
+          "name": "c3",
+          "type_text": "DOUBLE"
+         },
+         {
+          "name": "c4",
+          "type_text": "BIGINT"
+         },
+         {
+          "name": "c5",
+          "type_text": "STRING"
+         }
+        ],
+        "row_count": 1,
+        "rows": [
+         [
+          "x8213",
+          "x4856",
+          "x36",
+          "13585.25",
+          "x1576",
+          "x8517"
+         ]
+        ],
+        "reason_before": "column_count"
+       }
+      ]
+     },
+     {
+      "repeat": 2,
+      "items": [
+       {
+        "item_id": "t1-q-02-r2-i1",
+        "columns": [
+         {
+          "name": "c0",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c1",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c2",
+          "type_text": "INT"
+         },
+         {
+          "name": "c3",
+          "type_text": "DOUBLE"
+         }
+        ],
+        "row_count": 1,
+        "rows": [
+         [
+          "13585.25",
+          "x3878",
+          "x6129",
+          "x2909"
+         ]
+        ],
+        "reason_before": "column_count"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "question_id": "q-03",
+    "before": {
+     "outcome": "fail",
+     "reason": "column_count"
+    },
+    "reference": {
+     "columns": [
+      {
+       "name": "v",
+       "type_text": "DOUBLE"
+      }
+     ],
+     "rows": [
+      [
+       "160359.21"
+      ]
+     ]
+    },
+    "repeats": [
+     {
+      "repeat": 1,
+      "items": [
+       {
+        "item_id": "t1-q-03-r1-i1",
+        "columns": [
+         {
+          "name": "c0",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c1",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c2",
+          "type_text": "INT"
+         }
+        ],
+        "row_count": 1,
+        "rows": [
+         [
+          "160359.21",
+          "x6667",
+          "x3448"
+         ]
+        ],
+        "reason_before": "column_count"
+       },
+       {
+        "item_id": "t1-q-03-r1-i2",
+        "columns": [
+         {
+          "name": "c0",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c1",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c2",
+          "type_text": "INT"
+         },
+         {
+          "name": "c3",
+          "type_text": "DOUBLE"
+         }
+        ],
+        "row_count": 1,
+        "rows": [
+         [
+          "x5163",
+          "x3317",
+          "x402",
+          "x6021"
+         ]
+        ],
+        "reason_before": "column_count"
+       }
+      ]
+     },
+     {
+      "repeat": 2,
+      "items": [
+       {
+        "item_id": "t1-q-03-r2-i1",
+        "columns": [
+         {
+          "name": "c0",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c1",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c2",
+          "type_text": "INT"
+         }
+        ],
+        "row_count": 1,
+        "rows": [
+         [
+          "160359.21",
+          "x7419",
+          "x9836"
+         ]
+        ],
+        "reason_before": "column_count"
+       },
+       {
+        "item_id": "t1-q-03-r2-i2",
+        "columns": [
+         {
+          "name": "c0",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c1",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c2",
+          "type_text": "INT"
+         }
+        ],
+        "row_count": 1,
+        "rows": [
+         [
+          "x874",
+          "x8529",
+          "x1631"
+         ]
+        ],
+        "reason_before": "column_count"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "question_id": "q-04",
+    "before": {
+     "outcome": "fail",
+     "reason": "column_count"
+    },
+    "reference": {
+     "columns": [
+      {
+       "name": "v",
+       "type_text": "DOUBLE"
+      }
+     ],
+     "rows": [
+      [
+       "69986.32"
+      ]
+     ]
+    },
+    "repeats": [
+     {
+      "repeat": 1,
+      "items": [
+       {
+        "item_id": "t1-q-04-r1-i1",
+        "columns": [
+         {
+          "name": "c0",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c1",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c2",
+          "type_text": "INT"
+         }
+        ],
+        "row_count": 1,
+        "rows": [
+         [
+          "x4092",
+          "x4816",
+          "69986.32"
+         ]
+        ],
+        "reason_before": "column_count"
+       },
+       {
+        "item_id": "t1-q-04-r1-i2",
+        "columns": [
+         {
+          "name": "c0",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c1",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c2",
+          "type_text": "INT"
+         },
+         {
+          "name": "c3",
+          "type_text": "DOUBLE"
+         }
+        ],
+        "row_count": 1,
+        "rows": [
+         [
+          "x7259",
+          "x8703",
+          "x6171",
+          "x8175"
+         ]
+        ],
+        "reason_before": "column_count"
+       }
+      ]
+     },
+     {
+      "repeat": 2,
+      "items": [
+       {
+        "item_id": "t1-q-04-r2-i1",
+        "columns": [
+         {
+          "name": "c0",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c1",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c2",
+          "type_text": "INT"
+         },
+         {
+          "name": "c3",
+          "type_text": "DOUBLE"
+         },
+         {
+          "name": "c4",
+          "type_text": "BIGINT"
+         }
+        ],
+        "row_count": 1,
+        "rows": [
+         [
+          "69986.32",
+          "x9181",
+          "x9600",
+          "x8204",
+          "x8159"
+         ]
+        ],
+        "reason_before": "column_count"
+       },
+       {
+        "item_id": "t1-q-04-r2-i2",
+        "columns": [
+         {
+          "name": "c0",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c1",
+          "type_text": "STRING"
+         }
+        ],
+        "row_count": 1,
+        "rows": [
+         [
+          "x8284",
+          "x4681"
+         ]
+        ],
+        "reason_before": "column_count"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "question_id": "q-05",
+    "before": {
+     "outcome": "fail",
+     "reason": "column_count"
+    },
+    "reference": {
+     "columns": [
+      {
+       "name": "v",
+       "type_text": "DOUBLE"
+      }
+     ],
+     "rows": [
+      [
+       "105690.57"
+      ]
+     ]
+    },
+    "repeats": [
+     {
+      "repeat": 1,
+      "items": [
+       {
+        "item_id": "t1-q-05-r1-i1",
+        "columns": [
+         {
+          "name": "c0",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c1",
+          "type_text": "STRING"
+         }
+        ],
+        "row_count": 1,
+        "rows": [
+         [
+          "105690.57",
+          "x9065"
+         ]
+        ],
+        "reason_before": "column_count"
+       },
+       {
+        "item_id": "t1-q-05-r1-i2",
+        "columns": [
+         {
+          "name": "c0",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c1",
+          "type_text": "STRING"
+         }
+        ],
+        "row_count": 1,
+        "rows": [
+         [
+          "x3508",
+          "x7642"
+         ]
+        ],
+        "reason_before": "column_count"
+       },
+       {
+        "item_id": "t1-q-05-r1-i3",
+        "columns": [
+         {
+          "name": "c0",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c1",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c2",
+          "type_text": "INT"
+         }
+        ],
+        "row_count": 1,
+        "rows": [
+         [
+          "x3823",
+          "x4413",
+          "x7134"
+         ]
+        ],
+        "reason_before": "column_count"
+       }
+      ]
+     },
+     {
+      "repeat": 2,
+      "items": [
+       {
+        "item_id": "t1-q-05-r2-i1",
+        "columns": [
+         {
+          "name": "c0",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c1",
+          "type_text": "STRING"
+         }
+        ],
+        "row_count": 1,
+        "rows": [
+         [
+          "105690.57",
+          "x4488"
+         ]
+        ],
+        "reason_before": "column_count"
+       },
+       {
+        "item_id": "t1-q-05-r2-i2",
+        "columns": [
+         {
+          "name": "c0",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c1",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c2",
+          "type_text": "INT"
+         }
+        ],
+        "row_count": 1,
+        "rows": [
+         [
+          "x4548",
+          "x3513",
+          "x4815"
+         ]
+        ],
+        "reason_before": "column_count"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "I1": [
+   {
+    "question_id": "q-01",
+    "before": {
+     "outcome": "not_evaluable",
+     "reason": "no_sql"
+    },
+    "reference": {
+     "columns": [
+      {
+       "name": "v",
+       "type_text": "DOUBLE"
+      }
+     ],
+     "rows": [
+      [
+       "100223.57"
+      ]
+     ]
+    },
+    "repeats": [
+     {
+      "repeat": 1,
+      "items": []
+     },
+     {
+      "repeat": 2,
+      "items": []
+     }
+    ]
+   },
+   {
+    "question_id": "q-02",
+    "before": {
+     "outcome": "fail",
+     "reason": "column_count"
+    },
+    "reference": {
+     "columns": [
+      {
+       "name": "v",
+       "type_text": "DOUBLE"
+      }
+     ],
+     "rows": [
+      [
+       "4306.72"
+      ]
+     ]
+    },
+    "repeats": [
+     {
+      "repeat": 1,
+      "items": [
+       {
+        "item_id": "i1-q-02-r1-i1",
+        "columns": [
+         {
+          "name": "c0",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c1",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c2",
+          "type_text": "INT"
+         }
+        ],
+        "row_count": 1,
+        "rows": [
+         [
+          "4306.72",
+          "x4499",
+          "x4421"
+         ]
+        ],
+        "reason_before": "column_count"
+       }
+      ]
+     },
+     {
+      "repeat": 2,
+      "items": []
+     }
+    ]
+   },
+   {
+    "question_id": "q-03",
+    "before": {
+     "outcome": "fail",
+     "reason": "column_count"
+    },
+    "reference": {
+     "columns": [
+      {
+       "name": "v",
+       "type_text": "DOUBLE"
+      }
+     ],
+     "rows": [
+      [
+       "146640.41"
+      ]
+     ]
+    },
+    "repeats": [
+     {
+      "repeat": 1,
+      "items": [
+       {
+        "item_id": "i1-q-03-r1-i1",
+        "columns": [
+         {
+          "name": "c0",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c1",
+          "type_text": "STRING"
+         }
+        ],
+        "row_count": 1,
+        "rows": [
+         [
+          "146640.41",
+          "x8654"
+         ]
+        ],
+        "reason_before": "column_count"
+       }
+      ]
+     },
+     {
+      "repeat": 2,
+      "items": []
+     }
+    ]
+   },
+   {
+    "question_id": "q-04",
+    "before": {
+     "outcome": "fail",
+     "reason": "column_count"
+    },
+    "reference": {
+     "columns": [
+      {
+       "name": "v",
+       "type_text": "DOUBLE"
+      }
+     ],
+     "rows": [
+      [
+       "72903.48"
+      ]
+     ]
+    },
+    "repeats": [
+     {
+      "repeat": 1,
+      "items": []
+     },
+     {
+      "repeat": 2,
+      "items": [
+       {
+        "item_id": "i1-q-04-r2-i1",
+        "columns": [
+         {
+          "name": "c0",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c1",
+          "type_text": "STRING"
+         },
+         {
+          "name": "c2",
+          "type_text": "INT"
+         },
+         {
+          "name": "c3",
+          "type_text": "DOUBLE"
+         }
+        ],
+        "row_count": 1,
+        "rows": [
+         [
+          "72903.48",
+          "x258",
+          "x3218",
+          "x4919"
+         ]
+        ],
+        "reason_before": "column_count"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "question_id": "q-05",
+    "before": {
+     "outcome": "not_evaluable",
+     "reason": "no_sql"
+    },
+    "reference": {
+     "columns": [
+      {
+       "name": "v",
+       "type_text": "DOUBLE"
+      }
+     ],
+     "rows": [
+      [
+       "159141.37"
+      ]
+     ]
+    },
+    "repeats": [
+     {
+      "repeat": 1,
+      "items": []
+     },
+     {
+      "repeat": 2,
+      "items": []
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -118,6 +118,8 @@ def test_client_uses_ambient_runas_when_no_profile_or_auth(monkeypatch):
     from backend.services.version_control.platform.adapters import PlatformAdapters
 
     _fake_workspace_client(monkeypatch)
+    # Apps and notebooks set this; it would show up in env_seen below.
+    monkeypatch.delenv("DATABRICKS_WORKSPACE_ID", raising=False)
     monkeypatch.setenv("DATABRICKS_HOST", "https://runas.example.com")
     monkeypatch.setenv("DATABRICKS_CLIENT_ID", "runas-sp")
     cfg = {"roles": {"executor": {"host": "https://target.example.com"}}}  # no profile, no auth

@@ -1,0 +1,112 @@
+{
+ "_source": "qa, F-064: config_terminal.json with one required grant (app_sp.job.can_manage) missing, so can_start is false.",
+ "enabled": true,
+ "configured": true,
+ "catalog": "main",
+ "schema": "genie_one_eval",
+ "job_id": 1001,
+ "can_start": false,
+ "group_configured": false,
+ "grants": [
+  {
+   "id": "app_sp.catalog.use_catalog",
+   "identity": "app_sp",
+   "object": "main",
+   "privilege": "USE CATALOG",
+   "status": "ok",
+   "required": true,
+   "grant_sql": "GRANT USE CATALOG ON CATALOG `main` TO `00000000-0000-4000-8000-000000000001`;",
+   "needed_for": [
+    "every run"
+   ]
+  },
+  {
+   "id": "app_sp.engine_schema.read_write",
+   "identity": "app_sp",
+   "object": "main.genie_one_eval",
+   "privilege": "USE SCHEMA, CREATE TABLE, SELECT, MODIFY",
+   "status": "ok",
+   "required": true,
+   "grant_sql": "GRANT USE SCHEMA, CREATE TABLE, SELECT, MODIFY ON SCHEMA `main`.`genie_one_eval` TO `00000000-0000-4000-8000-000000000001`;",
+   "needed_for": [
+    "writing run tables",
+    "reading results"
+   ]
+  },
+  {
+   "id": "app_sp.engine_schema.create_volume",
+   "identity": "app_sp",
+   "object": "main.genie_one_eval",
+   "privilege": "CREATE VOLUME",
+   "status": "ok",
+   "required": true,
+   "grant_sql": "GRANT CREATE VOLUME ON SCHEMA `main`.`genie_one_eval` TO `00000000-0000-4000-8000-000000000001`;",
+   "needed_for": [
+    "creating the question_sets and raw volumes"
+   ]
+  },
+  {
+   "id": "app_sp.engine_volumes.read_write",
+   "identity": "app_sp",
+   "object": "volumes in main.genie_one_eval",
+   "privilege": "READ VOLUME, WRITE VOLUME",
+   "status": "ok",
+   "required": true,
+   "grant_sql": "GRANT READ VOLUME, WRITE VOLUME ON SCHEMA `main`.`genie_one_eval` TO `00000000-0000-4000-8000-000000000001`;",
+   "needed_for": [
+    "reading question sets",
+    "writing raw payloads"
+   ]
+  },
+  {
+   "id": "app_sp.sql_warehouse.can_use",
+   "identity": "app_sp",
+   "object": "SQL warehouse",
+   "privilege": "CAN_USE",
+   "status": "ok",
+   "required": true,
+   "grant_sql": "Give the app service principal Can use on the SQL warehouse: add it as the app's sql-warehouse resource.",
+   "needed_for": [
+    "reference SQL",
+    "Delta writes",
+    "reading results"
+   ]
+  },
+  {
+   "id": "app_sp.job.can_manage",
+   "identity": "app_sp",
+   "object": "job genie-one-eval-runner",
+   "privilege": "CAN_MANAGE",
+   "status": "missing",
+   "required": true,
+   "grant_sql": "Give the app service principal Can manage on job genie-one-eval-runner; both installers set it after deploying the job.",
+   "needed_for": [
+    "starting a run"
+   ]
+  },
+  {
+   "id": "app_sp.system_catalog.use_catalog",
+   "identity": "app_sp",
+   "object": "system",
+   "privilege": "USE CATALOG",
+   "status": "ok",
+   "required": false,
+   "grant_sql": "GRANT USE CATALOG ON CATALOG system TO `00000000-0000-4000-8000-000000000001`;",
+   "needed_for": [
+    "system table joins (M2)"
+   ]
+  },
+  {
+   "id": "eval_identity.genie_one_mcp.access",
+   "identity": "app_sp",
+   "object": "Genie One MCP service",
+   "privilege": "workspace access",
+   "status": "unknown",
+   "required": true,
+   "grant_sql": "No grant needed beyond workspace access; the first ask tests it.",
+   "needed_for": [
+    "asking Genie One"
+   ]
+  }
+ ]
+}

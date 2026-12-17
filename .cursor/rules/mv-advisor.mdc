@@ -1,6 +1,7 @@
 ---
 description: Non-negotiables for the metric view advisor feature
-alwaysApply: true
+globs: **/packages/genie-space-optimizer/**,**/docs/design/mv-advisor-*.md,**/docs/design/metric-view-suggestion-engine-pov.md,**/backend/services/mv_*.py,**/backend/routers/auto_optimize.py,**/backend/tests/test_mv_*.py,**/backend/tests/test_semantic_graph.py,**/frontend/src/components/auto-optimize/**,**/frontend/src/components/model/**,**/tests/e2e/test_mv_advisor_e2e.py,**/scripts/e2e/mv_advisor_e2e.md,**/scripts/gap_report_counts.py,**/scripts/deploy_lib/gso_job.py,**/databricks.yml
+alwaysApply: false
 ---
 Paths below are under databricks-genie-workbench/ from this workspace root.
 Repo reality (and the gap report) wins over older POV wording. Do not

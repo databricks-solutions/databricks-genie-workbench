@@ -1,0 +1,120 @@
+// @vitest-environment jsdom
+import { act } from "react"
+import { describe, expect, it } from "vitest"
+import { writeChat } from "../write-test"
+
+describe("Write activity", () => {
+  const { get, send, host, emit, turns } = writeChat()
+  it("echoes before acknowledgement, replaces progress in the turn, announces only the whole answer", async () => {
+    await send("Check")
+    expect(get("chat-user-message").textContent).toContain("Check")
+    expect(get("chat-user-message").getAttribute("aria-label")).toBe("You")
+    expect(get("g1e-chat-status")?.textContent).toBe("Thinking…")
+    const reply = get("chat-assistant-message")
+    expect(reply.getAttribute("aria-label")).toBe("Assistant")
+    expect(reply.contains(get("g1e-chat-status"))).toBe(true)
+    expect(reply.getAttribute("aria-busy")).toBe("true")
+    expect(get("chat-announce").textContent).toBe("")
+    await emit("step", { label: "Reading results" })
+    expect(get("g1e-chat-status").textContent).toBe("Reading results")
+    await emit("thinking", { message: "Checking", raw: "not visible" })
+    expect(get("g1e-chat-status").textContent).toBe("Checking")
+    expect(get("g1e-chat-status").className).toContain("motion-reduce:animate-none")
+    await emit("message_delta", { content: "" })
+    expect(get("g1e-chat-status")?.textContent).toBe("Checking")
+    expect(host.querySelectorAll("[data-testid=chat-assistant-message]")).toHaveLength(1)
+    await emit("message_delta", { content: "Two" })
+    expect(get("chat-assistant-message")).toBe(reply)
+    expect(get("g1e-chat-status")).toBeNull()
+    await emit("heartbeat")
+    expect(get("chat-announce").textContent).toBe("")
+    await emit("message", { content: "Two results." })
+    await emit("done")
+    expect(get("chat-announce").textContent).toBe("Two results.")
+    expect(host.querySelectorAll('[aria-live="polite"][data-testid="chat-announce"]')).toHaveLength(1)
+    expect(host.textContent).not.toContain("not visible")
+  })
+
+  it("keeps one disclosure per routine sequence, human steps in order, no raw payloads, no check for warnings or refusals", async () => {
+    await send("Check")
+    const step = async (tool: string, result: unknown) => {
+      await emit("tool_call", { tool, args: { private: "not visible" } })
+      await emit("tool_result", { tool, result })
+    }
+    await step("list_runs", { runs: [{}] })
+    await step("read_draft", { draft: { questions: [{}, {}] } })
+    await step("read_draft", { warning: "not visible" })
+    await step("list_runs", { runs: [] })
+    await step("add_questions", { error: "upstream" })
+    await step("suggest_sources", { refused: true })
+    await step("read_draft", null)
+    await emit("done")
+    const groups = host.querySelectorAll("details[data-testid=chat-activity]")
+    expect(groups[0].querySelector("summary")?.textContent).toContain("Activity")
+    expect(groups[0].textContent).toMatch(/Read the runs.*1 run.*Read the draft.*2 questions/)
+    const steps = [...host.querySelectorAll<HTMLElement>("[data-testid=chat-tool-step]")]
+    expect(steps[2].closest("details")).toBeNull()
+    expect(steps[3].closest("details")).toBe(groups[1])
+    expect(get("chat-tool-error").closest("details")).toBeNull()
+    expect(get("chat-tool-error").textContent).toContain("Check your draft")
+    expect(steps[4].textContent).toContain("Not confirmed")
+    expect(steps[5].textContent).toContain("Not completed")
+    expect(steps[0].querySelector(".lucide-check")).toBeTruthy()
+    for (const index of [2, 4, 5, 6]) expect(steps[index].querySelector(".lucide-check")).toBeNull()
+    await act(async () => { for (const step of steps) step.querySelector("button")?.click() })
+    expect(host.textContent).not.toContain("not visible")
+    expect(get("chat-tool-json")).toBeNull()
+    expect(get("chat-edit")).toBeTruthy()
+  })
+
+  it.each(["set_expected_sources", "set_expected_tools"])("does not infer %s success from the request", async (tool) => {
+    await send("Update")
+    await emit("tool_call", { tool, args: { question_id: "a", tools: [], sources: [] } })
+    await emit("tool_result", { tool, result: { message: "done" } })
+    await emit("done")
+    const step = get("chat-tool-step")
+    expect(step.querySelector(".lucide-check")).toBeNull()
+    expect(step.textContent).toContain("Not confirmed")
+    expect(step.textContent).not.toMatch(/cleared|0 sources/)
+  })
+
+  it("replaces the held reply with one recoverable error, never an extra echo on Retry", async () => {
+    await send("Check")
+    const parent = get("g1e-chat-status")?.closest("li")
+    await act(async () => turns[0].handlers.onDrop({ status: 429, message: "Busy" }))
+    expect(get("g1e-chat-status")).toBeNull()
+    expect(get("chat-error").closest("li")).toBe(parent)
+    expect(get("chat-announce").textContent).toBeTruthy()
+    await act(async () => get("chat-retry").click())
+    expect(get("g1e-chat-status").textContent).toBe("Thinking…")
+    expect(host.querySelectorAll("[data-testid=chat-user-message]")).toHaveLength(1)
+    expect(turns.map((t) => t.message)).toEqual(["Check", "Check"])
+  })
+
+  it("never leaves a stale Retry that would send a different turn", async () => {
+    await send("First")
+    await act(async () => turns[0].handlers.onDrop({ status: 429, message: "Busy" }))
+    expect(get("chat-retry")).toBeTruthy()
+    await send("Second")
+    await emit("message", { content: "OK" })
+    await emit("done")
+    expect(get("chat-error")).toBeTruthy()
+    expect(get("chat-retry")).toBeNull()
+    expect(turns).toHaveLength(2)
+  })
+
+  it("does not fold across a hidden choice or certify an unknown outcome", async () => {
+    await send("Check")
+    for (const [tool, result] of [["list_runs", { runs: [] }], ["offer_choices", { offered: ["Yes"] }],
+      ["read_draft", { draft: { questions: [] } }], ["new_step", {}]]) {
+      await emit("tool_call", { tool })
+      await emit("tool_result", { tool, result })
+    }
+    await emit("done")
+    expect(host.querySelectorAll("details[data-testid=chat-activity]")).toHaveLength(2)
+    const steps = host.querySelectorAll("[data-testid=chat-tool-step]")
+    expect(steps).toHaveLength(3)
+    expect(steps[2].querySelector(".lucide-check")).toBeNull()
+    expect(get("chat-suggestion").textContent).toBe("Yes")
+  })
+})

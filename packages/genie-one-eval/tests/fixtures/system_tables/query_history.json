@@ -1,0 +1,8 @@
+{
+  "table": "system.query.history",
+  "note": "Synthetic rows in the shape SqlSystemTables.query_history selects. Placeholder IDs only. d1 is q1's hand-off statement; d9 is unrelated.",
+  "rows": [
+    {"statement_id": "00000000-0000-4000-8000-0000000000d1", "executed_by": "00000000-0000-4000-8000-0000000000e1", "execution_status": "FINISHED", "statement_type": "SELECT", "start_time": "2026-11-05T10:00:21.000Z", "end_time": "2026-11-05T10:00:24.000Z", "total_duration_ms": "3000", "produced_rows": "1", "genie_space_id": "000000000000000000000000000000a1"},
+    {"statement_id": "00000000-0000-4000-8000-0000000000d9", "executed_by": "00000000-0000-4000-8000-0000000000e2", "execution_status": "FINISHED", "statement_type": "SELECT", "start_time": "2026-11-05T10:00:22.000Z", "end_time": "2026-11-05T10:00:23.000Z", "total_duration_ms": "1000", "produced_rows": "4", "genie_space_id": null}
+  ]
+}

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+import shlex
 import time
 from pathlib import Path
 from urllib.parse import quote
@@ -47,7 +49,38 @@ WATCH_SYSTEM_GRANTS: list[tuple[str, str, str]] = [
     ("TABLE",   "system.access.column_lineage",   "SELECT"),
     # workspaces_latest is optional / newer; absence is handled in code.
     ("TABLE",   "system.access.workspaces_latest", "SELECT"),
+    # Genie One Eval joins gateway usage rows to its own calls (permissions.md
+    # §3). Optional: without them those checks are not evaluable.
+    ("SCHEMA",  "system.ai_gateway",              "USE_SCHEMA"),
+    ("TABLE",   "system.ai_gateway.usage",        "SELECT"),
 ]
+
+# Genie One Eval engine schema: the rows of permissions.md §3 granted by an
+# installer. Deliberately smaller than SP_SCHEMA_PRIVILEGES (no CREATE_MODEL).
+# READ_VOLUME and WRITE_VOLUME are given on the schema, so they cover every
+# volume in it. CREATE_FUNCTION, EXECUTE and MANAGE register and load the
+# engine's prompts in the Unity Catalog prompt registry, which requires all three.
+# `scripts/grant_permissions.py` (CLI) imports this set, like
+# WATCH_SYSTEM_GRANTS, so both install paths grant the same privileges.
+GENIE_ONE_EVAL_SCHEMA_PRIVILEGES = {
+    "USE_SCHEMA",
+    "CREATE_TABLE",
+    "SELECT",
+    "MODIFY",
+    "CREATE_VOLUME",
+    "READ_VOLUME",
+    "WRITE_VOLUME",
+    "CREATE_FUNCTION",
+    "EXECUTE",
+    "MANAGE",
+}
+
+# Volumes in the engine schema (uc/genie_one_eval.yaml v1). The tables are
+# created by the package's store, not here.
+GENIE_ONE_EVAL_VOLUMES = {
+    "question_sets": "Question-set YAML files placed by a person",
+    "raw": "Raw final poll payload per observation",
+}
 
 
 # Version Control observe control plane (history, capture, restore, tags), colocated in
@@ -303,6 +336,170 @@ def grant_watch_system_tables(w, principal: str) -> list[str]:
     return failures
 
 
+def genie_one_eval_grant_sql(catalog: str, schema: str, principal: str) -> list[str]:
+    """The permissions.md §4 SQL for the engine schema, for a person to run."""
+    return [
+        f"GRANT USE CATALOG ON CATALOG `{catalog}` TO `{principal}`;",
+        f"GRANT USE SCHEMA, CREATE TABLE, SELECT, MODIFY, CREATE VOLUME ON SCHEMA `{catalog}`.{schema} TO `{principal}`;",
+        f"GRANT READ VOLUME, WRITE VOLUME ON SCHEMA `{catalog}`.{schema} TO `{principal}`;",
+        f"GRANT CREATE FUNCTION, EXECUTE, MANAGE ON SCHEMA `{catalog}`.{schema} TO `{principal}`;",
+    ]
+
+
+def watch_grant_sql(securable_type: str, full_name: str, privilege: str, principal: str) -> str:
+    """One WATCH_SYSTEM_GRANTS tuple as SQL, for a person to run."""
+    return f"GRANT {privilege.replace('_', ' ')} ON {securable_type} {full_name} TO `{principal}`;"
+
+
+# The optional per-scope-catalog grants (permissions.md §3, Setup's rows). Their SQL is the grant rows' own
+# grant_sql in backend/services/genie_one_eval_grants.py, so this printed list and Setup read one definition.
+OPTIONAL_SCOPE_CATALOG_GRANT_IDS = (
+    "app_sp.scope_catalog.browse",
+    "app_sp.effective_permissions.read_metadata",
+)
+OPTIONAL_DOMAINS_GRANT_ID = "app_sp.domains_api.read"
+
+
+def _grant_row(grant_id: str):
+    """The grant row with this id from GRANTS. Imported here, not at module load, so the installer's import
+    of uc doesn't pull in the backend's store and auth modules until a grant is printed."""
+    from backend.services.genie_one_eval_grants import GRANTS
+
+    for row in GRANTS:
+        if row.id == grant_id:
+            return row
+    raise LookupError(f"no grant row {grant_id!r} in backend/services/genie_one_eval_grants.py")
+
+
+def genie_one_eval_m2_person_sql(app_sp: str) -> list[str]:
+    """The optional BROWSE and READ METADATA grants of the app service principal, one per scope catalog, for a
+    person to run. The SQL is the grant rows' grant_sql with the scope catalog left as <scope-catalog>. The
+    grant_sql lambdas for these two rows ignore their settings argument, so None is passed.
+    Without READ METADATA, Missing versus Hidden is not evaluable; decide per catalog.
+    """
+    lines = ["-- Optional. App service principal, one set per scope catalog:"]
+    lines.append(_grant_row("app_sp.scope_catalog.browse").grant_sql(None, app_sp))
+    lines.append(_grant_row("app_sp.effective_permissions.read_metadata").grant_sql(None, app_sp))
+    lines.append("-- READ METADATA shows every object's grants, row filters, column masks and ABAC policies in the catalog, and no data.")
+    lines.append("-- Domain membership needs no grant beyond seeing the tables, from")
+    lines.append("--   system.information_schema.table_tags (SPK-07).")
+    lines.append("-- Without READ METADATA, Missing versus Hidden is not evaluable (AC-WI-M2-18.4); decide per catalog.")
+    return lines
+
+
+def experiment_folder_acl(app_sp_client_id: str, access_group: str) -> list[dict[str, str]]:
+    """permissions.md §3/§4 for the MLflow experiment folder, on both install
+    paths: CAN_MANAGE for the app service principal (the job's run_as writes
+    the traces), CAN_READ for workspace admins and, when set,
+    GENIE_ONE_EVAL_GROUP."""
+    acl = [
+        {"service_principal_name": app_sp_client_id, "permission_level": "CAN_MANAGE"},
+        {"group_name": "admins", "permission_level": "CAN_READ"},
+    ]
+    group = (access_group or "").strip()
+    if group and group != "admins":
+        acl.append({"group_name": group, "permission_level": "CAN_READ"})
+    return acl
+
+
+def genie_one_eval_m2_person_steps() -> list[str]:
+    """The optional workspace steps a person may take, from the grant rows. The domains step's text is the
+    Domains API row's grant_sql (backend/services/genie_one_eval_grants.py), not an SQL statement. Genie One MCP
+    needs no grant; domain membership comes from system.information_schema.table_tags."""
+    return [
+        "Domains API (optional): " + _grant_row(OPTIONAL_DOMAINS_GRANT_ID).grant_sql(None, ""),
+        "Domain membership: no grant beyond seeing the tables (SPK-07). Genie One MCP: no extra grant (SPK-01).",
+    ]
+
+
+def genie_one_eval_m2_fix_steps(app_sp: str, experiment_folder: str, access_group: str) -> list[str]:
+    """Complete commands for what an installer couldn't provision: the folder
+    and its permissions. Printed on either path when a step fails.
+    Every argument is shell-quoted, so a folder with a space, or the
+    JSON payload, stays one argument when pasted into a shell.
+    `<object_id>` is left for the person to fill from get-status."""
+    acl = json.dumps({"access_control_list": experiment_folder_acl(app_sp, access_group)})
+    q = shlex.quote
+    return [
+        f"databricks workspace mkdirs {q(experiment_folder)}",
+        f"databricks workspace get-status {q(experiment_folder)} -o json   # note its object_id",
+        f"databricks api patch /api/2.0/permissions/directories/<object_id> --json {q(acl)}",
+    ]
+
+
+def ensure_genie_one_eval_objects_and_grants(w, cfg: InstallConfig, principal: str) -> dict[str, Any]:
+    """Create the Genie One Eval schema and volumes and give the app SP its
+    schema privileges.
+
+    Best effort: a failure never blocks the install.
+    Anything that needs a person is returned, and printed, as SQL.
+    """
+    catalog, schema = cfg.catalog, cfg.g1e_schema
+    failures: list[str] = []
+    create_sql = [
+        f"CREATE SCHEMA IF NOT EXISTS {catalog}.{schema} "
+        "COMMENT 'Genie One Eval runs, questions, observations, and scores'",
+        *(
+            f"CREATE VOLUME IF NOT EXISTS {catalog}.{schema}.{name} COMMENT '{comment}'"
+            for name, comment in GENIE_ONE_EVAL_VOLUMES.items()
+        ),
+    ]
+    created = True
+    for statement in create_sql:
+        try:
+            sql_exec(w, cfg.warehouse_id, statement)
+        except Exception as exc:
+            failures.append(f"{statement.split(' COMMENT ')[0]}: {str(exc).splitlines()[-1]}")
+            created = False
+            break
+    try:
+        update_grants(
+            w,
+            securable_type="schema",
+            full_name=f"{catalog}.{schema}",
+            principal=principal,
+            add=sorted(GENIE_ONE_EVAL_SCHEMA_PRIVILEGES),
+        )
+    except Exception as exc:
+        failures.append(f"SCHEMA {catalog}.{schema}: {str(exc).splitlines()[-1]}")
+    try:
+        have = extract_principal_privileges(
+            get_grants(w, securable_type="schema", full_name=f"{catalog}.{schema}"), principal
+        )
+    except Exception as exc:
+        failures.append(f"verify {catalog}.{schema}: {str(exc).splitlines()[-1]}")
+        have = set()
+    # USE_CATALOG is granted by the GSO step on the same catalog; when that was
+    # denied, the engine schema is unreachable too, so it counts here.
+    try:
+        have_catalog = extract_principal_privileges(
+            get_grants(w, securable_type="catalog", full_name=catalog), principal
+        )
+    except Exception as exc:
+        failures.append(f"verify {catalog}: {str(exc).splitlines()[-1]}")
+        have_catalog = set()
+    missing = sorted(GENIE_ONE_EVAL_SCHEMA_PRIVILEGES - have)
+    missing_catalog = sorted(SP_CATALOG_PRIVILEGES - have_catalog)
+    grant_sql: list[str] = []
+    if failures or missing or missing_catalog:
+        grant_sql = [*([f"{s};" for s in create_sql] if not created else []),
+                     *genie_one_eval_grant_sql(catalog, schema, principal)]
+        print(
+            "[genie-workbench install] Genie One Eval schema grants are incomplete. "
+            "A catalog owner or workspace admin must run:",
+            flush=True,
+        )
+        for statement in grant_sql:
+            print(f"  {statement}", flush=True)
+    return {
+        "schema": f"{catalog}.{schema}",
+        "missing_catalog": missing_catalog,
+        "missing_schema": missing,
+        "failures": failures,
+        "grant_sql": grant_sql,
+    }
+
+
 def ensure_uc_objects_and_grants(w, cfg: InstallConfig, app_sp_client_id: str) -> dict[str, Any]:
     ensure_schema(w, cfg.catalog, cfg.gso_schema, cfg.warehouse_id)
     ensure_volume(w, cfg.catalog, cfg.gso_schema, cfg.warehouse_id)
@@ -313,6 +510,12 @@ def ensure_uc_objects_and_grants(w, cfg: InstallConfig, app_sp_client_id: str) -
     watch_grant_failures = grant_watch_system_tables(w, app_sp_client_id)
     verification = verify_required_privileges(w, cfg.catalog, cfg.gso_schema, app_sp_client_id)
     verification["watch_system_table_grant_failures"] = watch_grant_failures
+    verification["watch_system_table_grant_sql"] = [
+        watch_grant_sql(securable_type, full_name, privilege, app_sp_client_id)
+        for securable_type, full_name, privilege in WATCH_SYSTEM_GRANTS
+        if any(f.startswith(f"{securable_type} {full_name}:") for f in watch_grant_failures)
+    ]
+    verification["genie_one_eval"] = ensure_genie_one_eval_objects_and_grants(w, cfg, app_sp_client_id)
     verification["column_migrations_missing"] = columns_missing
     return verification
 

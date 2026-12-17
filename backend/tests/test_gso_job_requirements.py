@@ -77,12 +77,14 @@ def test_committed_requirements_exclude_base_packages_and_private_registries():
 
 def test_bundles_install_requirements_with_the_wheel():
     yaml = pytest.importorskip("yaml")
-    for bundle_path, expected in (
-        (REPO_ROOT / "databricks.yml", "-r ./packages/genie-space-optimizer/requirements-job.txt"),
-        (REPO_ROOT / "packages/genie-space-optimizer/databricks.yml", "-r ./requirements-job.txt"),
+    for bundle_path, job_key, expected in (
+        (REPO_ROOT / "databricks.yml", "gso-optimization-runner",
+         "-r ./packages/genie-space-optimizer/requirements-job.txt"),
+        (REPO_ROOT / "packages/genie-space-optimizer/databricks.yml", "genie-space-optimizer-runner",
+         "-r ./requirements-job.txt"),
     ):
         bundle = yaml.safe_load(bundle_path.read_text())
-        (job,) = bundle["resources"]["jobs"].values()
+        job = bundle["resources"]["jobs"][job_key]
         deps = job["environments"][0]["spec"]["dependencies"]
         assert deps[0] == expected, bundle_path
         assert (bundle_path.parent / expected.removeprefix("-r ./")).exists()

@@ -1,0 +1,352 @@
+{
+ "question": "How many maintenance visits ran over their planned duration?",
+ "conversation_id": "00000000000000000000000000000033",
+ "response_id": "00000000000000000000000000000034",
+ "status": "completed",
+ "polls": 4,
+ "secs": 31.5,
+ "exchanges": [
+  {
+   "at": 0.0,
+   "method": "initialize",
+   "params": {
+    "protocolVersion": "2025-06-18",
+    "capabilities": {},
+    "clientInfo": {
+     "name": "g1e-spike-recorder",
+     "version": "0.1"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 270,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+     "protocolVersion": "2025-06-18",
+     "capabilities": {
+      "tools": {
+       "listChanged": true
+      }
+     },
+     "serverInfo": {
+      "name": "genie_chat",
+      "version": "1.0.0"
+     },
+     "instructions": "Answer natural-language data questions over the user's Databricks workspace. Use `genie_ask` to start a question and `genie_poll_response` to retrieve the answer. Best for any question about enterprise data, tables, SQL, or dashboards."
+    }
+   }
+  },
+  {
+   "at": 0.271,
+   "method": "notifications/initialized",
+   "params": null,
+   "http_status": 204,
+   "content_type": "",
+   "ms": 309,
+   "response": null
+  },
+  {
+   "at": 0.58,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_ask",
+    "arguments": {
+     "question": "How many maintenance visits ran over their planned duration?"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 446,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "{\"response_id\":\"00000000000000000000000000000034\",\"conversation_id\":\"00000000000000000000000000000033\",\"status\":\"in_progress\"}"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000034",
+      "conversation_id": "00000000000000000000000000000033",
+      "status": "in_progress"
+     }
+    }
+   }
+  },
+  {
+   "at": 5.101,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000033",
+     "response_id": "00000000000000000000000000000034"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3376,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running — no progress steps yet. Call `genie_poll_response` again silently; no need to narrate yet.\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000033?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000034",
+      "conversation_id": "00000000000000000000000000000033",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000033?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": null,
+      "narration_instruction": null,
+      "query_items": null
+     }
+    }
+   }
+  },
+  {
+   "at": 12.539,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000033",
+     "response_id": "00000000000000000000000000000034"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3468,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 4,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running. 1 progress step so far:\n\n  • Thinking: I'll re-check the visit table and the maintenance_visit metric view (it tracks schedule adherence), then re-run the earlier query.\n\nBriefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.\n\n<details><summary>Genie's reasoning</summary>\n\nI'll re-check the visit table and the maintenance_visit metric view (it tracks schedule adherence), then re-run the earlier query.\n\n</details>\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000033?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000034",
+      "conversation_id": "00000000000000000000000000000033",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000033?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": [
+       "Thinking: I'll re-check the visit table and the maintenance_visit metric view (it tracks schedule adherence), then re-run the earlier query."
+      ],
+      "narration_instruction": "Briefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.",
+      "query_items": null
+     }
+    }
+   }
+  },
+  {
+   "at": 20.011,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000033",
+     "response_id": "00000000000000000000000000000034"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3511,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 5,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running. 3 progress steps so far:\n\n  • Thinking: I'll re-check the visit table and the maintenance_visit metric view (it tracks schedule adherence), then re-run the earlier query.\n  • Running SQL: SELECT CASE WHEN `actual_release_date` IS NULL OR `planned_release_date` IS NULL THEN 'missing_dates' WHEN `actual_release_date` > `planned_release_date` THEN 'overran' WHEN `actual_release_date` = `planned_release_date` THEN 'on_time' ELSE 'early' END AS release_vs_plan, COUNT(*) AS visits, ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS pct_of_visits, ROUND(AVG(DATEDIFF(`actual_release_date`, `planned_release_date`)),1) AS avg_days_vs_plan, MAX(DATEDIFF(`actual_release_date`, `planned_release_date`)) AS max_days_vs_plan, COUNT_IF(`delay_hours` IS NULL) AS null_delay_hours, COUNT_IF(`total_man_hours_actual` > `total_man_hours_planned`) AS manhours_over_plan, COLLECT_SET(`visit_status`) AS statuses FROM `demo_catalog`.`demo_mande_gold`.`visit` GROUP BY 1 ORDER BY 1\n  • Query result: Query returned 3 rows: <!-- begin:query_e72fa6 -- > | release_vs_plan | visits | pct_of_visits | avg_days_vs_plan | max_days_vs_plan | null_delay_hours | manhours_over_plan | statuses | | --- | --- | --- | --- | --- | --- | --- | --- | | early | 42 | 27.8 | -4.1 | -1 | 42 | 23 | [\"closed\"] | | on_time | 5 | 3.3 | 0.0 | 0 | 5 | 3 | [\"closed\"] | | overran | 104 | 68.9 | 10.7 | 22 | 104 | 68 | [\"closed\"] | <!-- end:query_e72fa6 -- >\n\nBriefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.\n\n<details><summary>Genie's reasoning</summary>\n\nI'll re-check the visit table and the maintenance_visit metric view (it tracks schedule adherence), then re-run the earlier query.\n\n</details>\n\n```sql\nSELECT\n  CASE WHEN `actual_release_date` IS NULL OR `planned_release_date` IS NULL THEN 'missing_dates'\n       WHEN `actual_release_date` > `planned_release_date` THEN 'overran'\n       WHEN `actual_release_date` = `planned_release_date` THEN 'on_time'\n       ELSE 'early' END AS release_vs_plan,\n  COUNT(*) AS visits,\n  ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS pct_of_visits,\n  ROUND(AVG(DATEDIFF(`actual_release_date`, `planned_release_date`)),1) AS avg_days_vs_plan,\n  MAX(DATEDIFF(`actual_release_date`, `planned_release_date`)) AS max_days_vs_plan,\n  COUNT_IF(`delay_hours` IS NULL) AS null_delay_hours,\n  COUNT_IF(`total_man_hours_actual` > `total_man_hours_planned`) AS manhours_over_plan,\n  COLLECT_SET(`visit_status`) AS statuses\nFROM `demo_catalog`.`demo_mande_gold`.`visit`\nGROUP BY 1 ORDER BY 1\n```\n\nQuery returned 3 rows:\n\n<!-- begin:query_e72fa6 -->\n| release_vs_plan | visits | pct_of_visits | avg_days_vs_plan | max_days_vs_plan | null_delay_hours | manhours_over_plan | statuses |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| early | 42 | 27.8 | -4.1 | -1 | 42 | 23 | [\"closed\"] |\n| on_time | 5 | 3.3 | 0.0 | 0 | 5 | 3 | [\"closed\"] |\n| overran | 104 | 68.9 | 10.7 | 22 | 104 | 68 | [\"closed\"] |\n<!-- end:query_e72fa6 -->\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000033?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000034",
+      "conversation_id": "00000000000000000000000000000033",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000033?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": [
+       "Thinking: I'll re-check the visit table and the maintenance_visit metric view (it tracks schedule adherence), then re-run the earlier query.",
+       "Running SQL: SELECT CASE WHEN `actual_release_date` IS NULL OR `planned_release_date` IS NULL THEN 'missing_dates' WHEN `actual_release_date` > `planned_release_date` THEN 'overran' WHEN `actual_release_date` = `planned_release_date` THEN 'on_time' ELSE 'early' END AS release_vs_plan, COUNT(*) AS visits, ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS pct_of_visits, ROUND(AVG(DATEDIFF(`actual_release_date`, `planned_release_date`)),1) AS avg_days_vs_plan, MAX(DATEDIFF(`actual_release_date`, `planned_release_date`)) AS max_days_vs_plan, COUNT_IF(`delay_hours` IS NULL) AS null_delay_hours, COUNT_IF(`total_man_hours_actual` > `total_man_hours_planned`) AS manhours_over_plan, COLLECT_SET(`visit_status`) AS statuses FROM `demo_catalog`.`demo_mande_gold`.`visit` GROUP BY 1 ORDER BY 1",
+       "Query result: Query returned 3 rows: <!-- begin:query_e72fa6 -- > | release_vs_plan | visits | pct_of_visits | avg_days_vs_plan | max_days_vs_plan | null_delay_hours | manhours_over_plan | statuses | | --- | --- | --- | --- | --- | --- | --- | --- | | early | 42 | 27.8 | -4.1 | -1 | 42 | 23 | [\"closed\"] | | on_time | 5 | 3.3 | 0.0 | 0 | 5 | 3 | [\"closed\"] | | overran | 104 | 68.9 | 10.7 | 22 | 104 | 68 | [\"closed\"] | <!-- end:query_e72fa6 -- >"
+      ],
+      "narration_instruction": "Briefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.",
+      "query_items": [
+       {
+        "item_id": "pub_toolu_bdrk_01Ty6xfhg1PHgNDXSGNzR69Y_output",
+        "sql": "SELECT\n  CASE WHEN `actual_release_date` IS NULL OR `planned_release_date` IS NULL THEN 'missing_dates'\n       WHEN `actual_release_date` > `planned_release_date` THEN 'overran'\n       WHEN `actual_release_date` = `planned_release_date` THEN 'on_time'\n       ELSE 'early' END AS release_vs_plan,\n  COUNT(*) AS visits,\n  ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS pct_of_visits,\n  ROUND(AVG(DATEDIFF(`actual_release_date`, `planned_release_date`)),1) AS avg_days_vs_plan,\n  MAX(DATEDIFF(`actual_release_date`, `planned_release_date`)) AS max_days_vs_plan,\n  COUNT_IF(`delay_hours` IS NULL) AS null_delay_hours,\n  COUNT_IF(`total_man_hours_actual` > `total_man_hours_planned`) AS manhours_over_plan,\n  COLLECT_SET(`visit_status`) AS statuses\nFROM `demo_catalog`.`demo_mande_gold`.`visit`\nGROUP BY 1 ORDER BY 1"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "at": 27.595,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000033",
+     "response_id": "00000000000000000000000000000034"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3347,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 6,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "<!-- agent: Genie has finished. Your reply MUST include the [Explore in Databricks](url) link rendered verbatim as a markdown link — do not paraphrase it. Also include any other cited artifact links from the body, and bold the key numbers. -->\n\n**Status:** completed\n\n<details><summary>Genie's reasoning</summary>\n\nI'll re-check the visit table and the maintenance_visit metric view (it tracks schedule adherence), then re-run the earlier query.\n\n</details>\n\n```sql\nSELECT\n  CASE WHEN `actual_release_date` IS NULL OR `planned_release_date` IS NULL THEN 'missing_dates'\n       WHEN `actual_release_date` > `planned_release_date` THEN 'overran'\n       WHEN `actual_release_date` = `planned_release_date` THEN 'on_time'\n       ELSE 'early' END AS release_vs_plan,\n  COUNT(*) AS visits,\n  ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS pct_of_visits,\n  ROUND(AVG(DATEDIFF(`actual_release_date`, `planned_release_date`)),1) AS avg_days_vs_plan,\n  MAX(DATEDIFF(`actual_release_date`, `planned_release_date`)) AS max_days_vs_plan,\n  COUNT_IF(`delay_hours` IS NULL) AS null_delay_hours,\n  COUNT_IF(`total_man_hours_actual` > `total_man_hours_planned`) AS manhours_over_plan,\n  COLLECT_SET(`visit_status`) AS statuses\nFROM `demo_catalog`.`demo_mande_gold`.`visit`\nGROUP BY 1 ORDER BY 1\n```\n\nQuery returned 3 rows:\n\n<!-- begin:query_e72fa6 -->\n| release_vs_plan | visits | pct_of_visits | avg_days_vs_plan | max_days_vs_plan | null_delay_hours | manhours_over_plan | statuses |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| early | 42 | 27.8 | -4.1 | -1 | 42 | 23 | [\"closed\"] |\n| on_time | 5 | 3.3 | 0.0 | 0 | 5 | 3 | [\"closed\"] |\n| overran | 104 | 68.9 | 10.7 | 22 | 104 | 68 | [\"closed\"] |\n<!-- end:query_e72fa6 -->\n\n## 104 of 151 maintenance visits ran over their planned duration\n\n**104 visits (68.9%)** were released after their planned release date. 42 (27.8%) finished early and 5 (3.3%) finished on the planned date. All 151 visits are closed, and every one has both dates recorded. [Query Result](https://workspace.example.com/one/chat/threads/00000000000000000000000000000033?o=1234567890123456#embed-query_e72fa6) [demo_catalog.demo_mande_gold.visit](https://workspace.example.com/explore/data/demo_catalog/demo_mande_gold/visit?isDbOne=true&utm_source=one-chat&o=1234567890123456)\n\n| release_vs_plan | visits | pct_of_visits | avg_days_vs_plan | max_days_vs_plan | null_delay_hours | manhours_over_plan | statuses |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| early | 42 | 27.8 | -4.1 | -1 | 42 | 23 | [\"closed\"] |\n| on_time | 5 | 3.3 | 0.0 | 0 | 5 | 3 | [\"closed\"] |\n| overran | 104 | 68.9 | 10.7 | 22 | 104 | 68 | [\"closed\"] |\n\n- **How late they ran:** on average, the late visits were released **10.7 days** after plan. The longest overrun was **22 days**.\n- **How I counted:** a visit counts as over if it was actually released later than its planned release date. The table has a `delay_hours` column that should hold this gap, but it's empty for every visit, so I compared the two dates instead. This is the same method used when you asked this before. [Earlier visit overrun analysis](https://workspace.example.com/one/chat/threads/00000000000000000000000000000035?o=1234567890123456)\n- **If you meant labour hours instead:** **94 visits** used more man-hours than planned. That's 68 of the late visits, 23 of the early ones and 3 of the on-time ones. A visit can finish on schedule and still go over its planned labour, or the other way round.\n\nNote: the table's description says this is made-up demo data, not real maintenance records.\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000033?o=1234567890123456&utm_source=genie_chat_mcp)\n\n<!-- agent: Tool-call IDs for your follow-up Genie tool calls; not user-facing — do not repeat them in your reply.\n- `conversation_id`: `00000000000000000000000000000033`\n- `response_id`: `00000000000000000000000000000034`\n- To fetch the full rows for a query above, call `genie_get_query_result` with the ids above plus one `item_id` from this list (never use a `query_*` embed id as `item_id`):\n  - `item_id`: `pub_toolu_bdrk_01Ty6xfhg1PHgNDXSGNzR69Y_output` — runs: SELECT CASE WHEN `actual_release_date` IS NULL OR `planned_release_date` IS NULL THEN 'missing_dates' WHEN `actual_release_date` > `planned_release_date` THEN 'overran' WHEN `actual_release_date` = `planned_release_date` THEN 'on_time' ELSE 'early' END AS release_vs_plan, COUNT(*) AS visits, ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS pct_of_visits, ROUND(AVG(DATEDIFF(`actual_release_date`, `planned_release_date`)),1) AS avg_days_vs_plan, MAX(DATEDIFF(`actual_release_date`, `planned_release_date`)) AS max_days_vs_plan, COUNT_IF(`delay_hours` IS NULL) AS null_delay_hours, COUNT_IF(`total_man_hours_actual` > `total_man_hours_planned`) AS manhours_over_plan, COLLECT_SET(`visit_status`) AS statuses FROM `demo_catalog`.`demo_mande_gold`.`visit` GROUP BY 1 ORDER BY 1\n-->"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000034",
+      "conversation_id": "00000000000000000000000000000033",
+      "status": "completed",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000033?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": "## 104 of 151 maintenance visits ran over their planned duration\n\n**104 visits (68.9%)** were released after their planned release date. 42 (27.8%) finished early and 5 (3.3%) finished on the planned date. All 151 visits are closed, and every one has both dates recorded. [Query Result](https://workspace.example.com/one/chat/threads/00000000000000000000000000000033?o=1234567890123456#embed-query_e72fa6) [demo_catalog.demo_mande_gold.visit](https://workspace.example.com/explore/data/demo_catalog/demo_mande_gold/visit?isDbOne=true&utm_source=one-chat&o=1234567890123456)\n\n| release_vs_plan | visits | pct_of_visits | avg_days_vs_plan | max_days_vs_plan | null_delay_hours | manhours_over_plan | statuses |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| early | 42 | 27.8 | -4.1 | -1 | 42 | 23 | [\"closed\"] |\n| on_time | 5 | 3.3 | 0.0 | 0 | 5 | 3 | [\"closed\"] |\n| overran | 104 | 68.9 | 10.7 | 22 | 104 | 68 | [\"closed\"] |\n\n- **How late they ran:** on average, the late visits were released **10.7 days** after plan. The longest overrun was **22 days**.\n- **How I counted:** a visit counts as over if it was actually released later than its planned release date. The table has a `delay_hours` column that should hold this gap, but it's empty for every visit, so I compared the two dates instead. This is the same method used when you asked this before. [Earlier visit overrun analysis](https://workspace.example.com/one/chat/threads/00000000000000000000000000000035?o=1234567890123456)\n- **If you meant labour hours instead:** **94 visits** used more man-hours than planned. That's 68 of the late visits, 23 of the early ones and 3 of the on-time ones. A visit can finish on schedule and still go over its planned labour, or the other way round.\n\nNote: the table's description says this is made-up demo data, not real maintenance records.",
+      "progress_steps": null,
+      "narration_instruction": null,
+      "query_items": [
+       {
+        "item_id": "pub_toolu_bdrk_01Ty6xfhg1PHgNDXSGNzR69Y_output",
+        "sql": "SELECT\n  CASE WHEN `actual_release_date` IS NULL OR `planned_release_date` IS NULL THEN 'missing_dates'\n       WHEN `actual_release_date` > `planned_release_date` THEN 'overran'\n       WHEN `actual_release_date` = `planned_release_date` THEN 'on_time'\n       ELSE 'early' END AS release_vs_plan,\n  COUNT(*) AS visits,\n  ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS pct_of_visits,\n  ROUND(AVG(DATEDIFF(`actual_release_date`, `planned_release_date`)),1) AS avg_days_vs_plan,\n  MAX(DATEDIFF(`actual_release_date`, `planned_release_date`)) AS max_days_vs_plan,\n  COUNT_IF(`delay_hours` IS NULL) AS null_delay_hours,\n  COUNT_IF(`total_man_hours_actual` > `total_man_hours_planned`) AS manhours_over_plan,\n  COLLECT_SET(`visit_status`) AS statuses\nFROM `demo_catalog`.`demo_mande_gold`.`visit`\nGROUP BY 1 ORDER BY 1"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "at": 30.943,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_get_query_result",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000033",
+     "response_id": "00000000000000000000000000000034",
+     "item_id": "pub_toolu_bdrk_01Ty6xfhg1PHgNDXSGNzR69Y_output"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 557,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 7,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "{\"conversation_id\":\"00000000000000000000000000000033\",\"response_id\":\"00000000000000000000000000000034\",\"item_id\":\"pub_toolu_bdrk_01Ty6xfhg1PHgNDXSGNzR69Y_output\",\"statement_state\":\"SUCCEEDED\",\"ready\":true,\"columns\":[{\"name\":\"release_vs_plan\",\"type_text\":\"STRING\"},{\"name\":\"visits\",\"type_text\":\"BIGINT\"},{\"name\":\"pct_of_visits\",\"type_text\":\"DECIMAL(26,1)\"},{\"name\":\"avg_days_vs_plan\",\"type_text\":\"DOUBLE\"},{\"name\":\"max_days_vs_plan\",\"type_text\":\"INT\"},{\"name\":\"null_delay_hours\",\"type_text\":\"BIGINT\"},{\"name\":\"manhours_over_plan\",\"type_text\":\"BIGINT\"},{\"name\":\"statuses\",\"type_text\":\"ARRAY<STRING>\"}],\"rows\":[[\"early\",\"42\",\"27.8\",\"-4.1\",\"-1\",\"42\",\"23\",\"[\\\"closed\\\"]\"],[\"on_time\",\"5\",\"3.3\",\"0.0\",\"0\",\"5\",\"3\",\"[\\\"closed\\\"]\"],[\"overran\",\"104\",\"68.9\",\"10.7\",\"22\",\"104\",\"68\",\"[\\\"closed\\\"]\"]],\"total_row_count\":3,\"truncated\":false}"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "conversation_id": "00000000000000000000000000000033",
+      "response_id": "00000000000000000000000000000034",
+      "item_id": "pub_toolu_bdrk_01Ty6xfhg1PHgNDXSGNzR69Y_output",
+      "statement_state": "SUCCEEDED",
+      "ready": true,
+      "columns": [
+       {
+        "name": "release_vs_plan",
+        "type_text": "STRING"
+       },
+       {
+        "name": "visits",
+        "type_text": "BIGINT"
+       },
+       {
+        "name": "pct_of_visits",
+        "type_text": "DECIMAL(26,1)"
+       },
+       {
+        "name": "avg_days_vs_plan",
+        "type_text": "DOUBLE"
+       },
+       {
+        "name": "max_days_vs_plan",
+        "type_text": "INT"
+       },
+       {
+        "name": "null_delay_hours",
+        "type_text": "BIGINT"
+       },
+       {
+        "name": "manhours_over_plan",
+        "type_text": "BIGINT"
+       },
+       {
+        "name": "statuses",
+        "type_text": "ARRAY<STRING>"
+       }
+      ],
+      "rows": [
+       [
+        "early",
+        "42",
+        "27.8",
+        "-4.1",
+        "-1",
+        "42",
+        "23",
+        "[\"closed\"]"
+       ],
+       [
+        "on_time",
+        "5",
+        "3.3",
+        "0.0",
+        "0",
+        "5",
+        "3",
+        "[\"closed\"]"
+       ],
+       [
+        "overran",
+        "104",
+        "68.9",
+        "10.7",
+        "22",
+        "104",
+        "68",
+        "[\"closed\"]"
+       ]
+      ],
+      "total_row_count": 3,
+      "truncated": false
+     }
+    }
+   }
+  }
+ ],
+ "qid": "q16",
+ "schema_version": 1,
+ "recorded_on": "demo data (SPK-06)"
+}

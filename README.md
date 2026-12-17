@@ -17,7 +17,7 @@ The recommended install path is the Databricks notebook installer.
 
 1. Clone this repo into a Databricks Git folder.
 2. Open `notebooks/install.py`.
-3. Attach a Serverless compute session (environment v5).
+3. Attach a serverless compute session on Python 3.11 or later. The jobs the installer creates run on serverless environment version 4.
 4. Set the notebook widgets:
    - `app_name`
    - `catalog`
@@ -49,6 +49,50 @@ For subsequent local terminal updates:
 ```
 
 Do not run `databricks bundle init`; this project already has its bundle configuration.
+
+### Genie One Eval (optional)
+
+Before you install Genie One Eval, a workspace admin turns on:
+
+- **Genie One API** (Beta preview, under Previews): the product under test. Without it, a run stops before it asks.
+- **Apps on-behalf-of-user authorization** (Public Preview): Chat and the owner's reads act as you.
+- **The app's Act-as on the default group**, which the installer sets. It needs `GENIE_G1E_ACCOUNT_ID`.
+- **Serverless jobs**: the runner and each asking run.
+
+Everything else is optional and degrades to "not evaluable" with its reason: the trace table, the Domains API, the audit and other system tables, Lakebase (Chat's drafts only), and the Prompt Registry (the pinned prompts run without it). The full list is in [What the app needs turned on](docs/docs/platform/genie-one-eval/guide/permissions-and-setup.md#what-the-app-needs-turned-on).
+
+Genie One Eval is installed by both paths, and stays off until you turn it on. Set these as notebook widgets, or for the terminal path in `.env.deploy` or the environment. `scripts/install.sh` rewrites `.env.deploy` each time it runs, so add these lines after it runs, not before:
+
+| Notebook widget | Terminal setting | Default | What it sets |
+|---|---|---|---|
+| `genie_one_eval_enabled` | `GENIE_ONE_EVAL_ENABLED` | `false` | Turns the feature on. Off, its page and routes are hidden. |
+| `genie_one_eval_group` | `GENIE_ONE_EVAL_GROUP` | empty | A workspace group that may open it, besides admins. Empty: admins only. |
+| `g1e_default_ask_group` (and `g1e_confirm_default_ask_group`) | `GENIE_G1E_DEFAULT_ASK_GROUP` | `Genie One Eval tester` | The default asking group. Empty: none. |
+| `g1e_account_id` | `GENIE_G1E_ACCOUNT_ID` | empty | The account's ID (a UUID). The installer uses it to set the app's Act-as on the default group, so runs can submit as it. Empty: runs can't submit as that group. |
+| `g1e_trace_table` | `GENIE_G1E_TRACE_TABLE` | empty | `catalog.schema.table` of the unified trace table, or of a view over it. Empty: off. |
+| `g1e_experiment_folder` | `GENIE_G1E_EXPERIMENT_FOLDER` | `/Users/<app-sp-application-id>/genie-one-eval` | The MLflow folder for each scope's experiment. Never under `/Shared`. |
+
+When it's enabled, a full install:
+
+1. Creates the engine schema `<catalog>.genie_one_eval`, its tables and volumes, and two jobs: `genie-one-eval-runner` and `genie-one-eval-generate`.
+2. Creates the default asking group if it doesn't exist, after a first yes. The terminal asks y/N; on the notebook, `g1e_confirm_default_ask_group` must be `true`. Without a yes, nothing is created. If you can't create account groups, it asks for an existing group's name instead. Once created, the group has workspace access and Databricks SQL access, and no members.
+3. After a second yes, adds you as a member of the default group. If the group already exists, it asks whether to add you. The notebook answers both questions with the one widget. Other testers are added by the group's manager. A person may start a run only as a group they belong to.
+4. Gives the app's service principal Act-as on the default group, when `g1e_account_id` is set, so the one-time run can submit as the group.
+5. Gives `users` CAN_READ on the code folder, so the group's asking runs can read the job code.
+6. Checks that `users` and `account users` hold no grant on the engine schema. Any grant it finds is printed with its REVOKE, for the catalog owner. The installer never revokes.
+7. If a trace table is set, creates the view `<catalog>.genie_one_eval.g1e_genie_one_trace`, with Genie One Eval's own turns only, and gives the app read on it. The trace table itself must already exist.
+
+Each step is idempotent, and prints what it did. Lakebase is optional for Genie One Eval: Chat's drafts and sessions need it, and runs don't.
+
+What a person must still do by hand:
+
+- Answer both default-group questions, and name an existing group if you can't create one.
+- Ask a group's manager to add you as a member of any group you need to run as, and to add other testers. The app writes the request.
+- Run each scope's grants on its assets, or have the scope's owner or curator run them. You can run them yourself with **Run these grants as me**, if you hold the privilege.
+- Have the catalog owner run any statement the installer printed as "left for" them.
+- Check that the workspace preview **Genie One API** is on. Each run clears its group's Genie One history first.
+
+The settings, the access steps and the permissions model are in [Permissions and setup](docs/docs/platform/genie-one-eval/guide/permissions-and-setup.md), and every setting and job parameter is in the [reference](docs/docs/platform/genie-one-eval/guide/reference.md).
 
 ## Demo Data
 

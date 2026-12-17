@@ -14,6 +14,7 @@ set -euo pipefail
 #     6. Deploy optimization job via bundle — GSO v2 linear 4-task DAG:
 #        intake_and_snapshot -> benchmark_qc_and_repair ->
 #        optimize -> publish_and_audit
+#        plus the Genie One Eval job (prepare -> ask -> grade -> publish)
 #        (databricks bundle deploy -t app)
 #     7. Redeploy app (apps deploy --source-code-path)
 #     8. Verify deployment
@@ -67,6 +68,7 @@ source "$SCRIPT_DIR/deploy-config.sh"
 source "$SCRIPT_DIR/preflight.sh"
 
 _preflight_check_vc_bundle_content
+_g1e_check_settings
 
 # ═══════════════════════════════════════════════════════════════════════════
 # DESTROY MODE
@@ -79,7 +81,7 @@ if [ "$DESTROY_MODE" = "true" ]; then
 
     if [ "$AUTO_APPROVE" != "true" ]; then
         echo ""
-        echo "  This will permanently delete the app, optimization job, and all bundle state."
+        echo "  This will permanently delete the app, the optimization and Genie One Eval jobs, and all bundle state."
         echo -n "  Continue? [y/N]: "
         read -r confirm
         if [[ ! "$confirm" =~ ^[Yy] ]]; then
@@ -194,6 +196,32 @@ _preflight_check_app_state "$APP_NAME" "$PROFILE"
 _preflight_check_ai_gateway "$LLM_ROUTE" "$LLM_MODEL" "$PROFILE"
 echo "  ✓ All pre-flight checks passed"
 
+# ── Genie One Eval redeploy check (WI-M2-33) ─────────────────────────────
+# Step 3 replaces $WS_PATH, so read the deployed flag now. When this deploy
+# would switch Genie One Eval off, say so once and go on. A deployed app.yaml
+# that can't be read (a first deploy, no access) prints nothing.
+# On --update with GENIE_ONE_EVAL_ENABLED unset, the deployed app's value is kept, and an app installed before
+# Genie One Eval stays off (--update runs none of its setup steps).
+_G1E_DEPLOYED_DIR="$(mktemp -d)"
+_G1E_DEPLOYED_YAML=""
+if databricks workspace export "$WS_PATH/app.yaml" --profile "$PROFILE" --format AUTO \
+        --file "$_G1E_DEPLOYED_DIR/app.yaml" >/dev/null 2>&1; then
+    _G1E_DEPLOYED_YAML="$_G1E_DEPLOYED_DIR/app.yaml"
+fi
+if [ "$UPDATE_ONLY" = "true" ] && [ -z "${GENIE_ONE_EVAL_ENABLED:-}" ]; then
+    if ! G1E_ENABLED=$(uv run --frozen python "$SCRIPT_DIR/deploy_lib/config.py" g1e-update-enabled \
+            "${_G1E_DEPLOYED_YAML:-/nonexistent}" ""); then
+        exit 1
+    fi
+fi
+if [ -n "$_G1E_DEPLOYED_YAML" ]; then
+    uv run --frozen python "$SCRIPT_DIR/deploy_lib/config.py" g1e-redeploy-warning \
+        "$_G1E_DEPLOYED_YAML" "$G1E_ENABLED" || true
+fi
+rm -f "$_G1E_DEPLOYED_DIR/app.yaml"
+rmdir "$_G1E_DEPLOYED_DIR" 2>/dev/null || true
+# ── end Genie One Eval redeploy check ────────────────────────────────────
+
 # ── Step 2: Build frontend ─────────────────────────────────────────────
 STEP=2
 echo ""
@@ -287,12 +315,31 @@ if [ -z "$SP_CLIENT_ID" ]; then
 fi
 echo "  ✓ SP client ID: $SP_CLIENT_ID"
 
+# Genie One Eval M2 (WI-M2-15): one validated folder for provisioning
+# (grant_permissions.py) and app.yaml, resolved by the notebook installer's own
+# code; the default is the app service principal's home.
+if ! G1E_EXPERIMENT_FOLDER=$(_g1e_config g1e-experiment-folder "$G1E_EXPERIMENT_FOLDER" "$SP_CLIENT_ID"); then
+    echo "  ✗ Genie One Eval experiment folder refused; deploy aborted."
+    exit 1
+fi
+echo "  ✓ Genie One Eval experiment folder: $G1E_EXPERIMENT_FOLDER"
+# The round-trip model route, from the notebook installer's own constant (ADR-045).
+if ! G1E_ROUND_TRIP_ENDPOINT=$(_g1e_config g1e-round-trip-endpoint) || [ -z "$G1E_ROUND_TRIP_ENDPOINT" ]; then
+    echo "  ✗ Genie One Eval round-trip model route unresolved; deploy aborted."
+    exit 1
+fi
+
+# Every value goes to a Python CLI as one --name=value argument (here and for
+# setup_lakebase.py below), so argparse never reads a value that starts with
+# "-" (an accepted group such as -ops) as another option (WI-M2-15).
 uv run --frozen python "$SCRIPT_DIR/grant_permissions.py" \
-    --profile "$PROFILE" \
-    --app-name "$APP_NAME" \
-    --catalog "$CATALOG" \
-    --schema "$GSO_SCHEMA" \
-    --warehouse-id "$WAREHOUSE_ID"
+    --profile="$PROFILE" \
+    --app-name="$APP_NAME" \
+    --catalog="$CATALOG" \
+    --schema="$GSO_SCHEMA" \
+    --warehouse-id="$WAREHOUSE_ID" \
+    --g1e-experiment-folder="$G1E_EXPERIMENT_FOLDER" \
+    --g1e-group="$G1E_GROUP"
 echo "  ✓ UC grants applied"
 
 # ── Deploy optimization job via bundle ────────────────────────────────────
@@ -463,6 +510,105 @@ for OLD_JID in $LEGACY_JOBS; do
         echo "  ⚠ Could not delete legacy job $OLD_JID — delete it manually"
 done
 
+# Genie One Eval job (same bundle deploy). Its notebooks sync with the GSO
+# ones, under the bundle root the SP was granted CAN_MANAGE on above. Its tags
+# (component=genie-one-eval, pattern=g1e-linear-dag) keep it out of the legacy
+# cleanup above and the --destroy runtime-job cleanup.
+_G1E_PREPARE_NB="/Workspace/Users/$DEPLOYER/.bundle/genie-workbench/app/files/packages/genie-one-eval/src/genie_one_eval/jobs/run_prepare"
+if ! databricks workspace get-status "$_G1E_PREPARE_NB" --profile "$PROFILE" -o json >/dev/null 2>&1; then
+    echo ""
+    echo "  ✗ FATAL: Bundle file sync failed — Genie One Eval notebook not found at:"
+    echo "    $_G1E_PREPARE_NB"
+    echo ""
+    echo "  Remediation:"
+    echo "    1. Delete stale sync snapshots:"
+    echo "       rm -f .databricks/bundle/app/sync-snapshots/*.json"
+    echo "    2. Re-run: ./scripts/deploy.sh --update"
+    exit 1
+fi
+
+G1E_JOB_ID=$(cd "$PROJECT_DIR" && databricks bundle summary -t app \
+    --var="catalog=$CATALOG" \
+    --var="warehouse_id=$WAREHOUSE_ID" \
+    --var="llm_model=$LLM_MODEL" \
+    --profile "$PROFILE" -o json 2>/dev/null \
+    | python3 -c "
+import sys, json
+s = json.load(sys.stdin)
+print(s['resources']['jobs']['genie-one-eval-runner']['id'])
+" 2>/dev/null) || true
+
+if [ -z "$G1E_JOB_ID" ]; then
+    echo "  ✗ Bundle deployed but could not resolve the Genie One Eval job ID from Terraform state."
+    echo ""
+    echo "  Remediation:"
+    echo "    1. Run: databricks bundle summary -t app --var=\"catalog=$CATALOG\" --var=\"warehouse_id=$WAREHOUSE_ID\" --var=\"llm_model=$LLM_MODEL\" --profile $PROFILE -o json"
+    echo "    2. Check if resources.jobs.genie-one-eval-runner.id exists"
+    echo "    3. Re-run: ./scripts/deploy.sh --update"
+    exit 1
+fi
+echo "  ✓ Genie One Eval job deployed: $G1E_JOB_ID"
+
+# Same ACL as the optimization job: the SP starts runs (CAN_MANAGE); run_as
+# is set by the app at startup, never here.
+if databricks api put "/api/2.0/permissions/jobs/$G1E_JOB_ID" --profile "$PROFILE" --json "$PERM_PAYLOAD" 2>/dev/null; then
+    echo "  ✓ Genie One Eval job permissions updated (owner=$DEPLOYER, SP=CAN_MANAGE, users=CAN_VIEW)"
+else
+    echo "  ⚠ Could not set Genie One Eval job permissions — SP may not be able to start evaluation runs."
+fi
+
+# The generate job (M3-G, WI-M3G-10): resolved, checked and permissioned the
+# same way as the runner, and patched into app.yaml as G1E_GENERATE_JOB_ID.
+G1E_GENERATE_JOB_ID=$(cd "$PROJECT_DIR" && databricks bundle summary -t app \
+    --var="catalog=$CATALOG" \
+    --var="warehouse_id=$WAREHOUSE_ID" \
+    --var="llm_model=$LLM_MODEL" \
+    --profile "$PROFILE" -o json 2>/dev/null \
+    | python3 -c "
+import sys, json
+s = json.load(sys.stdin)
+print(s['resources']['jobs']['genie-one-eval-generate']['id'])
+" 2>/dev/null) || true
+
+if [ -z "$G1E_GENERATE_JOB_ID" ]; then
+    echo "  ✗ Bundle deployed but could not resolve the Genie One Eval generate job ID from Terraform state."
+    echo ""
+    echo "  Remediation:"
+    echo "    1. Run: databricks bundle summary -t app --var=\"catalog=$CATALOG\" --var=\"warehouse_id=$WAREHOUSE_ID\" --var=\"llm_model=$LLM_MODEL\" --profile $PROFILE -o json"
+    echo "    2. Check if resources.jobs.genie-one-eval-generate.id exists"
+    echo "    3. Re-run: ./scripts/deploy.sh --update"
+    exit 1
+fi
+echo "  ✓ Genie One Eval generate job deployed: $G1E_GENERATE_JOB_ID"
+
+if databricks api put "/api/2.0/permissions/jobs/$G1E_GENERATE_JOB_ID" --profile "$PROFILE" --json "$PERM_PAYLOAD" 2>/dev/null; then
+    echo "  ✓ Genie One Eval generate job permissions updated (owner=$DEPLOYER, SP=CAN_MANAGE, users=CAN_VIEW)"
+else
+    echo "  ⚠ Could not set Genie One Eval generate job permissions — SP may not be able to start generation."
+fi
+
+# ── Genie One Eval access (ADR-118, AU-1): full installs only ─────────────
+# The default asking group (after a Y/n confirmation, yes by default), Act-as on it, users' CAN VIEW on the bundle's code folder,
+# the engine-schema check and the trace view (UT-1, TT-1). --update never runs these (ID-5 item 7): it takes the trace
+# value from the setting alone, as the filtered view's name. The CLI's status lines go to stderr; its stdout is the value.
+if [ "$UPDATE_ONLY" = "true" ]; then
+    G1E_TRACE_APP_VALUE=$(_g1e_config g1e-trace-app-value "$G1E_TRACE_TABLE" "$CATALOG")
+    echo "  ✓ Genie One Eval access steps skipped on --update (nothing is granted)"
+else
+    echo ""
+    echo "▸ Genie One Eval access (ADR-118): default asking group, Act-as, code folder, trace view..."
+    if ! G1E_TRACE_APP_VALUE=$(_g1e_access --profile="$PROFILE" --app-sp="$SP_CLIENT_ID" \
+            --catalog="$CATALOG" --warehouse-id="$WAREHOUSE_ID" \
+            --default-ask-group="$G1E_DEFAULT_ASK_GROUP" --account-id="$G1E_ACCOUNT_ID" \
+            --trace-table="$G1E_TRACE_TABLE" \
+            --code-folder="/Workspace/Users/$DEPLOYER/.bundle/genie-workbench/app/files" \
+            --code-folder="/Workspace/Users/$DEPLOYER/.bundle/genie-workbench/app/artifacts"); then
+        echo "  ✗ Genie One Eval access steps refused; deploy aborted."
+        exit 1
+    fi
+fi
+# ── end Genie One Eval access ────────────────────────────────────────────
+
 # ── Redeploy app (ensures freshest code) ─────────────────────────────────
 STEP=$((STEP + 1))
 echo ""
@@ -473,18 +619,6 @@ echo "▸ Step $STEP/$TOTAL_STEPS: Redeploying app with freshest code..."
 # overwriting whatever was previously set. So we must inject the real values.
 echo "  Patching app.yaml on workspace with GSO config..."
 PATCHED_APP_YAML="/tmp/app.yaml.patched"
-cp "$PROJECT_DIR/app.yaml" "$PATCHED_APP_YAML"
-sed -i.bak "s|__WAREHOUSE_ID__|$WAREHOUSE_ID|" "$PATCHED_APP_YAML"
-sed -i.bak "s|__GSO_CATALOG__|$CATALOG|" "$PATCHED_APP_YAML"
-sed -i.bak "s|__LAKEBASE_INSTANCE__|$LAKEBASE_INSTANCE|" "$PATCHED_APP_YAML"
-sed -i.bak "s|__LLM_MODEL__|$LLM_MODEL|" "$PATCHED_APP_YAML"
-sed -i.bak "s|__GENIE_LLM_ROUTE__|$LLM_ROUTE|" "$PATCHED_APP_YAML"
-sed -i.bak "s|__GENIE_BYOK_ENABLED__|$BYOK_ENABLED|" "$PATCHED_APP_YAML"
-sed -i.bak "s|__MLFLOW_EXPERIMENT_ID__|$MLFLOW_EXPERIMENT_ID|" "$PATCHED_APP_YAML"
-if [ -n "$JOB_ID" ]; then
-    sed -i.bak "s|__GSO_JOB_ID__|$JOB_ID|" "$PATCHED_APP_YAML"
-fi
-
 # Version Control observe surface: wire VC_OBSERVE_* to THIS workspace + the GSO
 # schema (the VC control tables are colocated there — see grant_permissions.py).
 # VC_OBSERVE_SP_PRINCIPAL_ID is the app SP resolved above. If host/workspace-id
@@ -492,11 +626,6 @@ fi
 # runtime stays fail-closed at startup and never blocks the core deploy.
 VC_WS_HOST=$(databricks auth env --profile "$PROFILE" 2>/dev/null | grep DATABRICKS_HOST | head -1 | sed -E 's/.*: *"([^"]+)".*/\1/' || true)
 VC_WS_ID=$(databricks auth env --profile "$PROFILE" 2>/dev/null | grep DATABRICKS_WORKSPACE_ID | head -1 | sed -E 's/.*: *"([^"]+)".*/\1/' || true)
-sed -i.bak "s|__VC_OBSERVE_WORKSPACE_ID__|${VC_WS_ID}|" "$PATCHED_APP_YAML"
-sed -i.bak "s|__VC_OBSERVE_HOST__|${VC_WS_HOST}|" "$PATCHED_APP_YAML"
-sed -i.bak "s|__VC_OBSERVE_CATALOG__|${CATALOG}|" "$PATCHED_APP_YAML"
-sed -i.bak "s|__VC_OBSERVE_CONTROL_SCHEMA__|${GSO_SCHEMA}|" "$PATCHED_APP_YAML"
-sed -i.bak "s|__VC_OBSERVE_SP_PRINCIPAL_ID__|${SP_CLIENT_ID}|" "$PATCHED_APP_YAML"
 
 # App version build info + daily release check. The commit is empty for zip
 # downloads (no .git); "-dirty" marks uncommitted changes to tracked files.
@@ -508,17 +637,54 @@ if git -C "$PROJECT_DIR" rev-parse --git-dir >/dev/null 2>&1; then
     fi
 fi
 GWB_DEPLOYED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-sed -i.bak "s|__UPDATE_CHECK_ENABLED__|${UPDATE_CHECK}|" "$PATCHED_APP_YAML"
-sed -i.bak "s|__GWB_BUILD_COMMIT__|${GWB_BUILD_COMMIT}|" "$PATCHED_APP_YAML"
-sed -i.bak "s|__GWB_DEPLOYED_AT__|${GWB_DEPLOYED_AT}|" "$PATCHED_APP_YAML"
-sed -i.bak "s|__GWB_INSTALL_METHOD__|cli|" "$PATCHED_APP_YAML"
+GWB_INSTALL_METHOD="cli"
 
 # CUJ-1 (version history / capture / in-workspace restore) is a native feature:
 # app_observe.py hardwires it on whenever the VC_OBSERVE_* surface resolves above, so
 # there is no write flag to patch here. The CUJ-2+ governed switches
 # (promotion / optimizer-apply / reconcile) stay "false" in app.yaml.
 
-rm -f "${PATCHED_APP_YAML}.bak"
+# ── app.yaml render (WI-M2-15) ───────────────────────────────────────────
+# Rendered by the notebook installer's own renderer (WI-M2-15, config.py
+# render-app-yaml), not sed: every placeholder in one pass, so no substitution
+# scans an inserted value, and each value written as a quoted YAML string, so a
+# value with ", \, |, & or / renders exactly as given. A job ID that didn't
+# resolve is left out, so its placeholder stays and the check below aborts.
+_APP_YAML_VALUES=(
+    "WAREHOUSE_ID=$WAREHOUSE_ID"
+    "GSO_CATALOG=$CATALOG"
+    "LAKEBASE_INSTANCE=$LAKEBASE_INSTANCE"
+    "LLM_MODEL=$LLM_MODEL"
+    "GENIE_LLM_ROUTE=$LLM_ROUTE"
+    "GENIE_BYOK_ENABLED=$BYOK_ENABLED"
+    "GENIE_ONE_EVAL_ENABLED=$G1E_ENABLED"
+    "GENIE_ONE_EVAL_GROUP=$G1E_GROUP"
+    "MLFLOW_EXPERIMENT_ID=$MLFLOW_EXPERIMENT_ID"
+    "VC_OBSERVE_WORKSPACE_ID=$VC_WS_ID"
+    "VC_OBSERVE_HOST=$VC_WS_HOST"
+    "VC_OBSERVE_CATALOG=$CATALOG"
+    "VC_OBSERVE_CONTROL_SCHEMA=$GSO_SCHEMA"
+    "VC_OBSERVE_SP_PRINCIPAL_ID=$SP_CLIENT_ID"
+    "G1E_EXPERIMENT_FOLDER=$G1E_EXPERIMENT_FOLDER"
+    "G1E_ROUND_TRIP_ENDPOINT=$G1E_ROUND_TRIP_ENDPOINT"
+    "G1E_LLM_ENDPOINT=$G1E_LLM_ENDPOINT"
+    "G1E_DEFAULT_ASK_GROUP=$G1E_DEFAULT_ASK_GROUP"
+    "DATABRICKS_ACCOUNT_ID=$G1E_ACCOUNT_ID"
+    "G1E_TRACE_TABLE=$G1E_TRACE_APP_VALUE"
+    "UPDATE_CHECK_ENABLED=$UPDATE_CHECK"
+    "GWB_BUILD_COMMIT=$GWB_BUILD_COMMIT"
+    "GWB_DEPLOYED_AT=$GWB_DEPLOYED_AT"
+    "GWB_INSTALL_METHOD=$GWB_INSTALL_METHOD"
+)
+[ -n "$JOB_ID" ] && _APP_YAML_VALUES+=("GSO_JOB_ID=$JOB_ID")
+[ -n "$G1E_JOB_ID" ] && _APP_YAML_VALUES+=("G1E_JOB_ID=$G1E_JOB_ID")
+[ -n "$G1E_GENERATE_JOB_ID" ] && _APP_YAML_VALUES+=("G1E_GENERATE_JOB_ID=$G1E_GENERATE_JOB_ID")
+if ! _g1e_config render-app-yaml "$PROJECT_DIR/app.yaml" "$PATCHED_APP_YAML" "${_APP_YAML_VALUES[@]}"; then
+    echo "  ✗ Refusing to import a half-configured app.yaml; deploy aborted."
+    rm -f "$PATCHED_APP_YAML"
+    exit 1
+fi
+# ── end app.yaml render ──────────────────────────────────────────────────
 
 # Validate all placeholders were resolved. A half-configured app.yaml (e.g. an
 # unresolved __GSO_JOB_ID__) must NEVER be imported to the workspace — abort the
@@ -535,7 +701,7 @@ fi
 
 databricks workspace import "$WS_PATH/app.yaml" \
     --profile "$PROFILE" --file "$PATCHED_APP_YAML" --format AUTO --overwrite 2>/dev/null && \
-echo "  ✓ app.yaml patched (WAREHOUSE=$WAREHOUSE_ID, GSO_CATALOG=$CATALOG, GSO_JOB_ID=${JOB_ID:-<none>}, LAKEBASE_INSTANCE=$LAKEBASE_INSTANCE, LLM_MODEL=$LLM_MODEL, LLM_ROUTE=$LLM_ROUTE, BYOK=$BYOK_ENABLED, MLFLOW=${MLFLOW_EXPERIMENT_ID:-<disabled>}, VC_OBSERVE=${VC_WS_ID:+enabled}${VC_WS_ID:-fail-closed}@${CATALOG}.${GSO_SCHEMA})" || \
+echo "  ✓ app.yaml patched (WAREHOUSE=$WAREHOUSE_ID, GSO_CATALOG=$CATALOG, GSO_JOB_ID=${JOB_ID:-<none>}, G1E_JOB_ID=${G1E_JOB_ID:-<none>}, LAKEBASE_INSTANCE=$LAKEBASE_INSTANCE, LLM_MODEL=$LLM_MODEL, LLM_ROUTE=$LLM_ROUTE, BYOK=$BYOK_ENABLED, GENIE_ONE_EVAL=$G1E_ENABLED, GENIE_ONE_EVAL_GROUP=${G1E_GROUP:-<admins only>}, MLFLOW=${MLFLOW_EXPERIMENT_ID:-<disabled>}, VC_OBSERVE=${VC_WS_ID:+enabled}${VC_WS_ID:-fail-closed}@${CATALOG}.${GSO_SCHEMA})" || \
 echo "  ⚠ Could not patch app.yaml — config may not be set"
 case "$UPDATE_CHECK" in
     true)  echo "  ℹ Daily release check: ON (set at install; runs in users' browsers on the Admin tab against api.github.com)" ;;
@@ -572,9 +738,9 @@ fi
 if [ -n "$LAKEBASE_INSTANCE" ] && [ -n "$SP_CLIENT_ID" ]; then
     echo "  Setting up Lakebase Autoscaling..."
     uv run --frozen python "$SCRIPT_DIR/setup_lakebase.py" \
-        --profile "$PROFILE" \
-        --project-name "$LAKEBASE_INSTANCE" \
-        --sp-client-id "$SP_CLIENT_ID" 2>&1 || \
+        --profile="$PROFILE" \
+        --project-name="$LAKEBASE_INSTANCE" \
+        --sp-client-id="$SP_CLIENT_ID" 2>&1 || \
     echo "  ⚠ Lakebase setup reported a problem (see above). The app's postgres resource still grants access; if the app log lacks 'Lakebase schema ready', it is using in-memory storage."
 fi
 
@@ -610,9 +776,9 @@ EXISTING_RESOURCES=$(databricks apps get "$APP_NAME" --profile "$PROFILE" -o jso
 PATCH_PAYLOAD=$(python3 -c "
 import json
 
-scopes = ['sql', 'dashboards.genie', 'serving.serving-endpoints', 'ai-gateway',
+scopes = ['sql', 'model-serving', 'ai-gateway',
           'catalog.catalogs:read', 'catalog.schemas:read',
-          'catalog.tables:read', 'files.files']
+          'catalog.tables:read', 'files', 'genie']
 
 # Start with existing resources. The PATCH API replaces all resources,
 # so we must include everything. Preserve all resources that either have
@@ -760,11 +926,49 @@ else
     echo "  ℹ App deployment state: $DEPLOY_STATE"
 fi
 
+# ── Genie One Eval's Eval Advisor: full installs only, once the app is RUNNING ──
+# The app created the engine tables the Advisor's views read at this start. The step prints "restart" when the
+# binding is new or changed: the app reads it at startup, so it's deployed once more from the same source.
+if [ "$UPDATE_ONLY" != "true" ] && [ "$G1E_ENABLED" = "true" ]; then
+    echo ""
+    if [ "$APP_STATUS" = "RUNNING" ]; then
+        echo "▸ Genie One Eval: setting up the Eval Advisor..."
+        G1E_ADVISOR_RESULT=$(_g1e_advisor --profile="$PROFILE" --catalog="$CATALOG" --warehouse-id="$WAREHOUSE_ID" \
+            --app-sp="$SP_CLIENT_ID" --access-group="$G1E_GROUP") || G1E_ADVISOR_RESULT=""
+        if [ "$G1E_ADVISOR_RESULT" = "restart" ]; then
+            echo "  Restarting the app so it reads the Advisor's binding..."
+            # The app can report RUNNING while the install's own deployment still counts as pending, and a new
+            # deployment is refused until it settles: wait and try again, for up to 20 minutes.
+            G1E_RESTARTED=false
+            for i in $(seq 1 40); do
+                if G1E_RESTART_OUT=$(databricks apps deploy "$APP_NAME" --profile "$PROFILE" \
+                        --source-code-path "$WS_PATH" 2>&1); then
+                    G1E_RESTARTED=true
+                    break
+                fi
+                case "$G1E_RESTART_OUT" in
+                    *"pending deployment"*) echo "    ... the last deployment is still settling (attempt $i/40)"; sleep 30 ;;
+                    *) echo "$G1E_RESTART_OUT" | tail -1; break ;;
+                esac
+            done
+            if [ "$G1E_RESTARTED" = "true" ]; then
+                echo "  ✓ App restarted with the Eval Advisor"
+            else
+                echo "  ⚠ The app didn't restart. The Advisor turns on at its next start (./scripts/deploy.sh --update)."
+            fi
+        fi
+    else
+        echo "  ⚠ The Eval Advisor wasn't set up: the app isn't RUNNING yet. Run ./scripts/deploy.sh again once it is."
+    fi
+fi
+# ── end Genie One Eval's Eval Advisor ────────────────────────────────────
+
 echo ""
 echo "═══════════════════════════════════════════════════════════════"
 echo "  Deploy complete!"
 echo "  App:      $APP_NAME"
 echo "  Job:      ${JOB_ID:-<not found>}"
+echo "  G1E job:  ${G1E_JOB_ID:-<not found>}"
 echo "  SP:       $SP_CLIENT_ID"
 echo "  Deployer: $DEPLOYER"
 echo ""

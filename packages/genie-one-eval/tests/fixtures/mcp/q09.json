@@ -1,0 +1,396 @@
+{
+ "question": "How many bookings were made on Wanderbricks last year?",
+ "conversation_id": "0000000000000000000000000000001b",
+ "response_id": "0000000000000000000000000000001c",
+ "status": "completed",
+ "polls": 6,
+ "secs": 48.5,
+ "exchanges": [
+  {
+   "at": 0.0,
+   "method": "initialize",
+   "params": {
+    "protocolVersion": "2025-06-18",
+    "capabilities": {},
+    "clientInfo": {
+     "name": "g1e-spike-recorder",
+     "version": "0.1"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 281,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+     "protocolVersion": "2025-06-18",
+     "capabilities": {
+      "tools": {
+       "listChanged": true
+      }
+     },
+     "serverInfo": {
+      "name": "genie_chat",
+      "version": "1.0.0"
+     },
+     "instructions": "Answer natural-language data questions over the user's Databricks workspace. Use `genie_ask` to start a question and `genie_poll_response` to retrieve the answer. Best for any question about enterprise data, tables, SQL, or dashboards."
+    }
+   }
+  },
+  {
+   "at": 0.282,
+   "method": "notifications/initialized",
+   "params": null,
+   "http_status": 204,
+   "content_type": "",
+   "ms": 272,
+   "response": null
+  },
+  {
+   "at": 0.555,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_ask",
+    "arguments": {
+     "question": "How many bookings were made on Wanderbricks last year?"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 385,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "{\"response_id\":\"0000000000000000000000000000001c\",\"conversation_id\":\"0000000000000000000000000000001b\",\"status\":\"in_progress\"}"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "0000000000000000000000000000001c",
+      "conversation_id": "0000000000000000000000000000001b",
+      "status": "in_progress"
+     }
+    }
+   }
+  },
+  {
+   "at": 5.001,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "0000000000000000000000000000001b",
+     "response_id": "0000000000000000000000000000001c"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3475,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running — no progress steps yet. Call `genie_poll_response` again silently; no need to narrate yet.\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/0000000000000000000000000000001b?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "0000000000000000000000000000001c",
+      "conversation_id": "0000000000000000000000000000001b",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/0000000000000000000000000000001b?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": null,
+      "narration_instruction": null,
+      "query_items": null
+     }
+    }
+   }
+  },
+  {
+   "at": 12.543,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "0000000000000000000000000000001b",
+     "response_id": "0000000000000000000000000000001c"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 5538,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 4,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running. 1 progress step so far:\n\n  • Thinking: I'll check the booking detail fact table and the booking metric view before re-running the earlier query.\n\nBriefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.\n\n<details><summary>Genie's reasoning</summary>\n\nI'll check the booking detail fact table and the booking metric view before re-running the earlier query.\n\n</details>\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/0000000000000000000000000000001b?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "0000000000000000000000000000001c",
+      "conversation_id": "0000000000000000000000000000001b",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/0000000000000000000000000000001b?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": [
+       "Thinking: I'll check the booking detail fact table and the booking metric view before re-running the earlier query."
+      ],
+      "narration_instruction": "Briefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.",
+      "query_items": null
+     }
+    }
+   }
+  },
+  {
+   "at": 22.156,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "0000000000000000000000000000001b",
+     "response_id": "0000000000000000000000000000001c"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3348,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 5,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running. 1 progress step so far:\n\n  • Thinking: I'll check the booking detail fact table and the booking metric view before re-running the earlier query.\n\nBriefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.\n\n<details><summary>Genie's reasoning</summary>\n\nI'll check the booking detail fact table and the booking metric view before re-running the earlier query.\n\n</details>\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/0000000000000000000000000000001b?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "0000000000000000000000000000001c",
+      "conversation_id": "0000000000000000000000000000001b",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/0000000000000000000000000000001b?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": [
+       "Thinking: I'll check the booking detail fact table and the booking metric view before re-running the earlier query."
+      ],
+      "narration_instruction": "Briefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.",
+      "query_items": null
+     }
+    }
+   }
+  },
+  {
+   "at": 29.579,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "0000000000000000000000000000001b",
+     "response_id": "0000000000000000000000000000001c"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3334,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 6,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running. 1 progress step so far:\n\n  • Thinking: I'll check the booking detail fact table and the booking metric view before re-running the earlier query.\n\nBriefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.\n\n<details><summary>Genie's reasoning</summary>\n\nI'll check the booking detail fact table and the booking metric view before re-running the earlier query.\n\n</details>\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/0000000000000000000000000000001b?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "0000000000000000000000000000001c",
+      "conversation_id": "0000000000000000000000000000001b",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/0000000000000000000000000000001b?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": [
+       "Thinking: I'll check the booking detail fact table and the booking metric view before re-running the earlier query."
+      ],
+      "narration_instruction": "Briefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.",
+      "query_items": null
+     }
+    }
+   }
+  },
+  {
+   "at": 36.975,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "0000000000000000000000000000001b",
+     "response_id": "0000000000000000000000000000001c"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3358,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 7,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running. 3 progress steps so far:\n\n  • Thinking: I'll check the booking detail fact table and the booking metric view before re-running the earlier query.\n  • Running SQL: SELECT 'By booking created date' AS basis, COUNT(`booking_id`) AS bookings, COUNT_IF(`status`='cancelled') AS cancelled, COUNT(`booking_id`) - COUNT_IF(`status`='cancelled') AS not_cancelled FROM `demo_catalog`.`wanderbricks_gold`.`fact_booking_detail` WHERE YEAR(`created_at`) = 2025 UNION ALL SELECT 'By check-in date (metric view)', MEASURE(`Booking Count`), MEASURE(`Cancelled Bookings`), MEASURE(`Booking Count`) - MEASURE(`Cancelled Bookings`) FROM `demo_catalog`.`wanderbricks_gold`.`mv_booking_metrics` WHERE YEAR(`Check-in Date`) = 2025\n  • Query result: Query returned 2 rows: <!-- begin:query_e4f306 -- > | basis | bookings | cancelled | not_cancelled | | --- | --- | --- | --- | | By booking created date | 47752 | 10492 | 37260 | | By check-in date (metric view) | 57816 | 12455 | 45361 | <!-- end:query_e4f306 -- >\n\nBriefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.\n\n<details><summary>Genie's reasoning</summary>\n\nI'll check the booking detail fact table and the booking metric view before re-running the earlier query.\n\n</details>\n\n```sql\nSELECT 'By booking created date' AS basis, COUNT(`booking_id`) AS bookings, COUNT_IF(`status`='cancelled') AS cancelled, COUNT(`booking_id`) - COUNT_IF(`status`='cancelled') AS not_cancelled\nFROM `demo_catalog`.`wanderbricks_gold`.`fact_booking_detail` WHERE YEAR(`created_at`) = 2025\nUNION ALL\nSELECT 'By check-in date (metric view)', MEASURE(`Booking Count`), MEASURE(`Cancelled Bookings`), MEASURE(`Booking Count`) - MEASURE(`Cancelled Bookings`)\nFROM `demo_catalog`.`wanderbricks_gold`.`mv_booking_metrics` WHERE YEAR(`Check-in Date`) = 2025\n```\n\nQuery returned 2 rows:\n\n<!-- begin:query_e4f306 -->\n| basis | bookings | cancelled | not_cancelled |\n| --- | --- | --- | --- |\n| By booking created date | 47752 | 10492 | 37260 |\n| By check-in date (metric view) | 57816 | 12455 | 45361 |\n<!-- end:query_e4f306 -->\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/0000000000000000000000000000001b?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "0000000000000000000000000000001c",
+      "conversation_id": "0000000000000000000000000000001b",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/0000000000000000000000000000001b?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": [
+       "Thinking: I'll check the booking detail fact table and the booking metric view before re-running the earlier query.",
+       "Running SQL: SELECT 'By booking created date' AS basis, COUNT(`booking_id`) AS bookings, COUNT_IF(`status`='cancelled') AS cancelled, COUNT(`booking_id`) - COUNT_IF(`status`='cancelled') AS not_cancelled FROM `demo_catalog`.`wanderbricks_gold`.`fact_booking_detail` WHERE YEAR(`created_at`) = 2025 UNION ALL SELECT 'By check-in date (metric view)', MEASURE(`Booking Count`), MEASURE(`Cancelled Bookings`), MEASURE(`Booking Count`) - MEASURE(`Cancelled Bookings`) FROM `demo_catalog`.`wanderbricks_gold`.`mv_booking_metrics` WHERE YEAR(`Check-in Date`) = 2025",
+       "Query result: Query returned 2 rows: <!-- begin:query_e4f306 -- > | basis | bookings | cancelled | not_cancelled | | --- | --- | --- | --- | | By booking created date | 47752 | 10492 | 37260 | | By check-in date (metric view) | 57816 | 12455 | 45361 | <!-- end:query_e4f306 -- >"
+      ],
+      "narration_instruction": "Briefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.",
+      "query_items": [
+       {
+        "item_id": "pub_toolu_bdrk_01BbEYxuSRAQ4omKwjSkU3uW_output",
+        "sql": "SELECT 'By booking created date' AS basis, COUNT(`booking_id`) AS bookings, COUNT_IF(`status`='cancelled') AS cancelled, COUNT(`booking_id`) - COUNT_IF(`status`='cancelled') AS not_cancelled\nFROM `demo_catalog`.`wanderbricks_gold`.`fact_booking_detail` WHERE YEAR(`created_at`) = 2025\nUNION ALL\nSELECT 'By check-in date (metric view)', MEASURE(`Booking Count`), MEASURE(`Cancelled Bookings`), MEASURE(`Booking Count`) - MEASURE(`Cancelled Bookings`)\nFROM `demo_catalog`.`wanderbricks_gold`.`mv_booking_metrics` WHERE YEAR(`Check-in Date`) = 2025"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "at": 44.344,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "0000000000000000000000000000001b",
+     "response_id": "0000000000000000000000000000001c"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3438,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 8,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "<!-- agent: Genie has finished. Your reply MUST include the [Explore in Databricks](url) link rendered verbatim as a markdown link — do not paraphrase it. Also include any other cited artifact links from the body, and bold the key numbers. -->\n\n**Status:** completed\n\n<details><summary>Genie's reasoning</summary>\n\nI'll check the booking detail fact table and the booking metric view before re-running the earlier query.\n\n</details>\n\n```sql\nSELECT 'By booking created date' AS basis, COUNT(`booking_id`) AS bookings, COUNT_IF(`status`='cancelled') AS cancelled, COUNT(`booking_id`) - COUNT_IF(`status`='cancelled') AS not_cancelled\nFROM `demo_catalog`.`wanderbricks_gold`.`fact_booking_detail` WHERE YEAR(`created_at`) = 2025\nUNION ALL\nSELECT 'By check-in date (metric view)', MEASURE(`Booking Count`), MEASURE(`Cancelled Bookings`), MEASURE(`Booking Count`) - MEASURE(`Cancelled Bookings`)\nFROM `demo_catalog`.`wanderbricks_gold`.`mv_booking_metrics` WHERE YEAR(`Check-in Date`) = 2025\n```\n\nQuery returned 2 rows:\n\n<!-- begin:query_e4f306 -->\n| basis | bookings | cancelled | not_cancelled |\n| --- | --- | --- | --- |\n| By booking created date | 47752 | 10492 | 37260 |\n| By check-in date (metric view) | 57816 | 12455 | 45361 |\n<!-- end:query_e4f306 -->\n\n**Wanderbricks had 47,752 bookings created in 2025.** Each booking counts toward the year it was made. 10,492 of them were later cancelled, which leaves 37,260 that weren't. [Query Result](https://workspace.example.com/one/chat/threads/0000000000000000000000000000001b?o=1234567890123456#embed-query_e4f306) [Knowledge snippet](#snippet-00000000-0000-4000-8000-000000000007)\n\n| basis | bookings | cancelled | not_cancelled |\n| --- | --- | --- | --- |\n| By booking created date | 47752 | 10492 | 37260 |\n| By check-in date (metric view) | 57816 | 12455 | 45361 |\n\n**If you count by stay date instead, the total is 57,816 bookings with check-in in 2025, of which 12,455 were cancelled.** That number comes from the booking metrics view, which uses check-in date and includes every booking status. It's higher because it also counts bookings made before 2025 for stays that started in 2025. [Knowledge snippet](#snippet-00000000-0000-4000-8000-000000000008) [Knowledge snippet](#snippet-00000000-0000-4000-8000-000000000009)\n\nI used the same method as your earlier conversation on this question and re-ran it against today's data. [Earlier Wanderbricks bookings question](https://workspace.example.com/one/chat/threads/0000000000000000000000000000001d?o=1234567890123456)\n\n\"Last year\" here means calendar year 2025.\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/0000000000000000000000000000001b?o=1234567890123456&utm_source=genie_chat_mcp)\n\n<!-- agent: Tool-call IDs for your follow-up Genie tool calls; not user-facing — do not repeat them in your reply.\n- `conversation_id`: `0000000000000000000000000000001b`\n- `response_id`: `0000000000000000000000000000001c`\n- To fetch the full rows for a query above, call `genie_get_query_result` with the ids above plus one `item_id` from this list (never use a `query_*` embed id as `item_id`):\n  - `item_id`: `pub_toolu_bdrk_01BbEYxuSRAQ4omKwjSkU3uW_output` — runs: SELECT 'By booking created date' AS basis, COUNT(`booking_id`) AS bookings, COUNT_IF(`status`='cancelled') AS cancelled, COUNT(`booking_id`) - COUNT_IF(`status`='cancelled') AS not_cancelled FROM `demo_catalog`.`wanderbricks_gold`.`fact_booking_detail` WHERE YEAR(`created_at`) = 2025 UNION ALL SELECT 'By check-in date (metric view)', MEASURE(`Booking Count`), MEASURE(`Cancelled Bookings`), MEASURE(`Booking Count`) - MEASURE(`Cancelled Bookings`) FROM `demo_catalog`.`wanderbricks_gold`.`mv_booking_metrics` WHERE YEAR(`Check-in Date`) = 2025\n-->"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "0000000000000000000000000000001c",
+      "conversation_id": "0000000000000000000000000000001b",
+      "status": "completed",
+      "deep_link": "https://workspace.example.com/one/chat/threads/0000000000000000000000000000001b?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": "**Wanderbricks had 47,752 bookings created in 2025.** Each booking counts toward the year it was made. 10,492 of them were later cancelled, which leaves 37,260 that weren't. [Query Result](https://workspace.example.com/one/chat/threads/0000000000000000000000000000001b?o=1234567890123456#embed-query_e4f306) [Knowledge snippet](#snippet-00000000-0000-4000-8000-000000000007)\n\n| basis | bookings | cancelled | not_cancelled |\n| --- | --- | --- | --- |\n| By booking created date | 47752 | 10492 | 37260 |\n| By check-in date (metric view) | 57816 | 12455 | 45361 |\n\n**If you count by stay date instead, the total is 57,816 bookings with check-in in 2025, of which 12,455 were cancelled.** That number comes from the booking metrics view, which uses check-in date and includes every booking status. It's higher because it also counts bookings made before 2025 for stays that started in 2025. [Knowledge snippet](#snippet-00000000-0000-4000-8000-000000000008) [Knowledge snippet](#snippet-00000000-0000-4000-8000-000000000009)\n\nI used the same method as your earlier conversation on this question and re-ran it against today's data. [Earlier Wanderbricks bookings question](https://workspace.example.com/one/chat/threads/0000000000000000000000000000001d?o=1234567890123456)\n\n\"Last year\" here means calendar year 2025.",
+      "progress_steps": null,
+      "narration_instruction": null,
+      "query_items": [
+       {
+        "item_id": "pub_toolu_bdrk_01BbEYxuSRAQ4omKwjSkU3uW_output",
+        "sql": "SELECT 'By booking created date' AS basis, COUNT(`booking_id`) AS bookings, COUNT_IF(`status`='cancelled') AS cancelled, COUNT(`booking_id`) - COUNT_IF(`status`='cancelled') AS not_cancelled\nFROM `demo_catalog`.`wanderbricks_gold`.`fact_booking_detail` WHERE YEAR(`created_at`) = 2025\nUNION ALL\nSELECT 'By check-in date (metric view)', MEASURE(`Booking Count`), MEASURE(`Cancelled Bookings`), MEASURE(`Booking Count`) - MEASURE(`Cancelled Bookings`)\nFROM `demo_catalog`.`wanderbricks_gold`.`mv_booking_metrics` WHERE YEAR(`Check-in Date`) = 2025"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "at": 47.782,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_get_query_result",
+    "arguments": {
+     "conversation_id": "0000000000000000000000000000001b",
+     "response_id": "0000000000000000000000000000001c",
+     "item_id": "pub_toolu_bdrk_01BbEYxuSRAQ4omKwjSkU3uW_output"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 682,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 9,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "{\"conversation_id\":\"0000000000000000000000000000001b\",\"response_id\":\"0000000000000000000000000000001c\",\"item_id\":\"pub_toolu_bdrk_01BbEYxuSRAQ4omKwjSkU3uW_output\",\"statement_state\":\"SUCCEEDED\",\"ready\":true,\"columns\":[{\"name\":\"basis\",\"type_text\":\"STRING\"},{\"name\":\"bookings\",\"type_text\":\"BIGINT\"},{\"name\":\"cancelled\",\"type_text\":\"BIGINT\"},{\"name\":\"not_cancelled\",\"type_text\":\"BIGINT\"}],\"rows\":[[\"By booking created date\",\"47752\",\"10492\",\"37260\"],[\"By check-in date (metric view)\",\"57816\",\"12455\",\"45361\"]],\"total_row_count\":2,\"truncated\":false}"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "conversation_id": "0000000000000000000000000000001b",
+      "response_id": "0000000000000000000000000000001c",
+      "item_id": "pub_toolu_bdrk_01BbEYxuSRAQ4omKwjSkU3uW_output",
+      "statement_state": "SUCCEEDED",
+      "ready": true,
+      "columns": [
+       {
+        "name": "basis",
+        "type_text": "STRING"
+       },
+       {
+        "name": "bookings",
+        "type_text": "BIGINT"
+       },
+       {
+        "name": "cancelled",
+        "type_text": "BIGINT"
+       },
+       {
+        "name": "not_cancelled",
+        "type_text": "BIGINT"
+       }
+      ],
+      "rows": [
+       [
+        "By booking created date",
+        "47752",
+        "10492",
+        "37260"
+       ],
+       [
+        "By check-in date (metric view)",
+        "57816",
+        "12455",
+        "45361"
+       ]
+      ],
+      "total_row_count": 2,
+      "truncated": false
+     }
+    }
+   }
+  }
+ ],
+ "qid": "q09",
+ "schema_version": 1,
+ "recorded_on": "demo data (SPK-06)"
+}

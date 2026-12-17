@@ -1,0 +1,212 @@
+"""WI-M2-20 W-08, the benchmark corpus and the one gate: planted faults, run by path (see
+plantkit). M05 and M06 are qa's plants
+(requests/ai-engineer/2026-11-02-qa-ai-engineer-f049-draft-text-sample-value-cases.md), re-expressed
+on the gate's matching: M06 exactly as written (``_NUMBER``'s lookbehind, which the gate reads), M05
+as its analogue on the gate's token boundary (``_GATE_NON_WORD`` keeping ``.`` inside a token)."""
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from plantkit import Plant, run  # noqa: E402
+
+T = "tests/unit/test_wi_m2_20_gate.py::"
+C = "tests/unit/test_wi_m2_20_corpus.py::"
+F = "src/genie_one_eval/recommend/firewall.py"
+K = "src/genie_one_eval/recommend/corpus.py"
+M = "src/genie_one_eval/contracts/recommendation.py"
+S = "src/genie_one_eval/scorers/exact.py"
+REPRESENTATIONS = r"""    return (current_text, current_text.replace("'", "''"),
+            current_text.replace("\\", "\\\\").replace("'", "\\'"))
+"""
+
+PLANTS = [
+    # qa's M05 and M06, on the gate's own matching (F-039's carries_sample_value is retired)
+    Plant("M05: a sampled text value next to a . isn't found", F,
+          '_GATE_NON_WORD = re.compile(r"[\\W_]+")', '_GATE_NON_WORD = re.compile(r"[^\\w.]+")',
+          "-k test_wi_m2_20_qa_m05_a_sampled_text_value_beside_a_dot_is_refused"),
+    Plant("M06: a number after a - or a . isn't read", F,
+          '_NUMBER = re.compile(r"(?<![0-9A-Za-z_])', '_NUMBER = re.compile(r"(?<![0-9A-Za-z_.\\-])',
+          "-k test_wi_m2_20_qa_m06_a_number_after_a_hyphen_or_a_dot_is_refused"),
+    # the gate's rules
+    Plant("the gate calls the benchmark echo", F,
+          "        checked = _minus_current(text, current_text, current_spans)\n",
+          "        checked = _minus_current(text, current_text, current_spans)\n"
+          "        if leak_check.echoes(checked, leak_check.Benchmark.from_corpus([])):\n            return CORPUS_TEXT\n",
+          T + "test_wi_m2_20_the_gate_never_calls_the_benchmark_echo"),
+    Plant("the current text is never subtracted", F,
+          '    if current_text is None or current_text == "":\n        return text\n',
+          "    if True:\n        return text\n",
+          T + "test_wi_m2_20_the_owners_current_text_carried_over_unchanged_is_not_refused"),
+    Plant("the current text subtracted when changed (case folded)", F,
+          "        i = text.find(form)\n", "        i = text.casefold().find(form.casefold())\n",
+          T + "test_wi_m2_20_a_current_text_not_carried_over_unchanged_is_checked_whole"),
+    # The owner's text by its representation, one occurrence, or its spans
+    Plant("R6: every occurrence of the current text is subtracted", F,
+          "        i = text.find(form)\n        if i >= 0:\n            return _blank(text, [(i, i + len(form))])\n",
+          "        if form in text:\n            text = text.replace(form, \" \" * len(form))\n",
+          "-k test_wi_m2_20_r6_the_owners_text_is_subtracted_by_its_representation"),
+    Plant("R6: the current text subtracted in its plain form only (the apostrophe case leaks)", F,
+          REPRESENTATIONS, "    return (current_text,)\n",
+          "-k test_wi_m2_20_r6_the_owners_text_is_subtracted_by_its_representation"),
+    Plant("R6: the lever's backslash-escaped form not tried", F,
+          REPRESENTATIONS, "    return (current_text, current_text.replace(\"'\", \"''\"))\n",
+          "-k test_wi_m2_20_r6_the_owners_text_is_subtracted_by_its_representation"),
+    Plant("R6: the backslash form escapes the quote only", F,
+          r""".replace("\\", "\\\\").replace("'", "\\'"))""", r""".replace("'", "\\'"))""",
+          "-k test_wi_m2_20_r6_the_owners_text_is_subtracted_by_its_representation"),
+    Plant("the gate's reasons drift from the contract", F,
+          "GATE_REASONS = (CORPUS_TEXT, CORPUS_NUMBER, GATE_ERROR)\n", "GATE_REASONS = (CORPUS_TEXT, CORPUS_NUMBER)\n",
+          T + "test_wi_m2_20_the_gate_reasons_are_the_contracts"),
+    Plant("R6: the lever's current spans ignored", F,
+          "    if spans:\n        return _blank(text, spans)\n", "",
+          "-k test_wi_m2_20_r6_the_owners_text_is_subtracted_by_its_representation"),
+    Plant("R6: overlapping current spans accepted", F,
+          "        if start < end:\n            raise ValueError(\"current_spans: overlapping spans\")\n",
+          "        pass\n",
+          "-k test_wi_m2_20_r6_invalid_current_spans_are_gate_error"),
+    Plant("R6: a current span outside the text accepted", F,
+          " or not 0 <= start < end <= len(text):\n", ":\n",
+          "-k test_wi_m2_20_r6_invalid_current_spans_are_gate_error"),
+    # Only identifier-shaped values are exempt
+    Plant("R2: identifiers exempt whatever their shape", F,
+          "        if value.strip() and identifier_shaped(value):\n", "        if value.strip():\n",
+          T + "test_wi_m2_20_r2_a_domain_description_with_a_corpus_value_is_refused"),
+    Plant("R2: an identifier shape that allows whitespace", F,
+          '    re.compile(r"[A-Za-z0-9_./-]+"),  # one tag-key token, no whitespace\n',
+          '    re.compile(r"[A-Za-z0-9_./\\s-]+"),\n',
+          T + "test_wi_m2_20_r2_only_identifier_shaped_values_are_exempt"),
+    Plant("digits inside an identifier read as numbers", F,
+          "        if _numbers_refused(added, corpus):  # recommendation 1.11: gate.precision\n",
+          "        if _numbers_refused(checked, corpus):  # recommendation 1.11: gate.precision\n",
+          T + "test_wi_m2_20_digits_inside_an_identifier_are_never_read_as_numbers"),
+    Plant("numbers outside identifiers not read", F,
+          "        if _numbers_refused(added, corpus):  # recommendation 1.11: gate.precision\n",
+          "        if _numbers_refused(added, corpus) and not occurrences:  # recommendation 1.11: gate.precision\n",
+          T + "test_wi_m2_20_a_draft_number_beside_an_identifier_is_refused"),
+    Plant("an identifier not compared whole as text", F,
+          "            if normalize(whole) in corpus.texts:\n                return CORPUS_TEXT\n", "",
+          T + "test_wi_m2_20_an_identifier_equal_to_a_corpus_entry_is_refused"),
+    Plant("an identifier not compared whole as a number", F,
+          "            if canonical_number(unicodedata.normalize(\"NFKC\", whole)) in corpus.numbers:\n"
+          "                return CORPUS_NUMBER\n", "",
+          T + "test_wi_m2_20_an_identifier_equal_to_a_corpus_entry_is_refused"),
+    Plant("an identifier's parts compared as text", F,
+          "            if len(inside) == 1 and None not in inside:\n                continue\n", "",
+          T + "test_wi_m2_20_a_corpus_value_inside_an_identifier_is_compared_whole"),
+    Plant("a match touching any identifier exempt", F,
+          "            if len(inside) == 1 and None not in inside:\n",
+          "            if any(k is not None for k in inside):\n",
+          T + "test_wi_m2_20_a_corpus_entry_running_past_an_identifier_is_refused"),
+    Plant("an identifier value found inside a longer word", F,
+          'rf"(?<!\\w){re.escape(value)}(?!\\w)"', 'rf"{re.escape(value)}"',
+          T + "test_wi_m2_20_an_identifier_value_inside_a_longer_word_is_not_an_identifier"),
+    Plant("text not casefolded", F,
+          '    return " ".join(_GATE_NON_WORD.split(unicodedata.normalize("NFKC", text).casefold())).strip()\n',
+          '    return " ".join(_GATE_NON_WORD.split(unicodedata.normalize("NFKC", text))).strip()\n',
+          "-k test_wi_m2_20_a_folded_corpus_text_entry_is_refused_as_whole_tokens"),
+    Plant("text not NFKC-normalized", F,
+          '    return " ".join(_GATE_NON_WORD.split(unicodedata.normalize("NFKC", text).casefold())).strip()\n',
+          '    return " ".join(_GATE_NON_WORD.split(text.casefold())).strip()\n',
+          "-k test_wi_m2_20_a_folded_corpus_text_entry_is_refused_as_whole_tokens"),
+    Plant("a corpus entry matched inside a word", F,
+          "                continue\n            return True\n    return False\n",
+          "                continue\n            return True\n    return any(entry in \" \".join(words) for entry in texts)\n",
+          "-k test_wi_m2_20_a_text_holding_no_whole_entry_passes"),
+    Plant("a list's comma parts not read", F,
+          "        for part in [written, *(re.split(r\"[,_]\", written) if re.search(r\"[,_]\", written) else [])]:\n",
+          "        for part in [written]:\n",
+          "-k test_wi_m2_20_a_number_equal_to_a_corpus_number_is_refused"),
+    Plant("a number before a letter not read", F,
+          "    for m in [*_NUMBER.finditer(folded), *_NUMBER_BEFORE_LETTER.finditer(folded)]:\n",
+          "    for m in _NUMBER.finditer(folded):\n",
+          "-k test_wi_m2_20_a_number_equal_to_a_corpus_number_is_refused"),
+    Plant("numbers compared as written, not canonical", F,
+          "            if (n := canonical_number(part)) is not None:\n                found.append(n)\n",
+          "            if (n := canonical_number(part)) is not None and part.strip() == str(n):\n                found.append(n)\n",
+          "-k test_wi_m2_20_a_number_equal_to_a_corpus_number_is_refused"),
+    Plant("benchmark_owner passes for any owner_role", F,
+          "    return spec is not None and not spec.gated and isinstance(owner_role, str) and owner_role in spec.owner_roles\n",
+          "    return spec is not None and not spec.gated\n",
+          "-k test_wi_m2_20_benchmark_owner_text_routed_to_another_role_is_gated"),
+    Plant("an unknown destination passes for a benchmark owner role", F,
+          "    if destination(lever) != BENCHMARK_OWNER:\n", "    if destination(lever) not in (BENCHMARK_OWNER, None):\n",
+          "-k test_wi_m2_20_a_text_with_no_or_an_unknown_destination_is_gated"),
+    Plant("destination decided in code, not read from the contract", F,
+          "    return LEVER_DESTINATION.get(lever) if isinstance(lever, str) else None\n",
+          "    return {\"access\": \"asset_owner\", \"benchmark_fix\": \"benchmark_owner\"}.get(lever, \"genie_context\") if lever else None\n",
+          T + "test_wi_m2_20_destination_is_the_contracts_by_lever"),
+    Plant("an exception inside the gate lets the text ship", F,
+          "    except Exception:  # any failure to decide refuses the text\n        return GATE_ERROR\n",
+          "    except Exception:  # any failure to decide refuses the text\n        return None\n",
+          T + "test_wi_m2_20_any_failure_inside_the_gate_is_gate_error"),
+    Plant("an empty corpus checks nothing", F,
+          " or not isinstance(text, str) or not corpus.texts:\n", " or not isinstance(text, str):\n",
+          T + "test_wi_m2_20_any_failure_inside_the_gate_is_gate_error"),
+    # the mirror
+    # FX-1 (ADR-120 step 1): the lever destinations are read from the fix catalogue's mirror now.
+    Plant("a lever's destination drifts from the contract", "src/genie_one_eval/contracts/fix_catalogue.py",
+          '    Lever("access", "asset_owner", "platform_admin", "built"),\n',
+          '    Lever("access", "genie_context", "platform_admin", "built"),\n',
+          T + "test_wi_m2_20_the_mirrors_lever_destinations_are_the_contracts"),
+    Plant("benchmark_owner's owner roles drift", M,
+          'owner_roles=("question_set_author",)', 'owner_roles=("question_set_author", "agent_author")',
+          T + "test_wi_m2_20_the_mirrors_destinations_are_the_contracts"),
+    Plant("a draft reason dropped", M, ' "drafter_refused",', "",
+          T + "test_wi_m2_20_the_mirrors_draft_reasons_are_the_contracts"),
+    Plant("an absent draft written as null", M,
+          '        if isinstance(out, dict) and out.get("draft") is None:\n            out.pop("draft", None)\n', "",
+          T + "test_wi_m2_20_evidence_rows_without_draft_still_load_and_keep_their_shape"),
+    Plant("draft made required", M,
+          "    draft: DraftOutcome | None = None  # absent on rows written before 1.1\n",
+          "    draft: DraftOutcome | None\n",
+          T + "test_wi_m2_20_the_mirrors_draft_outcome_is_the_contracts"),
+    # the corpus
+    Plant("answer sentences left out of the corpus", K,
+          '                    b.text("answer_sentence", s)\n', "                    pass\n",
+          C + "test_wi_m2_20_corpus_holds_each_entry_kind_folded_and_canonical"),
+    Plant("fact numbers left out", K,
+          '                    b.number("fact_value", n)\n', "                    pass\n",
+          C + "test_wi_m2_20_corpus_holds_each_entry_kind_folded_and_canonical"),
+    # Q-12 (recommendation 1.5)
+    Plant("Q-12: fact_value via headline_values again (bold numbers only)", K,
+          "                for n in _numbers_written(fact):  # the gate's own reading, bold or not (1.5, Q-12)\n",
+          "                from genie_one_eval.scorers.exact import headline_values\n"
+          "                for n in [canonical_number(v.value) for v in headline_values(fact) if v.unit != \"text\"]:\n",
+          T + "test_wi_m2_20_q12_an_unbolded_fact_number_is_refused"),
+    Plant("Q-12: reference_sql dropped", K,
+          '                b.text("reference_sql", q.reference_sql)  # whole, folded; an empty one folds to nothing\n',
+          "                pass\n",
+          T + "test_wi_m2_20_q12_a_verbatim_reference_query_is_refused"),
+    Plant("Q-12: reference_sql left out of KINDS", K,
+          '"fact_value", "reference_sql", "reference_value"', '"fact_value", "reference_value"',
+          C + "test_wi_m2_20_corpus_counts_every_kind_of_the_contract_and_nothing_else"),
+    Plant("reference cells left out", K,
+          '                    b.cell("reference_value", cell)\n', "                    pass\n",
+          C + "test_wi_m2_20_corpus_holds_each_entry_kind_folded_and_canonical"),
+    Plant("a cell of another type skipped, not refused", K,
+          "        else:  # a date, bytes, a container, a Decimal...: its values can't be compared\n"
+          "            raise CorpusUnavailable(UNSUPPORTED_VALUE_TYPE)\n", "",
+          "-k test_wi_m2_20_a_cell_it_cant_compare_makes_the_corpus_unavailable"),
+    Plant("NaN or inf skipped, not refused", K,
+          "            if n is None:  # NaN, inf\n                raise CorpusUnavailable(UNSUPPORTED_VALUE_TYPE)\n"
+          "            self.number(kind, n)\n",
+          "            if n is not None:\n                self.number(kind, n)\n",
+          "-k test_wi_m2_20_a_cell_it_cant_compare_makes_the_corpus_unavailable"),
+    Plant("a question that folds to nothing accepted", K,
+          "            if not isinstance(q.question, str) or not normalize(q.question):\n",
+          "            if not isinstance(q.question, str):\n",
+          "-k test_wi_m2_20_corpus_without_question_text_is_unavailable"),
+    Plant("a read that fails skips the input", K,
+          "    except Exception:  # any read that fails refuses the run's every text\n"
+          "        raise CorpusUnavailable(READ_FAILED) from None\n",
+          "    except Exception:  # any read that fails refuses the run's every text\n        pass\n",
+          C + "test_wi_m2_20_a_read_that_fails_makes_the_corpus_unavailable"),
+    Plant("a second module builds a list of secrets", S,
+          "def headline_values(", "def benchmark_corpus_cells(rows):\n    return {str(c) for r in rows for c in r}\n\n\ndef headline_values(",
+          C + "test_wi_m2_20_no_module_but_corpus_py_builds_the_list_of_secrets"),
+]
+
+if __name__ == "__main__":
+    sys.exit(run(PLANTS))

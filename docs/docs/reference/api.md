@@ -61,8 +61,8 @@ All API endpoints are prefixed with `/api` and served by FastAPI routers. This r
 | <span className="badge badge--info">POST</span> | `/api/create/validate` | <span className="badge badge--primary">OBO</span> | Validate serialized space config (errors/warnings) |
 | <span className="badge badge--info">POST</span> | `/api/create` | <span className="badge badge--primary">OBO</span> | Create Genie Agent from wizard payload |
 | <span className="badge badge--info">POST</span> | `/api/create/agent/chat` | <span className="badge badge--primary">OBO</span> | **SSE** — Create agent conversational flow |
-| <span className="badge badge--success">GET</span> | `/api/create/agent/sessions/{session_id}` | <span className="badge badge--primary">OBO</span> | Load agent session for refresh/reconnect |
-| <span className="badge badge--danger">DELETE</span> | `/api/create/agent/sessions/{session_id}` | <span className="badge badge--primary">OBO</span> | Delete agent session |
+| <span className="badge badge--success">GET</span> | `/api/create/agent/sessions/{session_id}` | <span className="badge badge--primary">OBO</span> | Load agent session for refresh/reconnect (the owner only; anyone else gets 404) |
+| <span className="badge badge--danger">DELETE</span> | `/api/create/agent/sessions/{session_id}` | <span className="badge badge--primary">OBO</span> | Delete agent session (the owner only; anyone else gets 404) |
 
 ## Auto-Optimize Router (`/api/auto-optimize`)
 

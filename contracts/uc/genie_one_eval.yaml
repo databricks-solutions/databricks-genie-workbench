@@ -1,0 +1,1335 @@
+version: "1.94"   # publication_writer on by default; the full install writes advisor_binding. 1.93: advisor_binding. 1.92: publication_writer.
+# 1.85 (Task 6A.1, governed Advisor serving schema; additive, no engine DDL): defines separate serving schema `${catalog}.${advisor_schema}` (never the engine schema) containing caller-aware views `advisor_run_measures`, `advisor_question_results`, `advisor_review_findings` and `advisor_fix_outcomes` over committed Task 2A publications only. Enforces caller identity (`current_user` / `is_account_group_member`), holdout redaction, disputed-benchmark exclusion, comparison-pair access and NULL unknown totals when restricted members exist; forbids raw engine tables, answers, traces, artifacts, judge prose and owner directories. 1.84 (Task 2A, versioned authoritative evaluation publication; additive): runs gains nullable publication_required_version (INT, set at prepare), publication_id (STRING, committed atomically with final status) and publication_meta_json (STRING, schema_version 1); new tables question_evaluation_results and run_evaluation_results hold versioned staged-then-committed authoritative evaluation decisions; top-level views defines eval_question_results, eval_run_measures, eval_review_findings and eval_fix_outcomes joining only committed runs (r.publication_id IS NOT NULL AND t.publication_id = r.publication_id). 1.81 (the number the lead gave for its merge; additive, no DDL): runs.config_json.persona_access (benchmark 1.68, written by the app at start) is described here, and prepare keeps it as recorded (before 1.81 prepare's config rewrite dropped it, so grade read no record and every persona was not_evaluable access_unknown). Each entry {role_group, assets {ref: readable | missing | cant_tell}} gains reason (null when the group was read; group_refused, read_failed:<ErrorClass>) and cant_tell {ref: grants_unreadable | read_failed:<ErrorClass> | read_timeout | unsafe_name}, a code per cant_tell asset. config_json gains persona_access_reason, the start's code when it recorded no entry at all (no_scope, scope_unpinned, scope_unresolved, read_failed:<ErrorClass>), else null; prepare keeps it too. 1.80 (numbered by the lead at merge; the human's SU-1 (b)): app_settings gains a second setting_key, default_asking_group (value: the account group's display name, null when none; reads: the same text). Same columns and DDL; newest row per key wins; app.yaml's G1E_DEFAULT_ASK_GROUP is only the starting value, saved once. 1.79 (PROPOSED, the lead numbers at merge; comment only, no DDL): eval_identity_snapshots.principal is the app service principal's application ID, the key every listing is written under and read by (the picker's dashboards, a Genie Agent's status, a share's names); the readers no longer key by the asking group's ID. 1.78 (numbered by the lead at merge; additive, no DDL): runs.config_json.preflight.trace_arrival, {table, observed_at, turn_seen}, written by grade each time it reads the trace table or view for a run (observed_at: the newest span of the engine's asks that read returned, null when none; turn_seen: whether a Genie One turn span was among the spans it read; table: the object it read). Setup's trace row reads the newest run's record and never scans the view itself (api 1.200). 1.77 (the human's persona model; numbered by the lead at merge; comment only): personas.expect_defaults_json is retired: written as {} (or left null) and read by nothing; a persona's expectation is derived at run time from its group's access (benchmark 1.68). Rows written before keep their value, unread. The column is kept (no drop). 1.76 (numbered by the lead at merge; comments only): the trace table's filtered view (app_settings.TRACE_VIEW_TEMPLATE, the one template) also keeps the gateway MCP spans (service system.ai.genie_one_mcp, SERVER and CLIENT kinds) that name an engine conversation in their arguments, or in their result's structuredContent (genie_ask names it only in its result). Those are the engine's own calls to the Genie One MCP server, kept for one use: delivery evidence for Setup's arrival read (the newest span of the engine's asks). They prove the asks reached the table and never establish a tool call (observation 1.33). The view's columns are unchanged; the reader selects the ID out of the result, never the result. 1.75 (the human's JUDGE-1, numbered by the lead at merge; comments only): an AI judge's scores row is its verdict (pass or fail), counted as any check's; uncalibrated is legacy, read as its evidence's verdict; calibrations is no longer written. 1.74 (numbered by the lead at merge): app_settings, the app's own settings rows (the trace table first): append-only, the newest row per key wins, written by the app and the installer; runs.config_json.preflight.trace_table, the object grade read the unified trace from (null when off); grant_runs holds the trace table's run-as-me runs too (scope_id app_settings.trace_table, scope_version 0). 1.73 (numbered by the lead at merge; comments only): runs.config_json.preflight.handoff_access, a list of {agent_id, status: ok | no_access}, one entry per Genie Agent the run's hand-offs reached, written by grade after it reads them as the app service principal (no_access when any read of that agent was refused, ok when one was read; absent or empty when the run had no hand-off); Setup's app_sp.genie_agents.can_manage row reads the newest (api 1.193). 1.72 (comments only): runs.status, error and finished_at gain one more writer, the app's job-end write-back (store.mark_run_ended_by_job): a row still queued or running whose job run the Jobs API says ended becomes failed, or cancelled when the job run was cancelled, with error '<phase>: timed_out | cancelled | failed | internal_error | unrecorded' and the job run's end; never over any other status. 1.71 (comments only):runs.config_json.target {initial, switched_to, at, reason} (the run's target, written by the ask phase; absent on a run from before it, read as initial mcp and no switch) and each observation's target (mcp | api, in the observation JSON; no column). 1.70 (comments only):config_json.mlflow_errors also takes grade.trace_rebuild: <ErrorClass> (a grade-time trace rebuild that failed; mlflow_conventions 1.59). 1.69 (comments only): config_json.mlflow_errors' ask.trace_run and ask.trace entries are retired (the group ask builds no trace; grade builds each from the final observation, mlflow_conventions 1.58). 1.68 (comments only, which bumps `version`): runs.config_json.prompts and generate_runs.config_json.prompts, each {<prompt_id>: {ref, sha256, registry: registered | off, reason when off}} for the runner prompts or the generate prompts the run synced (mlflow_conventions prompts.registry): the pin, and whether the Prompt Registry's text or the pin's own text was sent. A registry code that is off is never an mlflow_errors entry. 1.67 (comments only): config_json.mlflow_errors also takes ask.trace_run: unavailable (a group ask with no trace run) and ask.trace: <failure class> (a repeat's ask trace that couldn't be built or read back), the parent ask task's writes (mlflow_conventions 1.67). 1.66 (comments only): verifications.detail_json gains fix {read} and worse_reason, which verify/publish.py writes; rows from before lack them. 1.65 (lanes B28s and B28t): generate_runs gains config_json (nullable, additive), the generate run's asking groups and asking runs in runs.config_json's shape; runs.config_json.asking_runs entries gain history {status, deleted, failed, reason}, the asking run's own clearing, as the group (comments only). 1.64 (the human's ruling 2026-12-06): a retest asks its control and held-out companions as target rows, beside the fixes' questions (never judged as the fix's effect); expectations_json gains key_strength and holdout when set; verifications.detail_json (the control, held-out, Inferred and repeatability parts of the verdict); result regressed is the state Worse. 1.63 (ADR-119 decision 6; additive, numbered by the lead at merge): the grant_runs table, the log of each run of a scope's grant statements as the person; written by the app's service principal. 1.62 (ADR-118 "Removed", ID-5 item 4 and 8; comments only): the eval_sp mode is removed, so new runs never write eval_identity 'eval_sp' or config_json.eval_secret_scope; both columns stay as history. runs.eval_identity holds the kind: app (before asking groups), eval_sp (the old evaluation principal, history) or group (new runs). For a group run runs.eval_principal and runs.eval_principal_name hold the chosen asking group's ID and name (eval_principal is the group ID Genie One's aid takes). No table or column changes; pins hold at 1. 1.61 (runs.config_json.asking_runs, comments only). 1.60 (scope_owner_entries retired (comments only), numbered by the lead at merge). 1.59 (resolve and plan saves update the version in place; generate_runs.plan_json, numbered by the lead at merge). 1.58 (numbered by the lead at merge): genie_one_history.deleted counts those 404s; verify_attempts is 1 to 10. 1.57 (numbered by the lead at merge): Unity Catalog trace storage by default in the engine schema, one table set (prefix g1e_trace). 1.56 (ADR-113 SC-1 to SC-8, numbered by the lead at merge): scores.turn in the key (key_nulls 0; figures read turn 0); questions.kind gains conversation; follow_ups_held no longer written. 1.55 (numbered by the lead at merge): additive: question_set_versions, a YAML version's owners recorded at import. 1.54 (numbered by the lead at merge): comments only: runs.config_json gains follow_ups_held. 1.53 (numbered by the lead at merge): persona memory: getRunMemory built; memory_results gains isolation_question_ids_json and recall_reason. 1.52 (numbered by the lead at merge): a question's expected_tools (MLflow's expected_tool_calls), set like expected sources, graded by right_tool (Tools). 1.51 (numbered by the lead at merge): a curated save holds the scope while it writes (generate_runs.kind curate), so a generate start and a curated save never overlap. 1.50 (numbered by the lead at merge): scripted conversations: the turn key, MLflow's two session judges, the scripted conversation's live trace; the driver unwired. 1.49 (numbered by the lead at merge): map_snapshots gains its estate row, upserted by grade for a run with a scope. 1.48 (the Benchmarks screen, numbered by the lead at merge): additive: benchmarks.origin_counts_json. 1.47 (ADR-112 phase 2b, numbered by the lead at merge): a scope owner corrects a generated benchmark's items (expected answer, facts, sources) in a draft; save writes a curated version that carries every live item with its correction, kept by the next generate. 1.46 (numbered by the lead at merge): generate_runs.error names the store's refusal ('<phase>: phase_error StoreError <refusal>'). 1.45 (ADR-112 phase 1a, numbered by the lead at merge): the benchmarks table (the registry of top-level benchmarks). 1.44 (numbered by the lead at merge, the human's L15.2): additive, no DDL: runs.config_json gains role_probe, one entry per persona the run probed ({status: ok | unavailable | skipped, reason: null | probe_unavailable | no_probe_table}; skipped with no_probe_table when the scope has no in-scope table or view, and the persona then asks as usual), written once per persona per run before its first ask; the probe itself is a LIMIT 0 read of the first in-scope table or view by name, as the role (a metric view is never probed) (never the service principal or the evaluation identity), retried for up to five minutes. persona_mode is withdrawn (AC-WI-M3-05.5 restated, L15.3): a run's personas run one at a time within the run, so config_json no longer carries persona_mode. 1.43 (the Chat 3 live ask; the charter's contract b and C2r): additive, no DDL: runs.config_json gains mode ("interactive" for a chat session's run, absent or "official" otherwise), run_as ("user" for an interactive run, the caller's own Genie One identity), asked_by (the caller's Databricks user id, the verdict's owner check), session_id (the chat session), and asked_as_user (the question keys first asked as that user: a hash of each question text, never the text, which the contamination check reads). An interactive run is kept out of every list, figure and guard: one predicate (the store's _not_interactive, applied only through figure_runs, and the engine reader's twin in store/reader.py) that every reader takes; a read of one run by its own ID (the Chat session's run_config and user_interactive_runs) names the table itself, as Chat's opt-in reads. Session run shape: question_set_ref is `draft:<draft_id>` when the session has a draft, and `interactive:<run_id>` otherwise (both are placeholders no figure reads); status stays `running`, and no figure or guard reads an interactive run's status (the predicate above enforces it); eval_identity is the caller's Databricks user id and run_as is user. 1.42 (the lead at merge): comments only: questions.expectations_json also holds domains and personas (question_set 1.7), which grade's persona outcome rule and the persona x domain matrix read; the question set's digest is over its file, so no digest changes. 1.41 (5.2 step 2): additive: scores and diagnoses gain persona (nullable, appended) in their keys, key_nulls {persona: base}, so a persona's scores and diagnoses are its own. recommendations stay base-only: they derive from base diagnoses only, and keep recommendation_id as their key (no persona, no hash change). 1.40 (5.2 step 2a): additive: the key_nulls rule (a table names each nullable key column and the value a null stands for; the checker accepts a nullable key only when key_nulls names it; the writer's MERGE matches coalesce(col, value)); observations declares key_nulls {persona: base}, so a row from before 5.2 (persona null) is base's and a base ask updates it. No DDL change. 1.39 (increment 5.2): additive: observations' logical key gains persona (a persona's asks and the base asks of one question no longer collide; upsert key only, no DDL change; a row or has persona null and reads as base); personas gains evaluation_only_confirmed_at, the admin's confirmation that a shared role group is evaluation-only, so a shared group runs only once it is set (additive DDL). runs.config_json gains user_timezone (the run's pinned zone, or unset) and persona_mode. 1.38 (F-160 (slice 6's 6.1, the human's charter answer 2026-11-24, 06)): additive: map_snapshots, one row per run and map scope, the graph grade built (api 1.77 RunMap), overwritten by a re-grade; 1.37 (the human's answer on Q-01 (AC-WI-M3-21.4 restated): the evaluation job checks Assume, since only it holds the evaluation identity's secret): additive: persona_assume_checks, one row per scope and persona, the evaluation job's last Assume check of the persona's role group, upserted at each run's prepare; 1.36 (lane R2's gap on F-158 (frames 03 and 12, the human's 2026-11-24 'match the frames'): Overview's "Genie One answered as <name>" and Runs' Answered as need the evaluation identity's display name, and only its application ID was recorded): comments only: runs.config_json gains eval_principal_name, the evaluation identity's display name, written by prepare beside eval_principal from the same confirmation read, never compared (the pin stays the application ID); 1.35 (F-104 (AC-WI-M3-22.1 to 22.10; the slice 3 charter C3, 2026-11-22: Source 2 off under AC-22.9), lane O's survey): additive: scope_owner_entries, the Setup page's Owners setting (ADR-039 source 3), one row per entry, written only by the admin owner routes: an add inserts, an end updates its own row (expires_at, ended_by, ended_at), nothing is deleted; 1.34 (lane C's survey of F-089 13.2 and F-090 14.1 to 14.4): additive: calibrations, one row per run and AI judge, the judge's Cohen's kappa against the value-level exact check over this run's Certified-or-Defined pairs and its planted wrong answers (package/benchmark.yaml calibration), written by grade, read by the scorecard's judge_trust; 1.33 (F-104 row 3.5, the human's 2026-11-13 access decision 3 and the slice 3 charter C4): additive: eval_identity_snapshots and eval_identity_assets, what the evaluation identity could see of Genie Agents and dashboards when a generate run or a run started, written only by those jobs as that identity; Access and the picker read the newest complete snapshot; 1.32 (lane A's report on AC-WI-M3G-30.4): additive: prepare's benchmark_items refusals gain context_unreadable, an asset's current context that can't be read when the run starts, so its questions can't be checked for contamination and nothing is asked; 1.31 (benchmark 1.30): additive: runs.config_json gains rejected, the rejected patterns a run over a generated version skipped, and prepare's benchmark_items refusals gain nothing_ready, every runnable item waiting for approval or rejected; 1.30 (benchmark 1.29): additive: runs.config_json gains awaiting_approval, the patterns a run over a generated version skipped because they wait for approval, with their item count; 1.29: additive: runs.config_json gains contaminated, the run's questions found in an asset's current context when prepare recomputes keys, each with that asset's ref (never the text), asked but scored in no figure; 1.28: additive: prepare's benchmark_items refusals gain summary_unreadable, the version's generate run or its summary_json can't be read, so its rubric rules can't be known and nothing is asked; 1.27: additive: runs.config_json gains rubric_items on a run over a generated benchmark version, read by prepare from the version's generate_runs.summary_json (benchmark.yaml 1.26) and kept as recorded, which grade reads; no column added; 1.26: additive: runs.error gains prepare's benchmark_items refusals (a benchmark run's items not found, or not of one scope and scope version, or of another scope than its dataset names); runs.scope_id and scope_version are read from benchmark_items, never parsed from the dataset name; 1.25: generate_progress, one row per generate run, written only by the generate job (benchmark 1.16 GenerateProgress); additive, no column added to any table. 1.24: runs.cost_json gains tokens by purpose, optional (mlflow_conventions 1.15); 1.23: comments only: benchmark_items.retired_reason gains rejected (benchmark 1.10); 1.22: comments only (CP1 review r1 P2-4): runs.question_set_version is the pin's version for a dataset-pinned run (question_set 1.8, 1.9); cost_json's genie component also takes runs_read_failed; 1.21: comments only (api 1.24): the rows_match repeat-0 row's evidence carries reference, the reference query's result as grade ran it, when it ran; 1.20: comments only (the human's ruling 2026-11-10): runs.config_json.retest, the router's record of a retest, kept by prepare; a run's questions rows mix kinds only when it records a retest; a retest is never a set's baseline, first run or last finished run; verifications.must_never_break_breaks gains status and unproven_ids; 1.19: UX v2's tables, additive: baselines and fix_applications, which only the router writes and may bootstrap, and verifications, which publish writes; runs.status cancelled is the router's, and a phase's status write never replaces it; 1.18: comments only: config_json.mlflow_errors takes prepare.prompts: <prompt registry code> (mlflow_conventions 1.9); 1.17: comments only: benchmark_items.retired_reason gains over_target (benchmark 1.3); 1.16: the tables, additive: personas, memory_results, scopes, benchmark_items, benchmark_decisions and generate_runs; runs gains scope_id, scope_version and benchmark_version, observations gains persona and run_as, all nullable and appended; and, comments only, runs.cost_json.asking_window, the hours components.genie reads (F-041 r2 R2-2); 1.15: comments only: runs.cost_json.components, the run's cost by component, and Genie's join (F-041 r1 P1-3); 1.14: comments only: recommendations.owner_ref with several owners (Q-08); 1.13: comments only: an mlflow_errors entry may carry the MLflow ErrorCode name after its class (qa's live RestException finding); 1.12: comments only: config_json.eval_principal and config_json.dataset_ref (F-073 option (c)); a YAML version's dataset as a question_set_ref; principal_mismatch from ask and grade; dataset_import's written-once refusal; 1.11: comments only: with an experiment folder an MLflow failure in prepare fails the run (prepare: mlflow_unavailable:<step>); preflight.genie_one_history.verify_attempts (F-065 deferral); the eval_identity reasons of runs.error
+owner: ai-engineer           # packages/genie-one-eval/src/genie_one_eval/store/ (ADR-103)
+# 1.86: V1 stays read-only. Only an unmarked run with neither commit field is legacy.
+# V2 is on by default from 1.94 (app_settings publication_writer; an admin's newer row turns it off). No staged row, incomplete header, mixed
+# version or stale reference can establish a result. Approval covers offline storage only;
+# the logical views below still require managed qualification. No serving or action authorization.
+publication_v2:
+  schema_version: 2
+  question_evidence:
+    column: question_evaluation_results.evidence_refs_json
+    extends: "V1 fields, with schema_version 2. proposal_proofs is required, [] for no suggestion."
+    asker_hash: "Optional V2 base-group eligibility proof: lowercase SHA-256 of the colon-joined lowercase SHA-256 hex digests of the UTF-8 recorded group ID and name, in that order. Both revision digests cover it. Group comparisons require this proof on both sides, matching the recorded principal fields. Never substitute a current group or backfill an earlier publication."
+    proposal_proofs: "Sorted by recommendation_id, exactly proposal_ids_json. Each object: {recommendation_id, proposal_hash, content_hash, confidence: Likely | Possible, eligible: boolean}. Parent run_id, question_id and asker_ref are part of each proof. Eligibility is historical, never a current permission. All merged members must match."
+    proposal_hash: "rules.proposal.proposal_hash (uc 1.83 application pin); never the stable ID alone."
+    content_hash: "Lowercase SHA-256 of colon-joined lowercase SHA-256 hex digests of the UTF-8 stored strings in content_fields order. Reject NULL, unknown action, theme_id or rank_score. No artifact, examples, owner or judge text copied into the publication."
+    content_fields: [run_id, recommendation_id, lever, action, target_ref, owner_role, owner_ref, proposed_content, confidence, reach, verification_status, evidence_json, expected_effect_json, prerequisites_json]
+  run_metadata:
+    column: runs.publication_meta_json
+    output_version: 1
+    report_sha256: "New V2 commits pin output_version 1 and the lowercase SHA-256 of report UTF-8 bytes (including publication_id in the heading) together. Read only raw/<run_id>/report-<report_sha256>.md. Only older headers without either field use report.md and unversioned verdicts. No fallback on a broken pin."
+    extends: "V1 fields, with schema_version 2. verification_proofs is required, [] if none proven."
+    verification_proofs: "Sorted unique by recommendation_id per retest. Each object binds the application and exact committed pair to a verification: see fields. Times are UTC ISO-8601, hashes are SHA-256 hex of the stored UTF-8 JSON strings. No raw detail or personal fields."
+    fields: [recommendation_id, proposal_hash, applied_at, before_run_id, before_publication_id, retest_run_id, retest_publication_id, verified_at, result, improved, regressed, changed, p_value, breaks_hash, detail_hash]
+    integrity: "Both V2 digests cover the ordered proofs except retest_publication_id. Fill that field with the enclosing publication_id after computing it and require equality on read. Both committed runs, each member, application, counts, result, times and detail hashes must match. Missing, conflicting, stale, V1 and mixed-version pairs prove no verdict."
+# 1.58 (F-065 on dev 2026-12-06): text only, no column or key change.
+#   preflight.genie_one_history.deleted also counts a listed conversation whose delete answered 404, already deleted
+#   (serving/genie_one_api 1.58, Delete). verify_attempts is 1 to 10 (was 1 to 4): the verification after the
+#   deletes waits out the listing's lag for up to 10 minutes (history.py VERIFY_BOUND_S), backing off 2 s to 2 min.
+#   delete_failed with verify_attempts set means every delete was acknowledged (or already deleted) but the listing
+#   still showed one when the bound ran out, or one deleted and shown gone was listed again; with verify_attempts
+#   null, a delete failed.
+# 1.45 (ADR-112 phase 1a, which bumps `version` above): additive: benchmarks,
+#   one row per authored benchmark (generated ones are listed from scopes, no row, no migration), written only by the
+#   app (POST /benchmarks, and a draft's save that starts one or writes a version), bootstrapped by the app before its
+#   first write as scopes is; ensure_tables creates it too. runs: a run of an authored benchmark version has scope_id,
+#   scope_version and benchmark_version null (its records aren't benchmark_items), runs.scope the benchmark key, and
+#   every reader that joins runs to scopes treats a null scope_id as no scope. runs.error gains prepare's
+#   'benchmark_items mixed_origin': a benchmark version whose records mix generated and authored origins
+#   (mlflow_conventions datasets.benchmark origin), refused before anything is asked until ADR-112 phase 2.
+# 1.48 (the Benchmarks screen): additive: benchmarks.origin_counts_json
+#   (nullable, appended), the latest version's questions by origin, written by the save that wrote the version.
+# 1.57: comments only:
+#   the schema also holds MLflow's trace tables, g1e_trace_otel_spans, g1e_trace_otel_logs, g1e_trace_otel_metrics
+#   and g1e_trace_otel_annotations, which MLflow creates and owns the shape of when the first experiment is bound to
+#   UnityCatalog(<catalog>, <schema>, table_prefix g1e_trace) (mlflow_conventions experiment.trace_location). They are
+#   not ours: ensure_tables never creates, alters or reads them, and no reader here joins them. Rows are never
+#   deleted by the app (MLflow has no single-trace delete there).
+# 1.51: additive: generate_runs gains kind (nullable, appended): curate marks a
+#   curated save's hold, which holds the scope through the generate start's check; every generate-run reader reads null.
+# 1.47 (ADR-112 phase 2b): additive: benchmark_items gains correction_json
+#   (nullable, appended); the app writes benchmark_items rows for a curated version (package/benchmark.yaml
+#   curated_version), insert-only, as the generate job does, and nothing else of the table.
+# DDL ownership (v1.1, requests/done/2026-10-29-lead-runs-ddl-owner-and-502.md):
+# - store/ddl.py::ensure_tables() (ai-engineer) owns the DDL of every table here and is the
+#   only code that evolves it (additive ALTER ... ADD COLUMNS). prepare calls it first.
+# - The router (app-backend) may issue exactly one statement of its own: a bootstrap
+#   CREATE TABLE IF NOT EXISTS for `runs` with exactly the v1 `runs` columns below (names,
+#   types, nullability), before its first insert, because POST /runs writes the row before
+#   any job task runs. It never ALTERs, DROPs or creates any other table. A backend
+#   contract test checks its column list against this file.
+# - 1.19: the backend also bootstraps the tables it alone writes before its first write to
+#   each, with CREATE TABLE IF NOT EXISTS and the columns store/ddl.py declares for it, as it
+#   already does for the scopes, generate_runs and benchmark_decisions: from
+#   1.19 baselines and fix_applications. It never ALTERs or DROPs one.
+# - ensure_tables() treats a router-created `runs` as current and only adds what's missing.
+# - Both run as the app service principal, whose schema privileges already include
+#   CREATE TABLE (permissions.md §3). No new privilege.
+catalog: ${catalog}           # defaults to the Auto-Optimize catalog setting
+schema: ${schema}             # G1E_SCHEMA, default genie_one_eval
+# Source: design §4.3, ADR-105. 1.2 adds diagnoses, recommendations
+# and scores.trace_id. It is additive: no v1 column is removed, renamed, retyped or tightened,
+# so rows read as they are, and the change is a minor bump; major pins hold.
+# ensure_tables() creates the two tables and appends scores.trace_id with CREATE TABLE IF NOT
+# EXISTS and ALTER TABLE ... ADD COLUMNS only, so a second run changes nothing
+#. The router's runs bootstrap still uses exactly the v1 runs columns.
+# Shapes of the JSON columns: package/diagnosis.yaml, package/recommendation.yaml,
+# package/observation.yaml. Value lists (check_id, category, lever, ...) live there too.
+# Rules: DDL is additive only (new columns nullable and appended; never DROP or RENAME).
+# JSON columns are STRING and carry schema_version inside. Writers upsert by primary key.
+# Readers: the app reads as the app service principal through the SQL warehouse.
+volumes:
+  - {name: question_sets, comment: "Question-set YAML files placed by a person (M1). Path /Volumes/${catalog}/${schema}/question_sets/<name>.yaml"}
+  - {name: raw, comment: "Raw final poll payload per observation, referenced by observation.raw_ref. Path /Volumes/${catalog}/${schema}/raw/<run_id>/<question_id>/<repeat>.json. From M2 also the run report, /Volumes/${catalog}/${schema}/raw/<run_id>/report.md, written by publish (AC-WI-M2-12.5)."}
+tables:
+  - name: runs
+    kind: table
+    grain: one row per evaluation run
+    freshness: written by the router at start, then by each job phase as it starts and ends
+    primary_key: [run_id]
+    comment: One evaluation run of one question set.
+    columns:
+      - {name: run_id, type: STRING, nullable: false, comment: "uuid4, written by the router before the job starts; matches the RunId validator."}
+      - {name: scope, type: STRING, nullable: true, comment: "Question set scope; filled by prepare."}
+      - {name: question_set_ref, type: STRING, nullable: false, comment: "Volume path of the YAML file (M1), or from M2 the evaluation dataset name <catalog>.<schema>.dataset_<scope>, with - in the scope written as _, and with the suffix __must_never_break for a must_never_break set (1.7; package/question_set.yaml 1.2). From 1.12 a dataset ref may also be a YAML version's dataset, dataset_<scope>__v<sha8>[__must_never_break] (question_set 1.3), which a person can run again as a dataset set; a YAML run's ref stays the volume path, and the dataset it pinned is config_json.dataset_ref."}
+      - {name: question_set_version, type: STRING, nullable: true, comment: "SHA-256 of the YAML file bytes (M1, and from 1.11 any run with no experiment folder), or, for a dataset-pinned run, the pin's version, 8 hex (question_set 1.8, 1.9; before 1.8 the dataset's digest, which moves on every read); filled by prepare. From 1.11 (ADR-111) an MLflow failure with a folder set fails the run instead of falling back to the YAML's SHA-256."}
+      - {name: status, type: STRING, nullable: false, comment: "queued | running | succeeded | partial | failed | cancelled (ADR-105). From 1.19 cancelled is written only by POST /runs/{run_id}/cancel, after it cancels the job run of a row it read queued or running, and not over succeeded or partial (a failed status there is the stopped task's own failure write, which can land first); a phase's status write (running at its start, failed, or publish's final status) never replaces cancelled, so a cancelled run stays cancelled, through a Jobs repair too: start a new run instead (WI-UX2-18). 1.72 (lane W64): the app also writes failed or cancelled, as the app SP, over a row still queued or running whose job run the Jobs API says ended (cancelled only when the job run was cancelled in Jobs); it never writes over any other status, and nothing is written when the Jobs API can't be read."}
+      - {name: phase, type: STRING, nullable: true, comment: "prepare | ask | grade | publish; null before the job starts."}
+      - {name: triggered_by, type: STRING, nullable: false, comment: "Caller identity from the forwarded user header (email or user name)."}
+      - {name: eval_identity, type: STRING, nullable: false, comment: "The kind a run asked as (1.62, ADR-118): 'group' for a run asking as the account group it named (new runs; runs.eval_principal and eval_principal_name hold that group's ID and name); 'app' for a run asked as the app before asking groups, and 'eval_sp' for one asked as the old evaluation principal (history, never a baseline for a group run). 'app' in M1; 'eval_sp' from M2 when the dedicated evaluation service principal was configured (package/job_params.yaml; removed in ADR-118)."}
+      - {name: repeats, type: INT, nullable: false, comment: "Asks per question, default 2."}
+      - {name: config_json, type: STRING, nullable: true, comment: "RunConfig as JSON, schema_version 1; 1.81 (lane PX2): persona_access {<persona_id>: {role_group (null when the allow-list refused the group), assets {<ref>: readable | missing | cant_tell}, reason (null | group_refused | read_failed:<ErrorClass>), cant_tell {<ref>: grants_unreadable | read_failed:<ErrorClass> | read_timeout | unsafe_name}}} and persona_access_reason (null | no_scope | scope_unpinned | scope_unresolved | read_failed:<ErrorClass>), written by the app at start on a run that asks as groups (L5: each registered persona's asking group's read access to the data assets of the scope version the run is pinned to, read as the app service principal through the one effective-privileges reader, where an answer without privilege_assignments is no privileges); prepare keeps both as recorded; grade derives each persona's expectation from them (scorers/persona.derive) and carries the codes into the persona_outcome row (benchmark 1.72); every code is fixed, never a message; 1.78 (lane L2c): preflight.trace_arrival {table, observed_at, turn_seen}, written by grade from the trace read it made (the newest span of the engine's asks it saw, and whether a Genie One turn was among them); the newest run that has one decides Setup's trace row. 1.71 (FD-17): target {initial: mcp, switched_to: api | null, at: {question_id, repeat} | null, reason: guardrail_refused | null}, written by the ask phase. The run asks through Genie One MCP first; on the first repeat the MCP route's guardrail refused (observation error code guardrail_refused), and only when the Genie One API is available (the listing check ok), the run switches once to api: that repeat and every later one not yet answered through MCP are asked through the API, and at names the first refused repeat. switched_to and at stay null when it never switched. A run from before 1.71 has no target key and reads as initial mcp, no switch. from the M1 fix WI-M1-20 also preflight.reference_access, a list of {question_id, status: ok | no_access | failed, object} written by prepare (ADR-032), and preflight.genie_one_mcp {status: ok | missing | unknown, http_status, tools} from the M1 fix WI-M1-23 (ADR-035); from M2 also context_manifest (sorted asset_fqn and updated_at, Page IDs, Genie Agent IDs) and context_hash (AC-WI-M2-25.3), and mlflow_errors (list of strings) when an MLflow step failed; from 1.8 (WI-M2-23, WI-M2-24) also context_snapshot, the context snapshot's LoggedModel ID, written by prepare beside context_manifest and read by the later tasks for the trace's mlflow.modelId and evaluate's model_id, absent when the snapshot was skipped (mlflow_errors then says why), and grade appends grade.evaluate: <exception class> and grade.feedback_missing: <count> to mlflow_errors; from 1.10 (W-08 part 2, F-052, F-053) grade writes every Delta score and its status before any MLflow call, and all its MLflow work (load, resync, retire, evaluate, Feedback) runs behind one boundary that records <step>: <exception class> and never changes a score or status, so mlflow_errors also takes grade.resync: <exception class>, grade.trace_stale: <count> (traces left without Feedback because they don't hold the evidence graded), grade.trace_retire: <exception class> (a stale trace that couldn't be retired), grade.trace_owner: <how> with how one of unreadable | trace_id | experiment | no_tags | run_id | question_id | repeat (a trace refused by the one owner check, so nothing was replaced or retired), and ask.context_snapshot: missing or grade.context_snapshot: missing (no context_snapshot and no prepare.snapshot entry saying why: that phase traces and evaluates nothing, fail closed); every entry holds only a step and an exception class, a count or one of those words, never a message, URL or stack text. From 1.13, an entry's class may be followed by one MLflow ErrorCode name, as <step>: <class> <ERROR_CODE> (for example prepare.snapshot: RestException PERMISSION_DENIED). The name is the exception's error_code, recorded only when it is a member of MLflow 3.11.1's ErrorCode enum (mlflow.protos.databricks_pb2.ErrorCode, 79 upper-case names; the engine's copy is checked name for name against the install); otherwise the class stands alone. Nothing else from the exception is ever recorded: no message, response body, URL, header or secret. A reader that matches an entry by its <step>: prefix is unaffected. runs.error keeps the class alone (prepare: mlflow_unavailable:<step> <exception class>); from WI-M2-29 (1.6, ADR-037) also preflight.genie_one_history {status: cleared | not_cleared | skipped, reason, deleted, kept_recent, guard_at, principal, blocking_run_ids}, written once per run by prepare before any ask: reason is null for cleared, opted_out for skipped, and for not_cleared one of preview_off | forbidden | run_in_progress | delete_failed | error; deleted and kept_recent are counts (never conversation IDs, titles or content); guard_at is the UTC time of the in-progress check. From 1.9: principal is the user_name that current_user.me() returns with the clearing credentials (an application ID for a service principal), read before any list or delete in both identity modes; it is null only for skipped, or when that read failed or gave no user_name, which is not_cleared / forbidden with nothing deleted. blocking_run_ids is the run_id of every running run that blocked this one, set and non-empty only for run_in_progress, else []. From 1.11: preflight.genie_one_history also takes verify_attempts, optional, the number of verification listings clearing took after its deletes (integer 1 to 4; 1.58 1 to 10), null when nothing was deleted and for skipped; a record without it reads as before (requests/done/2026-11-02-ai-engineer-architect-history-verify-attempts.md). From 1.11 (ADR-111), with an experiment folder set, prepare writes no prepare.experiment, prepare.dataset or prepare.run entry to mlflow_errors: those failures fail the run (runs.error). prepare.snapshot stays (AC-WI-M2-25.4), and grade's entries are unchanged (1.10). From 1.12 (comments only): eval_principal (F-072, eval_sp only, absent for app), the evaluation identity's application ID that current_user.me() confirmed at the run's first prepare binding, written by prepare before any list, delete, probe or ask and kept in every later config_json write, with history clearing on or off; ask, grade and a repaired prepare compare their confirmed ID with it and stop with '<phase>: eval_identity principal_mismatch' when it differs or is absent; it is an ID, never a secret. dataset_ref (F-073, question_set 1.3), the evaluation dataset prepare pinned, written with question_set_version: for a YAML run with a folder its version's dataset <catalog>.<schema>.dataset_<s>__v<sha8>[__must_never_break], for a dataset set question_set_ref itself, absent with no folder; GET /question-sets lists versions from it (api 1.13). From 1.18 (comments only, F-109, mlflow_conventions 1.9 prompts.registry): prepare also records prepare.prompts: <code> in mlflow_errors, once, when the Prompt Registry can't give a prompt the runner sends, with code prompt_registry_unavailable or prompt_mismatch. It is the one entry whose value is a code, not an exception class. The run goes on, and its AI checks are not evaluable with that code. From 1.20 (comments only, WI-UX2-19, F-131): retest, written only by the router's retest routes in the row they insert, and absent on every other run: {schema_version: 1, recommendation_ids: [...], question_ids: [...], fixes: [{recommendation_id, question_ids: [...], before_run_id, applied_at}], target_version, must_never_break_ref}, every list sorted and without repeats; question_ids is the union of the fixes' expected_effect.question_ids, target_version the before runs' question_set_version (one for all), and must_never_break_ref the must-never-break dataset of the set's newest must-never-break run, or null when it has none. Prepare keeps it in every config_json write, as eval_principal; pins the run's dataset (question_set_ref, the before runs' pinned dataset) and refuses one whose digest isn't target_version, a question_id it doesn't hold, a must-never-break dataset of another kind, a question_id in both, and a fix's before run of another identity or eval_principal than this run (other_identity), each as 'prepare: retest <reason>' before any clear or ask; and writes the target questions it names with kind target and every question of must_never_break_ref with kind must_never_break. A run that records retest is never a set's baseline (first run or chosen), never fix_applications.before_run_id, never the freshness baseline, and never counted by GET /question-sets; its questions rows are the only ones that may mix kinds. From 1.27 (F-089): rubric_items, on a run over a generated benchmark version, the rubric rules its version was generated with (benchmark.yaml 1.26 GenerateSummary.rubric_items of the generate run that stored that benchmark_version), read once by prepare and kept as recorded on a re-run; grade checks every answer against each; absent on a curated run or a version with none. From 1.29 (F-137, AC-WI-M3G-30.4): contaminated, on a run over a generated benchmark version, a list of {question_id, asset_ref}: the questions prepare found in an asset's current context (generate/qualify_checks.py leaks_context, run again against each asset's context as it is now), each with the asset's ref, never the text; such a question is asked as usual and scored in no figure (the by-level scorecard's contaminated counts them); kept as recorded on a re-run; absent or empty when none. From 1.30 (benchmark 1.29 approval, the human's choice 3): awaiting_approval, on a run over a generated benchmark version, {pattern_ids: [...], items: <count>}: the patterns prepare skipped because they wait for approval as the run started (sorted), and how many of the version's runnable items that left out; none of them is asked or scored; kept as recorded on a re-run, so approving later changes a new run only; absent or empty when none waited. From 1.31 (benchmark 1.30): rejected, the same shape {pattern_ids, items}, the patterns whose items prepare skipped because they are rejected (matched by pattern key, benchmark 1.21), kept as recorded; absent or empty when none. From 1.54 (comments only, lane M14, F-082, benchmark 1.44): follow_ups_held, on a run over a generated benchmark version, {items: <count>, reason: conversation_not_run}: the version's follow_up items prepare held out of the run until ADR-113 is decided (a follow_up is never asked as its turn 1 alone); none is asked or scored; kept as recorded on a re-run; absent when the version has none. 1.56 (ADR-113, accepted): never written again: a follow_up is asked as a conversation (kind conversation); a run recorded before 1.56 keeps its follow_ups_held as recorded. 1.61 (ADR-118, lane B28o; comments only): asking_runs (1.65: each entry also holds history {status: cleared | not_cleared, deleted, failed, reason: null | preview_off | forbidden | run_in_progress | delete_failed | error}, the asking run's own clearing as the group; deleted and failed null when the clearing stopped before counting; history null when the asking run never reached its clearing), a list written by the ask task (the app's service principal, which submits each asking run and reads it back) on a run that asks as a group: one entry per asking run, in the order submitted, each {group_name, group_id, asking_run_id, run_page_url (the run page link, or null when the viewer isn't shown it), status (the asking run's result state, or null while it runs), error (the asking run's error text, or null), submitted_at}. group_id is the value Genie One's aid takes. No asking_runs key when the run asks as no group. The asking run itself never writes this or any table (it holds no grant on the engine schema). No act_as_grants table in this version: no grant is written by the app (ADR-118, ID-3), so there is nothing to log."}
+      - {name: job_run_id, type: BIGINT, nullable: true, comment: "Jobs API run ID returned by run_now."}
+      - {name: mlflow_experiment_id, type: STRING, nullable: true, comment: "Null in M1; from M2 the scope experiment, set by prepare. From 1.11 (ADR-111): null when no experiment folder is set (M1, or an M2 run with none), or when the run stopped in prepare before it (including prepare: mlflow_unavailable:<step>). A finished run with a folder that got past prepare always has it."}
+      - {name: mlflow_run_id, type: STRING, nullable: true, comment: "Null in M1; from M2 the run g1e-<scope>-<run_id first 8>, set by prepare. From 1.11 (ADR-111): null exactly as mlflow_experiment_id; the app's RunSummary.mlflow (api 1.12) is derived from it."}
+      - {name: started_at, type: TIMESTAMP, nullable: false, comment: "When the router wrote the row (UTC)."}
+      - {name: finished_at, type: TIMESTAMP, nullable: true, comment: "When publish finished or the run failed (UTC)."}
+      - {name: cost_json, type: STRING, nullable: true, comment: "Null in M1. M2: {schema_version: 1, genie_calls, warehouse_statements, grader_calls: {<grader_kind>: n}, actual: {status: pending | joined | not_evaluable, reason, dbus, list_cost_usd}}; never 0 for an unknown cost (AC-WI-M2-12.3). 1.15 (F-041 r1 P1-3), optional, absent on rows written before it: components: {job_compute, genie, warehouse, graders}, each {status: pending | joined | not_evaluable, reason, dbus, list_cost_usd}, priced from system.billing.usage and list_prices. job_compute: the rows whose usage_metadata.job_run_id is the run's job_run_id. genie: the GENIE rows whose identity_metadata.run_as is config_json.eval_principal and whose usage_start_time falls in an hour from the run's started_at hour through its finished_at hour (Genie bills hourly per identity; hand-offs to Genie Agents bill to the asking identity, SPK-24); not_evaluable with genie_identity_shared when the run has no eval_principal (it asked as app, which the app's own Genie traffic shares), with genie_usage_shared when another runs row with the same eval_principal overlaps one of those hours, and pending with billing_not_landed until each hour holding one of the run's asked_at has a row. warehouse and graders: not_evaluable, reason not_attributable (warehouse usage bills per warehouse, and pay-per-token model usage carries no run key), until the human's decision on PRD-NFR-4. Each component also takes the shared reasons: no_job_run_id (job_compute), no_access:app_sp.system_billing.select, billing_read_failed, list_price_missing (list_cost_usd null). actual is the sum of job_compute and genie only: joined only when both are, pending when either is pending and neither is not_evaluable, else not_evaluable with reason <component>:<its reason>; dbus and list_cost_usd are null unless joined, so a part is never shown as the run's cost. From 1.16 (F-041 review r2 R2-2, requests/architect/2026-11-05-ai-engineer-architect-cost-asking-window.md), optional: asking_window {started_at, ended_at} (UTC ISO timestamps), or null when it couldn't be computed, written by the ask phase's own accounting write as that phase finishes: the first ask's asked_at to the last ask's end (asked_at plus latency_ms; for an ask with no latency, the ask phase's end, as an upper bound). A re-ask recomputes it from every observation; no other phase writes or moves it, and every later write keeps it. components.genie reads the hours of this window, in place of the run's started_at to finished_at hours above (run_phase clears finished_at when a phase starts, so a publish-only repair would move the end). Absent or null (an older row, an ask phase that never finished, an unreadable window): genie is not_evaluable with run_window_unknown. From 1.22 (documented; written since F-041): genie is not_evaluable with runs_read_failed when the other runs rows couldn't be read whole, so sharing an hour can't be ruled out. From 1.24 (F-135), optional, absent on rows written before it: tokens {<purpose>: {input_tokens, output_tokens, total_tokens} | \"unknown\"}, purpose judge or draft (mlflow_conventions 1.15 gateway_tags.purpose), summed over the run's calls of that purpose and added at each phase's end like grader_calls; \"unknown\" once any call of the purpose had no usage block (a judge's calls always), never 0 and never a partial sum. Counted, never priced (ADR-056)."}
+      - {name: error, type: STRING, nullable: true, comment: "Failure as '<phase>: <message>', where phase is prepare | ask | grade | publish, or start when the router failed to start the job (POST /runs returned 502); never swallowed. From 1.11, prepare's named reasons also include: 'prepare: mlflow_unavailable:<step> <exception class>' with step experiment | dataset_import | dataset_pin | run (ADR-111, AC-WI-M2-03.6; dataset_import for YAML sets only; a log_input failure is run); and 'prepare: eval_identity <reason>' with reason scope_unreadable | key_missing <key name> | token_rejected | principal_mismatch | scope_set_for_app (AC-WI-M2-36.3, job_params 1.4). Never a message, URL, stack text or secret value. From 1.12: principal_mismatch may also come from ask or grade ('ask: eval_identity principal_mismatch', 'grade: eval_identity principal_mismatch'), against config_json.eval_principal; and prepare: mlflow_unavailable:dataset_import also covers a YAML version's dataset that already holds a record that isn't this YAML's (question_set 1.3: written once), with nothing written. From 1.19 a cancelled run's error is 'cancel: <caller>', the caller from the forwarded user header, as triggered_by is; when the stopped task's failure write landed first, its error follows: 'cancel: <caller> (after <phase>: <message>)', so a failure is never swallowed (WI-UX2-18). From 1.26 (F-087, AC-WI-M3G-11.3), a run on a generated benchmark version: 'prepare: benchmark_items <reason>', reason item_not_found (a record's item isn't in benchmark_items at that benchmark_version) | scope_disagrees | scope_version_disagrees (the records' items aren't all of one scope_id, or of one scope_version) | scope_key_mismatch (the items' scope_id doesn't have the scope key the dataset's name holds) | summary_unreadable (1.28: the generate run that stored that benchmark_version, or its summary_json, can't be read, so its rubric_items can't be known) | nothing_ready (1.31, benchmark 1.30: every runnable item of the version waits for approval or is rejected) | context_unreadable (1.32: an asset its questions read has a current context prepare couldn't read, so contamination can't be checked: never read as clean); with any of them nothing is asked. 1.72 (lane W64): a run whose job run ended with the row still queued or running reads '<phase>: <word>', written by the app: phase the task that stopped the run (else the row's phase, else prepare), word timed_out | cancelled | failed | internal_error | unrecorded, read from the Jobs API's states, never a message."}
+      - {name: scope_id, type: STRING, nullable: true, comment: "1.16 (M3-G, AC-WI-M3G-11.3): the scope definition a benchmark run ran, per package/scope.yaml; null for a curated set. 1.26: read from benchmark_items by the dataset records' item ids (one scope, or prepare refuses), never parsed from the dataset name, whose scope key isn't reversible. Filled by prepare, never by the router, whose bootstrap keeps exactly the v1 columns."}
+      - {name: scope_version, type: INT, nullable: true, comment: "1.16 (M3-G): the scopes.version the benchmark was generated from; null for a curated set. Filled by prepare."}
+      - {name: benchmark_version, type: INT, nullable: true, comment: "1.16 (M3-G): the benchmark_items.benchmark_version the run asked; null for a curated set. Filled by prepare."}
+      - {name: publication_required_version, type: INT, nullable: true, comment: "1.84 (Task 2A): positive publication schema version set by prepare when publication is required; prevents legacy fallback when publication is missing or corrupt."}
+      - {name: publication_id, type: STRING, nullable: true, comment: "1.84 (Task 2A): content-derived SHA-256 digest of the committed publication, set atomically with final status only after staged rows pass read-back integrity verification."}
+      - {name: publication_meta_json, type: STRING, nullable: true, comment: "Task 2A: {schema_version: 1 | 2, policy_version, publication_status (complete | partial | failed), published_at, expected_question_rows, expected_measure_rows, input_digest, integrity_digest, optional supersedes_publication_id}; V2 also requires verification_proofs (publication_v2)."}
+  - name: questions
+    kind: table
+    grain: one row per question per run, snapshotted by prepare
+    freshness: written once by prepare
+    primary_key: [run_id, question_id]
+    comment: The question set as it was when the run started.
+    columns:
+      - {name: run_id, type: STRING, nullable: false, comment: Run.}
+      - {name: question_id, type: STRING, nullable: false, comment: "Question id from the set (package/question_set.yaml)."}
+      - {name: kind, type: STRING, nullable: false, comment: "Set kind: target | must_never_break. From 1.20 a run's rows may mix kinds only when its config_json records a retest. 1.64 (lane J2, RT-1): a retest's control and held-out companions are target rows, asked with the fixes' questions. 1.56 (ADR-113, SC-8): or conversation, a question with turns of a target set or version (package/question_set.yaml question_kinds), beside that run's target rows; its expectations_json holds the turns. A conversation row counts with the target rows in every figure, once, on its conversation verdict (scores)."}
+      - {name: question, type: STRING, nullable: false, comment: Question text.}
+      - {name: expectations_json, type: STRING, nullable: true, comment: "expected_facts, reference_sql, order_sensitive, expected_sources, expected_route, key_terms as JSON with schema_version 1. 1.64 (lane J2, RT-1): key_strength and holdout, each when set (left out on a curated question). From 1.42 also domains and personas (question_set 1.7; F-105), absent on rows written before. 1.52 (comments only, TL1): and expected_tools when the question declares them (question_set), absent otherwise."}
+      - {name: persona, type: STRING, nullable: true, comment: "'default' until M3."}
+  - name: observations
+    kind: table
+    grain: one row per question per repeat per run
+    freshness: written by ask as each repeat finishes
+    primary_key: [run_id, question_id, repeat, persona, turn]
+    key_nulls: {persona: base, turn: "0"}   # uc 1.40: a null persona (a row from before 5.2) is base's row; uc 1.50 (F-100): a null turn is 0, a plain ask
+    comment: Everything recorded for one ask.
+    columns:
+      - {name: run_id, type: STRING, nullable: false, comment: Run.}
+      - {name: question_id, type: STRING, nullable: false, comment: Question.}
+      - {name: repeat, type: INT, nullable: false, comment: "1-based repeat number."}
+      - {name: status, type: STRING, nullable: false, comment: "completed | incomplete | failed | error (copied from the Observation)."}
+      - {name: latency_ms, type: BIGINT, nullable: true, comment: "Ask to final poll, ms."}
+      - {name: observation, type: STRING, nullable: false, comment: "Observation JSON per package/observation.yaml: schema_version 1 (M1) or 2 (M2); readers accept both. 1.71 (FD-17): its target, mcp | api, the Genie One target that asked it (package/observation.yaml), null when no target asked it and on every row from before 1.71; a guardrail_refused error is an error with that code, never a score input."}
+      - {name: created_at, type: TIMESTAMP, nullable: false, comment: "Write time (UTC)."}
+      - {name: persona, type: STRING, nullable: true, comment: "1.16 (M3-A, AC-WI-M3-20.2): the persona_id that asked, or base for the evaluation identity's own role (AC-WI-M3-21.6); null on M1 and M2 rows. Copied from the Observation (package/observation.yaml 1.7)."}
+      - {name: run_as, type: STRING, nullable: true, comment: "1.16 (M3-A, ADR-038): the authorization identity the audit join reads (identity_metadata.run_as), the persona's role group; null on M1 and M2 rows. The evaluation identity stays in the Observation's identity."}
+      - {name: turn, type: INT, nullable: true, comment: "1.50 (F-100, observation 1.7): the 1-based turn of a scripted conversation; null (read as 0) for an ask outside one, and on every row from before 1.50. A turn is never one of a question's repeats: every reader of plain asks keeps coalesce(turn, 0) = 0."}
+  - name: scores
+    kind: table
+    grain: one row per check per repeat per question per run; repeat 0 holds the combined verdict
+    freshness: "written by grade; from 1.9 the recommendation check's rows (check_id recommendation, written by publish) are replaced per run like the recommendations table (ADR-108); other checks overwrite by key"
+    primary_key: [run_id, question_id, repeat, check_id, persona, turn]
+    key_nulls: {persona: base, turn: "0"}   # uc 1.41: a null persona (a row from before 5.2) is base's; 1.56 (ADR-113, SC-2): a null turn is 0, a question's own row
+    comment: Check outcomes.
+    columns:
+      - {name: run_id, type: STRING, nullable: false, comment: Run.}
+      - {name: question_id, type: STRING, nullable: false, comment: Question.}
+      - {name: repeat, type: INT, nullable: false, comment: "Repeat number; 0 for the combined verdict across repeats (ADR-105)."}
+      - {name: check_id, type: STRING, nullable: false, comment: "One of the check IDs in package/diagnosis.yaml (check_ids); M1 wrote rows_match and citation_match."}
+      - {name: outcome, type: STRING, nullable: false, comment: "pass | fail | not_evaluable | uncalibrated. 1.75 (JUDGE-1): an AI judge's row is its verdict, pass or fail, and counts as an exact check's does; uncalibrated is only what runs before 1.74 wrote, read as its evidence's verdict (score.counted_outcome), else not_evaluable."}
+      - {name: reason, type: STRING, nullable: true, comment: "Reason code for not_evaluable (design §6.4) or fail (for example column_count)."}
+      - {name: grader_kind, type: STRING, nullable: false, comment: "exact | decision | ai | human; M2 writes exact and ai."}
+      - {name: probability, type: DOUBLE, nullable: true, comment: "Null for exact checks."}
+      - {name: grader_ref, type: STRING, nullable: true, comment: "Scorer id and version, for example exact.rows_match@1."}
+      - {name: evidence_json, type: STRING, nullable: true, comment: "Evidence with schema_version 1; on repeat 0 carries inconsistent (bool). For rows_match with reason reference_no_access, every repeat and the repeat-0 row carry identity (app_sp) and object, an object the question set's reference_sql names (ADR-032); the repeat-0 row is what the API reads. From 1.21, the rows_match repeat-0 row of a question whose reference query ran also carries reference {columns (names), row_count, rows (its first 50 rows)}, the result grade compared with, for the Question panel's Expected box (api 1.24 QuestionDetail.reference); it is absent when the reference failed, couldn't be read or wasn't run, and on rows graded before 1.21. No per-repeat row carries it, so no AI check's grader input changes."}
+      - {name: trace_id, type: STRING, nullable: true, comment: "M2: the MLflow trace this score was assessed on; null for M1 rows, and when the trace is missing (AC-WI-M2-24.4)."}
+      - {name: persona, type: STRING, nullable: true, comment: "1.41 (lane P6, 5.2 step 2): the persona whose observation this score grades; base for the evaluation identity's own asks; null on rows from before 5.2, which read as base. Copied from the observation (observation 1.17)."}
+      - {name: turn, type: INT, nullable: true, comment: "1.56 (ADR-113, SC-2; additive DDL, ADR-010): the 1-based turn of a conversation whose check this row is, graded on that turn's own ground truth: its repeat is the session's (one session per repeat), and repeat 0 its combined verdict across the sessions, per turn. Null (read as 0) on every other row: a question's own rows, the conversation's verdict row (check_id conversation, SC-3) and every row from before 1.56. SC-4a: a turn's rows count in no figure; every reader of figures, measures, headlines, coverage, consistency and calibration keeps coalesce(turn, 0) = 0, so a conversation counts once, on its conversation verdict. A turn's rows stay readable for the conversation view."}
+  - name: diagnoses
+    kind: table
+    grain: one row per diagnosed question per run
+    freshness: "written by grade (M2); from 1.9 a re-run replaces the run's rows: one MERGE that upserts by key and deletes this run's rows it no longer produces (ADR-108)"
+    primary_key: [run_id, question_id, persona]
+    key_nulls: {persona: base}   # uc 1.41: a null persona (a row from before 5.2) is base's
+    comment: "The rule-based diagnosis of a missed question (design §6.5); package/diagnosis.yaml. A not-evaluable question has no row."
+    columns:
+      - {name: run_id, type: STRING, nullable: false, comment: Run.}
+      - {name: question_id, type: STRING, nullable: false, comment: Question.}
+      - {name: step, type: INT, nullable: false, comment: "Path step 1-6 that placed the diagnosis (design §6.5)."}
+      - {name: category, type: STRING, nullable: false, comment: "Category ID from package/diagnosis.yaml, for example hidden_from_identity or benchmark_fix."}
+      - {name: owner_role, type: STRING, nullable: false, comment: "Owner role ID from package/diagnosis.yaml."}
+      - {name: asset_ref, type: STRING, nullable: true, comment: "<kind>:<ref>, for example page:<uuid> or table:main.finance.revenue; null when no asset is involved."}
+      - {name: reason, type: STRING, nullable: false, comment: "One plain sentence from the category's template with the evidence."}
+      - {name: confidence, type: STRING, nullable: false, comment: "The tier that decided the step: exact | ai (decision from M3)."}
+      - {name: provisional, type: BOOLEAN, nullable: false, comment: "True on every M2 row (steps 1 and 6 aren't evaluated)."}
+      - {name: inconsistent, type: BOOLEAN, nullable: false, comment: "Repeats disagreed, or failed at different steps."}
+      - {name: secondary_json, type: STRING, nullable: true, comment: "Later failures, schema_version 1, per package/diagnosis.yaml secondary."}
+      - {name: persona, type: STRING, nullable: true, comment: "1.41 (lane P6, 5.2 step 2): the persona whose asks this diagnosis reads; base for the evaluation identity's own asks; null on rows from before 5.2, which read as base."}
+  - name: recommendations
+    kind: table
+    grain: one row per recommendation; one per diagnosis in M2
+    freshness: "written by publish (M2); from 1.9 a re-run replaces the run's rows: one MERGE that upserts by key and deletes this run's rows it no longer produces (ADR-108)"
+    primary_key: [recommendation_id]
+    comment: "One owner, one action, its artifact and its label (design §6.7); package/recommendation.yaml."
+    columns:
+      - {name: recommendation_id, type: STRING, nullable: false, comment: "SHA-256 hex of run_id|lever|target_ref|category, so a publish re-run overwrites (AC-WI-M2-11.2)."}
+      - {name: run_id, type: STRING, nullable: false, comment: Run.}
+      - {name: theme_id, type: STRING, nullable: true, comment: "Null until themes (M4)."}
+      - {name: lever, type: STRING, nullable: false, comment: "Lever ID from package/recommendation.yaml."}
+      - {name: action, type: STRING, nullable: false, comment: "Action ID from package/recommendation.yaml."}
+      - {name: target_ref, type: STRING, nullable: false, comment: "<kind>:<ref> of the asset to change, as diagnoses.asset_ref."}
+      - {name: owner_role, type: STRING, nullable: false, comment: "Owner role ID from package/diagnosis.yaml."}
+      - {name: owner_ref, type: STRING, nullable: false, comment: "The owner principal (user name, group name or application ID), or platform_admin:<reason code> when none is visible (AC-WI-M2-19.4). Several owners are one value, the distinct principals sorted and joined by ', ', and the value is never split (package/recommendation.yaml 1.4)."}
+      - {name: proposed_content, type: STRING, nullable: false, comment: "The artifact text (SQL, Markdown or JSON seeds) after the leakage firewall."}
+      - {name: evidence_json, type: STRING, nullable: false, comment: "Evidence, schema_version 1, per package/recommendation.yaml."}
+      - {name: expected_effect_json, type: STRING, nullable: false, comment: "Questions that should flip, schema_version 1. Optional internal prediction (package/recommendation 1.15); never a new permission."}
+      - {name: reach, type: STRING, nullable: false, comment: "asset | domain | workspace."}
+      - {name: prerequisites_json, type: STRING, nullable: false, comment: "Prerequisites, schema_version 1; an empty list is []."}
+      - {name: confidence, type: STRING, nullable: false, comment: "Likely | Possible in M2; 'Likely: definition sufficient' from M3."}
+      - {name: verification_status, type: STRING, nullable: false, comment: "pending in M2; Verified | No effect | Regressed from M4."}
+      - {name: rank_score, type: DOUBLE, nullable: true, comment: "Null until ranking (M3)."}
+  # 1.16: the tables. ensure_tables creates each with CREATE TABLE IF NOT EXISTS and
+  # appends the runs and observations columns with ALTER TABLE ... ADD COLUMNS; no DROP or RENAME, and
+  # a second run changes nothing. No new privilege: the app service
+  # principal already holds CREATE TABLE on the schema (permissions.md §3).
+  - name: personas
+    kind: table
+    grain: one row per persona per scope
+    freshness: "written by PUT /scopes/{scope_id}/personas/{persona_id} (admins only, WI-M3-21); upsert by key"
+    primary_key: [scope_id, persona_id]
+    comment: "The persona registry (design §6.17, ADR-038). The app never creates a group or grants anything."
+    columns:
+      - {name: scope_id, type: STRING, nullable: false, comment: "The scope slug, as a question set's scope (package/scope.yaml)."}
+      - {name: persona_id, type: STRING, nullable: false, comment: "Slug, unique in the scope; base is reserved for the evaluation identity's own role."}
+      - {name: name, type: STRING, nullable: false, comment: Display name.}
+      - {name: role_group, type: STRING, nullable: false, comment: "The RBAC role group the evaluation identity assumes for this persona (ADR-038)."}
+      - {name: description, type: STRING, nullable: true, comment: Free text.}
+      - {name: domains_json, type: STRING, nullable: false, comment: "JSON list of domain refs in the scope, schema_version 1; [] for an outsider."}
+      - {name: expect_defaults_json, type: STRING, nullable: true, comment: "1.77: retired. Written as {} and read by nothing (benchmark 1.64): a persona's expectation is its group's access, read at run start. Rows from before 1.77 keep their value."}
+      - {name: setup_status_json, type: STRING, nullable: true, comment: "Last probe, schema_version 1: {status: ok | missing | unknown | shared_role, steps: [{step: group | assume | data_grant, status, sql}], probed_at} (AC-WI-M3-21.3, .4). The SQL is printed for a person; the app never runs it."}
+      - {name: created_by, type: STRING, nullable: false, comment: "Caller identity, as runs.triggered_by."}
+      - {name: updated_at, type: TIMESTAMP, nullable: false, comment: "Last write (UTC)."}
+      - {name: evaluation_only_confirmed_at, type: TIMESTAMP, nullable: true, comment: "1.39 (AC-WI-M3-21.4, ADR-038): when an admin confirmed the role group is evaluation-only. Null until confirmed; a role group that has members or other assumers runs only once this is set."}
+  - name: memory_results
+    kind: table
+    grain: one row per persona per memory scenario per run
+    freshness: written by publish (WI-M3-24)
+    primary_key: [run_id, persona, scenario_id]
+    comment: "Persona memory, reported and never scored (ADR-041, design §6.15)."
+    columns:
+      - {name: run_id, type: STRING, nullable: false, comment: Run.}
+      - {name: persona, type: STRING, nullable: false, comment: "persona_id, or base."}
+      - {name: scenario_id, type: STRING, nullable: false, comment: "The question_id whose memory_scenario ran; isolation-only rows use '-'."}
+      - {name: isolation_ok, type: BOOLEAN, nullable: true, comment: "False when an answer cites a conversation owned by another role; null when not evaluable."}
+      - {name: cross_role_citations, type: INT, nullable: true, comment: Count of those citations.}
+      - {name: recall_rate, type: DOUBLE, nullable: true, comment: "Share of expected_recall terms in the probe answer; null with reason probe_errored in evidence."}
+      - {name: recall_helped, type: INT, nullable: true, comment: Probes that recalled and passed.}
+      - {name: recall_hurt, type: INT, nullable: true, comment: Probes that recalled and failed.}
+      - {name: carry_over_changed, type: INT, nullable: true, comment: "Answers whose headline values or citation sets differ between the cleared and the opt-out run."}
+      - {name: carry_over_cited_earlier, type: INT, nullable: true, comment: Changed answers citing a conversation from the earlier run.}
+      - {name: cleared, type: BOOLEAN, nullable: true, comment: "preflight.genie_one_history.status was cleared for this persona's role."}
+      # 1.53 (AC-WI-M3-24.1 and .4): additive, nullable, appended: the two fields api
+      # MemoryResult already carries, so the report reads them back instead of recomputing them.
+      - {name: isolation_question_ids_json, type: STRING, nullable: true, comment: "1.53: the questions whose answer cites another role's conversation, as a JSON list of question_ids, sorted; null on rows written before 1.53 (read as [])."}
+      - {name: recall_reason, type: STRING, nullable: true, comment: "1.53: why recall is not evaluable: probe_errored (the probe errored, so recall_rate, recall_helped and recall_hurt are null), or null."}
+  - name: scopes
+    kind: table
+    grain: one row per scope definition version
+    freshness: "written by POST and PUT /scopes (WI-M3G-19), and resolve and plan saves; a save writes a new version, never updates a row. 1.59 (lane M24j, the human's Q25): resolve writes no version: it updates resolved_assets_json and readiness_json of the scope's latest version in place, so a stored version counts saves only (create, PUT, plan save). Resolve only ever resolves the latest version; an older version keeps the resolution it holds and is never re-resolved. Rows a resolve wrote before 1.59 stay as stored, never renumbered. 1.59 (lane M24j follow-up, the human's rule that a stored version counts real saves of the definition): a plan save writes no version either: it updates plan_json of the scope's latest version in place, so only create and PUT write a version. A resolve whose resolution differs from the one the saved plan was checked against (an asset added or removed, or one's kind, status, read_as or included_because changed) also sets the plan's needs_recheck in the same update; one that changes nothing leaves plan_json as stored. Neither a resolve nor a plan save runs while a generate run of the scope is queued or running (it reads this row). A plan replaced in place is no longer stored: generate_runs and benchmarks keep its scope_version and plan_version, not its document. Rows a plan save wrote before 1.59 stay as stored, never renumbered."
+    primary_key: [scope_id, version]
+    comment: "A scope: domains and assets resolved to a closed list (ADR-043, design §6.18 steps 1 and 2). Shapes: package/scope.yaml."
+    columns:
+      - {name: scope_id, type: STRING, nullable: false, comment: "The scope slug (package/scope.yaml)."}
+      - {name: version, type: INT, nullable: false, comment: "1 on create, +1 on each save. 1.59 (lane M24j, Q25): never on a resolve, which updates the latest version's resolution in place; 1.59 (M24j follow-up): never on a plan save, which updates its plan in place, so +1 only on a PUT."}
+      - {name: definition_json, type: STRING, nullable: false, comment: "ScopeDefinition, schema_version 1: domains, assets, personas, owners, rubric items, user_timezone, caps."}
+      - {name: resolved_assets_json, type: STRING, nullable: true, comment: "Resolution, schema_version 1; null until resolved."}
+      - {name: readiness_json, type: STRING, nullable: true, comment: "Readiness, schema_version 1; null until resolved."}
+      - {name: plan_json, type: STRING, nullable: true, comment: "The saved Plan with its plan_version, schema_version 1; null until a plan is saved."}
+      - {name: created_by, type: STRING, nullable: false, comment: "Caller identity; a generated benchmark's creator is an owner source (ADR-047, WI-M3-22)."}
+      - {name: created_at, type: TIMESTAMP, nullable: false, comment: "Write time (UTC)."}
+  - name: benchmark_items
+    kind: table
+    grain: one row per item per benchmark version
+    freshness: "written once per benchmark version by the generate entry point's store step (WI-M3G-09), excluded items included so none is dropped silently; rows are never updated: an item retired since the last version is written into the next version with its retired_reason, and a run's route_failed is that run's only (AC-WI-M3G-11.2)"
+    primary_key: [scope_id, benchmark_version, item_id]
+    comment: "Generated benchmark items (design §6.18 step 6). Shapes: package/benchmark.yaml. Names workspace assets, so never exported to git (PRD-NFR-6, WI-M3G-20)."
+    columns:
+      - {name: scope_id, type: STRING, nullable: false, comment: Scope.}
+      - {name: benchmark_version, type: INT, nullable: false, comment: "1 on the first generate, +1 on each."}
+      - {name: item_id, type: STRING, nullable: false, comment: "Deterministic item ID (package/benchmark.yaml)."}
+      - {name: scope_version, type: INT, nullable: false, comment: "The scopes.version generated from."}
+      - {name: question, type: STRING, nullable: false, comment: The phrased question.}
+      - {name: restatement, type: STRING, nullable: false, comment: "Plain restatement built from the route, no model call."}
+      - {name: item_kind, type: STRING, nullable: false, comment: "keyed | out_of_scope | ambiguous | follow_up | persona."}
+      - {name: expect, type: STRING, nullable: false, comment: "answer | partial | refusal | clarify | no_data."}
+      - {name: golden_route_json, type: STRING, nullable: true, comment: "GoldenRoute, schema_version 1; null for out_of_scope items."}
+      - {name: key_strength, type: STRING, nullable: false, comment: "governed | trusted | corroborated | routing | draft (ADR-044)."}
+      - {name: provenance, type: STRING, nullable: false, comment: "Provenance as JSON, schema_version 1: origin generated | real, and its source."}
+      - {name: pattern_id, type: STRING, nullable: false, comment: "Canonical concept and shape (package/benchmark.yaml); review decides by it."}
+      - {name: qualification_json, type: STRING, nullable: false, comment: "Every gate check's outcome, schema_version 1."}
+      - {name: holdout, type: BOOLEAN, nullable: false, comment: "In the seeded held-out slice; never used to rank fixes."}
+      - {name: review, type: STRING, nullable: false, comment: "auto_qualified | reviewed (ADR-045)."}
+      - {name: retired_reason, type: STRING, nullable: true, comment: "route_failed | key_wrong | rotated | stale | over_target | rejected; null while live."}
+      - {name: created_at, type: TIMESTAMP, nullable: false, comment: "Write time (UTC)."}
+      - {name: turns_json, type: STRING, nullable: true, comment: "A follow_up item's turns 2 to n, each with its question and golden route, schema_version 1 (package/benchmark.yaml); null for every other kind."}
+      - {name: correction_json, type: STRING, nullable: true, comment: "1.47 (lane B4, ADR-112 phase 2b, GT1): a person's correction of the item's ground truth (package/benchmark.yaml BenchmarkItem.correction), JSON; null when none. Written by the app's curated save (benchmark.yaml curated_version, insert-only into a new version, as the generate job writes) and carried by every later version that carries the item."}
+  - name: benchmark_decisions
+    kind: table
+    grain: one row per reviewed pattern per scope
+    freshness: "written by PUT /scopes/{scope_id}/patterns/{pattern_id}/decision as the deciding user (WI-M3G-17); re-deciding updates in place"
+    primary_key: [scope_id, pattern_id]
+    comment: "The decision ledger: a rejected pattern isn't generated again (PRD-F2.10)."
+    columns:
+      - {name: scope_id, type: STRING, nullable: false, comment: Scope.}
+      - {name: pattern_id, type: STRING, nullable: false, comment: Pattern.}
+      - {name: decision, type: STRING, nullable: false, comment: "approve | reject | edit."}
+      - {name: reason, type: STRING, nullable: true, comment: Free text from the reviewer.}
+      - {name: decided_by, type: STRING, nullable: false, comment: "The deciding user, from the forwarded user header."}
+      - {name: decided_at, type: TIMESTAMP, nullable: false, comment: "Decision time (UTC)."}
+      - {name: coverage_json, type: STRING, nullable: true, comment: "1.82: versioned member fingerprints, package/benchmark 1.74 approval.coverage. No raw SQL or answers. Null provides no proof of approval."}
+  - name: generate_runs
+    kind: table
+    grain: one row per generate run
+    freshness: "written by POST /scopes/{scope_id}/generate before the job starts, then by the generate entry point as it moves (WI-M3G-10, WI-M3G-19)"
+    primary_key: [generate_run_id]
+    comment: "A generate run, read like a run (AC-WI-M3G-10.1). Its status values are runs.status's."
+    columns:
+      - {name: generate_run_id, type: STRING, nullable: false, comment: "uuid4, written by the router before the job starts."}
+      - {name: scope_id, type: STRING, nullable: false, comment: Scope.}
+      - {name: scope_version, type: INT, nullable: false, comment: The scope version generated from.}
+      - {name: plan_version, type: INT, nullable: false, comment: The plan version generated from.}
+      - {name: benchmark_version, type: INT, nullable: true, comment: "The version written; null until the store step."}
+      - {name: status, type: STRING, nullable: false, comment: "queued | running | succeeded | partial | failed | cancelled."}
+      - {name: phase, type: STRING, nullable: true, comment: "resolve | plan | route | phrase | qualify | store; null before the job starts."}
+      - {name: triggered_by, type: STRING, nullable: false, comment: Caller identity.}
+      - {name: job_run_id, type: BIGINT, nullable: true, comment: Jobs API run ID.}
+      - {name: summary_json, type: STRING, nullable: true, comment: "GenerateSummary, schema_version 1 (package/benchmark.yaml)."}
+      - {name: started_at, type: TIMESTAMP, nullable: false, comment: "When the router wrote the row (UTC)."}
+      - {name: finished_at, type: TIMESTAMP, nullable: true, comment: "When it finished or failed (UTC)."}
+      - {name: error, type: STRING, nullable: true, comment: "'<phase>: <reason code> <exception class>'; never a message, URL, stack text or secret. 1.46 (lane M3): a refusal of the benchmark store (generate/store.py StoreError, in whichever phase reads or writes benchmark_items) also names its refusal: '<phase>: phase_error StoreError <refusal>', the refusal one of package/benchmark.yaml store_refusals, a fixed code with no value in it; the reason code stays phase_error, so a reader of the first token is unchanged."}
+      - {name: kind, type: STRING, nullable: true, comment: "1.51 (lane B7, ADR-112 phase 2b's risk): null for a generate run; curate for a curated save's hold (package/benchmark.yaml curated_version.held), a row the app writes as it starts the save (status running, no job run, benchmark_version null, plan_version 0) and ends succeeded or failed when the save does. It holds the scope through the generate start's own check (status queued or running, not stale), so neither starts while the other writes. Every reader of generate runs (the latest run, the pace, prepare's and the history guard's in-progress reads) reads kind null only."}
+      - {name: plan_json, type: STRING, nullable: true, comment: "1.59 (lane M24j follow-up 2; the scopes row's plan is saved in place, so only the run keeps the plan it ran): the Plan (package/scope.yaml plan, schema_version 1) the router started the run from, exactly as stored on the scopes row at start; written once with the row, never updated. The one reader of the plan that made a benchmark version: the estimate by plan_version (a benchmark's repeats, Settings' Repeats line, Run benchmark) and a restart of a plan_version that's no longer the scope's draft read the newest row of that scope and plan_version holding a copy, never the scopes row by number; the generate entry point reads its plan from its own row's copy when one is there. Null on a row written before 1.59, and on a curated save's hold: such a version's plan is read from the scopes row by plan_version as before, and when that's gone it's said not to be recorded, never guessed. Added by store/ddl.py ensure_tables (app startup and every prepare), appended and nullable."}
+      - {name: config_json, type: STRING, nullable: true, comment: "uc 1.65 (lane B28t, ADR-118 AU-4 decision 1): {schema_version, asking_groups: [{group_name, group_id, source}], asking_runs?}, the groups the generate run's agent hand-off questions are asked as (source chosen | persona | default; the same shape as runs.config_json.asking_groups), written by the app at generate start and asking_runs by the generate job's asking runs; null on runs that asked nothing. Added by store/ddl.py ensure_tables, appended and nullable."}
+  # 1.19 (UX v2's set). A question set is its scope key (question_set 1.4:
+  # the <s> of runs.scope) with its set kind, as compareRuns reads it.
+  - name: baselines
+    kind: table
+    grain: one row each time someone sets a question set's baseline
+    freshness: "written by POST /runs/{run_id}/baseline only; append-only"
+    primary_key: [question_set_key, set_kind, set_at]
+    comment: >-
+      The baseline someone chose for a question set. The newest set_at wins (ties by run_id, the
+      larger). With no row, the set's baseline is its first run that succeeded (status succeeded,
+      never partial), by started_at then run_id, read from runs and never written here, so a
+      read changes nothing and nothing but a person changes the baseline after that (AC-WI-UX2-18.1).
+      started_at doesn't move when a run is repaired; while that run is being repaired (not
+      succeeded) the set's default is its next one.
+    columns:
+      - {name: question_set_key, type: STRING, nullable: false, comment: "The set's scope key, <s> of the run's runs.scope."}
+      - {name: set_kind, type: STRING, nullable: false, comment: "target | must_never_break: the run's set kind."}
+      - {name: run_id, type: STRING, nullable: false, comment: "The baseline run: one of this set's runs whose status is succeeded or partial."}
+      - {name: set_by, type: STRING, nullable: false, comment: "The caller, from the forwarded user header, as runs.triggered_by is."}
+      - {name: set_at, type: TIMESTAMP, nullable: false, comment: "When it was set (UTC)."}
+  - name: fix_applications
+    kind: table
+    grain: one row each time someone marks a recommendation applied
+    freshness: "written by POST /recommendations/{recommendation_id}/applied only; append-only (WI-UX2-19)"
+    primary_key: [recommendation_id, applied_at]
+    comment: "A recommendation marked applied (AC-WI-UX2-19.1). The newest applied_at wins."
+    columns:
+      - {name: recommendation_id, type: STRING, nullable: false, comment: "recommendations.recommendation_id."}
+      - {name: applied_by, type: STRING, nullable: false, comment: "The caller, from the forwarded user header."}
+      - {name: applied_at, type: TIMESTAMP, nullable: false, comment: "When it was marked applied (UTC)."}
+      - {name: before_run_id, type: STRING, nullable: true, comment: "The set's last finished run (succeeded or partial) before applied_at, the run its verification compares with; null when it has none."}
+      - {name: proposal_hash, type: STRING, nullable: true, comment: "1.83: internal versioned SHA-256 of the exact proposal, members and prediction when recorded. Legacy null never proves a direct result."}
+  - name: verifications
+    # 1.83: optional private detail_json.pair_hash binds the direct reading to proposal_hash,
+    # applied_at, before_run_id and retest_run_id. No matching proof, no direct result.
+    # 1.82: detail_json.direct, optional alongside RT-1: api 1.216 DirectEffect.
+    # Bound to this application and before/retest pair. Absence is not success or zero.
+    kind: table
+    grain: one row per recommendation per verifying revision; null revision for prior writers
+    freshness: "written by publish of a retest, or of a full run of the set after the fix was applied (WI-UX2-19)"
+    primary_key: [recommendation_id, retest_run_id, publication_id]
+    key_nulls: {publication_id: legacy}
+    comment: >-
+      A fix's verdict (AC-WI-UX2-19.3 to 19.6), from Answer accuracy's exact verdicts (rows_match) on
+      the fix's questions and the set's must-never-break questions, over the questions evaluable in
+      both runs.
+    columns:
+      - {name: recommendation_id, type: STRING, nullable: false, comment: "recommendations.recommendation_id."}
+      - {name: retest_run_id, type: STRING, nullable: false, comment: "The run that verified it: a retest, or a full run of the set."}
+      - {name: before_run_id, type: STRING, nullable: false, comment: "fix_applications.before_run_id: the run it's compared with."}
+      - {name: improved, type: INT, nullable: false, comment: "The fix's questions wrong before and right now."}
+      - {name: regressed, type: INT, nullable: false, comment: "The fix's questions right before and wrong now."}
+      - {name: changed, type: INT, nullable: false, comment: "improved + regressed."}
+      - {name: p_value, type: DOUBLE, nullable: true, comment: "The one-sided exact sign test on the changed questions; null when changed is 0."}
+      - {name: must_never_break_breaks, type: STRING, nullable: false, comment: "{schema_version: 1, question_ids: [...], status, unproven_ids: [...]}: question_ids are the must-never-break questions right at their newest earlier reading and wrong now. From 1.20 (the human's ruling 2026-11-10) status is checked, no_set (the set has no must-never-break run: the verdict is the fix's questions alone), not_read (the verifying run didn't ask them: a full run) or unproven (unproven_ids, sorted, were wrong now with no earlier reading, or right at it and not read now, so they may hide a break); an earlier reading is the question's newest combined rows_match pass or fail in a run that asked it as must-never-break (its questions row is of kind must_never_break, a retest's included) of the same scope key, identity, principal and repeats that finished succeeded or partial before the fix's newest applied_at and holds the same question text and expectations_json. not_read and unproven block verified and no_effect: either reads not_enough_evidence unless a break makes it regressed. A row without status was never written."}
+      - {name: result, type: STRING, nullable: false, comment: "verified | no_effect | regressed | not_enough_evidence. 1.62 (RT-1): regressed is the state Worse: a must-never-break break, the fix's questions recovering clearly less than its control, or the fix's own questions going wrong more than right (verify/verdict.py). Verified needs the fix's questions to recover clearly more than the control, at p <= 0.10 (one-sided Fisher exact)."}
+      - {name: verified_at, type: TIMESTAMP, nullable: false, comment: "When publish wrote it (UTC)."}
+      - {name: publication_id, type: STRING, nullable: true, comment: "1.89: insert-only verifying revision. Visible only through its committed output_version 1 header and proof. Null for older rows."}
+      - {name: detail_json, type: STRING, nullable: true, comment: "1.66 (lane FX-3, RT-3, FD-3): detail_json also has fix {read} (the fix's questions read in both runs, the floor MIN_READ is judged on) and worse_reason (why a Worse verdict is Worse: must_never_break, recovered_less_than_control or more_regressed_than_improved; null otherwise). Rows from before the field lack both. 1.64 (lane J2, RT-1): {schema_version: 1, rule, control: {question_ids, read, recovered, not_recovered, p_value}, held_out: {question_ids, read, now_pass}, inferred: {question_ids, before, now}, repeatability: {question_ids}}. The control is the equal-sized set of the before run's failing questions the fix doesn't touch (verify/control.py); held_out is the same-cause held-out questions, reported as n of m now pass, never decisive; inferred keys are shown apart and never counted; repeatability names the control questions whose answer changed with nothing changed. Null on rows from before 1.62."}
+  # 1.25: its own table, not a generate_runs column, because the router writes generate_runs'
+  # row with every column it declares and never ALTERs a table it bootstraps.
+  - name: generate_progress
+    kind: table
+    grain: one row per generate run
+    freshness: "written by the generate entry point as it moves, at each phase's start, during qualify at most every 10 seconds and when it finishes; a failed write is skipped"
+    primary_key: [generate_run_id]
+    comment: >-
+      What a generate run has decided so far. Only the generate job writes it (MERGE on generate_run_id), and
+      creates it before its first write; GET /scopes/{scope_id}/generate/{generate_run_id} and .../generate/latest
+      read it, a missing table or row as no progress yet. Generating never reads it.
+    columns:
+      - {name: generate_run_id, type: STRING, nullable: false, comment: "generate_runs.generate_run_id."}
+      - {name: progress_json, type: STRING, nullable: false, comment: "GenerateProgress, schema_version 1 (package/benchmark.yaml 1.16)."}
+      - {name: updated_at, type: TIMESTAMP, nullable: false, comment: "When the job wrote it (UTC)."}
+  - name: eval_identity_snapshots
+    kind: table
+    grain: one row each time the generate job or prepare lists what the evaluation identity can see
+    freshness: "written only by the generate job's resolve step and a run's prepare, as the evaluation identity, before any other work; append-only (1.33)"
+    primary_key: [snapshot_id]
+    comment: >-
+      1.33 (the human's access decision 3, 2026-11-13; slice 3 charter C4): one listing of the Genie Agents and dashboards
+      the evaluation identity can open, taken where a job already holds that identity's token, so the backend never reads
+      a secret (WI-M2-35). complete is true only when both lists were read whole; a listing that failed or was cut is
+      kept with complete false and its error class, and its asset rows are never read as the identity's view. Access and
+      the picker read the newest complete snapshot of the observed evaluation identity's principal.
+      1.79 (lane DB1, proposed; the lead numbers at merge; ADR-118): the principal is the app service principal's
+      application ID, the identity every listing is taken as (the runner job's run_as). Prepare's listing writes it
+      under that ID, and no group ever writes one (an asking run's child writes no table). Before 1.79 the readers
+      keyed the snapshot by the newest group run's group ID, where no snapshot was ever stored, so the picker listed
+      nothing. Access (a Genie Agent's status), the picker's dashboards and a share's names now read the newest complete
+      snapshot of the app service principal, the same identity the app reads dashboard definitions as. Rows written
+      before 1.79 under a group ID are never read as a view. The asking group's own visibility of a dashboard is not in
+      this table (proposed later, from the permissions read as the app).
+    columns:
+      - {name: snapshot_id, type: STRING, nullable: false, comment: "uuid4, written by the job."}
+      - {name: principal, type: STRING, nullable: false, comment: "1.79: the app service principal's application ID, as current_user.me() confirmed it (the job's own identity that listed). Never a group's ID; runs.config_json.eval_principal holds the asking group's ID and is not this key."}
+      - {name: recorded_by, type: STRING, nullable: false, comment: "generate | prepare."}
+      - {name: run_ref, type: STRING, nullable: false, comment: "The generate_run_id or run_id that took it."}
+      - {name: recorded_at, type: TIMESTAMP, nullable: false, comment: "When the listing finished (UTC)."}
+      - {name: complete, type: BOOLEAN, nullable: false, comment: "Both lists (Genie spaces, Lakeview dashboards) read whole."}
+      - {name: error_class, type: STRING, nullable: true, comment: "The failed list's error class (the class only, never the message); null when complete."}
+  - name: eval_identity_assets
+    kind: table
+    grain: one row per Genie Agent or dashboard a snapshot saw
+    freshness: "written with its eval_identity_snapshots row by the same job, in the same write; append-only (1.33)"
+    primary_key: [snapshot_id, kind, ref]
+    comment: "1.33: what one snapshot saw. Workspace data: names asset IDs and titles, never exported to git (PRD-NFR-6)."
+    columns:
+      - {name: snapshot_id, type: STRING, nullable: false, comment: "eval_identity_snapshots.snapshot_id."}
+      - {name: kind, type: STRING, nullable: false, comment: "genie_agent | dashboard."}
+      - {name: ref, type: STRING, nullable: false, comment: "The Genie space ID or the dashboard ID."}
+      - {name: title, type: STRING, nullable: true, comment: "Its title as listed, for the picker; null when the listing gave none."}
+  - name: calibrations
+    kind: table
+    grain: one row per run and AI judge
+    freshness: "written by grade, after the run's scores, behind its MLflow boundary; upserted by (run_id, judge), so a re-grade overwrites each judge's row and nothing is deleted (the store guard's run-scoped delete stays the three tables ADR-108 names); a calibration that fails writes the judge's row uncalibrated with reason calibration_failed (1.34, benchmark 1.33)"
+    primary_key: [run_id, judge]
+    comment: >-
+      1.34 (F-090, AC-WI-M3G-14.1 to 14.4; package/benchmark.yaml 1.25 calibration, 1.28 calibration_strengths): each AI
+      judge's agreement with the value-level exact check on this run, over its Certified-or-Defined pairs plus planted
+      wrong answers (each a key's values perturbed, judged like any answer; their calls are costed by purpose). A judge
+      counts (calibrated) only at kappa at or above the bar over at least min_pairs pairs; otherwise uncalibrated with
+      the reason. A later run's row stands on its own, so a judge whose kappa drops is uncalibrated again (AC-14.3).
+      1.75 (lane CAL1, the human's JUDGE-1, numbered by the lead at merge): no longer written. Grade calibrates nothing and no reader shows a
+      calibration; judge quality is the release test's (a fixed hand-labelled set). Rows older runs wrote stay as they are.
+    columns:
+      - {name: run_id, type: STRING, nullable: false, comment: "runs.run_id."}
+      - {name: judge, type: STRING, nullable: false, comment: "The AI judge's check_id (package/diagnosis.yaml check_ids)."}
+      - {name: scope_id, type: STRING, nullable: true, comment: "The run's scope; null on a curated run."}
+      - {name: scope_version, type: INT, nullable: true, comment: "The run's scope version; null on a curated run."}
+      - {name: status, type: STRING, nullable: false, comment: "calibrated | uncalibrated."}
+      - {name: reason, type: STRING, nullable: true, comment: "One of package/benchmark.yaml calibration.reasons when uncalibrated; null when calibrated."}
+      - {name: pairs, type: INT, nullable: false, comment: "Pairs counted, planted ones included."}
+      - {name: planted, type: INT, nullable: false, comment: "Of those, planted wrong answers."}
+      - {name: kappa, type: DOUBLE, nullable: true, comment: "Cohen's kappa; null when it can't be computed (fewer than two classes, or no pairs)."}
+      - {name: computed_at, type: TIMESTAMP, nullable: false, comment: "When grade computed it (UTC)."}
+  - name: scope_owner_entries
+    kind: table
+    grain: one row per owner entry an admin added
+    freshness: "1.60 (lane Q26k, ADR-117 Accepted Q3 and Q4): retired; nothing writes it (POST /owners and its end route are removed) and it grants nothing; GET /owners reads its rows once so an admin can set them in Catalog Explorer. Kept, never dropped. 1.35: was written only by POST /owners (insert) and POST /owners/{entry_id}/end; rows are never deleted"
+    primary_key: [entry_id]
+    comment: >-
+      1.60 (lane Q26k, ADR-117): retired, read only by GET /owners to list what to set in Catalog Explorer.
+      1.35 (F-104, AC-WI-M3-22.7, ADR-039 source 3): the Setup page's Owners setting. An entry makes its principal an
+      owner of every scope whose assets carry the domain's tag key, matched by the tag_key stored when it was added
+      (never by name, AC-22.8). It grants while not ended and before its expiry; an ended or expired entry stays listed
+      and grants nothing. A domain the Domains API no longer lists makes its entries stale (they grant nothing) once the
+      domains are readable; while they aren't, nothing is marked stale and each entry keeps granting by its stored tag
+      key (AC-22.9). Read at every view, never cached (ADR-039).
+    columns:
+      - {name: entry_id, type: STRING, nullable: false, comment: "uuid4, written by the add route."}
+      - {name: domain_id, type: STRING, nullable: false, comment: "The Domains API's domain ID when the entry was added."}
+      - {name: tag_key, type: STRING, nullable: false, comment: "The domain's tag key at that time; what the entry matches by."}
+      - {name: principal_kind, type: STRING, nullable: false, comment: "user | group | service_principal."}
+      - {name: principal, type: STRING, nullable: false, comment: "The principal's ID: a user's user name, a group's display name, a service principal's application ID."}
+      - {name: added_by, type: STRING, nullable: false, comment: "The admin who added it, from the forwarded user header."}
+      - {name: added_at, type: TIMESTAMP, nullable: false, comment: "When it was added (UTC)."}
+      - {name: expires_at, type: TIMESTAMP, nullable: true, comment: "Optional expiry; an end sets it to the end time."}
+      - {name: ended_by, type: STRING, nullable: true, comment: "The admin who ended it; null while it isn't ended."}
+      - {name: ended_at, type: TIMESTAMP, nullable: true, comment: "When it was ended (UTC); null while it isn't."}
+  - name: persona_assume_checks
+    kind: table
+    grain: one row per scope and persona, the last Assume check
+    freshness: "upserted only by the evaluation job's prepare, as the evaluation identity, never by the app (1.37); never deleted"
+    primary_key: [scope_id, persona_id]
+    comment: >-
+      1.37 (AC-WI-M3-21.4 restated, the human's answer on Q-01, 2026-11-24): at each run's prepare the evaluation job
+      mints a role-scoped token for every saved persona of the run's scope (runs.scope_id when set, else the question
+      set's scope), from the evaluation identity's machine-to-machine secret with assume_group (ADR-038), and upserts
+      the result here. The check never stops the run. 1.37b (wording, 2026-12-01): the token request's assume_group
+      is the group's ID (Databricks OAuth M2M docs), resolved from role_group by exact display name through workspace SCIM
+      as the evaluation identity at check time, never the display name; a name that resolves to no group or to several is
+      missing group_not_found or unknown check_failed:<ErrorClass> respectively. Setup's persona status reads the row whose role_group is the
+      persona's current one: ok or missing with checked_at; with no such row, unknown.
+    columns:
+      - {name: scope_id, type: STRING, nullable: false, comment: "The persona's scope (personas.scope_id)."}
+      - {name: persona_id, type: STRING, nullable: false, comment: "The persona (personas.persona_id)."}
+      - {name: role_group, type: STRING, nullable: false, comment: "The role group checked, so a renamed group is never read as checked."}
+      - {name: status, type: STRING, nullable: false, comment: "ok (the token was minted), missing (the mint was refused: no Assume permission, or no such group), unknown (the check couldn't run: check_failed)."}
+      - {name: reason, type: STRING, nullable: true, comment: "With missing: assume_refused or group_not_found; with unknown: check_failed:<ErrorClass>; null with ok. Never a message. 1.37a (wording, lane A1): the SDK's token call reports every refusal alike (a plain ValueError, no status), so a refusal and a missing group are both assume_refused, group_not_found is not written today, and a token endpoint's server error also reads missing: never ok."}
+      - {name: run_id, type: STRING, nullable: false, comment: "The run whose prepare checked it."}
+      - {name: checked_at, type: TIMESTAMP, nullable: false, comment: "When it was checked (UTC)."}
+  - name: map_snapshots
+    kind: table
+    grain: one row per run and map scope
+    freshness: "upserted by grade (scope run; 1.49: scope estate too, for a run with a scope), overwritten by a re-grade; never deleted (1.38)"
+    primary_key: [run_id, scope]
+    comment: >-
+      1.38 (F-160, AC-WI-M3b-05.1, 06.1): the run's map as grade built it from the run's observations, their paths and
+      missing sources, and the scope's domains (the Domains API only; unreadable gives every asset the ungrouped tray
+      and the reason domains_unreadable). getRunMap serves it under getRunQuestion's access rule.
+      1.49 (lane Q6, F-162; AC-WI-M3b-05.3): for a run with a scope, grade also upserts the estate row (scope estate)
+      in the same step: the run map's nodes plus every asset the run's scope version resolved (scopes
+      resolved_assets_json, already read for the run map's domains), size 0 for an asset no question touched, capped by
+      the one cap rule. A run with no scope writes no estate row. No DDL change. getRunMap serves it to an owner of the
+      scope or an admin only (F-104's ownership).
+    columns:
+      - {name: run_id, type: STRING, nullable: false, comment: "The run."}
+      - {name: scope, type: STRING, nullable: false, comment: "run (F-160); estate (F-162)."}
+      - {name: graph_json, type: STRING, nullable: false, comment: "api 1.77 RunMap's graph, questions and reason as JSON, schema_version 1."}
+      - {name: created_at, type: TIMESTAMP, nullable: false, comment: "When grade built it (UTC)."}
+  - name: benchmarks
+    kind: table
+    grain: one row per authored benchmark
+    freshness: "inserted by POST /benchmarks or by a draft's first save (insert while no row holds the key, then read back); latest_version updated by each save after its dataset is written; never deleted (1.45)"
+    primary_key: [benchmark_id]
+    comment: >-
+      1.45 (ADR-112 §1): an authored benchmark (Chat or CSV), its versions the MLflow datasets
+      benchmark_<benchmark_id>__b<N> (mlflow_conventions datasets.benchmark), written once each. The table exists
+      because MLflow 3.17.2 on Databricks has no dataset-level tags (mlflow_conventions datasets.dataset_tags), so a
+      benchmark's name and owner can't live on its datasets. A generated benchmark has no row: it is its scope, its key
+      the scope key, listed from scopes and benchmark_items. A key is refused when it equals any scope's key or another
+      row's benchmark_id, and a scope is refused whose key equals a row's benchmark_id.
+    columns:
+      - {name: benchmark_id, type: STRING, nullable: false, comment: "The benchmark key, [a-z0-9][a-z0-9_]{0,63} with no __v<8 hex>: the <key> of its dataset names."}
+      - {name: name, type: STRING, nullable: false, comment: "The name a person gave it, at most 120 characters."}
+      - {name: owner, type: STRING, nullable: false, comment: "The creator, from the forwarded user header (as scopes.created_by)."}
+      - {name: source, type: STRING, nullable: false, comment: "authored (a generated benchmark has no row)."}
+      - {name: scope_id, type: STRING, nullable: true, comment: "Null for an authored benchmark; kept for the shape ADR-112 names."}
+      - {name: latest_version, type: INT, nullable: true, comment: "The newest version a save wrote, null before the first. A hint read by the list: the per-benchmark reads probe the dataset names upward from it, so a save whose update was lost still shows."}
+      - {name: created_at, type: TIMESTAMP, nullable: false, comment: "When it was created (UTC)."}
+      - {name: updated_at, type: TIMESTAMP, nullable: true, comment: "When a save last wrote a version (UTC)."}
+      - {name: origin_counts_json, type: STRING, nullable: true, comment: "1.48 (lane B5): the latest version's questions by origin, {chat, csv, generated} as JSON, written by the save that wrote it; null before the first save that records it."}
+  - name: question_set_versions
+    kind: table
+    grain: one row per YAML question-set version imported to its dataset
+    freshness: "inserted by prepare when it imports a YAML version to its dataset (insert while no row holds the dataset); written once, never updated or deleted (1.55)"
+    primary_key: [dataset_ref]
+    comment: >-
+      1.55 (lane Q22, F-104, the human's OW-1, 2026-12-05): a YAML version's top-level owners (question_set owners,
+      ADR-039 source 1), recorded with the version when prepare imports it to its dataset
+      (<catalog>.<schema>.dataset_<s>__v<sha8>[__must_never_break], question_set 1.3), so a run pinned to that dataset
+      is owned by that version's owners. A version is written once, so its row is a fact of that version, not a copy of
+      a file that can change; a later edit is a new version with its own row. The Redactor reads the row at each view
+      (ADR-039's "read at that view"), never caching it and never snapshotting it on the run. A dataset no YAML import
+      wrote (a plain evaluation dataset, or a version imported before 1.55) has no row: only admins see its runs whole.
+      MLflow 3.17.2 on Databricks has no dataset-level tags (see benchmarks), so the row is here.
+    columns:
+      - {name: dataset_ref, type: STRING, nullable: false, comment: "The version's dataset, the name config_json.dataset_ref records and a dataset-pinned run's question_set_ref names."}
+      - {name: question_set_ref, type: STRING, nullable: false, comment: "The YAML file the version was imported from (a /Volumes path)."}
+      - {name: question_set_version, type: STRING, nullable: false, comment: "The version: the file's SHA-256 (64 hex), whose first 8 the dataset's name carries (question_set 1.3)."}
+      - {name: owners_json, type: STRING, nullable: false, comment: "The version's owners as a JSON array of user:<name> and group:<name> strings, as the file listed them; [] when the file lists none."}
+      - {name: recorded_at, type: TIMESTAMP, nullable: false, comment: "When prepare recorded it (UTC)."}
+  - name: grant_runs
+    kind: table
+    grain: one row per run of a scope's generated GRANT statements as the person who ran them (ADR-119 decision 6)
+    freshness: "inserted by the app as its service principal after each POST /scopes/{scope_id}/access/grants/run; append-only, never updated or deleted (1.63, lane H1d)"
+    primary_key: [grant_run_id]
+    comment: >-
+      1.63 (lane H1d, ADR-119 decision 6): who ran a scope's generated GRANT statements through the app, with their own
+      privilege; when; which scope and version; the statements the app generated and ran; and each statement's result
+      (done, refused, failed, in words). Holds no token, no row data and no warehouse result. Written only by the app's
+      service principal; bootstrapped by the app before its first write, as fix_applications is (CREATE TABLE IF NOT
+      EXISTS with these columns, never an ALTER or DROP). The app's grant to write it is the engine schema's read-write
+      grant the app already holds.
+    columns:
+      - {name: grant_run_id, type: STRING, nullable: false, comment: "A UUID per run."}
+      - {name: run_by, type: STRING, nullable: false, comment: "The caller, from the forwarded user header, as triggered_by is."}
+      - {name: run_at, type: TIMESTAMP, nullable: false, comment: "When the run started (UTC)."}
+      - {name: scope_id, type: STRING, nullable: false, comment: "The scope the statements were generated for. 1.74 (lane TS1): app_settings.trace_table for the trace table's view and grant, run as the admin (scope_version 0)."}
+      - {name: scope_version, type: INT, nullable: false, comment: "The resolved version the statements were generated from."}
+      - {name: statements_json, type: STRING, nullable: false, comment: "JSON array of {id, asset_ref, privilege, securable_type, securable, grantee, sql}: the statements the app generated for the requested IDs, in request order."}
+      - {name: results_json, type: STRING, nullable: false, comment: "JSON array of {statement_id, status: done | refused | failed, reason, ask_owner}: each statement's own result, in the same order."}
+
+  - name: app_settings
+    kind: table
+    grain: one row per save of one app setting (append-only; the newest set_at per setting_key is the setting)
+    freshness: "inserted by the app as its service principal on PUT /settings/trace-table, once when the app first reads a setting with no row (from app.yaml), and by the installer at a full install; never updated or deleted (1.74, lane TS1)"
+    primary_key: [setting_key, set_at]
+    comment: >-
+      1.74 (lane TS1, the human's TS-1): the app's own settings, one home for each: the engine, the backend and Setup
+      read a setting through genie_one_eval.app_settings, its one rule (the newest row per key). The first key is
+      trace_table: value is the trace table or view a person named (null: off); reads is the object the app reads
+      (the filtered view over a table, the view itself, null when off). 1.76 (lane L3): the filtered view keeps the
+      Genie One turns of the engine's conversations and the gateway MCP call spans that name one (see the version
+      line). app.yaml's G1E_TRACE_TABLE is only the
+      installer's starting value: with no row, the app saves it once (source app_yaml) and the row wins from then on.
+      Bootstrapped by the app or the installer before its first write (CREATE TABLE IF NOT EXISTS with these columns).
+    columns:
+      - {name: setting_key, type: STRING, nullable: false, comment: "1.93 (Task 6A, the human 2026-12-16): or advisor_binding, whose value is a JSON object with exactly agent_id, warehouse_id, serving_schema, volume_path, definition_hash and manifest_hash (anything else: no binding, the Advisor off). 1.92 (Task 2A, the human 2026-12-16): or publication_writer, whose value single_install lets one installation's runner publish without a rollout file (1.94: no row is on too; any other value or null: off; unreadable: off; a rollout file is still checked). The setting: trace_table, or (1.80, lane SU1) default_asking_group, whose value is the default asking group's display name (null: none) and whose reads repeats it."}
+      - {name: value, type: STRING, nullable: true, comment: "What a person set, as catalog.schema.name; null when off."}
+      - {name: reads, type: STRING, nullable: true, comment: "trace_table: the object the app reads (the filtered view over a table, or the named view); null when off."}
+      - {name: source, type: STRING, nullable: false, comment: "app (Settings), app_yaml (app.yaml's value saved once) or installer (a full install)."}
+      - {name: set_by, type: STRING, nullable: false, comment: "The caller as triggered_by is, app.yaml, or the installing admin."}
+      - {name: set_at, type: TIMESTAMP, nullable: false, comment: "When it was saved (UTC); the newest per setting_key wins."}
+
+  - name: question_evaluation_results
+    kind: table
+    grain: one row per (run_id, publication_id, question_id, asker_ref)
+    freshness: "staged insert-only by publish, then made visible atomically by runs.publication_id commit (1.84, Task 2A)"
+    primary_key: [run_id, publication_id, question_id, asker_ref]
+    comment: >-
+      1.84 (Task 2A): versioned authoritative per-question evaluation decision rows. Every row is keyed by
+      publication_id and staged before runs.publication_id commits; readers join runs.publication_id IS NOT NULL
+      AND t.publication_id = runs.publication_id so partial or interrupted writes are never exposed. Holds only
+      closed decision codes, counts and pinned reference IDs — never raw judge text, personal feedback or hidden
+      examples.
+    columns:
+      - {name: run_id, type: STRING, nullable: false, comment: "Evaluation run ID (runs.run_id)."}
+      - {name: publication_id, type: STRING, nullable: false, comment: "Content-derived SHA-256 hex digest identifying this immutable publication batch."}
+      - {name: question_id, type: STRING, nullable: false, comment: "Question ID (questions.question_id)."}
+      - {name: asker_ref, type: STRING, nullable: false, comment: "'base' for the main asking group, or 'persona:<persona_id>' for a persona asker."}
+      - {name: policy_version, type: STRING, nullable: false, comment: "Authoritative evaluation policy version (e.g. '1.0')."}
+      - {name: answer_basis, type: STRING, nullable: true, comment: "Authoritative answer check: rows_match | facts_match | correctness | conversation | persona_outcome | null."}
+      - {name: answer_outcome, type: STRING, nullable: true, comment: "Authoritative answer verdict: pass | fail | null (unknown is never pass or fail)."}
+      - {name: counts_in_accuracy, type: BOOLEAN, nullable: false, comment: "True iff this row contributes to the main base accuracy denominator."}
+      - {name: non_verdict_reason, type: STRING, nullable: true, comment: "Closed code explaining why answer_outcome is null or excluded from accuracy (e.g. no_expectation, not_scored_draft, contaminated, held_out, repeat_error, no_expected_values, grader_error, no_llm_endpoint, incomplete_ask)."}
+      - {name: inclusion_reason, type: STRING, nullable: true, comment: "Closed cohort inclusion code: included | excluded_contaminated | excluded_holdout | excluded_must_never_break | excluded_not_scored | excluded_persona | excluded_unreadable_input."}
+      - {name: all_checks_outcome, type: STRING, nullable: true, comment: "Combined outcome across all applicable checks: pass | fail | not_evaluable | null (distinct from answer_outcome)."}
+      - {name: coverage, type: STRING, nullable: false, comment: "Review evidence coverage: complete | partial | unavailable."}
+      - {name: incomplete, type: BOOLEAN, nullable: false, comment: "True when asks or checks were incomplete or errored."}
+      - {name: blocked, type: BOOLEAN, nullable: false, comment: "True when review evidence is blocked or unreadable."}
+      - {name: held_out, type: BOOLEAN, nullable: false, comment: "True when the question is a held-out benchmark item."}
+      - {name: primary_review, type: STRING, nullable: true, comment: "Primary review direction from rules/review.py: improve_benchmark | investigate | null."}
+      - {name: findings_json, type: STRING, nullable: false, comment: "JSON array of closed ReviewReason dicts from rules/review.py (no raw judge text, personal feedback or hidden examples)."}
+      - {name: proposal_ids_json, type: STRING, nullable: false, comment: "Sorted JSON array of recommendation_ids linked to this (question_id, asker_ref)."}
+      - {name: no_proposal_reason, type: STRING, nullable: true, comment: "Closed code when proposal_ids_json is empty: no_miss | refused_unsupported_target | disputed_reference | no_rule | incomplete_evidence | held_out | benchmark_fix_only | reason_unavailable; null when proposals exist."}
+      - {name: evidence_refs_json, type: STRING, nullable: false, comment: "JSON object {schema_version: 1 | 2, checks, traces, attempts, turns, incomplete_reasons, diagnosis_category, refusal_reasons}; V2 also requires proposal_proofs (publication_v2)."}
+      - {name: published_at, type: TIMESTAMP, nullable: false, comment: "UTC timestamp when this publication batch was staged."}
+
+  - name: run_evaluation_results
+    kind: table
+    grain: one row per (run_id, publication_id, cohort, asker_ref, measure_id)
+    freshness: "staged insert-only by publish, then made visible atomically by runs.publication_id commit (1.84, Task 2A)"
+    primary_key: [run_id, publication_id, cohort, asker_ref, measure_id]
+    comment: >-
+      1.84 (Task 2A): versioned authoritative run-level cohort measures. Keeps overall, by-level, holdout,
+      must_never_break, control and persona populations distinct. Never averages percentages and never sets
+      value to 0.0 when denominator is 0.
+    columns:
+      - {name: run_id, type: STRING, nullable: false, comment: "Evaluation run ID (runs.run_id)."}
+      - {name: publication_id, type: STRING, nullable: false, comment: "Content-derived SHA-256 hex digest identifying this immutable publication batch."}
+      - {name: cohort, type: STRING, nullable: false, comment: "Population cohort: overall | level:certified | level:defined | level:inferred | level:routing | level:not_scored | holdout | must_never_break | control | persona:<id>."}
+      - {name: asker_ref, type: STRING, nullable: false, comment: "'base' or 'persona:<persona_id>'."}
+      - {name: measure_id, type: STRING, nullable: false, comment: "Measure ID: answer_accuracy | source_quality | consistency | conversation_quality | fix_confidence | context_readiness."}
+      - {name: policy_version, type: STRING, nullable: false, comment: "Authoritative evaluation policy version."}
+      - {name: status, type: STRING, nullable: false, comment: "Measure status: computed | no_evaluable | not_run | unknown."}
+      - {name: numerator, type: INT, nullable: true, comment: "Passing question count; null when denominator is 0 or status is not computed."}
+      - {name: denominator, type: INT, nullable: false, comment: "Evaluable question count in this cohort; 0 when no question is evaluable."}
+      - {name: total, type: INT, nullable: false, comment: "Total member question count in this cohort."}
+      - {name: value, type: DOUBLE, nullable: true, comment: "numerator / denominator when denominator > 0; null whenever denominator == 0 (unknown is never 0)."}
+      - {name: coverage, type: STRING, nullable: false, comment: "Cohort evidence coverage: complete | partial | unavailable."}
+      - {name: unknown_reason, type: STRING, nullable: true, comment: "Closed code explaining why value is null when denominator == 0 or status != computed."}
+      - {name: member_question_ids_json, type: STRING, nullable: false, comment: "Sorted JSON array of distinct question_ids belonging to this cohort."}
+      - {name: published_at, type: TIMESTAMP, nullable: false, comment: "UTC timestamp when this publication batch was staged."}
+
+# Generated SQL: store/publication_sql.py, tested as actual Databricks trees offline.
+# Dependency order: measures, questions, then findings and outcomes. Internal only:
+# these logical SELECTs are NOT the caller-filtered serving views or a grant.
+views:
+  - name: eval_question_results
+    kind: view
+    grain: one row per committed (run_ref, publication_ref, question_ref, asker_ref)
+    committed_only: true
+    comment: >-
+      1.87 (Task 2A): only decisions from the exact batch validated by eval_run_measures.
+      A committed partial evaluation is distinct from an incomplete staged batch.
+    columns:
+      - run_ref
+      - publication_ref
+      - question_ref
+      - asker_ref
+      - policy_version
+      - answer_basis
+      - answer_outcome
+      - counts_in_accuracy
+      - non_verdict_reason
+      - inclusion_reason
+      - all_checks_outcome
+      - coverage
+      - incomplete
+      - blocked
+      - held_out
+      - primary_review
+      - findings_json
+      - proposal_ids_json
+      - no_proposal_reason
+      - evidence_refs_json
+      - published_at
+      - run_status
+      - scope_id
+      - scope_version
+      - question_set_ref
+      - question_set_version
+      - benchmark_version
+    sql: |-
+      SELECT q.run_id AS run_ref, q.publication_id AS publication_ref, q.question_id AS question_ref,
+        q.asker_ref, q.policy_version, q.answer_basis, q.answer_outcome, q.counts_in_accuracy,
+        q.non_verdict_reason, q.inclusion_reason, q.all_checks_outcome, q.coverage, q.incomplete,
+        q.blocked, q.held_out, q.primary_review, q.findings_json, q.proposal_ids_json,
+        q.no_proposal_reason, q.evidence_refs_json, q.published_at,
+        r.status AS run_status, r.scope_id, r.scope_version, r.question_set_ref, r.question_set_version, r.benchmark_version
+      FROM question_evaluation_results q
+      INNER JOIN runs r ON r.run_id = q.run_id AND r.publication_id = q.publication_id
+      INNER JOIN (SELECT DISTINCT run_ref, publication_ref FROM eval_run_measures) c
+        ON c.run_ref = q.run_id AND c.publication_ref = q.publication_id
+      WHERE r.publication_id IS NOT NULL
+
+  - name: eval_run_measures
+    kind: view
+    grain: one row per committed (run_ref, publication_ref, cohort, asker_ref, measure_id)
+    committed_only: true
+    comment: >-
+      1.87 (Task 2A): common V1/V2 commit gate. Check terminal status, policy, row counts,
+      proof shape, publication ID and integrity digest before projecting stored cohort measures.
+    columns:
+      - run_ref
+      - publication_ref
+      - cohort
+      - asker_ref
+      - measure_id
+      - policy_version
+      - status
+      - numerator
+      - denominator
+      - total
+      - value
+      - coverage
+      - unknown_reason
+      - member_question_ids_json
+      - published_at
+      - run_status
+      - scope_id
+      - scope_version
+      - question_set_ref
+      - question_set_version
+      - benchmark_version
+    sql: |-
+      WITH headers AS (
+        SELECT r.run_id, r.publication_id, r.publication_required_version, r.status,
+          CASE WHEN r.eval_identity = 'group' THEN SHA2(CONCAT(
+            SHA2(GET_JSON_OBJECT(r.config_json, '$.eval_principal'), 256), ':',
+            SHA2(GET_JSON_OBJECT(r.config_json, '$.eval_principal_name'), 256)), 256) END AS asker_hash,
+          FROM_JSON(r.publication_meta_json, 'STRUCT<schema_version:INT>').schema_version AS schema_version,
+          FROM_JSON(r.publication_meta_json, 'STRUCT<policy_version:STRING>').policy_version AS policy_version,
+          FROM_JSON(r.publication_meta_json, 'STRUCT<publication_status:STRING>').publication_status AS publication_status,
+          FROM_JSON(r.publication_meta_json, 'STRUCT<published_at:STRING>').published_at AS published_at,
+          FROM_JSON(r.publication_meta_json, 'STRUCT<expected_question_rows:INT>').expected_question_rows AS expected_question_rows,
+          FROM_JSON(r.publication_meta_json, 'STRUCT<expected_measure_rows:INT>').expected_measure_rows AS expected_measure_rows,
+          FROM_JSON(r.publication_meta_json, 'STRUCT<input_digest:STRING>').input_digest AS input_digest,
+          FROM_JSON(r.publication_meta_json, 'STRUCT<integrity_digest:STRING>').integrity_digest AS integrity_digest,
+          ARRAY_CONTAINS(JSON_OBJECT_KEYS(r.publication_meta_json), 'verification_proofs') AS has_proofs,
+          SIZE(FROM_JSON(r.publication_meta_json,
+            'STRUCT<verification_proofs:ARRAY<STRUCT<recommendation_id:STRING,proposal_hash:STRING,applied_at:STRING,before_run_id:STRING,before_publication_id:STRING,retest_run_id:STRING,retest_publication_id:STRING,verified_at:STRING,result:STRING,improved:INT,regressed:INT,changed:INT,p_value:DOUBLE,breaks_hash:STRING,detail_hash:STRING>>>').verification_proofs) AS proof_count
+        FROM runs r
+        INNER JOIN (SELECT run_id FROM runs GROUP BY run_id HAVING COUNT(*) = 1) u ON u.run_id = r.run_id
+        WHERE r.publication_id IS NOT NULL AND r.publication_id RLIKE '^[0-9a-f]{64}$'
+          AND TRIM(r.run_id) <> '' AND r.status IN ('succeeded', 'partial')
+          AND COALESCE(GET_JSON_OBJECT(r.config_json, '$.mode'), '') <> 'interactive'
+          AND TRY_PARSE_JSON(r.publication_meta_json) IS NOT NULL
+          AND ((NOT ARRAY_CONTAINS(JSON_OBJECT_KEYS(r.publication_meta_json), 'output_version')
+            AND NOT ARRAY_CONTAINS(JSON_OBJECT_KEYS(r.publication_meta_json), 'report_sha256'))
+            OR (r.publication_required_version = 2
+              AND FROM_JSON(r.publication_meta_json, 'STRUCT<output_version:INT>').output_version = 1
+              AND LENGTH(FROM_JSON(r.publication_meta_json, 'STRUCT<report_sha256:STRING>').report_sha256) = 64
+              AND FROM_JSON(r.publication_meta_json, 'STRUCT<report_sha256:STRING>').report_sha256 RLIKE '^[0-9a-f]{64}$'))
+      ), verification_rows AS (
+        SELECT r.run_id AS parent_run, r.publication_id AS parent_publication,
+          proof_pos AS ordinal, vp.recommendation_id AS recommendation_id, vp.proposal_hash AS proposal_hash, vp.applied_at AS applied_at, vp.before_run_id AS before_run_id, vp.before_publication_id AS before_publication_id, vp.retest_run_id AS retest_run_id, vp.retest_publication_id AS retest_publication_id, vp.verified_at AS verified_at, vp.result AS result, vp.improved AS improved, vp.regressed AS regressed, vp.changed AS changed, vp.p_value AS p_value, vp.breaks_hash AS breaks_hash, vp.detail_hash AS detail_hash,
+          GET(FROM_JSON(GET_JSON_OBJECT(r.publication_meta_json, '$.verification_proofs'), 'ARRAY<MAP<STRING,STRING>>'), proof_pos) AS raw_proof
+        FROM runs r
+        LATERAL VIEW POSEXPLODE(FROM_JSON(GET_JSON_OBJECT(r.publication_meta_json, '$.verification_proofs'),
+          'ARRAY<STRUCT<recommendation_id:STRING,proposal_hash:STRING,applied_at:STRING,before_run_id:STRING,before_publication_id:STRING,retest_run_id:STRING,retest_publication_id:STRING,verified_at:STRING,result:STRING,improved:INT,regressed:INT,changed:INT,p_value:DOUBLE,breaks_hash:STRING,detail_hash:STRING>>')) vt AS proof_pos, vp
+        WHERE r.publication_id IS NOT NULL
+      ), ordered_proofs AS (
+        SELECT v.*, LAG(v.recommendation_id) OVER (PARTITION BY v.parent_run ORDER BY v.ordinal) AS previous_id
+        FROM verification_rows v
+      ), verification_batches AS (
+        SELECT p.parent_run, p.parent_publication, COUNT(*) AS n,
+          TO_JSON(SORT_ARRAY(COLLECT_LIST(NAMED_STRUCT(
+              'recommendation_id', p.recommendation_id, 'payload', NAMED_STRUCT(
+                'applied_at', p.applied_at,
+                'before_publication_id', p.before_publication_id,
+                'before_run_id', p.before_run_id,
+                'breaks_hash', p.breaks_hash,
+                'changed', p.changed,
+                'detail_hash', p.detail_hash,
+                'improved', p.improved,
+                'p_value', p.p_value,
+                'proposal_hash', p.proposal_hash,
+                'recommendation_id', p.recommendation_id,
+                'regressed', p.regressed,
+                'result', p.result,
+                'retest_run_id', p.retest_run_id,
+                'verified_at', p.verified_at
+              )))).payload, MAP('ignoreNullFields', 'false')) AS payload,
+          MIN(CASE WHEN SIZE(MAP_KEYS(p.raw_proof)) = 15 AND ARRAY_CONTAINS(MAP_KEYS(p.raw_proof), 'p_value')
+            AND (ELEMENT_AT(p.raw_proof, 'p_value') IS NULL) = (p.p_value IS NULL)
+            AND (p.ordinal = 0 OR p.recommendation_id > p.previous_id)
+            AND p.retest_run_id = p.parent_run AND p.retest_publication_id = p.parent_publication
+            AND TRIM(p.before_run_id) <> '' AND p.before_run_id <> p.parent_run
+            AND p.recommendation_id RLIKE '^[0-9a-f]{64}$' AND p.before_publication_id RLIKE '^[0-9a-f]{64}$'
+            AND p.proposal_hash RLIKE '^[0-9a-f]{64}$' AND p.breaks_hash RLIKE '^[0-9a-f]{64}$' AND p.detail_hash RLIKE '^[0-9a-f]{64}$'
+            AND p.result IN ('verified', 'no_effect', 'regressed', 'not_enough_evidence')
+            AND p.improved >= 0 AND p.regressed >= 0 AND p.changed = CAST(p.improved AS BIGINT) + p.regressed
+            AND (p.p_value IS NULL OR p.p_value BETWEEN 0 AND 1)
+            AND TRY_CAST(p.applied_at AS TIMESTAMP) < TRY_CAST(p.verified_at AS TIMESTAMP)
+            THEN 1 ELSE 0 END) AS valid
+        FROM ordered_proofs p GROUP BY p.parent_run, p.parent_publication
+      ), proposal_rows AS (
+        SELECT q.run_id, q.publication_id, q.question_id, q.asker_ref,
+          CASE WHEN SIZE(MAP_KEYS(GET(FROM_JSON(GET_JSON_OBJECT(q.evidence_refs_json, '$.proposal_proofs'), 'ARRAY<MAP<STRING,STRING>>'), pin_pos))) = 5
+            AND GET(FROM_JSON(q.proposal_ids_json, 'ARRAY<STRING>'), pin_pos) = pp.recommendation_id
+            AND pp.recommendation_id RLIKE '^[0-9a-f]{64}$' AND pp.content_hash RLIKE '^[0-9a-f]{64}$' AND pp.proposal_hash RLIKE '^[0-9a-f]{64}$'
+            AND pp.confidence IN ('Likely', 'Possible') AND pp.eligible IS NOT NULL THEN 1 ELSE 0 END AS valid
+        FROM question_evaluation_results q
+        LATERAL VIEW POSEXPLODE(FROM_JSON(GET_JSON_OBJECT(q.evidence_refs_json, '$.proposal_proofs'),
+          'ARRAY<STRUCT<recommendation_id:STRING,proposal_hash:STRING,content_hash:STRING,confidence:STRING,eligible:BOOLEAN>>')) pt AS pin_pos, pp
+      ), question_batches AS (
+        SELECT q.run_id, q.publication_id, COUNT(*) AS n, COUNT(DISTINCT TO_JSON(NAMED_STRUCT('question_id', q.question_id, 'asker_ref', q.asker_ref))) AS unique_keys,
+          TO_JSON(SORT_ARRAY(COLLECT_LIST(NAMED_STRUCT(
+              'question_id', q.question_id, 'asker_ref', q.asker_ref, 'payload', NAMED_STRUCT(
+                'all_checks_outcome', q.all_checks_outcome,
+                'answer_basis', q.answer_basis,
+                'answer_outcome', q.answer_outcome,
+                'asker_ref', q.asker_ref,
+                'blocked', q.blocked,
+                'counts_in_accuracy', q.counts_in_accuracy,
+                'coverage', q.coverage,
+                'evidence_refs_json', q.evidence_refs_json,
+                'findings_json', q.findings_json,
+                'held_out', q.held_out,
+                'inclusion_reason', q.inclusion_reason,
+                'incomplete', q.incomplete,
+                'no_proposal_reason', q.no_proposal_reason,
+                'non_verdict_reason', q.non_verdict_reason,
+                'policy_version', q.policy_version,
+                'primary_review', q.primary_review,
+                'proposal_ids_json', q.proposal_ids_json,
+                'question_id', q.question_id,
+                'run_id', q.run_id
+              )))).payload, MAP('ignoreNullFields', 'false')) AS decisions,
+          TO_JSON(SORT_ARRAY(COLLECT_LIST(NAMED_STRUCT(
+              'question_id', q.question_id, 'asker_ref', q.asker_ref, 'payload', NAMED_STRUCT(
+                'all_checks_outcome', q.all_checks_outcome,
+                'answer_basis', q.answer_basis,
+                'answer_outcome', q.answer_outcome,
+                'asker_ref', q.asker_ref,
+                'blocked', q.blocked,
+                'counts_in_accuracy', q.counts_in_accuracy,
+                'coverage', q.coverage,
+                'evidence_refs_json', q.evidence_refs_json,
+                'findings_json', q.findings_json,
+                'held_out', q.held_out,
+                'inclusion_reason', q.inclusion_reason,
+                'incomplete', q.incomplete,
+                'no_proposal_reason', q.no_proposal_reason,
+                'non_verdict_reason', q.non_verdict_reason,
+                'policy_version', q.policy_version,
+                'primary_review', q.primary_review,
+                'proposal_ids_json', q.proposal_ids_json,
+                'publication_id', q.publication_id,
+                'question_id', q.question_id,
+                'run_id', q.run_id
+              )))).payload, MAP('ignoreNullFields', 'false')) AS sealed,
+          MAX(CASE WHEN q.asker_ref = 'base' AND (q.incomplete OR q.coverage <> 'complete') THEN 1 ELSE 0 END) AS partial_base,
+          MIN(CASE WHEN q.policy_version = h.policy_version AND q.published_at IS NOT NULL
+            AND (NOT ARRAY_CONTAINS(JSON_OBJECT_KEYS(q.evidence_refs_json), 'asker_hash')
+              OR (h.schema_version = 2 AND q.asker_ref = 'base'
+                AND GET_JSON_OBJECT(q.evidence_refs_json, '$.asker_hash') = h.asker_hash))
+            AND q.incomplete IS NOT NULL AND q.blocked IS NOT NULL AND q.held_out IS NOT NULL
+            AND q.counts_in_accuracy IS NOT NULL AND TRY_PARSE_JSON(q.evidence_refs_json) IS NOT NULL
+            AND FROM_JSON(q.evidence_refs_json, 'STRUCT<schema_version:INT>').schema_version = h.schema_version
+            AND TRY_PARSE_JSON(q.findings_json) IS NOT NULL AND TRY_PARSE_JSON(q.proposal_ids_json) IS NOT NULL
+            AND FROM_JSON(q.proposal_ids_json, 'ARRAY<STRING>') =
+                SORT_ARRAY(ARRAY_DISTINCT(FROM_JSON(q.proposal_ids_json, 'ARRAY<STRING>')))
+            AND ((h.schema_version = 1 AND NOT ARRAY_CONTAINS(JSON_OBJECT_KEYS(q.evidence_refs_json), 'proposal_proofs'))
+              OR (h.schema_version = 2 AND COALESCE(p.valid, 1) = 1
+                AND COALESCE(p.n, 0) = SIZE(FROM_JSON(q.proposal_ids_json, 'ARRAY<STRING>'))
+                AND COALESCE(p.n, 0) = SIZE(FROM_JSON(q.evidence_refs_json,
+                    'STRUCT<proposal_proofs:ARRAY<STRUCT<recommendation_id:STRING,proposal_hash:STRING,content_hash:STRING,confidence:STRING,eligible:BOOLEAN>>>').proposal_proofs)))
+            THEN 1 ELSE 0 END) AS valid
+        FROM question_evaluation_results q
+        INNER JOIN headers h ON h.run_id = q.run_id AND h.publication_id = q.publication_id
+        LEFT JOIN (
+          SELECT run_id, publication_id, question_id, asker_ref, COUNT(*) AS n, MIN(valid) AS valid
+          FROM proposal_rows GROUP BY run_id, publication_id, question_id, asker_ref
+        ) p ON p.run_id = q.run_id AND p.publication_id = q.publication_id
+           AND p.question_id = q.question_id AND p.asker_ref = q.asker_ref
+        GROUP BY q.run_id, q.publication_id
+      ), measure_batches AS (
+        SELECT m.run_id, m.publication_id, COUNT(*) AS n, COUNT(DISTINCT TO_JSON(NAMED_STRUCT('cohort', m.cohort, 'asker_ref', m.asker_ref, 'measure_id', m.measure_id))) AS unique_keys,
+          TO_JSON(SORT_ARRAY(COLLECT_LIST(NAMED_STRUCT(
+              'cohort', m.cohort, 'asker_ref', m.asker_ref, 'measure_id', m.measure_id, 'payload', NAMED_STRUCT(
+                'asker_ref', m.asker_ref,
+                'cohort', m.cohort,
+                'coverage', m.coverage,
+                'denominator', m.denominator,
+                'measure_id', m.measure_id,
+                'member_question_ids_json', m.member_question_ids_json,
+                'numerator', m.numerator,
+                'policy_version', m.policy_version,
+                'run_id', m.run_id,
+                'status', m.status,
+                'total', m.total,
+                'unknown_reason', m.unknown_reason,
+                'value', m.value
+              )))).payload, MAP('ignoreNullFields', 'false')) AS decisions,
+          TO_JSON(SORT_ARRAY(COLLECT_LIST(NAMED_STRUCT(
+              'cohort', m.cohort, 'asker_ref', m.asker_ref, 'measure_id', m.measure_id, 'payload', NAMED_STRUCT(
+                'asker_ref', m.asker_ref,
+                'cohort', m.cohort,
+                'coverage', m.coverage,
+                'denominator', m.denominator,
+                'measure_id', m.measure_id,
+                'member_question_ids_json', m.member_question_ids_json,
+                'numerator', m.numerator,
+                'policy_version', m.policy_version,
+                'publication_id', m.publication_id,
+                'run_id', m.run_id,
+                'status', m.status,
+                'total', m.total,
+                'unknown_reason', m.unknown_reason,
+                'value', m.value
+              )))).payload, MAP('ignoreNullFields', 'false')) AS sealed,
+          MIN(CASE WHEN m.policy_version = h.policy_version AND m.published_at IS NOT NULL
+            AND m.total >= m.denominator AND m.total = SIZE(FROM_JSON(m.member_question_ids_json, 'ARRAY<STRING>'))
+            AND ((m.denominator = 0 AND m.value IS NULL) OR
+                 (m.denominator > 0 AND m.numerator BETWEEN 0 AND m.denominator
+                  AND m.value = CAST(m.numerator AS DOUBLE) / NULLIF(m.denominator, 0))) THEN 1 ELSE 0 END) AS valid
+        FROM run_evaluation_results m
+        INNER JOIN headers h ON h.run_id = m.run_id AND h.publication_id = m.publication_id
+        GROUP BY m.run_id, m.publication_id
+      ), committed AS (
+        SELECT h.run_id, h.publication_id
+        FROM headers h
+        INNER JOIN measure_batches m ON m.run_id = h.run_id AND m.publication_id = h.publication_id
+        LEFT JOIN question_batches q ON q.run_id = h.run_id AND q.publication_id = h.publication_id
+        LEFT JOIN verification_batches v ON v.parent_run = h.run_id AND v.parent_publication = h.publication_id
+        WHERE h.schema_version = h.publication_required_version AND h.policy_version = '1.0'
+          AND h.input_digest RLIKE '^[0-9a-f]{64}$' AND TRIM(h.published_at) <> ''
+          AND h.publication_status = CASE WHEN h.status = 'partial' OR q.partial_base = 1 THEN 'partial' ELSE 'complete' END
+          AND ((h.schema_version = 1 AND NOT h.has_proofs)
+            OR (h.schema_version = 2 AND h.has_proofs AND COALESCE(v.n, 0) = h.proof_count AND COALESCE(v.valid, 1) = 1))
+          AND COALESCE(q.n, 0) = h.expected_question_rows AND COALESCE(q.unique_keys, 0) = h.expected_question_rows
+          AND m.n = h.expected_measure_rows AND m.n = m.unique_keys AND m.valid = 1 AND COALESCE(q.valid, 1) = 1
+          AND h.publication_id = SHA2(CONCAT(
+              '{"input_digest":', CONCAT('"', h.input_digest, '"'),
+              ',"measure_rows":', m.decisions,
+              ',"policy_version":', CONCAT('"', h.policy_version, '"'),
+              ',"question_rows":', COALESCE(q.decisions, '[]'),
+              ',"schema_version":', CAST(h.schema_version AS STRING),
+              CASE WHEN h.schema_version = 2
+                   THEN CONCAT(',"verification_proofs":', COALESCE(v.payload, '[]')) ELSE '' END, '}'), 256)
+          AND h.integrity_digest = SHA2(CONCAT(
+              '{"measure_rows":', m.sealed,
+              ',"question_rows":', COALESCE(q.sealed, '[]'),
+              ',"schema_version":', CAST(h.schema_version AS STRING),
+              CASE WHEN h.schema_version = 2
+                   THEN CONCAT(',"verification_proofs":', COALESCE(v.payload, '[]')) ELSE '' END, '}'), 256)
+      )
+      SELECT m.run_id AS run_ref, m.publication_id AS publication_ref,
+        m.cohort, m.asker_ref, m.measure_id, m.policy_version, m.status, m.numerator, m.denominator,
+        m.total, m.value, m.coverage, m.unknown_reason, m.member_question_ids_json, m.published_at,
+        r.status AS run_status, r.scope_id, r.scope_version, r.question_set_ref, r.question_set_version, r.benchmark_version
+      FROM run_evaluation_results m
+      INNER JOIN committed c ON c.run_id = m.run_id AND c.publication_id = m.publication_id
+      INNER JOIN runs r ON r.run_id = c.run_id AND r.publication_id = c.publication_id
+
+  - name: eval_review_findings
+    kind: view
+    grain: one row per closed review finding per committed (run_ref, publication_ref, question_ref, asker_ref)
+    committed_only: true
+    comment: >-
+      1.87 (Task 2A): unnested closed review findings from eval_question_results.findings_json.
+      Exposes only closed codes and pinned IDs (zero raw judge text, personal feedback or hidden examples).
+    columns:
+      - run_ref
+      - publication_ref
+      - question_ref
+      - asker_ref
+      - policy_version
+      - primary_review
+      - finding_index
+      - direction
+      - code
+      - check_id
+      - repeat
+      - turn
+      - answer_passed
+      - published_at
+    sql: |-
+      SELECT q.run_ref, q.publication_ref, q.question_ref, q.asker_ref, q.policy_version, q.primary_review,
+        finding_pos AS finding_index, f.direction AS direction, f.code AS code, f.check_id AS check_id,
+        f.repeat AS repeat, f.turn AS turn, f.answer_passed AS answer_passed, q.published_at
+      FROM eval_question_results q
+      INNER JOIN runs r ON r.run_id = q.run_ref AND r.publication_id = q.publication_ref
+      LATERAL VIEW POSEXPLODE(FROM_JSON(q.findings_json, 'ARRAY<STRUCT<direction:STRING,code:STRING,check_id:STRING,repeat:INT,turn:INT,answer_passed:BOOLEAN>>')) ft AS finding_pos, f
+      WHERE r.publication_id IS NOT NULL
+        AND ((f.direction = 'improve_benchmark' AND f.code IN ('add_expectation', 'clarify_question', 'review_expectation'))
+          OR (f.direction = 'investigate' AND f.code IN ('check_answer_difference', 'check_calculation', 'check_definition', 'check_headline_mismatch', 'compare_sources', 'judge_disagreement', 'review_failed_check', 'saved_grade_difference', 'verify_claims')))
+    sqlite_sql: |-
+      SELECT q.run_ref, q.publication_ref, q.question_ref, q.asker_ref, q.policy_version, q.primary_review, ft.key AS finding_index, FIELD_OF(ft.value, 'direction') AS direction, FIELD_OF(ft.value, 'code') AS code, FIELD_OF(ft.value, 'check_id') AS check_id, FIELD_OF(ft.value, 'repeat') AS repeat, FIELD_OF(ft.value, 'turn') AS turn, FIELD_OF(ft.value, 'answer_passed') AS answer_passed, q.published_at FROM eval_question_results AS q INNER JOIN runs AS r ON r.run_id = q.run_ref AND r.publication_id = q.publication_ref JOIN JSON_EACH(FROM_JSON(q.findings_json, 'ARRAY<STRUCT<direction:STRING,code:STRING,check_id:STRING,repeat:INT,turn:INT,answer_passed:BOOLEAN>>')) AS ft ON TRUE WHERE NOT r.publication_id IS NULL AND ((FIELD_OF(ft.value, 'direction') = 'improve_benchmark' AND FIELD_OF(ft.value, 'code') IN ('add_expectation', 'clarify_question', 'review_expectation')) OR (FIELD_OF(ft.value, 'direction') = 'investigate' AND FIELD_OF(ft.value, 'code') IN ('check_answer_difference', 'check_calculation', 'check_definition', 'check_headline_mismatch', 'compare_sources', 'judge_disagreement', 'review_failed_check', 'saved_grade_difference', 'verify_claims')))
+
+  - name: eval_fix_outcomes
+    kind: view
+    grain: one row per (proposal_ref, before_run_ref, retest_run_ref) when retested, or one row per unretested proposal
+    committed_only: true
+    comment: >-
+      1.87 (Task 2A): match the complete eligible V2 proposal set and all merged members.
+      Each comparison requires its exact two commits, application at retest start, complete asks,
+      and unchanged verification. V1 permits only opaque membership and unambiguous application
+      state, never mutable details or a verdict. Unproven comparisons do not become pending fixes.
+    columns:
+      - proposal_ref
+      - before_run_ref
+      - before_publication_ref
+      - retest_run_ref
+      - retest_publication_ref
+      - lever
+      - action
+      - target_ref
+      - owner_role
+      - confidence
+      - reach
+      - applied_at
+      - proposal_hash
+      - outcome_status
+      - improved
+      - regressed
+      - changed
+      - p_value
+      - verified_at
+      - detail_json
+    sql: |-
+      WITH links AS (
+        SELECT q.run_ref, q.publication_ref, q.question_ref, q.asker_ref, link_id AS recommendation_id,
+          GET(FROM_JSON(GET_JSON_OBJECT(q.evidence_refs_json, '$.proposal_proofs'), 'ARRAY<STRUCT<recommendation_id:STRING,proposal_hash:STRING,content_hash:STRING,confidence:STRING,eligible:BOOLEAN>>'), link_pos).proposal_hash AS proposal_hash, GET(FROM_JSON(GET_JSON_OBJECT(q.evidence_refs_json, '$.proposal_proofs'), 'ARRAY<STRUCT<recommendation_id:STRING,proposal_hash:STRING,content_hash:STRING,confidence:STRING,eligible:BOOLEAN>>'), link_pos).content_hash AS content_hash,
+          GET(FROM_JSON(GET_JSON_OBJECT(q.evidence_refs_json, '$.proposal_proofs'), 'ARRAY<STRUCT<recommendation_id:STRING,proposal_hash:STRING,content_hash:STRING,confidence:STRING,eligible:BOOLEAN>>'), link_pos).confidence AS confidence, GET(FROM_JSON(GET_JSON_OBJECT(q.evidence_refs_json, '$.proposal_proofs'), 'ARRAY<STRUCT<recommendation_id:STRING,proposal_hash:STRING,content_hash:STRING,confidence:STRING,eligible:BOOLEAN>>'), link_pos).eligible AS eligible,
+          CASE WHEN NOT q.held_out AND q.inclusion_reason IN ('included', 'excluded_persona')
+            AND NOT (COALESCE(q.no_proposal_reason, '') = 'disputed_reference' OR SIZE(FILTER(FROM_JSON(q.findings_json, 'ARRAY<STRUCT<code:STRING>>'), x -> x.code IN ('review_expectation', 'clarify_question'))) > 0) THEN 1 ELSE 0 END AS safe_member
+        FROM eval_question_results q
+        LATERAL VIEW POSEXPLODE(FROM_JSON(q.proposal_ids_json, 'ARRAY<STRING>')) lt AS link_pos, link_id
+      ), merged AS (
+        SELECT l.run_ref, l.publication_ref, l.recommendation_id,
+          SORT_ARRAY(COLLECT_SET(l.question_ref)) AS members, COUNT(*) AS n,
+          MIN(l.safe_member) AS safe_member, MIN(l.proposal_hash) AS proposal_hash,
+          MIN(l.content_hash) AS content_hash, MIN(l.confidence) AS confidence,
+          MIN(CASE WHEN l.asker_ref = 'base' THEN 1 ELSE 0 END) AS all_base,
+          MIN(CASE WHEN l.asker_ref LIKE 'persona:%' THEN 1 ELSE 0 END) AS all_persona,
+          CASE WHEN MIN(CASE WHEN l.eligible THEN 1 ELSE 0 END) = 1
+            AND MIN(l.proposal_hash) = MAX(l.proposal_hash) AND MIN(l.content_hash) = MAX(l.content_hash)
+            AND MIN(l.confidence) = MAX(l.confidence) THEN 1 ELSE 0 END AS consistent
+        FROM links l GROUP BY l.run_ref, l.publication_ref, l.recommendation_id
+      ), matched AS (
+        SELECT m.run_ref, m.publication_ref, m.recommendation_id, m.members, m.proposal_hash,
+          r.publication_required_version AS version, rec.lever, rec.action, rec.target_ref,
+          rec.owner_role, rec.confidence, rec.reach,
+          CASE WHEN rec.copies = 1 AND m.n = SIZE(m.members) AND m.n > 0 AND m.safe_member = 1
+            AND SORT_ARRAY(FROM_JSON(rec.expected_effect_json, 'STRUCT<question_ids:ARRAY<STRING>>').question_ids) = m.members
+            AND SORT_ARRAY(FROM_JSON(rec.evidence_json, 'STRUCT<question_ids:ARRAY<STRING>>').question_ids) = m.members
+            AND ((rec.lever = 'access_removal' AND m.all_persona = 1) OR (rec.lever <> 'access_removal' AND m.all_base = 1))
+            AND (r.publication_required_version = 1 OR (
+              m.consistent = 1 AND m.confidence = rec.confidence
+              AND rec.theme_id IS NULL AND rec.rank_score IS NULL AND rec.verification_status = 'pending'
+              AND rec.owner_role IN ('admin', 'agent_author', 'curator', 'domain_curator', 'metric_view_author', 'platform_admin', 'question_set_author', 'source_owner') AND rec.reach IN ('asset', 'domain', 'workspace')
+              AND TRY_PARSE_JSON(rec.evidence_json) IS NOT NULL AND TRY_PARSE_JSON(rec.expected_effect_json) IS NOT NULL
+              AND TRY_PARSE_JSON(rec.prerequisites_json) IS NOT NULL
+              AND GET_JSON_OBJECT(rec.evidence_json, '$.category') IN ('ambiguous_repeatable', 'benchmark_fix', 'conflicting_definitions', 'hidden_from_identity', 'missing_context', 'out_of_scope_agent', 'out_of_scope_source', 'stale_context', 'too_much_access', 'uncertified_source', 'unsupported_claim', 'vague_context', 'wrong_agent', 'wrong_query_in_agent')
+              AND rec.recommendation_id = SHA2(CONCAT(rec.run_id, '|', rec.lever, '|', rec.target_ref, '|',
+                GET_JSON_OBJECT(rec.evidence_json, '$.category')), 256)
+              AND ((rec.lever = 'comment' AND rec.action IN ('add_comment', 'extend_comment'))
+              OR (rec.lever = 'page' AND rec.action IN ('consolidate_pages', 'create_page', 'point_to_certified', 'update_page'))
+              OR (rec.lever = 'domain' AND rec.action IN ('assign_domain', 'create_subdomain'))
+              OR (rec.lever = 'access' AND rec.action IN ('confirm_intent', 'grant_access'))
+              OR (rec.lever = 'auto_optimize_seeds' AND rec.action IN ('seed_benchmark'))
+              OR (rec.lever = 'benchmark_fix' AND rec.action IN ('fix_reference'))
+              OR (rec.lever = 'access_removal' AND rec.action IN ('revoke_access'))
+              OR (rec.lever = 'gso_handoff' AND rec.action IN ('update_instruction_section'))
+              OR (rec.lever = 'repeatability_note' AND rec.action IN ('review_repeatability')))
+              AND m.content_hash = SHA2(CONCAT(
+              SHA2(NULLIF(rec.run_id, ''), 256), ':',
+              SHA2(NULLIF(rec.recommendation_id, ''), 256), ':',
+              SHA2(NULLIF(rec.lever, ''), 256), ':',
+              SHA2(NULLIF(rec.action, ''), 256), ':',
+              SHA2(NULLIF(rec.target_ref, ''), 256), ':',
+              SHA2(NULLIF(rec.owner_role, ''), 256), ':',
+              SHA2(NULLIF(rec.owner_ref, ''), 256), ':',
+              SHA2(NULLIF(rec.proposed_content, ''), 256), ':',
+              SHA2(NULLIF(rec.confidence, ''), 256), ':',
+              SHA2(NULLIF(rec.reach, ''), 256), ':',
+              SHA2(NULLIF(rec.verification_status, ''), 256), ':',
+              SHA2(NULLIF(rec.evidence_json, ''), 256), ':',
+              SHA2(NULLIF(rec.expected_effect_json, ''), 256), ':',
+              SHA2(NULLIF(rec.prerequisites_json, ''), 256)), 256)
+            )) THEN 1 ELSE 0 END AS valid
+        FROM merged m
+        INNER JOIN runs r ON r.run_id = m.run_ref AND r.publication_id = m.publication_ref
+        LEFT JOIN (
+          SELECT x.*, COUNT(*) OVER (PARTITION BY x.recommendation_id) AS copies FROM recommendations x
+        ) rec ON rec.run_id = m.run_ref AND rec.recommendation_id = m.recommendation_id
+      ), proposals AS (
+        SELECT s.*, MIN(s.valid) OVER (PARTITION BY s.run_ref, s.publication_ref) AS complete_set
+        FROM matched s
+      ),
+      verification_rows AS (
+        SELECT r.run_id AS parent_run, r.publication_id AS parent_publication,
+          proof_pos AS ordinal, vp.recommendation_id AS recommendation_id, vp.proposal_hash AS proposal_hash, vp.applied_at AS applied_at, vp.before_run_id AS before_run_id, vp.before_publication_id AS before_publication_id, vp.retest_run_id AS retest_run_id, vp.retest_publication_id AS retest_publication_id, vp.verified_at AS verified_at, vp.result AS result, vp.improved AS improved, vp.regressed AS regressed, vp.changed AS changed, vp.p_value AS p_value, vp.breaks_hash AS breaks_hash, vp.detail_hash AS detail_hash,
+          GET(FROM_JSON(GET_JSON_OBJECT(r.publication_meta_json, '$.verification_proofs'), 'ARRAY<MAP<STRING,STRING>>'), proof_pos) AS raw_proof
+        FROM runs r
+        LATERAL VIEW POSEXPLODE(FROM_JSON(GET_JSON_OBJECT(r.publication_meta_json, '$.verification_proofs'),
+          'ARRAY<STRUCT<recommendation_id:STRING,proposal_hash:STRING,applied_at:STRING,before_run_id:STRING,before_publication_id:STRING,retest_run_id:STRING,retest_publication_id:STRING,verified_at:STRING,result:STRING,improved:INT,regressed:INT,changed:INT,p_value:DOUBLE,breaks_hash:STRING,detail_hash:STRING>>')) vt AS proof_pos, vp
+        WHERE r.publication_id IS NOT NULL
+      ), selected_verifications AS (
+        SELECT v.* FROM verifications v LEFT JOIN runs h ON h.run_id = v.retest_run_id
+        WHERE (v.publication_id IS NULL AND GET_JSON_OBJECT(h.publication_meta_json, '$.output_version') IS NULL
+          AND GET_JSON_OBJECT(h.publication_meta_json, '$.report_sha256') IS NULL)
+          OR (v.publication_id = h.publication_id AND FROM_JSON(h.publication_meta_json, 'STRUCT<output_version:INT>').output_version = 1
+          AND LENGTH(GET_JSON_OBJECT(h.publication_meta_json, '$.report_sha256')) = 64
+          AND GET_JSON_OBJECT(h.publication_meta_json, '$.report_sha256') RLIKE '^[0-9a-f]{64}$')
+      ), claims AS (
+        SELECT v.recommendation_id, v.retest_run_id
+        FROM selected_verifications v LEFT JOIN runs r ON r.run_id = v.retest_run_id
+        WHERE r.run_id IS NULL OR r.publication_id IS NOT NULL OR r.publication_meta_json IS NOT NULL
+        UNION
+        SELECT p.recommendation_id, p.parent_run AS retest_run_id FROM verification_rows p
+      ), applications AS (
+        SELECT p.*, c.retest_run_id, a.applied_at, a.before_run_id, a.proposal_hash AS applied_hash,
+          RANK() OVER (PARTITION BY p.recommendation_id, c.retest_run_id ORDER BY a.applied_at DESC) AS recency,
+          COUNT(*) OVER (PARTITION BY p.recommendation_id, c.retest_run_id, a.applied_at) AS ties,
+          MIN(CASE WHEN a.before_run_id = p.run_ref THEN 1 ELSE 0 END)
+            OVER (PARTITION BY p.recommendation_id, c.retest_run_id, a.applied_at) AS same_baseline
+        FROM proposals p
+        LEFT JOIN claims c ON c.recommendation_id = p.recommendation_id
+        LEFT JOIN runs r ON r.run_id = c.retest_run_id
+        LEFT JOIN fix_applications a ON a.recommendation_id = p.recommendation_id
+          AND (c.retest_run_id IS NULL OR a.applied_at < r.started_at)
+        WHERE p.valid = 1 AND (p.version = 1 OR p.complete_set = 1) AND p.lever <> 'benchmark_fix'
+      ), attempts AS (
+        SELECT q.run_ref, q.publication_ref, q.question_ref, attempt_pos AS ordinal,
+          GET_JSON_OBJECT(q.evidence_refs_json, '$.asker_hash') AS asker_hash,
+          att.repeat AS repeat_num, att.turn AS turn_num, att.status AS attempt_status, att.error_code AS error_code
+        FROM eval_question_results q
+        LATERAL VIEW POSEXPLODE(FROM_JSON(GET_JSON_OBJECT(q.evidence_refs_json, '$.attempts'),
+          'ARRAY<STRUCT<repeat:INT,turn:INT,status:STRING,error_code:STRING>>')) atq AS attempt_pos, att
+        WHERE q.asker_ref = 'base' AND q.inclusion_reason = 'included' AND NOT q.held_out
+          AND q.answer_outcome IN ('pass', 'fail') AND NOT q.blocked AND NOT q.incomplete
+          AND q.coverage = 'complete' AND NOT (COALESCE(q.no_proposal_reason, '') = 'disputed_reference' OR SIZE(FILTER(FROM_JSON(q.findings_json, 'ARRAY<STRUCT<code:STRING>>'), x -> x.code IN ('review_expectation', 'clarify_question'))) > 0)
+      ), complete_attempts AS (
+        SELECT run_ref, publication_ref, question_ref, COUNT(*) AS attempts_read, MAX(asker_hash) AS asker_hash
+        FROM attempts GROUP BY run_ref, publication_ref, question_ref
+        HAVING MIN(CASE WHEN repeat_num = ordinal + 1 AND COALESCE(turn_num, 0) = 0
+          AND attempt_status = 'completed' AND error_code IS NULL THEN 1 ELSE 0 END) = 1
+      ), comparable AS (
+        SELECT run_ref, publication_ref, attempts_read, COLLECT_SET(question_ref) AS members, asker_hash
+        FROM complete_attempts GROUP BY run_ref, publication_ref, attempts_read, asker_hash
+      ), targeted AS (
+        SELECT r.run_id, fx.recommendation_id AS recommendation_id, fx.before_run_id AS before_run_id,
+          fx.question_ids AS members, TRY_CAST(fx.applied_at AS TIMESTAMP) AS applied_at,
+          COUNT(*) OVER (PARTITION BY r.run_id, fx.recommendation_id) AS copies
+        FROM runs r
+        LATERAL VIEW EXPLODE(FROM_JSON(GET_JSON_OBJECT(r.config_json, '$.retest.fixes'),
+          'ARRAY<STRUCT<recommendation_id:STRING,before_run_id:STRING,question_ids:ARRAY<STRING>,applied_at:STRING>>')) tf AS fx
+      ), comparisons AS (
+        SELECT v.*, COUNT(*) OVER (PARTITION BY v.recommendation_id, v.retest_run_id) AS copies
+        FROM selected_verifications v
+      ), proven AS (
+        SELECT v.recommendation_id, v.retest_run_id, p.retest_publication_id,
+          v.improved, v.regressed, v.changed, v.p_value, v.result, v.verified_at, v.detail_json
+        FROM comparisons v
+        INNER JOIN applications a ON a.recommendation_id = v.recommendation_id AND a.retest_run_id = v.retest_run_id
+        INNER JOIN verification_rows p ON p.recommendation_id = v.recommendation_id
+          AND p.parent_run = v.retest_run_id AND p.before_run_id = v.before_run_id
+        INNER JOIN runs b ON b.run_id = p.before_run_id AND b.publication_id = p.before_publication_id
+        INNER JOIN runs r ON r.run_id = p.parent_run AND r.publication_id = p.parent_publication
+        INNER JOIN comparable cb ON cb.run_ref = b.run_id AND cb.publication_ref = b.publication_id AND cb.attempts_read = b.repeats
+        INNER JOIN comparable ca ON ca.run_ref = r.run_id AND ca.publication_ref = r.publication_id AND ca.attempts_read = r.repeats
+        LEFT JOIN targeted t ON t.run_id = r.run_id AND t.recommendation_id = v.recommendation_id
+        WHERE a.recency = 1 AND a.ties = 1 AND a.version = 2 AND r.publication_required_version = 2
+          AND a.lever <> 'access_removal' AND v.copies = 1
+          AND SIZE(ARRAY_EXCEPT(a.members, cb.members)) = 0 AND SIZE(ARRAY_EXCEPT(a.members, ca.members)) = 0
+          AND a.run_ref = b.run_id AND a.publication_ref = b.publication_id AND a.before_run_id = b.run_id
+          AND p.retest_publication_id = r.publication_id AND p.retest_run_id = r.run_id
+          AND a.applied_hash = p.proposal_hash AND a.proposal_hash = p.proposal_hash
+          AND a.applied_at = TRY_CAST(p.applied_at AS TIMESTAMP) AND r.started_at > a.applied_at
+          AND r.started_at <= v.verified_at AND v.verified_at = TRY_CAST(p.verified_at AS TIMESTAMP)
+          AND p.result = v.result AND p.improved = v.improved AND p.regressed = v.regressed AND p.changed = v.changed
+          AND (p.p_value <=> v.p_value) AND SHA2(NULLIF(v.must_never_break_breaks, ''), 256) = p.breaks_hash
+          AND SHA2(NULLIF(v.detail_json, ''), 256) = p.detail_hash
+          AND b.repeats = r.repeats AND b.repeats > 0 AND TRIM(b.question_set_version) <> ''
+          AND (b.eval_identity <> 'group' OR (cb.asker_hash IS NOT NULL AND cb.asker_hash = ca.asker_hash))
+          AND b.question_set_version = r.question_set_version AND TRIM(b.scope) <> ''
+          AND REPLACE(b.scope, '-', '_') = REPLACE(r.scope, '-', '_')
+          AND TRY_PARSE_JSON(r.config_json) IS NOT NULL AND TRY_PARSE_JSON(b.config_json) IS NOT NULL
+          AND b.eval_identity = r.eval_identity AND (b.eval_identity = 'app' OR (
+            b.eval_identity IN ('group', 'eval_sp') AND TRIM(GET_JSON_OBJECT(b.config_json, '$.eval_principal')) <> ''
+            AND TRIM(GET_JSON_OBJECT(b.config_json, '$.eval_principal')) = TRIM(GET_JSON_OBJECT(r.config_json, '$.eval_principal'))))
+          AND (NOT ARRAY_CONTAINS(JSON_OBJECT_KEYS(r.config_json), 'retest') OR (
+            FROM_JSON(GET_JSON_OBJECT(r.config_json, '$.retest'), 'STRUCT<schema_version:INT>').schema_version = 1
+            AND GET_JSON_OBJECT(r.config_json, '$.retest.target_version') = r.question_set_version
+            AND ARRAY_CONTAINS(FROM_JSON(GET_JSON_OBJECT(r.config_json, '$.retest.recommendation_ids'), 'ARRAY<STRING>'), a.recommendation_id)
+            AND t.copies = 1 AND t.before_run_id = a.run_ref AND t.applied_at = a.applied_at AND t.members = a.members))
+      )
+      SELECT DISTINCT a.recommendation_id AS proposal_ref, a.run_ref AS before_run_ref,
+        a.publication_ref AS before_publication_ref, v.retest_run_id AS retest_run_ref,
+        v.retest_publication_id AS retest_publication_ref,
+        CASE WHEN a.version = 2 THEN a.lever END AS lever,
+        CASE WHEN a.version = 2 THEN a.action END AS action,
+        CASE WHEN a.version = 2 THEN a.target_ref END AS target_ref,
+        CASE WHEN a.version = 2 THEN a.owner_role END AS owner_role,
+        CASE WHEN a.version = 2 THEN a.confidence END AS confidence,
+        CASE WHEN a.version = 2 THEN a.reach END AS reach,
+        a.applied_at, CASE WHEN a.version = 2 THEN a.applied_hash END AS proposal_hash,
+        CASE WHEN v.retest_run_id IS NOT NULL THEN v.result
+             WHEN a.applied_at IS NOT NULL THEN 'applied_pending_retest' ELSE 'proposed' END AS outcome_status,
+        v.improved, v.regressed, v.changed, v.p_value, v.verified_at, v.detail_json
+      FROM applications a
+      LEFT JOIN proven v ON v.recommendation_id = a.recommendation_id AND v.retest_run_id = a.retest_run_id
+      WHERE a.recency = 1 AND (a.retest_run_id IS NULL OR v.retest_run_id IS NOT NULL)
+        AND (a.applied_at IS NULL OR (a.same_baseline = 1 AND
+          (a.version = 1 OR (a.ties = 1 AND a.applied_hash = a.proposal_hash))))
+
+# 1.85 (Task 6A.1): separate governed Advisor serving schema (parameterized view definitions in
+# packages/genie-one-eval/src/genie_one_eval/store/advisor_views.py; never auto-created at app startup).
+advisor_serving_schema:
+  separate_from_engine: true
+  default_schema: genie_one_eval_advisor
+  caller_identity_mode: viewer_obo_only  # never app SP fallback, never asking-group escalation
+  forbidden_columns:
+    - final_answer
+    - raw_ref
+    - rationale
+    - evidence_json
+    - proposed_content
+    - artifact
+    - reference_sql
+    - owner_ref
+    - email
+    - trace_id
+    - expected_answer
+    - expected_facts
+  views:
+    - name: advisor_run_measures
+      grain: one row per (run_ref, publication_ref, asker_ref, cohort, measure_id) visible to caller
+      enforces: [committed_publication_only, caller_gate, unknown_totals_when_restricted]
+      columns:
+        - run_ref
+        - publication_ref
+        - scope_ref
+        - benchmark_version
+        - asker_ref
+        - cohort
+        - measure_id
+        - policy_version
+        - numerator
+        - denominator
+        - total_questions
+        - value_ratio
+        - status
+        - restricted_member_present
+        - known_incomplete_count
+    - name: advisor_question_results
+      grain: one row per (run_ref, publication_ref, question_ref, asker_ref) visible to caller
+      enforces: [committed_publication_only, caller_gate, cited_asset_access, holdout_redaction, dispute_isolation]
+      columns:
+        - run_ref
+        - publication_ref
+        - question_ref
+        - asker_ref
+        - cohort
+        - answer_verdict
+        - verdict_source
+        - not_evaluable_reason
+        - is_holdout
+        - is_disputed
+        - has_placed_diagnosis
+        - review_direction
+        - review_reason_count
+    - name: advisor_review_findings
+      grain: one row per (run_ref, publication_ref, question_ref, asker_ref, reason_index) visible to caller
+      enforces: [committed_publication_only, caller_gate, cited_asset_access, holdout_benchmark_direction_only, dispute_isolation]
+      columns:
+        - run_ref
+        - publication_ref
+        - question_ref
+        - asker_ref
+        - direction
+        - code
+        - check_id
+        - repeat_num
+        - turn_num
+        - answer_passed
+        - is_holdout
+    - name: advisor_fix_outcomes
+      grain: one row per committed visible fix proposal (and authorized committed retest pair)
+      enforces: [committed_publication_only, caller_gate, both_comparison_sides_authorized, merged_member_access, dispute_excluded]
+      columns:
+        - proposal_ref
+        - before_run_ref
+        - before_publication_ref
+        - retest_run_ref
+        - retest_publication_ref
+        - lever
+        - action_code
+        - owner_role
+        - confidence
+        - reach
+        - outcome_status
+        - improved
+        - regressed
+        - changed
+        - p_value
+        - verified_at

@@ -54,3 +54,26 @@ def test_no_line_count_claim_outside_the_block_is_stale(script):
     assert findings == [], "stale or ambiguous (N L) claims in the gap report:\n" + "\n".join(
         findings
     )
+
+
+def test_claims_resolve_against_tracked_files_only(script, tmp_path):
+    """A worktree or scratch copy inside the checkout is not a second candidate.
+
+    Agent worktrees live under ``.claude/worktrees/`` in the checkout; walking the
+    filesystem counted their copies, so every bare name resolved to two files.
+    """
+    import subprocess
+
+    def git(*args):
+        subprocess.run(["git", "-C", str(tmp_path), *args], check=True, capture_output=True)
+
+    git("init", "-q")
+    (tmp_path / "pkg").mkdir()
+    (tmp_path / "pkg" / "mod.py").write_text("a = 1\nb = 2\n", encoding="utf-8")
+    git("add", "pkg/mod.py")
+    copy = tmp_path / ".claude" / "worktrees" / "lane" / "pkg"
+    copy.mkdir(parents=True)
+    (copy / "mod.py").write_text("a = 1\n", encoding="utf-8")
+
+    found = script.tracked_py_files(tmp_path)
+    assert [p.relative_to(tmp_path).as_posix() for p in found] == ["pkg/mod.py"]

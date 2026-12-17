@@ -1,0 +1,118 @@
+version: "2.1"   # Task 6A.3: https://docs.databricks.com/api/genie/v1/agent-mode-create-response
+owner: ai-engineer            # the only caller: packages/genie-one-eval/src/genie_one_eval/targets/eval_advisor.py
+endpoint: ${workspace.host}   # workspace REST API; never a literal host
+kind: agent-bricks            # placeholder matching genie_one_api.yaml (ADR-102)
+x-kind: workspace-rest-api
+x-paths:
+  respond: POST /api/2.0/genie/agents/{agent_id}/responses
+  cancel: POST /api/2.0/genie/agents/{agent_id}/conversations/{conversation_id}/responses/{response_id}/cancel
+x-auth: obo                   # strictly caller OBO token with `genie` scope; NEVER app SP fallback, NEVER asking-group escalation
+# Stream & safety invariants:
+# - Streaming is intrinsic. No stream flag or warehouse override. One user message, STANDARD.
+# - Every call runs as the caller's own OBO token held for that single request only.
+# - No automatic paid retry on ambiguous network/transport failure.
+# - Fragmented SSE parser validates matching response_id & conversation_id, strictly increasing sequence_number,
+#   bounded total bytes & event count, and requires terminal response.completed with a validated final assistant message.
+# - Indexed activity without IDs must match the same terminal output. Ignore managed execute_sql
+#   and paired outputs, never execute or forward them. Reject all connectors and interactive items.
+# - Reject response.incomplete, response.failed and unknown protocol states.
+# - Cancel sends an explicit POST to the cancel path with caller OBO token; never assumes disconnect stops execution.
+request:
+  type: object
+  required: [method, path]
+  properties:
+    method: {type: string, enum: [POST]}
+    path:
+      type: string
+      pattern: "^/api/2\\.0/genie/agents/[^/]+/(responses|conversations/[^/]+/responses/[^/]+/cancel)$"
+    body: {$ref: "#/$defs/AdvisorAskBody"}
+response:
+  type: object
+  oneOf:
+    - $ref: "#/$defs/AdvisorTurnResponse"
+    - $ref: "#/$defs/AdvisorCancelResponse"
+$defs:
+  AdvisorTurnResponse:
+    type: object
+    required: [id, conversation_id, status]
+    properties:
+      id: {type: string}
+      object: {type: string, enum: [response]}
+      status: {type: string, enum: [in_progress, completed, cancelled, failed, incomplete]}
+      conversation_id: {type: string}
+      output: {type: array}
+      error: {type: [object, "null"]}
+  AdvisorAskBody:
+    type: object
+    additionalProperties: false
+    required: [input, execution_mode, enable_viz]
+    properties:
+      input:
+        type: array
+        minItems: 1
+        maxItems: 1
+        items:
+          type: object
+          additionalProperties: false
+          required: [type, role, content]
+          properties:
+            type: {const: message}
+            role: {const: user}
+            content:
+              type: array
+              minItems: 1
+              maxItems: 1
+              items:
+                type: object
+                additionalProperties: false
+                required: [type, text]
+                properties:
+                  type: {const: input_text}
+                  text: {type: string, minLength: 1, maxLength: 25000}
+      execution_mode: {type: string, enum: [STANDARD]}
+      conversation_id: {type: string, minLength: 1, maxLength: 128, pattern: "^[A-Za-z0-9_-]+$"}
+      enable_viz: {type: boolean, const: false}
+  AdvisorCancelResponse:
+    # Accepted terminal subset of https://docs.databricks.com/api/genie/v1/genie-cancel-response
+    # Match all IDs to the pending request, including deprecated id when returned.
+    type: object
+    required: [status, message_id, space_id, conversation_id]
+    properties:
+      id: {type: string}
+      message_id: {type: string, minLength: 1}
+      space_id: {type: string, minLength: 1}
+      conversation_id: {type: string}
+      status: {type: string, enum: [CANCELLED, COMPLETED]}
+examples:
+  - request:
+      method: POST
+      path: /api/2.0/genie/agents/agent-advisor-1/responses
+      body:
+        input:
+          - type: message
+            role: user
+            content:
+              - type: input_text
+                text: "Explain why there are no suggested fixes for run run-1."
+        execution_mode: STANDARD
+        enable_viz: false
+    response:
+      id: resp-1
+      object: response
+      status: completed
+      conversation_id: conv-1
+      output:
+        - type: message
+          role: assistant
+          phase: final_answer
+          content:
+            - type: output_text
+              text: '{"intent":"explain_no_fixes","evidence_refs":["ev:run:run-1"]}'
+  - request:
+      method: POST
+      path: /api/2.0/genie/agents/agent-advisor-1/conversations/conv-1/responses/resp-1/cancel
+    response:
+      space_id: agent-advisor-1
+      message_id: resp-1
+      conversation_id: conv-1
+      status: CANCELLED

@@ -1,0 +1,36 @@
+{
+  "_note": "Synthetic (lane resolve, F-077): a resolution as generate/scope.py writes it, and the assets' semantics as interfaces.md section 2 shapes them.",
+  "definition": {
+    "schema_version": 1, "scope_id": "demo-finance", "version": 2, "name": "Demo finance",
+    "domains": [{"domain_id": "dom-finance", "tag_key": "finance", "name": null}],
+    "assets": [{"kind": "genie_agent", "ref": "agent-finance-01"}, {"kind": "metric_view", "ref": "main.demo.mv_revenue"}],
+    "personas": ["analyst", "exec"], "owners": ["demo-finance-owners"], "rubric_items": ["must state the fiscal period"],
+    "user_timezone": "America/New_York", "asset_cap": 500, "cost_cap": {"asks": 2000, "model_calls": 5000},
+    "created_by": "demo-user", "created_at": "2026-11-04T10:00:00Z"
+  },
+  "resolution": {
+    "schema_version": 1, "scope_id": "demo-finance", "scope_version": 2, "resolved_at": "2026-11-05T09:00:00Z",
+    "assets": [
+      {"ref": "agent-finance-01", "kind": "genie_agent", "included_because": [{"via": "explicit", "ref": "agent-finance-01"}],
+       "certification": {"status": "none", "source": null}, "has_comment": null, "use_30d": null, "status": "ok", "read_as": "user"},
+      {"ref": "main.demo.customers", "kind": "table", "included_because": [{"via": "genie_agent", "ref": "agent-finance-01"}],
+       "certification": {"status": "none", "source": null}, "has_comment": false, "use_30d": 2, "status": "ok", "read_as": "app_sp"},
+      {"ref": "main.demo.mv_revenue", "kind": "metric_view", "included_because": [{"via": "explicit", "ref": "main.demo.mv_revenue"}],
+       "certification": {"status": "certified", "source": "certified_tag"}, "has_comment": true, "use_30d": 140, "status": "ok", "read_as": "app_sp"},
+      {"ref": "main.demo.orders", "kind": "table", "included_because": [{"via": "domain", "ref": "finance"}],
+       "certification": {"status": "none", "source": null}, "has_comment": true, "use_30d": 40, "status": "ok", "read_as": "app_sp"},
+      {"ref": "main.demo.secret", "kind": "table", "included_because": [{"via": "domain", "ref": "finance"}],
+       "certification": {"status": "unknown", "source": null}, "has_comment": null, "use_30d": null, "status": "no_metadata_access", "read_as": "app_sp"}
+    ],
+    "excluded": [], "error": null
+  },
+  "semantics": {
+    "main.demo.mv_revenue": {"measures": [["net_revenue", "DECIMAL"], ["order_count", "BIGINT"]],
+                             "dimensions": [["region", "STRING"], ["fiscal_quarter", "STRING"], ["order_date", "DATE"]],
+                             "time_dimensions": ["order_date"]},
+    "main.demo.orders": {"measures": [["amount", "DECIMAL"]], "dimensions": [["region", "STRING"], ["status", "STRING"]],
+                         "time_dimensions": []},
+    "main.demo.customers": {"measures": [], "dimensions": [["segment", "STRING"]], "time_dimensions": []}
+  },
+  "lineage": [["main.demo.orders", "main.demo.mv_revenue"], ["main.demo.customers", "main.demo.mv_revenue"]]
+}

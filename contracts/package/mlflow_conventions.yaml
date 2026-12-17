@@ -1,0 +1,505 @@
+version: "1.71"   # 1.71 (lane JL2, the human's JL-2, 2026-12-11; numbered by the lead at merge): question_quality@5, the quality judge's wording-only rules: pass when a business user would ask it in these words, it has one sensible reading against the asset and the measure's definition, and it doesn't state or imply the answer; judged_unrealistic for wording a person wouldn't use; judged_ambiguous for more than one reading given the definition (or with none given); hints_answer as before. The four choices are unchanged. @4's structural rules (a count of records, rows or entries; a count per identifier; a ratio of two counts of the same thing or a meaningless ratio; the degenerate count) leave the text: the planner enforces them (scope 1.56). Its input gains the measure (benchmark 1.73). The generate job's pins (GENERATE_PROMPTS) send @5; resolve registers it as a new registry version as any new pin (prompts.registry.resolve), and @1 to @4 stay in code for stored refs. 1.70 (lane PX1, numbered by the lead at merge): a persona's repeat is its own trace. trace.one_per is (run_id, question_id, repeat, persona); the g1e.persona tag is the asker (base, or the persona_id that asked), not the question's field; the grader keys each repeat, its Feedback and each AI judge request by its asker, so a persona run links every asker's rows to that asker's trace and counts only a row whose Feedback is really missing (grade.feedback_missing). 1.69 (lane CAL1, the human's JUDGE-1, numbered by the lead at merge): an AI judge's Feedback value is its verdict (pass or fail), counted with no per-run calibration; uncalibrated is legacy. 1.68 (lane W63 P1-11): the intent judge (prompt intent_clarify) is pinned at version 2. Version 1's text had no {{ inputs }} placeholder, so make_judge refused its template ("Instructions template must contain at least one variable") and every intent_clarify request came back grader_error (dev proof: 14 of 14 repeats). Version 2 adds the placeholder, as the other judges carry. Its text is registered as a new version. # 1.67 (lane W63 P0): a judge's Feedback is read from evaluate's result, and, where the result's assessments are empty (a Unity Catalog trace's result carries none; the Feedback is on the stored trace, readable at once after evaluate), from the stored trace: each judged trace's assessments whose metadata carries the evaluation key (g1e.evaluation_id). Grade counts feedback_missing only for a row no stored or returned Feedback carries. # 1.66 (lane JR1, the human's JR-1 of 2026-12-08): the app no longer registers the AI judges on its experiments. judges.register is retired, not removed: runs prepared before it still carry prepare.judges: judges_unregistered:<reason> in runs.config_json.mlflow_errors, and api MlflowIssue and rules/mlflow_issues.py still read that step; nothing writes it now. Databricks creates one paused Trace Metrics Computation Job per experiment with registered scorers, and grade calls the judges directly, so registration only filled the experiment's Judges tab. Scorer.register, start, update and delete are never called (judges.register.never); the allowlist's scorers/register.py row is removed with the module; not_used names Scorer.register. This reverses the registration part of the human's item 10 A (2026-11-12, 1.17). 1.65 (lane W63 root cause, S1e): (1) before mlflow.genai.evaluate, grade warms the lazy imports MLflow's own harness warms (databricks.sdk, mlflow.genai.scorers.job, mlflow.utils.databricks_utils) on the main thread (WARM_UP_MODULES). (2) Every judge prompt is resolved on the main thread before evaluate (Judge.prepare), so a judge call inside evaluate makes no registry lookup. (3) Each judge call is bounded in this process at JUDGE_CALL_BUDGET_S (120 s), recorded by class when it times out. The bound is not sent in the request body: judges.sampling.request_bounds stays empty (1.51). (4) The conversation-turns evaluate runs under the EVALUATE_BUDGET_S bound (1.64). Dev runs 17 and S1e local variant B: the deadlock is the import-lock inversion in MLflow's import hooks, between a judge thread's registry lookup and the scorers' telemetry imports. # 1.64 (lane W63): grade bounds its one evaluate call. evaluate runs under EVALUATE_BUDGET_S (contracts/mlflow_conventions.py, 1800 s, half the grade task's 2-hour timeout): past it, the call is abandoned, grade records grade.evaluate: TimeoutError, the AI checks read grader_error as on any evaluate failure, and the run goes on to publish. Dev run 17 (55a99984): every scorer timed out after MLflow's 300 s default, and the grade ran 2 h 3 min to TIMEDOUT; publish did not run. The scorer timeout is unchanged. 1.63 (lane G2): the trace comparison reads the storage form on both sides. A span's inputs and outputs are JSON text on read-back, scalar attributes are text (55447 is "55447"), None, "" and "null" are one value, and a trace's key the build never wrote (the trace's user) is not evidence: the evidence keys are the ones the build writes (the evidence rows' attribute keys, plus EVIDENCE_ATTRIBUTES). A change to the evidence itself is still caught part by part. Dev run 15 and 16: every part of every UC-stored trace differed for these reasons alone. 1.62 (lane G1, P0, dev run 14 12534fe6 at da662c149, numbered by the lead at merge): grade's trace sync waits once per run, in total, up to 90 s (GRADE_SYNC_BUDGET_S in contracts/mlflow_conventions.py, beside the read-back budget; ADR-114 and the B28i note: Unity Catalog span ingestion lags up to a minute). Every rebuilt trace is polled, as a batch with backoff, until it holds its observation's evidence; only then is it handed to evaluate. A trace still missing its spans at the end is unlinked and recorded grade.trace_rebuild: not_landed: <count>, distinct from not_in_sync (landed but different). 1.61 (lane G1, P0 W50 again, numbered by the lead at merge): grade hands evaluate only a trace that holds the evidence of the observation evaluate grades. A rebuilt trace is checked against that observation as it leaves _synced; one that reads back other evidence is unlinked (trace_id null, trace_status failed) and runs.config_json.mlflow_errors gains grade.trace_rebuild: not_in_sync:<part>[+<part>]: <count> (counted per run; a closed word, not an ErrorClass, never a value). The parts are the evidence's parts whose per-part hashes differ between the trace and the observation the build was given, each hashed by the same rows as the trace fingerprint: answer (the root span: the final answer), sources (citations), reads (the sql spans: rows_hash and row_count), polls (the poll spans), reply (the turn span: its answer and tool state), hand_off (the hand-off span), tools (any other span), and unread when no trace reads back. The part words are not MLflow convention values. 1.59 (lane G1, P0, numbered by the lead at merge): one recommendation never fails the grade. A recommendation whose build raises is left out of the run's recommendations, and runs.config_json.mlflow_errors gains grade.recommendation: <ErrorClass> (the exception's class, never its message); the other recommendations of the grade are built and saved as before. 1.59 (lane G1, G13, numbered by the lead at merge): no silent fallback in grade. When a grade-time trace rebuild fails (replace_trace), the repeat's trace is unlinked (trace_id null, trace_status failed; the stale trace is never used as in sync) and runs.config_json.mlflow_errors gains grade.trace_rebuild: <ErrorClass> (tracing/build.py failure_class, never a message). That repeat's rows read not evaluable (no Feedback), never as in sync with the old trace. 1.58 (lane G1, G12, numbered by the lead at merge): on the group path (ADR-118) the ask writes each observation and no trace. Grade builds each repeat's trace from the final observation (after the gateway join, the hand-off read and the result re-hash), as the in-process path does, so the trace agrees with what grade reads: 0 stale. The 1.56 ask-time trace and its ask.trace / ask.trace_run records are retired; a failed grade-time build is kept as trace_status failed. 1.57 (lane P1, PR-1, the human 2026-12-07, which bumps `version`): prompts.registry is optional: the pin is the one source of a prompt's text. When the registry is on, the pin is registered and loaded by version and its hash checked, as before (prompt_mismatch is still an error). When it's off (prompt_registry_unavailable or prompt_registry_feature_disabled), the pin's own text is sent and the status off is recorded on every trace and run record: the judges' Feedback metadata (g1e.prompt_registry, g1e.prompt_uri only when registered), the generate spans (prompt_sha256, prompt_registry), the draft trace (g1e.prompt_registry), runs.config_json.prompts and generate_runs.config_json.prompts. generate_errors loses resolve's two registry codes. 1.56 (lane G1, G10, numbered by the lead at merge): on the group path (ADR-118) the observation's ask trace is built by the app's parent ask task, from the observation the asking run's child returned (its raw exchange rides with it); the child builds no trace and no identity reaches the engine schema. A repeat whose ask trace can't be built is recorded in runs.config_json.mlflow_errors as ask.trace: <failure class> (tracing/build.py failure_class), and an ask with no trace run as ask.trace_run: unavailable; judges then read no trace for that repeat. 1.55 (lane FX-14, W47: prompts.registry.errors gains prompt_registry_feature_disabled). 1.54 (lane G1, G9, numbered by the lead at merge): question_quality@4 (its rules add the degenerate count: a count of everything with no filter and no breakdown is no business question, rejected; the rest of @3's rules unchanged). 1.53 (lane G1, G5, numbered by the lead at merge): phrase_cross_asset@2 (the cross question in business words, for a ratio or a grouped_by; the combination is named in its payload) and round_trip_cross_asset@2 (a grouped_by question names no denominator: its denominator is null and its group_by is the attribute; G5). 1.52 (lane G1, G4, numbered by the lead at merge): question_quality@3 (its rules: reject a count per identifier, a count over a count, a question no business user would ask in these words, and a count of records or rows; G4) and route_sql@5 (the writer is sent the measure's aggregate; G4) and phrase_question@2 (the measure in business words, never records or entries; G4). 1.51 (the lead, from the dev walk; FD-11 completed): # 1.51 (the lead, from the dev walk; FD-11 completed): judges.sampling.request_bounds is empty; a request timeout is never sent in a model call's body (the model refuses extra inputs). 1.50 (lane G1, FD-11 to FD-12, numbered by the lead at merge): judges.sampling (FD-11: a sampling parameter is sent only to a model that accepts it; Anthropic Claude Opus 5.x refuses temperature, proven on dev 2026-12-07); route_sql@4 names the measure's alias (FD-12, a pinned-prompt bump). 1.49 (lane J2, JR-1 P1-6 open item, JR-2's fence, numbered by the lead at merge): every judge input the engine sends as untrusted data is fenced. context_sufficiency@4 (its context as <context>, its result rows as <result_rows>, the frame names both) and reference_wrong@5 (its answer as <answer>, cited_sources as <cited_sources>, row_match as <row_match>, the frame names the three). The fenced keys are answer, sources, result_rows, context, cited_sources and row_match, each escaped and wrapped; the other fields pass through. Calibration reopens for context_sufficiency and reference_wrong. Their registry copies register at prepare. 1.48 (lane J1, JR-1 P2-2 and P1-6, numbered by the lead at merge): judges.build's inference_params (temperature 0, the timeout); the judges' prompt versions (judges.correctness); the judges' texts (1.46): context_sufficiency@3, groundedness@3, correctness@4, reference_wrong@4, each with the untrusted-data frame. 1.47 (lane M24l, MX-1 G2 option A: a draft's experiment key fixed at creation; Chat asks with no draft in chat.asks). 1.46 (lane M24k, MX-1 G1, G3, G4: one experiment per benchmark, keyed by the benchmark, never the YAML's scope; chat.asks reserved). 1.45 (lane B28j, the human's VS-1, numbered by the lead at merge): additive: assessments.human_verdict.pending_store, the shared Lakebase table of pending acknowledged writes. 1.44 (lane B28i, walk 3 L3-34, numbered by the lead at merge): additive: assessments.human_verdict read_your_writes and acknowledged_for. 1.43 (lane B28c, F-082, numbered by the lead at merge): judges.intent_clarify. 1.42 (lane B28, UT-1a, ADR-114, numbered by the lead at merge): every experiment created bound to UnityCatalog(<catalog>, <engine schema>, g1e_trace); fresh names; both trace-ID forms; no UC trace delete. 1.41 (lane M20, ADR-113 SC-1 to SC-8, numbered by the lead at merge): authored_record.conversation, a conversation's one-record shape. 1.40 (lane M13, F-082, numbered by the lead at merge): prompts.ids gains phrase_follow_up. 1.39 (lane Q12, numbered by the lead at merge): a draft question's per-persona ground truth (F-105's seam), saved as the record's expectations.personas. 1.38 (lane M11, the human's TL1, numbered by the lead at merge): a question's expected_tools (MLflow's expected_tool_calls), set like expected sources, graded by right_tool (Tools). 1.37 (lane B9, the human's RM1, numbered by the lead at merge): a re-run's question results carry saved_grade and disagrees; the authored record's graded_wrong_by. 1.37 (lane B9, the human's RM1; the lead numbers it): additive: an authored record's tag graded_wrong_by. 1.36 (lane B8, the human's HG1, numbered by the lead at merge): human ground truth decides: the correctness judge's verdict on an expected answer or facts counts directly; answer_status no longer returns uncalibrated; a person's verdict is the answer's outcome on screen. 1.35 (lane M8, F-100, numbered by the lead at merge): scripted conversations: the turn key, MLflow's two session judges, the scripted conversation's live trace; the driver unwired. 1.34 (lane B7a, numbered by the lead at merge): additive: an expected source may carry name, display only; the ref stays the identity. 1.34 (lane B7a; the lead numbers it): additive: a benchmark record's expected_sources keep each source's name when it has one. 1.33 (lane B4, ADR-112 phase 2b, the human's GT1, numbered by the lead at merge): a scope owner corrects a generated benchmark's items (expected answer, facts, sources) in a draft; save writes a curated version that carries every live item with its correction, kept by the next generate. 1.32 (lane B3, ADR-112 phase 2a, numbered by the lead at merge): assessments.expectation.names gains expected_response; judges.correctness names its inputs (question, answer, expected_facts and/or expected_response) and its prompt correctness@3, MLflow's built-in Correctness text re-templated for make_judge; an item with only an expected answer is judged on it. 1.31 (lane B, ADR-112 phase 1a, numbered by the lead at merge): a benchmark dataset's key is a benchmark key; the authored record (expectations.expected_response; tags origin, graded_by, verdict_trace_id, verdict_assessment_id). 1.30 (lane M2, MF3, numbered by the lead at merge): additive, off by default: an ask trace's result rows on its retrieval span (trace.document.result_row), up to 20 per ask, only with G1E_TRACE_RESULT_ROWS "true"; the experiment's read must match who may open the run before it is turned on (the human's grant). 1.29 (lane T, 2026-12-03, numbered by the lead at merge; F-101 and MF2 item 4): trace.spans gains genie_one.turn (CHAT_MODEL, carrying mlflow.chat.tools, and outputs.tool_calls: observed | partial | unknown, so a judge can tell "no call" from "not yet read") and <tool> (TOOL, one per tool Genie One called on its own); poll.<poll_index> and sql.<item_id> move from TOOL to CHAIN, since they are steps of the ask, not tools Genie One called; 1.28 (lane G, 2026-12-03, F-082): additive: allowlist gains scorers/special.py, RegexMatch and CategoricalRating (deterministic, no model call; the out_of_scope availability statement, AC-WI-M3G-07.1); 1.27 (the lane G lead track, 2026-12-03, F-082): additive: prompts.ids gains intent_clarify, the intent judge that grades an ambiguous item (AC-WI-M3G-07.2; scorers/special.py); 1.26 (lane L3, the Chat 3 live ask, 2026-12-03): additive: assessments.human_verdict, a person's Right or Wrong on a live ask as an assessment with a HUMAN source, beside the AI feedback and never over it (charter C3r); 1.25 (the lead, 2026-11-22; the human's S2 decisions, 2026-11-22, .harness/reports/2026-11-22-spike-cross-asset-questions.md): additive: prompts.ids gains phrase_cross_asset and round_trip_cross_asset, the cross-asset family's phrase and its closed-plan round trip (generate/spike_cross_asset.py until the build moves them); 1.24 (the lead, 2026-11-21; F-107): additive: curator_labels, the label set's names (drafted and confirmed, the stored keys with their g1e. prefix, one label schema per check, the drafted file's keys, the review queue's name) and the review/ row gains the two label-schema input types; 1.23 (the lead, 2026-11-21; F-089): additive: prompts.ids gains rubric, the one judge prompt every rubric item is checked with (the item's text is a field, never the prompt); 1.22: judges.register.once and reasons: a judge name already registered on another model, or one whose model can't be read, is recorded model_differs; it is never updated (never), so the registered judge never silently differs from grade's (G-JDG-28; review B P2-2); 1.21: generate_trace.reader: a stored item's generate trace is found by its item_id and the run that built it, never by the version reading it, so a carried row finds its first run's trace (F-134, the 1:11 review); one more search form; 1.20: generate_trace.one_per names what a run traces, each item it built, not each row its version stores: a carried item keeps the trace of the run that built it, and a carried item's rebuild the gate excludes as its duplicate, which isn't stored, has one (F-134, AC-WI-M3G-27.1; the 1.6b live check's 27 rows and 26 traces); 1.19: prompts.ids gains handoff_question, the one call that writes a hand-off cell's question from the agent's title and description when the agent's own questions can't be used (F-079 1.6b, package/benchmark.yaml 1.18), a generate_phrase call of purpose phrase made at route for that cell; 1.18: mlflow_version 3.17.2 (1.5m, the human 2026-11-13 06:16; upgrade only: every name, key and shape below unchanged, each 3.11.1 note re-checked by its test on 3.17.2); 1.17: judges.register: prepare registers the four AI checks' judges in the scope's experiment, once per prompt version, on databricks:/<the route's model> (the human, 2026-11-12 23:50, item 10 A; C01B, G-JDG-28 to 31); sample rate 0, never started; a failure is recorded as prepare.judges: judges_unregistered:<reason> and the run goes on; allowlist row scorers/register.py; not_used narrowed to scheduling and monitoring; 1.16: generate_trace: one trace per item a generate run stored, excluded ones included, built by tracing/generate.py after the store step from the run's own records; CHAT_MODEL spans per model call with purpose, prompt ref, model and token usage, a TOOL span with the route key's row count and hash only; no key value, row or model text but the kept question; a write that raises counts in GenerateSummary.traces_unwritten (F-134, WI-M3G-27, ADR-056; benchmark 1.14); 1.15: gateway_tags and token_usage: every model call's gateway tag header adds job, scope, purpose and prompt, built only in scorers/ai.py from llm_route.request_tags's output; a call's tokens go on its span as mlflow.chat.tokenUsage and into cost_json by purpose, unknown never 0; nothing is priced (F-135, WI-M3G-28, ADR-056); 1.14: experiment.active and experiment.no_folder: every task sets its experiment before any other MLflow call, and a task with no experiment folder makes none, so MLflow 3.11.1 never falls back to the job file's own notebook experiment (C01B NO-DEFAULT-EXPERIMENTS, G-SHR-10; the four empty ones on dev, 2026-11-11); 1.13: g1e.question_set_version and g1e.must_never_break_version are the pin's version, MLflow's content digest over its records (question_set 1.8), not the dataset's digest; the run input keeps MLflow's own digest; data.digest_utils.compute_pandas_digest joins the datasets/ row (F-131, dev 2026-11-11, the human's ruling); 1.12: run tags g1e.must_never_break_version and g1e.must_never_break_dataset_id, on a retest only (WI-UX2-19, uc 1.20); a retest's traces carry set_kind "" since its questions mix kinds; 1.11: comments only: prompt_registry_unavailable's grant is CREATE FUNCTION, EXECUTE and MANAGE on the schema (without MANAGE every registry call is PERMISSION_DENIED, a read included; checked as the app SP on dev 2026-11-09; api 1.20); 1.10: the Prompt Registry's version tags are g1e_version and g1e_sha256: Unity Catalog refuses a prompt tag key with a dot (INVALID_PARAMETER_VALUE, dev 2026-11-09), so the first sync never registered; nothing was registered under the old keys; 1.9: the Prompt Registry is used (ADR-053, F-109): every prompt is registered under the engine schema, found by its version and hash version tags and loaded by version, never by alias, through scorers/prompts/registry.py only; register_prompt and load_prompt leave forbidden_everywhere; the AI checks are make_judge judges on the gateway route (F-128, `judges`), and AI Feedback gains g1e.prompt_uri and g1e.verdict; prompts.ids holds every generator's prompt (plan_brief, phrase_question, route_sql, round_trip_sql, question_quality, repair_question), the staged 1.9 of 2026-11-05 included; 1.8: datasets.benchmark holds only the items a run reads (qualified and ambiguity_test, not retired), not every item of the version (the lead's ruling Q-W5-01; benchmark 1.2); 1.7: datasets.benchmark, one dataset per generated benchmark version, benchmark_<s>__b<N>, written once through datasets/ (M3-G, WI-M3G-09); the allowlist is unchanged; 1.6: a rejected draft's text lands in no span; the gate span records its reason code (F-049 review r1 R11, the lead's ruling); 1.5: wording only: <scope> in every name and tag value below is the scope key <s>, the scope with - written as _, on YAML and dataset runs alike (question_set 1.4; F-073 condition 4); 1.4: datasets.name gains __v<sha8> (one dataset per YAML version), datasets.written_once, and delete_dataset on forbidden_everywhere (F-073 option (c)); 1.1: draft_trace, the AI drafter's trace (ADR-110, F-049, slice 006); 1.2: the tracing/emit.py and tracing/build.py allowlist rows; 1.3: run.input, the pinned evaluation dataset logged with log_input, and log_input on the scorers/run.py row (AC-WI-M2-24.6 form (a), AC-WI-M2-24.7, F-053)
+owner: ai-engineer           # packages/genie-one-eval/src/genie_one_eval/contracts/mlflow_conventions.py (the mirror)
+consumers: {ai-engineer: 1, qa: 1}   # app-backend and app-frontend read Delta only (ADR-027), never these names
+# Not read by contract_check.py: bump `version` and add a CHANGELOG line by hand.
+# 1.44 (the lead's walk 3 L3-34): additive: assessments.human_verdict
+#   read_your_writes and acknowledged_for: a verdict just recorded is the one read, while the UC trace store catches up.
+# 1.45: additive: assessments.human_verdict.pending_store,
+#   the acknowledged writes in Lakebase (genie.g1e_pending_verdicts) across processes and restarts; in-process without.
+# 1.31 (ADR-112 phase 1a, which bumps `version` above): additive:
+#   datasets.benchmark's <key> is a benchmark key (a scope key for a generated benchmark, the benchmarks row's
+#   benchmark_id for an authored one); an authored version's record (datasets.benchmark.authored_record) carries
+#   expectations.expected_response (the expected answer, MLflow's name) and expected_facts, and the tags origin,
+#   graded_by, verdict_trace_id and verdict_assessment_id; a generated record with no origin reads as generated.
+# 1.32 (ADR-112 phase 2a, which bumps `version` above): additive:
+#   assessments.expectation.names gains expected_response, and judges.correctness names the correctness judge's
+#   inputs: question, answer, and expected_facts and/or expected_response, as MLflow's built-in Correctness takes them
+#   (its instruction text re-templated, prompt correctness@4).
+# 1.33 (ADR-112 phase 2b): additive: datasets.benchmark.record.corrected, a
+#   corrected generated item's record adds expected_response and expected_facts, and its sources replace the route's.
+# 1.42: additive:
+#   experiment.trace_location: Unity Catalog trace storage is the default, in the install's control schema: every
+#   experiment the app or the jobs create is created with trace_location=UnityCatalog(<catalog>, <control schema>,
+#   table_prefix g1e_trace), so all share one table set; an existing unbound one is never used again (fresh names), and
+#   its old traces stay where they are. trace.id: a trace ID is tr-<32 hex> or trace:/<catalog>.<schema>.<prefix>/<32
+#   hex>, both opaque.
+#   search: every search_traces filters on tags unique to the run or item, since a search of one experiment bound to
+#   the shared location returns every experiment's traces. trace.retire: a Unity Catalog trace is never deleted (no
+#   single-trace delete there). Reads of UC traces use MLFLOW_TRACING_SQL_WAREHOUSE_ID, the install's warehouse.
+#   allowlist tracing/experiment.py gains get_experiment. not_used: the UC storage row narrows to its filters and views.
+# 1.43: additive: judges.intent_clarify, the intent judge at grade.
+#
+# The one place every MLflow name Genie One Eval writes or reads is spelled. Source:
+# docs/docs/platform/genie-one-eval/mlflow-practices.md, the trace lane (slice-005/ai-engineer--trace
+# a4a7cce3), and the MLflow 3.11.1 install (the repo-wide pin): every key below is an
+# MLflow constant in that install or one of ours under the `g1e.` prefix.
+#
+# Single source, three readers:
+# - code: contracts/mlflow_conventions.py holds each name below as a constant, and
+#   test_wi_m2_34_conventions_mirror_the_contract compares every one with this file. No other
+#   module spells a `g1e.` key, a span name or an `mlflow.` metadata key as a literal
+#   (test_wi_m2_34_no_mlflow_name_literal_outside_the_mirror). From 1.2, span names and tag and
+#   metadata keys are closed enums, the mirror's `SpanName` and `TagKey` members (a patterned name
+#   such as `poll.<poll_index>` is built by a mirror function from a member). tracing/emit.py is
+#   the one site that starts spans and sets tags, and it raises on anything that isn't a member,
+#   before MLflow is called (the lead's trace r2 decision).
+# - the MLflow call allowlist: tests/unit/test_wi_m2_27_mlflow_allowlist.py reads `allowlist`
+#   below, not a copy.
+# - docs: mlflow-practices.md points here for every name, after the history round.
+#
+# Naming rules:
+# - Ours: `g1e.<snake_case>`, everywhere (run tags, trace tags, LoggedModel tags, Feedback
+#   metadata). Unprefixed keys on Feedback metadata (check_id, scorer_version, prompt,
+#   prompt_hash, probability) move under `g1e.` in WI-M2-34, before F-053 lands.
+# - MLflow's own: written only where MLflow defines the key (TraceMetadataKey in 3.11.1).
+# - Values: strings. A list is a JSON array string, sorted, so the same set gives the same tag.
+# - Never in a tag, metadata value, name or rationale: a host, token, email, or question-set free
+#   text other than the question itself in trace inputs (mlflow-practices §2).
+#
+# Slicing without our tables (the human's request): each row says which field answers.
+#   by run           trace tag g1e.run_id; run tag g1e.run_id; metadata mlflow.sourceRun
+#   by question      trace tag g1e.question_id
+#   by repeat        trace tag g1e.repeat
+#   by scope         trace tag g1e.scope; the experiment
+#   by Genie space   trace tag g1e.agent.<agent_id> = "true", one per Genie Agent cited or handed off to
+#   by config        metadata mlflow.modelId (the context snapshot LoggedModel); run tag g1e.context_snapshot
+#   by target        trace tag g1e.target; run tag g1e.target
+#   by identity      metadata mlflow.trace.user
+#   by grader model  Feedback metadata g1e.grader_model; run tag g1e.grader_model
+#   by prompt        Feedback metadata g1e.prompt (<prompt_id>@<version>), g1e.prompt_hash and g1e.prompt_uri
+#   by verdict       the assessment named <check_id> on the trace, read from search_traces' result
+#                    (a feedback.<name> filter needs Unity Catalog trace storage: not used, below)
+#
+# Why these shapes (Databricks docs, query-via-sdk): on experiment-stored traces,
+# search_traces filters `tag.<key>` and `metadata.<key>` with = and != only (plus IS [NOT] NULL),
+# AND only, no OR, dotted keys in backticks. So every slice is one key with one exact value: no
+# list-valued tag is ever a filter (a set becomes one tag per member), and repeat is a string.
+# Metadata is immutable once the trace is logged, which fits traces built after the fact; tags stay
+# mutable (set_trace_tag), so a later fact goes in a tag, never in metadata.
+
+mlflow_version: "3.17.2"   # 1.18; the notes below that say 3.11.1 were read there and hold on 3.17.2 by their tests
+
+search:                                   # filter_string forms that must work on 3.11.1, experiment storage
+  - "tag.`g1e.run_id` = '<run_id>'"
+  - "tag.`g1e.run_id` = '<run_id>' AND tag.`g1e.question_id` = '<question_id>' AND tag.`g1e.repeat` = '1'"
+  - "tag.`g1e.agent.<agent_id>` = 'true'"
+  - "metadata.`mlflow.modelId` = '<model_id>'"
+  - "metadata.`mlflow.trace.user` = '<application_id>'"
+  - "tag.`g1e.job` = 'generate' AND tag.`g1e.item_id` = '<item_id>'"   # 1.21 generate_trace.reader
+  - "tag.`g1e.target` = 'genie_one_mcp' AND tag.`g1e.status` = 'error'"
+
+# 1.42: every experiment shares one location (experiment.trace_location), and
+# search_traces(locations=[<experiment>]) returns the traces of every experiment bound to it (spike S1). So every
+# search above holds g1e.run_id (a uuid4, one run's) or g1e.item_id (a hash over the scope, one item's), never an
+# experiment alone. A UC trace records no experiment ID (TraceInfo.experiment_id is None), so no filter can use one.
+# One engine schema serves one install, so two installs never share the tables.
+storage: "the engine schema's Unity Catalog trace tables (1.42, lane B28: <catalog>.<schema>.g1e_trace_otel_*, shared by every experiment bound to them); an experiment made before 1.42 keeps MLflow's default store, at most 100,000 traces per experiment"
+
+# 1.5: <scope> in every name and tag value in this file (run.name, the g1e.scope tags, datasets.name,
+# logged_model.name and its g1e.scope tag) is the scope key <s> of package/question_set.yaml.
+# The YAML's own form (finance-revenue) never names or tags anything here.
+# next (MX-1 G1 to G4, which bumps `version` above): an experiment is a
+# benchmark's, not a scope's. experiment.key says what <key> is for each origin. The YAML's scope never names an
+# experiment, so an imported set never lands in a generated scope's experiment, and two sets that name one scope
+# each have their own. Earlier experiments stay where they are, read through the ID each run recorded.
+experiment:
+  path: "<experiment_folder>/<key>"         # <key> is experiment.key below; never under /Shared (AC-WI-M2-03.3)
+  one_per: benchmark                        # next (M24k): was scope; a generated benchmark's key is its scope key, so its experiment is unchanged
+  key:
+    generated: "the scope key <s> (1.5): a generated benchmark's experiment, as before"
+    authored: "benchmarks.benchmark_id (uc benchmarks): its experiment, and the key of its datasets' names (datasets.benchmark <key>)"
+    imported: "set_ and the first 12 hex characters of the SHA-256 of the question set's ref: the BH-1 reader's benchmark_id for an imported set (api listBenchmarks 1.152). A legacy Chat file, draft-<draft_id>-r<revision>.yaml, whose draft's recorded benchmark is a listed authored benchmark takes that benchmark's key (api listBenchmarks 1.155). The run start records the key it chose as config_json.benchmark_key (a run's own record, not a job parameter); prepare reads it, and derives the key from the ref when none is recorded"
+    dataset_set: "a dataset-set run: the dataset's own key (a benchmark dataset's <key>, else the scope key <s>), as dataset_scope reads it"
+    asks: "chat.asks: a Chat ask with no draft (draft_id absent). Reserved: no benchmark key can take it (a key holds no dot), and genie_one_eval.contracts.run RESERVED_KEYS lists it, with the set_ keys. next (lane M24k, G2 option A): a Chat ask with a draft is the draft's key, below"
+    draft: "next (lane M24k, G2 option A): a draft's key is fixed when the draft is created, in the Lakebase column genie.question_set_drafts.experiment_key (added additively by drafts ensure_table; never in an api reply). A draft opened from a benchmark takes that benchmark's key. Any other draft takes the authored-benchmark name rule's key (key_of(name), or chat_draft; when taken, the key cut to 55 characters, _, and the draft's first 8 hex characters), checked against the scopes, the benchmarks, the reserved keys and the other drafts' keys (the draft itself excepted). Its first save makes the benchmark under that key. A retarget before the first save sets the key to the new target's, or a fresh one for none; it moves the key for later asks only. A live ask with a draft uses the draft's key, and the experiment is ensured at the ask's trace (a draft from before the column takes its key at its first ask). A draft's runs and verdicts follow its benchmark's experiment"
+    ask_record: "next (lane M24k): a Chat interactive run's config_json.experiment_keys maps each asked question_id to the experiment key it was asked under; a missing trace is re-read from that experiment. A question with no entry reads chat.asks"
+    recorded: "a run runs in the experiment it recorded (runs.mlflow_experiment_id), and a later read follows that ID. No experiment is moved, renamed or migrated"
+  # 1.14. With no active experiment, an MLflow call that needs one (load_prompt's experiment link, a judge's
+  # usage record, create_dataset, the tracing provider) asks DatabricksNotebookExperimentProvider, which creates
+  # an experiment at the task's file path. An explicit experiment_id on the call doesn't prevent that.
+  active: "tracing/experiment.py activate: MLFLOW_EXPERIMENT_ID, then set_experiment, before any other MLflow call of the task: prepare right after the scope's experiment is opened; ask, grade and publish from runs.mlflow_experiment_id; generate in resolve, before its prompt sync. A failed set_experiment leaves MLFLOW_EXPERIMENT_ID set, so a later lookup raises instead of creating one"
+  no_folder: "no MLflow call at all (AC-WI-M2-03.7): no prompt registry, judge or drafter is built, so the AI checks are not evaluable and drafts ship their templates, both no_llm_endpoint; generate fails 'resolve: no_experiment_folder' (benchmark 1.11)"
+  # 1.42 (spike S1). MLflow 3.17.2: create_experiment(
+  # trace_location=UnityCatalog) binds at creation; a schema-only location is refused on Databricks; a failed
+  # binding soft-deletes the new experiment and keeps its name reserved. Four tables per prefix is MLflow's shape
+  # (spans, logs, metrics, annotations; spans is the trace table): one prefix is as near one table as MLflow allows.
+  trace_location:
+    location: "<catalog>.<schema>: the install's engine schema, the one its own tables are in (the app's GSO_CATALOG and G1E_SCHEMA; a job's catalog and schema parameters). No new install input"
+    table_prefix: g1e_trace
+    bind: "tracing/experiment.py ensure_experiment only: an experiment found active and bound to the location is used; a new one is created with trace_location (then set_experiment, which syncs the trace provider)"
+    names: "<experiment_folder>/<key>, then <key>.2 to <key>.6 (experiment.key; next, M24k): a name whose experiment is deleted (a failed binding's reserved name, or one a person deleted), unbound (made before 1.42, never bound now) or bound elsewhere is passed over for the next fresh name. All six passed over: ValueError, the caller's experiment step fails (prepare: mlflow_unavailable:experiment). Old traces stay where they are"
+    no_schema: "with no catalog or schema known (an unconfigured install), or a tracking URI that isn't Databricks, nothing is bound and the old rule holds: <experiment_folder>/<key> only, a deleted one refused (ADR-111)"
+    reaches: "tracing/experiment.py bind_traces_to(catalog, schema, warehouse_id), once per process before the first ensure_experiment: the evaluation job at each phase from its own catalog, schema and warehouse_id parameters; the generate job at resolve from its own; the app from its settings (GSO_CATALOG, G1E_SCHEMA, SQL_WAREHOUSE_ID). No new parameter or setting"
+    destination: "MLflow 3.17.2 picks one trace destination per process from the active experiment (set_experiment; set_destination refuses a UnityCatalog). A job's activate does that. The app makes the bound chat experiment active once per process (use_for_traces) before its first trace, so the app's other MLflow traces (Create Agent's) go to the same location from then on"
+    warehouse: "MLFLOW_TRACING_SQL_WAREHOUSE_ID, set (if unset) to the install's warehouse (the app's SQL_WAREHOUSE_ID, a job's warehouse_id) before the experiment is bound and before any trace read: MLflow provisions the tables and reads UC traces through it"
+
+run:
+  one_per: run_id
+  name: "g1e-<scope>-<run_id[:8]>"
+  tags:
+    - {key: g1e.run_id, value: "the run's UUID"}
+    - {key: g1e.scope, value: "the scope key <s> (1.5)"}
+    - {key: g1e.question_set_version, value: "the pinned dataset's version, its records' content digest (M2, question_set 1.8), or the YAML's SHA-256"}
+    - {key: g1e.dataset_id, value: "MLflow dataset ID; absent for a YAML-only run"}
+    - {key: g1e.eval_identity, value: "app | eval_sp"}
+    - {key: g1e.repeats, value: "repeats per question"}
+    - {key: g1e.target, value: "one of targets below"}
+    - {key: g1e.context_snapshot, value: "the context snapshot's LoggedModel ID; absent when skipped"}
+    - {key: g1e.scorer_versions, value: "JSON object check_id -> scorer version, set by grade"}
+    - {key: g1e.grader_model, value: "the run's llm_endpoint, \"\" for none, set by grade"}
+    - {key: g1e.prompts, value: "JSON object prompt_id -> <prompt_id>@<version>, the grader prompts grade used"}
+    # 1.12 (uc 1.20 config_json.retest): a retest pins a second dataset, the set's
+    # must-never-break one, read once by read_pinned like the first; these two tags name it, set at
+    # open_run with the others, only on a retest that has one. The input (log_input) stays the
+    # target dataset; dataset_tags stay none.
+    - {key: g1e.must_never_break_version, value: "the must-never-break dataset's version (question_set 1.8); retest only"}
+    - {key: g1e.must_never_break_dataset_id, value: "its MLflow dataset ID; retest only"}
+  # 1.3 (AC-WI-M2-24.6 form (a)): MLflow 3.11.1's log_input accepts the evaluation dataset
+  # (ai-engineer's test_wi_m2_24_log_input_accepts_the_evaluation_dataset). Logged by
+  # scorers/run.py right after the run opens, from the EvaluationDataset read_pinned read. The
+  # input's digest is MLflow's own, lineage only; from 1.13 it isn't runs.question_set_version, the
+  # records' content digest (question_set 1.8), since on Databricks MLflow's moves on every read. A YAML-only run (no folder) opens
+  # no run and logs nothing. A failure is prepare: mlflow_unavailable:run. The tags
+  # g1e.dataset_id and g1e.question_set_version stay.
+  input: {call: log_input, dataset: "the pinned evaluation dataset", context: evaluation}
+
+targets: [genie_one_mcp, genie_one_api]   # the targets/ module that asked. M2 asks only through MCP; 1.35 (F-100): the API ask (targets/genie_one_api.py ApiAskTarget, the 5.2 persona path) is the second value, and a live turn trace (simulate_trace) records the target that was used. A new ask target adds its value here first
+
+trace:
+  one_per: "(run_id, question_id, repeat, persona)"  # 1.70: the asker's persona (base or persona_id); a persona's repeat is its own trace
+  built: "after the fact, from the Observation (mlflow-practices §4); never on the call path"
+  id: "1.42 (lane B28): MLflow's own, opaque: tr-<32 hex> in an experiment's default storage, trace:/<catalog>.<schema>.<prefix>/<32 hex> in a Unity Catalog location (tracing/location.py TRACE_ID reads both); stored, compared and passed whole, never rebuilt from its parts"
+  retire: "1.42 (lane B28): tracing/build.py replace_trace's owner check reads a UC trace's home as its ID's location, which must be the run's experiment's bound location (get_experiment); a UC trace is never deleted (MLflow has no single-trace delete there: the docs, delete rows with SQL), so its stale trace stays, and in_sync picks the rebuilt one. The setup probe (app_sp.trace_store.write) likewise writes and reads only"
+  tags:
+    - {key: g1e.run_id}
+    - {key: g1e.question_id}
+    - {key: g1e.repeat, value: "1-based repeat, as a string"}
+    - {key: g1e.scope, value: "the scope key <s> (1.5)"}
+    - {key: g1e.persona, value: "1.70: the asker of the repeat: base, or the persona_id that asked (the observation's persona, never the question's field)"}
+    - {key: g1e.set_kind, value: "target | must_never_break"}
+    - {key: g1e.target, value: "one of targets"}
+    - {key: "g1e.agent.<agent_id>", value: "\"true\"; one tag per Genie Agent (32 hex, lower case) the answer cited or handed off to; none when there is none"}
+    - {key: g1e.status, value: "the Observation's status: completed | incomplete | failed | error (finer than trace.status, which is OK | ERROR)"}
+    - {key: g1e.observation_schema_version}
+  metadata:
+    - {key: mlflow.modelId, constant: TraceMetadataKey.MODEL_ID, value: "the context snapshot's LoggedModel ID; absent when the snapshot was skipped"}
+    - {key: mlflow.sourceRun, constant: TraceMetadataKey.SOURCE_RUN, value: "the run's MLflow run ID (auto-populated metadata, which the docs say can be overridden), so trace.run_id filters and the run's page lists it [confirm on the first dev run]"}
+    - {key: mlflow.trace.user, constant: TraceMetadataKey.TRACE_USER, value: "the asking identity: the app service principal's or eval_sp's application ID"}
+    - {key: mlflow.trace.session, constant: TraceMetadataKey.TRACE_SESSION, value: "unset on an observation trace, so two repeats never read as one conversation. 1.35 (F-100): a scripted conversation's live turn trace (simulate_trace) sets it to the simulated session's ID, never the Genie One conversation_id; a Chat 3 live ask sets it to the chat session"}
+  spans:
+    - {name: genie_one.ask, type: CHAIN, parent: null, inputs: "{question}", outputs: "{final_answer}", attributes: [status, latency_ms, polls, deep_link], state: "ERROR for status error or failed, else OK, so trace.status filters too"}
+    - {name: "poll.<poll_index>", type: CHAIN, parent: genie_one.ask, inputs: "{poll_index}", outputs: "{progress_text}", one_per: distinct progress step, note: "1.29: CHAIN, not TOOL. A progress step of the ask, not a tool Genie One called: MLflow's tool-call judges read every TOOL span as a tool"}
+    - {name: citations, type: RETRIEVER, parent: genie_one.ask, inputs: "{question}", outputs: "list of Document", note: "the only RETRIEVER span: the retrieval judges read the last one. 1.30 (MF3, the human 2026-12-04): with the setting G1E_TRACE_RESULT_ROWS \"true\" (off by default: unset or anything else), the answer's result rows follow the citations as Documents (document.result_row), up to result_rows_cap rows per ask, so MLflow's grounding judges and native exact scorers read the evidence, not labels. Off, the span holds the citations only, as before. The setting is read where the trace is built and where its evidence is compared (tracing/build.py), so a trace built under the other setting is out of sync and rebuilt"}
+    - {name: handoff, type: AGENT, parent: genie_one.ask, inputs: "{question_as_handed_off}", outputs: "{agent_conversation_id, message_id}", attributes: [agent_id, statement_id], only_when: a hand-off exists}
+    - {name: "sql.<item_id>", type: CHAIN, parent: genie_one.ask, inputs: "{sql}", outputs: "{row_count, rows_hash}", attributes: [source, statement_id], one_per: query item, note: "1.29: CHAIN, not TOOL (as poll.<poll_index>): a query item of the ask, not a tool call"}
+    - {name: genie_one.turn, type: CHAT_MODEL, parent: genie_one.ask, inputs: "{question}", outputs: "{final_answer, tool_calls}", attributes: ["mlflow.chat.tools"], one_per: ask, note: "1.29: tool_calls is observed when the observation's genie_one_tool_calls is a list the join finished (an empty list is observed: no call), partial when its path_reasons hold genie_one_tool_calls_ingesting or _unread (a call may be missing or stale), unknown when genie_one_tool_calls is null (pending, or refused). Only observed says the tool spans are the calls made: a right-tool check is not evaluable otherwise. 1.29: Genie One's turn, one per ask. mlflow.chat.tools is the tools Genie One can call, in MLflow's ChatTool form ({type: function, function: {name}}): the Genie One MCP service's tools (targets/genie_one_mcp.py GENIE_ONE_TOOLS, the source of truth; SPK-06 tools/list), plus any tool a call on this ask named that the list lacks. Without it MLflow's tool-call judges call the default model to find the tools (trace_utils.py:1143)"}
+    - {name: "<tool>", type: TOOL, parent: genie_one.ask, inputs: "{call: {tool_name, service}}", outputs: "{status, latency_ms}", attributes: [source, seq], one_per: "each genie_one_tool_calls entry, in list order; seq is its 1-based position", start: "the entry's at, held inside the ask's window and never before the tool span before it; no time: asked_at", note: "1.29: a tool Genie One called on its own (observation 1.7, F-101), named for the MCP tool. call.tool_name is what MLflow reads (trace_utils.py:197-203). No arguments: the observation holds none, so inputs carry none"}
+  document:
+    id: "the citation ref"
+    page_content: "the cited text we can read, else the citation label"
+    metadata: [doc_uri, kind, updated_at]   # doc_uri is the key MLflow's trace utilities read
+    # 1.30: a result row of the answer, only with G1E_TRACE_RESULT_ROWS "true"
+    result_row:
+      id: "<item_id>#<n>: the query item and the row's 1-based place in its result"
+      page_content: "the row as one JSON object, column name to value, in the result's column order (a value JSON can't hold is its text)"
+      metadata: "{doc_uri: the ask's deep_link (null when none), kind: query_result, item_id}"
+      order: "after the citations; query items in the observation's order, rows in the stored sample's order"
+      cap: "result_rows_cap: 20 rows per ask, across its query items, first rows first; an item with no stored result (left out at ask as incomplete) adds none"
+      source: "the observation's stored result (rows_sample), never a new read"
+      access: "the experiment's read permission must match who may open the run (F-104's viewer rule) before the setting is turned on for a shared experiment; that grant is the human's"
+
+# 1.1: one trace per AI draft attempt, built by tracing/draft.py after
+# scorers.ai.draft_text() returns (recommend/ makes no MLflow call), in the scope's experiment.
+draft_trace:
+  one_per: "(run_id, recommendation_id), only when a draft is attempted"
+  tags:
+    - {key: g1e.run_id}
+    - {key: g1e.scope, value: "the scope key <s> (1.5)"}
+    - {key: g1e.recommendation_id}
+    - {key: g1e.lever}
+    - {key: g1e.draft_status, value: "drafted | template"}
+    - {key: g1e.draft_reason, value: "package/recommendation.yaml draft_reasons"}
+    - {key: g1e.prompt, value: "<prompt_id>@<version> of the draft prompt"}
+    - {key: g1e.prompt_registry, value: "1.57 (lane P1, PR-1): registered | off, the status the draft prompt's text came from; off sends the pin's own text"}
+    - {key: g1e.grader_model, value: "the run's llm_endpoint"}
+  metadata:
+    - {key: mlflow.sourceRun, constant: TraceMetadataKey.SOURCE_RUN}
+    - {key: mlflow.modelId, constant: TraceMetadataKey.MODEL_ID}
+  spans:
+    - {name: recommend.draft, type: CHAIN, parent: null, inputs: "{lever, action, target_ref}", outputs: "{status, reason}"}
+    - {name: draft_text, type: CHAT_MODEL, parent: recommend.draft, inputs: "the draft brief, whole (package/recommendation.yaml draft_brief: metadata only)", outputs: "1.6: {text} only when the draft shipped (g1e.draft_status drafted); a rejected draft (draft_reasons gate_refused or drafter_refused) is {rejected: true, reason: <draft_reasons code>}; a failed call is {error: <exception class>}", note: "1.6 (R11): a rejected draft's text, or any part, excerpt or hash of it, lands in no span, tag or assessment. It wasn't gated or it failed the gate, so it may hold a benchmark value"}
+    - {name: gate, type: GUARDRAIL, parent: recommend.draft, inputs: "{text_length}", outputs: "1.6: {passed, reason}, reason one of package/recommendation.yaml gate_reasons, or null when passed", note: "never the matched corpus entry itself. 1.1 named the key entry_kind; it always held the reason code"}
+
+# 1.16: one trace per generated item, so a scope's generation reads in MLflow like its
+# evaluation: by run, item, cell, pattern, strength and outcome. Built by tracing/generate.py after the store step
+# returns, from what the run already holds (its Qualified items, their checks, and the model calls ModelCalls
+# recorded under each cell); never on the call path, and a phase never waits on it. generate/ calls no MLflow name.
+generate_trace:
+  one_per: "(generate_run_id, item_id, cell_id): each item this run built, excluded ones included (benchmark.yaml §7), once its store step has written. 1.20: that includes a carried item's rebuild the gate excludes as its duplicate (benchmark.yaml 1.7 §5), which isn't stored: its calls were made, and GenerateSummary counts it under duplicate:duplicate_of. A carried item isn't built again, so it has no trace in this run; its trace is the one written by the run that built it, tagged with that run's benchmark_version. A cell lost at route or phrase built no item and has no trace; a run whose store step wrote nothing traces nothing"
+  experiment: "the scope's experiment, active since resolve (experiment.active)"
+  subject: "a model call belongs to the cell it was made for: route's corroborating writers and a hand-off cell's handoff_question call (1.19), phrase, and qualify's round trip, quality and repair for that cell's candidate; a call with no cell (none today) is in no trace, counted in cost_json only"
+  tags:
+    - {key: g1e.job, value: "generate"}
+    - {key: g1e.generate_run_id}
+    - {key: g1e.scope, value: "the scope key <s> (1.5)"}
+    - {key: g1e.scope_version}
+    - {key: g1e.benchmark_version, value: "the version the store step wrote"}
+    - {key: g1e.item_id}
+    - {key: g1e.cell_id}
+    - {key: g1e.pattern_id, value: "\"\" when the item has none"}
+    - {key: g1e.key_strength, value: "package/benchmark.yaml key_strengths"}
+    - {key: g1e.qualification, value: "Qualification.state: qualified | ambiguity_test | excluded"}
+    - {key: g1e.first_reason, value: "Qualification.reasons[0]; an excluded item only"}
+  metadata: none   # a generate run opens no MLflow run, so there is no mlflow.sourceRun
+  spans:
+    - {name: generate.item, type: CHAIN, parent: null, inputs: "{cell_id, item_kind}", outputs: "{state, first_reason, question}: question only when the item is kept (qualified or ambiguity_test), else null", state: "OK; ERROR only when building the trace failed part way"}
+    - {name: "generate.<purpose>", type: CHAT_MODEL, parent: generate.item, purpose: [corroborate, phrase, round_trip, repair, quality], inputs: "{prompt}: the pin's ref, never its text", outputs: "{outcome: answered | failed}", attributes: [purpose, prompt, prompt_sha256, prompt_registry, model, attempts, mlflow.chat.tokenUsage], one_per: "model call recorded for the item's cell, in call order. 1.57 (PR-1): prompt_sha256, the pin's SHA-256, and prompt_registry, registered | off, the status the call's text came from; a pin's text is sent either way", note: "mlflow.chat.tokenUsage only when every attempt of the call had a usage block (token_usage), summed; else unset, never 0. A judge call (quality) has none"}
+    - {name: generate.route_sql, type: TOOL, parent: generate.item, inputs: "{route_kind}", outputs: "{row_count, rows_hash}", only_when: "the item has a key", note: "the route statement's row count and rows hash only: never its SQL, columns, sample rows or a value"}
+  never: "a key value, a result row or sample, SQL text, a prompt's text, or model text other than the question the item kept: an excluded item's question, or any part of it, lands in no span or tag (as draft_trace 1.6)"
+  unwritten: "a trace whose building or ending raises is logged with its class only and counted in GenerateSummary.traces_unwritten (package/benchmark.yaml 1.14); the item rows and the dataset stay as stored and the run's status is unchanged. MLflow's own asynchronous export after a span ends isn't seen"
+  reader: "1.21: whatever finds a stored item's generate trace (the Question panel, the review, a trace link) finds it by the row's item_id and the run that built it, never by the version reading it: search tag.`g1e.job` = 'generate' AND tag.`g1e.item_id` = '<item_id>', then of those take the trace whose g1e.first_reason isn't duplicate:duplicate_of with the greatest g1e.benchmark_version not above the row's (tracing/generate.py building_trace). A carried row's is its first run's trace; a filter on g1e.benchmark_version = <the reading version> misses every carried row, and a later version's excluded rebuild has the same item_id but isn't the trace of what's stored. None found reads as no trace, never another item's. No app screen reads generate traces yet; this is the rule each one follows"
+
+assessments:
+  feedback:
+    name: "the check_id (package/diagnosis.yaml check_ids: the only scorer names)"
+    value: [pass, fail, not_evaluable, uncalibrated]
+    value_note: "1.69 (lane CAL1, the human's JUDGE-1, numbered by the lead at merge): an AI judge's Feedback value is its verdict, pass or fail (g1e.verdict holds the same, and a pick judge's pick); uncalibrated is what judges wrote before 1.69, read as g1e.verdict."
+    source: {exact: CODE, decision: CODE, ai: LLM_JUDGE, human: HUMAN}
+    metadata:
+      - {key: g1e.check_id}
+      - {key: g1e.scorer_version}
+      - {key: g1e.evaluation_id, value: "one per evaluate call, so a re-grade's Feedback is told apart"}
+      - {key: g1e.reason, value: "the scores row's reason code, null for pass"}
+      - {key: g1e.grader_model, only_for: ai}
+      - {key: g1e.prompt, value: "<prompt_id>@<version>", only_for: ai}
+      - {key: g1e.prompt_hash, value: "SHA-256 of the prompt text", only_for: ai}
+      - {key: g1e.prompt_uri, value: "prompts:/<catalog>.<schema>.<prompt_id>/<registry version>, the version the judge read (1.9); 1.57 (PR-1): only when the registry was on (registered), absent when off", only_for: ai}
+      - {key: g1e.prompt_registry, value: "1.57 (lane P1, PR-1): registered | off, the registry status the judge's text came from; the pin (g1e.prompt, g1e.prompt_hash) is recorded either way", only_for: ai}
+      - {key: g1e.verdict, value: "the judge's answer: pass or fail, or a pick-one prompt's choice; the value stays the row's outcome (1.9)", only_for: ai}
+      - {key: g1e.probability, only_for: decision}
+  human_verdict:   # 1.26 (lane L3, Chat 3): a person's Right or Wrong on a live ask, on the ask's trace; never the AI correctness score (C3r)
+    name: "g1e.human_verdict"
+    value: [right, wrong]
+    source: {type: HUMAN, source_id: "the caller's Databricks user id (SCIM id); never an email in the trace or the assessment"}
+    rationale: "the caller's note, if any; free text, read by no score"
+    written: "by tracing/verdict.py, once per verdict change: a changed verdict overrides the earlier assessment (mlflow.override_feedback, which marks it invalid); the same verdict again writes nothing"
+    # 1.44 (the lead's walk 3 L3-34, ADR-115 note B28i): read your writes.
+    # On a Unity Catalog trace mlflow.get_trace reads the assessments through BatchGetTraces over the trace
+    # tables (MLflow 3.17.2 tracing/client.py get_trace, the v4 branch), which on dev lagged a just-acknowledged
+    # log_feedback by up to a minute; MLflow documents no read-after-write there. MLflow stays the one source: what this
+    # file adds is only the write MLflow acknowledged (log_feedback and override_feedback return the created Assessment
+    # with its assessment_id).
+    read_your_writes: "1.45 (lane B28j): kept in pending_store below, shared across the app's processes when Lakebase is configured. tracing/verdict.py keeps, per (trace_id, source_id), the last verdict write MLflow acknowledged (verdict, assessment_id, when). Every read of a person's current verdict (current_verdict, and record_verdict's own read before it writes) is MLflow's read with that write laid over it: while MLflow's valid human verdicts don't yet hold the acknowledged assessment_id, the acknowledged write is the current verdict, whatever else that read lists (an assessment it overrode included); once MLflow's read holds it, or after acknowledged_for (15 min), MLflow's read alone. The read-back routes (GET /ask/{ref}/verdict, Chat's notes check, accept_answer, the run verdicts list) all read through it, so a verdict just recorded is the one read. Another person's write is never laid over a read"
+    acknowledged_for: 900
+    # 1.45 (option 1): where the acknowledged write is
+    # kept. MLflow stays the one record; the store holds only writes MLflow acknowledged and doesn't show yet.
+    pending_store:
+      port: "tracing/verdict.py PendingWrites (get, put, drop by trace_id and source_id): the package's one port; it never imports the app. The verdict reads and writes keep no state of their own beyond it"
+      shared: "the app installs a Lakebase PendingWrites when Lakebase is configured (LAKEBASE_HOST set): table genie.g1e_pending_verdicts (trace_id, source_id, verdict, assessment_id, acknowledged_at TIMESTAMPTZ; primary key trace_id, source_id), created by the app at startup in lakebase._ensure_schema, owned by the app's service principal; no grant. Every app process and every restart reads the same rows"
+      fallback: "with no Lakebase configured, an in-process PendingWrites (B28i's overlay: one process, lost on restart)"
+      unreachable: "Lakebase configured but not connected or failing: the pending store's get, put or drop raises, so the verdict read or write fails as an MLflow read failure does (the routes' 502, LiveAskUpstream); never the in-process fallback, which another process couldn't see"
+      lapse: "a row is deleted on sight by the read that finds MLflow's read holding its assessment_id, or finds it older than acknowledged_for; a lapsed row is never laid over a read. A put replaces the person's row on that trace"
+      written: "after MLflow acknowledges the write (log_feedback or override_feedback returns its Assessment). A put that fails fails the verdict call, though MLflow holds the verdict; a retry reads it once MLflow shows it"
+  expectation:
+    names: [expected_facts, reference_sql, expected_sources, expected_route, expected_response, expected_tool_calls]   # 1.38 (TL1): expected_tool_calls, MLflow's own expectation for a question's expected tools (question_set expected_tools; MLflow's readers take each entry's name, scorer_utils.parse_tool_call_expectations); evaluate's expectations column carries it under this name. The expectations keys a check reads; passed as evaluate's expectations column, never logged per trace in M2. 1.31 (ADR-112): an authored benchmark record carries expected_response, MLflow's name for the expected answer (datasets.benchmark.authored_record). 1.32 (phase 2a): the correctness judge reads it (judges.correctness); a question-set dataset's record keys stay datasets.record.expectations, unchanged
+
+datasets:
+  experiment_link: "next (lane M24k, MX-1 G1): an import's version dataset is associated with the set's own experiment (experiment.key imported) when it isn't already: a dataset written under another experiment (an earlier import, or a scope's) is added to this one with genai.datasets.add_dataset_to_experiments. An association is no record: none is written, merged or deleted"
+  name: "<catalog>.genie_one_eval.dataset_<scope>[__v<sha8>][__must_never_break]"   # package/question_set.yaml 1.3: a YAML import writes only its version's dataset (__v<sha8>, the file's SHA-256), once; the plain name is a dataset set's only
+  written_once: "an import creates its version's dataset and merges the YAML's records; an existing one is merged only with records it lacks when every record it holds is the YAML's (no write when complete), and refused (mlflow_unavailable:dataset_import, nothing written) when it holds any other record; never deleted, by record or whole"
+  record:
+    inputs: [question, question_id]
+    expectations: [expected_facts, reference_sql, expected_sources, expected_route]
+    tags: [set_kind, persona, owner]
+  dataset_tags: none                      # unsupported on Databricks in 3.11.1
+  # 1.7 (M3-G): one dataset per generated benchmark version, beside the
+  # scope's question-set datasets in the same experiment (the scope key <s> names both). Written once by the
+  # generate job's store step. 1.8 (the lead's ruling Q-W5-01; package/benchmark.yaml 1.2 §7): its records are
+  # only the items a run reads, qualification.state qualified or ambiguity_test with retired_reason null,
+  # held-out items included (holdout in the record's tags). Excluded and retired items are in
+  # benchmark_items only, never here. Never edited, merged into or deleted. A version whose dataset already exists is refused
+  # (mlflow_unavailable:dataset_write, nothing written), so a re-run of store writes the next version.
+  benchmark:
+    name: "<catalog>.genie_one_eval.benchmark_<key>__b<benchmark_version>"   # benchmark_version: uc benchmark_items, 1, 2, ... 1.31 (ADR-112): <key> is a benchmark key: a generated benchmark's is its scope key <s> (unchanged, so every existing dataset is already a benchmark's), an authored benchmark's is its benchmarks.benchmark_id (uc), [a-z0-9][a-z0-9_]{0,63} with no __v<8 hex>, never equal to any scope's key
+    written_once: "created with all its records in one write by generate's store step; an existing name is never written again; never deleted, by record or whole. 1.31 (ADR-112): an authored version N+1 is written the same way by a draft's save (backend genie_one_eval_drafts through datasets/ write_benchmark), after benchmark_state reads N+1 absent; a present N+1 is the save's 409 stale, so the dataset's name is the lock"
+    authored: "1.31 (ADR-112): an authored benchmark's version holds the draft's questions, each one record, the needs_facts ones with no facts left out (package/question_set.yaml draft); its experiment is <experiment_folder>/<key>, the experiment a run of it opens"
+    records: "1.8: the version's items whose qualification.state is qualified or ambiguity_test and whose retired_reason is null (package/benchmark.yaml 1.2 §7); never an excluded or retired item"
+    record:
+      inputs: [question, question_id]          # question_id is benchmark_items.item_id
+      expectations: [reference_sql, expected_sources, expected_route, golden_route, key_strength, expect]
+      tags: [item_kind, pattern_id, holdout, review, provenance_origin]
+      corrected: "1.33 (lane B4, ADR-112 phase 2b, GT1): an item with a correction (package/benchmark.yaml BenchmarkItem.correction) adds expectations.expected_response and expected_facts from it, each left out when empty, and its expected_sources replace the route's when set; the other keys are generate's, unchanged. An item with no correction writes exactly the lists above"
+    authored_record:   # 1.31 (ADR-112 §3): an authored version's record (datasets/mlflow_uc.py authored_record); empty values left out
+      inputs: [question, question_id]
+      expectations: [expected_response, expected_facts, expected_sources, reference_sql, expected_tool_calls, personas]   # 1.38 (TL1): expected_tool_calls; 1.39 (Q12): personas
+      expected_tool_calls: "1.38 (TL1): the question's expected_tools, each {name, kind} plus display_name when it has one; left out when the question has none. question_from_record reads it back as expected_tools"
+      personas: "1.39 (lane Q12, F-105's seam): the draft question's per-persona expectations (question_set 1.39 personas.<persona_id>), {<persona_id>: {expect, expected_response, expected_facts, expected_sources}}, each persona's empty values left out, the whole key left out when the question has none (so no existing record changes). question_from_record reads it back as Question.personas, expected_response as expected_answer; a draft opened from the version reads it too (the Benchmark screen's item doesn't yet)"
+      expected_sources: "1.34 (lane B7a): each entry {kind, ref} plus name when the source has one (question_set's expected source name, display only), as on a curated item's corrected sources; question_from_record and the Benchmark screen's item read it back"
+      tags: [origin, graded_by, verdict_trace_id, verdict_assessment_id, graded_wrong_by]
+      conversation: "1.41 (ADR-113 §1, the human's SC-1): a conversation is one record, its turns inside it. inputs gains turns [{turn, question}] in turn order, turn 1 first, and question stays turn 1's. expectations gains turns [{turn, expected_response?, expected_facts?, expected_sources?, expected_tool_calls?}] (each turn's ground truth in the names above, each empty value left out, a turn with none left out) and goal (the person's words, left out when absent); the question-level ground-truth keys are left out. tags gains item_kind: conversation (tags.persona when the person set one). A record without inputs.turns is a single question, unchanged. question_from_record reads it back as question_set's Question.turns and goal"
+      graded_wrong_by: "1.37 (lane B9, the human's RM1): the Databricks user id (SCIM id) of the person who saved a question they had graded Wrong (question_set draft needs_facts) with its facts; never an email; absent otherwise. A re-run reads it as the saved grade wrong, as graded_by reads as right (api SavedGrade)"
+      origin: "1.31 (ADR-112): generated | chat | csv, the way the item came in. An authored record (Chat or CSV) always carries it; a generated record written before 1.31 carries none and reads as generated, so no dataset is rewritten. Prepare's benchmark-scope step (uc 1.26), its rubric, approval and contamination steps apply only to a version whose records are generated; a version whose records are all chat or csv skips them and records no scope_id; a version mixing both is refused at prepare as 'benchmark_items mixed_origin' (uc), nothing asked, until ADR-112 phase 2"
+      graded_by: "1.31: the Databricks user id (SCIM id) of the person whose Right verdict kept the answer (accept_answer), the assessment's own source_id; never an email. Absent when no verdict set the answer"
+      verdict_ids: "1.31: verdict_trace_id and verdict_assessment_id, the trace and the g1e.human_verdict assessment (assessments.human_verdict) that accept_answer read; absent with graded_by"
+      expected_response: "1.31: the expected answer, the draft question's expected_answer (question_set 1.11); a Right verdict sets it to the stored observation's final_answer. Kept for reading; graded by no scorer until ADR-112 phase 2"
+      set_kind: "1.25a (wording, 2026-11-24; run 6 on dev): never written. The name implies the kind, target (package/question_set.yaml's rule: any name not ending in __must_never_break implies target), so a run's pin reads a record with no set_kind as target; a record that does carry one must still equal it, or the pin is refused naming the dataset. A question-set dataset's record still needs its set_kind (record.tags above)."
+      run_reads: "1.25b (wording, 2026-11-24; run 6 on dev): a run reads a record's inputs and its question-set expectations only. Each asked question's generated-item fields (golden_route, key_strength, provenance, qualification, pattern_id, holdout, review; package/question_set.yaml 1.7's M3-G fields) are its stored item's, benchmark_items by item_id (AC-WI-M3G-11.1), as its key is; the record's copies are never read. A stored row that isn't a benchmark item stops prepare as the store's own error."
+    calls: "through datasets/ only (its allowlist row, unchanged): generate/store.py calls a datasets/ helper and no mlflow name itself, so the allowlist gains no row"
+
+logged_model:
+  kind: external                          # mlflow.create_external_model
+  name: "g1e-<scope>"
+  params: [context_hash, asset_count, page_count, agent_count]
+  tags: [g1e.scope, g1e.first_run_id]
+
+# 1.9: the package's GraderPrompt constants are the pins and the seeds; the Prompt Registry in Unity
+# Catalog holds the same text when it's on (1.57, PR-1: when it's off, the pin's own text is sent). Only
+# scorers/prompts/registry.py calls the registry.
+prompts:
+  in_code: "GraderPrompt(id, version, text) in scorers/prompts/ and generate/; ref <prompt_id>@<version>; sha256 of the text"
+  ids: [context_sufficiency, groundedness, correctness, reference_wrong, draft_text, plan_brief, phrase_question, route_sql, round_trip_sql, question_quality, repair_question, handoff_question, rubric, phrase_cross_asset, round_trip_cross_asset, intent_clarify, simulated_user, goal_check, knowledge_retention, conversation_completeness, phrase_follow_up]   # 1.40 (lane M13, F-082): phrase_follow_up, a follow_up item's later turns (benchmark 1.43), a generate_phrase call of purpose phrase; 1.9: the generators' prompts too; 1.19: handoff_question; 1.23: rubric; 1.25: the cross-asset family's; 1.35 (F-100): the scripted conversation's user model and goal check, and its two session judges (MLflow's text, SC2)
+  registry:
+    name: "<catalog>.<schema>.<prompt_id>"   # the engine schema (ADR-010); one prompt per id, one registry version per pin
+    version_tags: [g1e_version, g1e_sha256]   # the pin's version as a string, and the SHA-256 of its text; 1.10: no dot (a Unity Catalog tag key can't hold one)
+    resolve: "a pin is the one registry version tagged with its version and hash; load_prompt(name, version, link_to_model=False) reads it, and its template must hash to the pin. None tagged with its version: registered once (register_prompt with both tags), then listed again. Two with both tags: the lowest, so two jobs that register at once both use the same version. A version tagged with the pin's version and another hash, or a template that hashes otherwise: prompt_mismatch, and nothing is sent"
+    when: "prepare and the generate job's first phase resolve every pin they use before any model call; the app's brief planner resolves its one pin per call"
+    # 1.57: the pin is the one source of text. The registry is used when it's on;
+    # the Prompt Registry is a preview, and customers often can't turn it on, so it must never block the app.
+    off: "1.57 (PR-1): the registry refused with prompt_registry_unavailable or prompt_registry_feature_disabled is status off, not an error: resolve returns the pin's own text (GraderPrompt.text, whose SHA-256 is the pin's) with no version and no uri, and every model call sends that text. Nothing is registered or loaded while off, and the status is kept per process, so one pin is tried once a run"
+    status: "1.57 (PR-1): registered (the registry holds the pin's text, loaded by version) or off. Every record below names it"
+    recorded: "1.57 (PR-1): prepare writes runs.config_json.prompts: {<prompt_id>: {ref, sha256, registry: registered | off}} for every runner prompt it synced (uc 1.67), with reason (the code) when off, beside the run's own record; the generate job writes generate_runs.config_json.prompts the same way (uc 1.67). prompt_mismatch alone is recorded as an error: prepare: prepare.prompts: prompt_mismatch in runs.config_json.mlflow_errors (uc 1.18), once, and the run goes on with its AI checks not evaluable; the generate job: generate_runs.error resolve: prompt_mismatch (benchmark generate_errors), and the run fails. A registry code that is off is never an error entry (before 1.57, prepare recorded it in mlflow_errors and the generate job failed at resolve with it)"
+    errors: {prompt_registry_unavailable: "the registry can't be read or written (the CREATE FUNCTION, EXECUTE and MANAGE grants on the schema, or the service): status off (1.57), the pin's text is sent; from before 1.57, an error that stopped the run", prompt_registry_feature_disabled: "1.55 (lane FX-14, W47): the registry refused with FEATURE_DISABLED, the workspace's MLflow Prompt Registry preview is off; from the error's code only. 1.57 (PR-1): status off, the pin's text is sent", prompt_mismatch: "the registry's text for a pin isn't the package's: a real error, nothing is sent (1.57: unchanged, and never off)"}
+    fallback: "1.57 (PR-1): the pin's own text, only with status off. It is the pin, not a fallback: the registered text must equal it (the hash check), so both are one source of truth. Before 1.57: none"
+  link: "Feedback metadata g1e.prompt, g1e.prompt_hash, g1e.prompt_uri and (1.57, PR-1) g1e.prompt_registry, and the run tag g1e.prompts; a generate item's round_trip and quality checks record prompt (and round_trip phraser_prompt) in their detail (package/benchmark.yaml 1.6)"
+
+# 1.9: the AI checks are MLflow judges. The built-in judges take no base URL or headers in 3.11.1,
+# so they can't call the gateway route (their fields, read on the pinned 3.11.1); every AI check is make_judge with its registered text.
+judges:
+  build: "make_judge(name=<check_id or prompt_id>, instructions=<the registered text, holding {{ inputs }}>, model=openai:/<the gateway route's model>, base_url=<the route's chat URL>, extra_headers=<the route's tag header and a fresh bearer token>, feedback_value_type=<yes or no, or the prompt's choices>, inference_params=judge_inference(model) (1.46, JR-1 P2-2: the timeout (60, a request bound) and the sampling parameters judges.sampling accepts for the model, and no others; 1.50, FD-11: temperature 0 is no longer sent to a model that refuses it, so a rerun's verdict is the same only where the model accepts temperature 0), built for each call"
+  where: "scorers/ai.py builds and calls every judge, on the one route function (the route contract); scorers/judges.py runs the AI checks' judges inside evaluate; generate/qualify.py takes the quality judge as a callable and calls no MLflow name"
+  grade: "one scorer per AI check among evaluate's scorers, judging the fields the cascade built for that repeat; a repeat with no verified trace isn't judged (no_trace)"
+  qualify: "question_quality is called directly, with no trace"
+  sampling:   # 1.50 (FD-11, the human's decision 2026-12-07): the sampling parameters each model accepts, read proven
+    rule: "a parameter is sent to a model only when accepted names it for that model and refused doesn't; a model no entry names gets no sampling parameter (unknown: nothing is sent)"
+    refused:
+      - {family: anthropic, model_pattern: "claude-opus-5(-|$)", params: [temperature], proof: "dev 2026-12-07: BAD_REQUEST, does not support the temperature parameter (databricks-claude-opus-5-5)"}
+    accepted: []   # none proven: every other model is unknown, so judges send no sampling parameter to it
+    request_bounds: []   # 1.51: none is sent in the body. A model refuses an input it doesn't define (dev 2026-12-07: "timeout: Extra inputs are not permitted", databricks-claude-opus-5-5); a call's bound is the client's, never the model's input
+  # 1.43: intent_clarify@1 (prompts.ids, since 1.27)
+  # is a grade judge too: the AI check intent_clarify (package/diagnosis.yaml) on an ambiguous item, judged inside
+  # evaluate as the other AI checks, its prompt synced at prepare with the runner's (pipeline RUNNER_PROMPTS). Not
+  # registered as a judge (1.66, JR-1: no judge is registered, judges.register retired).
+  intent_clarify:
+    prompt: "intent_clarify@1"
+    inputs: "{question, answer}: the item's underspecified question as asked, and the repeat's final answer"
+    when: "a question whose expect is clarify, on each repeat that didn't error and has an answer"
+  # 1.32 (ADR-112 phase 2a): the correctness judge's inputs, MLflow's built-in Correctness's (expected_facts or
+  # expected_response), with its instruction text re-templated to {{ inputs }} (AGENTS.md MLflow first).
+  correctness:
+    prompt: "correctness@4"
+    inputs: "{question, answer} plus expected_facts when the question has facts and expected_response when it has an expected answer (question_set expected_answer, a benchmark record's expected_response); each absent when the question has none"
+    when: "a question with facts is judged only after facts_match abstains with values_found or no_expected_values, as before; a question with an expected answer and no facts is judged on every repeat that didn't error; a question with neither is not_evaluable no_expected_facts, with no call"
+    counts: "rules/answer.py's one rule: a question with no reference SQL and no facts but an expected answer is checked by correctness, and counts in a figure only once the run's judge is calibrated (CD2g); until then its status reads uncalibrated. 1.36 (lane B8, the human's HG1): the judge's verdict on a question's facts or expected answer (human ground truth, question_set expected_answer) counts directly, with no calibration gate; the calibration code runs as the repo's test on a fixed labelled set. 1.69 (JUDGE-1): every AI judge's verdict counts so, with no per-run calibration; grade calibrates nothing"
+  route: gateway   # the classic route has no model name for openai:/: the judge is refused, and the check is not evaluable
+  retries: "MLflow's own inside a judge call; our model count ticks once per judge call, and the gateway's usage rows hold every request"
+  # 1.66: retired. 1.17 (C01B, the human's
+  # item 10 A of 2026-11-12) registered the four AI checks as judges in the scope's experiment at prepare. Databricks
+  # creates one paused Trace Metrics Computation Job per experiment with registered scorers, and grade calls the judges
+  # directly, so registration only filled the experiment's Judges tab. Kept as a retired key, not removed, because runs
+  # prepared before it still carry its error words and api MlflowIssue and rules/mlflow_issues.py still read that step.
+  register:
+    retired: "1.66 (JR-1): prepare registers no judge in any experiment; grade's judges (judges.build) are unchanged"
+    never: [register, start, update, delete]   # no Scorer call on any experiment: no registration, sampling, monitoring or removal
+    recorded_before: "prepare.judges: judges_unregistered:<reason> in runs.config_json.mlflow_errors, on runs prepared before 1.66 only; nothing writes it now"
+
+# 1.15: what each model call tells the gateway, and what its tokens become.
+gateway_tags:
+  header: Databricks-Ai-Gateway-Request-Tags
+  built_in: "scorers/ai.py only: llm_route.request_tags's output (application, component, run_id) plus the keys below, so Auto-Optimize's llm_route is unchanged; the classic route sends no header, as today"
+  keys: [application, component, run_id, job, scope, purpose, prompt]
+  job: [generate, evaluate]
+  purpose: [plan_brief, phrase, corroborate, round_trip, repair, quality, judge, draft, simulate]   # 1.35: simulate, the scripted conversation's user model and goal check
+  purpose_of_kind: {generate_plan: plan_brief, generate_phrase: phrase, generate_corroborate: corroborate, generate_round_trip: round_trip, generate_repair: repair, generate_quality: quality, ai: judge, draft: draft, simulate_user: simulate, simulate_goal: simulate}   # scorers/ai.py ModelCalls kinds; job is generate for the generate_ kinds, else evaluate (1.35: the simulate_ kinds are the scripted conversation's, job evaluate; its session judges are kind ai, purpose judge)
+  scope: "the scope key <s> (1.5), as g1e.scope"
+  prompt: "<prompt_id>@<version>, the pin's ref, as g1e.prompt"
+  values: "each an ID or a word from a list above; a value that isn't is refused before the call is sent (tags_invalid), never sent; an empty one is dropped, as request_tags drops one"
+token_usage:
+  read: "the completion's usage block: prompt_tokens, completion_tokens, total_tokens"
+  span_attribute: "SpanAttributeKey.CHAT_USAGE (mlflow.chat.tokenUsage): {input_tokens, output_tokens, total_tokens}, on the call's CHAT_MODEL span (draft_trace's draft_text; generate's spans from WI-M3G-27)"
+  unknown: "a call with no usage block, or with no response, records unknown, never 0; a judge's calls are always unknown (make_judge returns no usage; the gateway's usage rows hold them)"
+  never_set: [mlflow.llm.cost, mlflow.trace.cost]   # counted, not priced (the human's ruling of 2026-11-09)
+
+# 1.35: the scripted conversation's live trace, the one trace built while the
+# conversation runs rather than after it. One trace per turn asked, beside the observation traces of the same run,
+# written through tracing/emit.py only (simulate/ names no MLflow call). Its session is the simulated session's ID (a
+# uuid4 hex), never the Genie One conversation_id. Its input is the user's message and its output the assistant's
+# answer, so the session judges read the conversation from these traces (tracing/ get_trace). Its name isn't
+# genie_one.turn: since 1.29 that is the observation trace's CHAT_MODEL child (Genie One's own turn, trace.spans).
+simulate_trace:
+  name: "genie_one.scripted_turn"
+  span_type: CHAIN   # the turn's root span, with no child
+  tags: [g1e.run_id, g1e.session_id, g1e.turn, g1e.persona, g1e.question_id, g1e.target]   # g1e.turn: 1-based
+  metadata: [mlflow.trace.session]   # the session ID, as the trace's session
+  one_per: "each turn asked in a session"
+
+# The MLflow call allowlist. Each module may call only its row's names; rows
+# match by path prefix and union. test_wi_m2_27 reads this block. Names are relative to
+# `mlflow.`.
+# 1.2: span starting and tagging only in tracing/emit.py (run tags too: scorers/run.py calls
+# emit.set_run_tags). MlflowClient only in tracing/build.py, and there only replace_trace uses it:
+# delete_traces on the run's own stale trace, by ID, after the one owner check (run, question and
+# repeat tags equal the observation's), so each repeat keeps one trace (W-08 part 2 r2 decision).
+# The guard kit holds replace_trace as the only retiring site; the row can't say which function.
+allowlist:
+  "datasets/": [genai.create_dataset, genai.get_dataset, genai.search_datasets, genai.datasets.add_dataset_to_experiments, genai.datasets.EvaluationDataset, data.digest_utils.compute_pandas_digest]   # compute_pandas_digest from 1.13: a pin's version (question_set 1.8)
+  "tracing/experiment.py": [set_experiment, get_experiment_by_name, create_experiment, get_experiment, get_tracking_uri, entities.trace_location.UnityCatalog]   # 1.42 (lane B28): get_experiment, an experiment's bound trace location (bound_location); get_tracking_uri, so a location binds only on a Databricks tracking URI (MLflow refuses one elsewhere, after creating the experiment); entities.trace_location.UnityCatalog, called only, the location create_experiment and set_experiment take (experiment.trace_location)
+  "tracing/emit.py": [start_span_no_context, set_tags]
+  "tracing/build.py": [MlflowClient]
+  "tracing/verdict.py": [get_trace, log_feedback, override_feedback, "entities.*"]   # 1.26 (Chat 3): the one module that writes a human verdict, an assessment with a HUMAN source (never the AI feedback); override_feedback marks the asker's earlier verdict invalid
+  "tracing/": [get_trace, search_traces, flush_trace_async_logging, "entities.*"]
+  "scorers/run.py": [genai.evaluate, set_experiment, start_run, log_input]   # log_input from 1.3 (AC-WI-M2-24.7)
+  "scorers/prompts/registry.py": [genai.register_prompt, genai.load_prompt, genai.search_prompts, MlflowClient]   # 1.9: MlflowClient for search_prompt_versions only; the guard sees the client built, not which of its methods are called, so that limit is held by review
+  "scorers/": [genai.scorer, genai.make_judge, "genai.judges.*", "entities.*"]
+  "scorers/special.py": [genai.scorers.RegexMatch, genai.judges.utils.CategoricalRating]   # 1.28 (F-082): the out_of_scope availability statement (RegexMatch) and the grade's verdict type; both deterministic, no model call
+  "versions/": [create_external_model, search_logged_models, get_logged_model]
+  "review/": [genai.create_labeling_session, genai.get_review_app, genai.label_schemas.create_label_schema, genai.label_schemas.InputPassFail, genai.label_schemas.InputCategorical, log_expectation]   # 1.24: the two input types a label schema is created with (F-107)
+# 1.24 (AC-WI-M3-25.1 to 25.6): the curator label set. A label is drafted by an AI and counts only once a
+# person confirms it (agreement from confirmed labels only, benchmark.yaml calibration). The ACs' drafted_by and
+# confirmed_by are these keys' names; stored, they carry the g1e. prefix like every other key (naming).
+curator_labels:
+  drafted_by: ai
+  confirmed_by: human
+  keys: {drafted_by: g1e.drafted_by, confirmed_by: g1e.confirmed_by, reviewer: g1e.reviewer, model: g1e.label_model, flipped: g1e.label_flipped}   # on the label's assessment metadata
+  drafted_file: [item_id, check, value, evidence, model]   # one record per drafted label; a record with no evidence is refused, naming its check
+  schemas:   # one MLflow label schema per labelled check, named here; value pass_fail (InputPassFail) unless said
+    facts_match: g1e_label_facts
+    citation_match: g1e_label_sources
+    context_sufficiency: g1e_label_sufficiency
+    groundedness: g1e_label_groundedness
+    failure_category: {name: g1e_label_failure_category, input: categorical, values: "diagnosis.yaml's failure categories"}   # not a check: the diagnosis's category; agreement on it is reported as counts until a categorical rule is set
+  queue_name: "g1e_review_<scope_id>_<YYYYMMDDTHHMMZ>"   # a review queue (labeling session) per scope and start time, UTC
+  min_mlflow: "3.14.0"   # review queues need it (WI-M3a-01); below it the import is refused with that reason, no fallback
+
+no_mlflow: ["recommend/", "targets/", "attribution/", "store/", "map/"]
+forbidden_everywhere: [genai.set_prompt_alias, genai.delete_dataset, genai.datasets.delete_dataset]   # 1.9: no prompt alias, ever (ADR-053: a pin is found by its tags), and register_prompt and load_prompt only in their row (ADR-028 superseded); from 1.4 no dataset delete, ever (F-073 option (c), condition 1). EvaluationDataset.delete_records is a method, not an mlflow.* call: the removal guard's name shape holds it (test_s005_deletion_guard, DELETING_SITES unchanged)
+
+# MLflow features this eval doesn't use, and why. A change here is a decision for the human first.
+not_used:
+  - {feature: "Prompt aliases and the native prompt-to-model link (set_prompt_alias, load_prompt's link_to_model)", why: "ADR-053: a pin is the version its tags name, never an alias; the link is ours (prompts.link)"}
+  - {feature: "Built-in judges (Correctness, RetrievalGroundedness, RetrievalSufficiency, Guidelines)", why: "1.9: in 3.11.1 they take no base_url or headers, so they can't call the gateway route; make_judge with the registered text instead (ADR-053, judges)"}
+  - {feature: "Judge alignment (Judge.align, MemAlign, SIMBA)", why: "R-33, ADR-006: the bundled optimizers need DSPy, which is out; prompts are tuned by hand and bumped in code"}
+  - {feature: "The span, feedback and expectation filters and SQL views Unity Catalog trace storage brings", why: "1.42 (lane B28, ADR-114): the storage itself is the default (UT-1a, experiment.trace_location: the control schema, prefix g1e_trace); every search here stays a tag filter, so it reads the same on both stores"}
+  - {feature: "Registered, scheduled scorers and production monitoring (Scorer.register, start, update, sampling above 0)", why: "ADR-002: we grade questions we ask, not production traffic. 1.66 (JR-1): Scorer.register isn't used either (judges.register retired): Databricks creates a Trace Metrics Computation Job for each experiment with registered scorers, and grade calls its judges directly"}
+  - {feature: "predict_fn, autologging the MCP client", why: "ADR-027: nothing is asked twice, and tracing is never on the call path"}
+  - {feature: "set_active_model, enable_git_model_versioning", why: "the config version is the context snapshot, linked by evaluate(model_id) and mlflow.modelId (ADR-027); git versions say nothing about the context Genie One read"}
+  - {feature: "Dataset-level tags", why: "unsupported on Databricks in 3.11.1; tags live on records (ADR-027)"}
+
+examples:
+  - trace:
+      tags: {g1e.run_id: 7c9e6679-7425-40de-944b-e07fc1f90ae7, g1e.question_id: q-net-revenue-last-q, g1e.repeat: "1", g1e.scope: finance, g1e.persona: base, g1e.set_kind: target, g1e.target: genie_one_mcp, g1e.agent.0123456789abcdef0123456789abcdef: "true", g1e.status: completed, g1e.observation_schema_version: "1"}
+      metadata: {mlflow.modelId: m-0123456789abcdef, mlflow.sourceRun: 0f1e2d3c4b5a69788796a5b4c3d2e1f0, mlflow.trace.user: 6f1d2c3b-4a5e-4f60-8b7a-9c0d1e2f3a4b}
+    feedback:
+      name: rows_match
+      value: pass
+      source: CODE
+      metadata: {g1e.check_id: rows_match, g1e.scorer_version: "1", g1e.evaluation_id: ev-7c9e6679-1, g1e.reason: null}

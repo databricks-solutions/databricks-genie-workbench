@@ -1,0 +1,43 @@
+/* Loaded with the Advisor. The results column stays mounted and retains its own state. */
+.g1e-review-host:has(> .g1e-review-dock) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+}
+.g1e-review-host:has(> .g1e-review-dock) > :first-child {
+  container: review-results / inline-size;
+}
+/* The viewport may fit three columns while the remaining results space only fits one. */
+@container review-results (width < 42rem) {
+  .g1e-review-question { grid-template-columns: minmax(0, 1fr); }
+  .g1e-review-question > * { grid-area: auto; }
+}
+.g1e-review {
+  --review-height: 100dvh;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.g1e-review[role="dialog"] {
+  top: var(--review-top, 0px);
+  height: var(--review-height);
+  overflow-y: auto;
+}
+.g1e-review-dock {
+  top: 4rem;
+  height: max(16rem, min(var(--review-room, 75dvh), calc(var(--review-height) - 4.75rem)));
+}
+.g1e-review textarea {
+  max-height: clamp(2.75rem, var(--review-height) * .22, 10rem);
+}
+.g1e-review [data-review-action] { min-height: 44px; }
+@media (pointer: fine) {
+  .g1e-review [data-review-action] { min-height: 38px; }
+}
+.g1e-review :is(summary, button, [role="region"]):focus-visible {
+  outline: 2px solid var(--accent-current);
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .g1e-review * { transition: none; scroll-behavior: auto; animation: none; }
+}

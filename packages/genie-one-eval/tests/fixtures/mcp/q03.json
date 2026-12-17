@@ -1,0 +1,313 @@
+{
+ "question": "Which pickup zip code has the most taxi trips in the NYC taxi sample?",
+ "conversation_id": "00000000000000000000000000000006",
+ "response_id": "00000000000000000000000000000007",
+ "status": "completed",
+ "polls": 6,
+ "secs": 44.7,
+ "exchanges": [
+  {
+   "at": 0.0,
+   "method": "initialize",
+   "params": {
+    "protocolVersion": "2025-06-18",
+    "capabilities": {},
+    "clientInfo": {
+     "name": "g1e-spike-recorder",
+     "version": "0.1"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 640,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+     "protocolVersion": "2025-06-18",
+     "capabilities": {
+      "tools": {
+       "listChanged": true
+      }
+     },
+     "serverInfo": {
+      "name": "genie_chat",
+      "version": "1.0.0"
+     },
+     "instructions": "Answer natural-language data questions over the user's Databricks workspace. Use `genie_ask` to start a question and `genie_poll_response` to retrieve the answer. Best for any question about enterprise data, tables, SQL, or dashboards."
+    }
+   }
+  },
+  {
+   "at": 0.641,
+   "method": "notifications/initialized",
+   "params": null,
+   "http_status": 204,
+   "content_type": "",
+   "ms": 359,
+   "response": null
+  },
+  {
+   "at": 1.0,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_ask",
+    "arguments": {
+     "question": "Which pickup zip code has the most taxi trips in the NYC taxi sample?"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 684,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "{\"response_id\":\"00000000000000000000000000000007\",\"conversation_id\":\"00000000000000000000000000000006\",\"status\":\"in_progress\"}"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000007",
+      "conversation_id": "00000000000000000000000000000006",
+      "status": "in_progress"
+     }
+    }
+   }
+  },
+  {
+   "at": 5.702,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000006",
+     "response_id": "00000000000000000000000000000007"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3310,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running — no progress steps yet. Call `genie_poll_response` again silently; no need to narrate yet.\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000006?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000007",
+      "conversation_id": "00000000000000000000000000000006",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000006?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": null,
+      "narration_instruction": null,
+      "query_items": null
+     }
+    }
+   }
+  },
+  {
+   "at": 13.085,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000006",
+     "response_id": "00000000000000000000000000000007"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3301,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 4,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running — no progress steps yet. Call `genie_poll_response` again silently; no need to narrate yet.\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000006?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000007",
+      "conversation_id": "00000000000000000000000000000006",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000006?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": null,
+      "narration_instruction": null,
+      "query_items": null
+     }
+    }
+   }
+  },
+  {
+   "at": 20.41,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000006",
+     "response_id": "00000000000000000000000000000007"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 4500,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 5,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running. 1 progress step so far:\n\n  • Thinking: Reusing the earlier approach: I'll check the NYC Taxi Trip Insights Genie space again and ask it the question.\n\nBriefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.\n\n<details><summary>Genie's reasoning</summary>\n\nReusing the earlier approach: I'll check the NYC Taxi Trip Insights Genie space again and ask it the question.\n\n</details>\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000006?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000007",
+      "conversation_id": "00000000000000000000000000000006",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000006?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": [
+       "Thinking: Reusing the earlier approach: I'll check the NYC Taxi Trip Insights Genie space again and ask it the question."
+      ],
+      "narration_instruction": "Briefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.",
+      "query_items": null
+     }
+    }
+   }
+  },
+  {
+   "at": 28.982,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000006",
+     "response_id": "00000000000000000000000000000007"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3473,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 6,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running. 1 progress step so far:\n\n  • Thinking: Reusing the earlier approach: I'll check the NYC Taxi Trip Insights Genie space again and ask it the question.\n\nBriefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.\n\n<details><summary>Genie's reasoning</summary>\n\nReusing the earlier approach: I'll check the NYC Taxi Trip Insights Genie space again and ask it the question.\n\n</details>\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000006?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000007",
+      "conversation_id": "00000000000000000000000000000006",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000006?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": [
+       "Thinking: Reusing the earlier approach: I'll check the NYC Taxi Trip Insights Genie space again and ask it the question."
+      ],
+      "narration_instruction": "Briefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.",
+      "query_items": null
+     }
+    }
+   }
+  },
+  {
+   "at": 36.503,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000006",
+     "response_id": "00000000000000000000000000000007"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3708,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 7,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running. 1 progress step so far:\n\n  • Thinking: Reusing the earlier approach: I'll check the NYC Taxi Trip Insights Genie space again and ask it the question.\n\nBriefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.\n\n<details><summary>Genie's reasoning</summary>\n\nReusing the earlier approach: I'll check the NYC Taxi Trip Insights Genie space again and ask it the question.\n\n</details>\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000006?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000007",
+      "conversation_id": "00000000000000000000000000000006",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000006?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": [
+       "Thinking: Reusing the earlier approach: I'll check the NYC Taxi Trip Insights Genie space again and ask it the question."
+      ],
+      "narration_instruction": "Briefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.",
+      "query_items": null
+     }
+    }
+   }
+  },
+  {
+   "at": 44.267,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000006",
+     "response_id": "00000000000000000000000000000007"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 336,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 8,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "<!-- agent: Genie has finished. Your reply MUST include the [Explore in Databricks](url) link rendered verbatim as a markdown link — do not paraphrase it. Also include any other cited artifact links from the body, and bold the key numbers. -->\n\n**Status:** completed\n\n<details><summary>Genie's reasoning</summary>\n\nReusing the earlier approach: I'll check the NYC Taxi Trip Insights Genie space again and ask it the question.\n\n</details>\n\n## ZIP 10001 has the most pickups\n\n**ZIP 10001** had the most taxi pickups in the NYC taxi sample: **1,227 trips** between January and March 2016. [Query Result](https://workspace.example.com/one/chat/threads/00000000000000000000000000000006?o=1234567890123456#embed-query_q9msfx) [NYC Taxi Trip Insights](https://workspace.example.com/genie/rooms/00000000000000000000000000000008?isDbOne=true&utm_source=one-chat&o=1234567890123456)\n\n| pickup_zip | trip_count |\n| --- | --- |\n| 10001 | 1227 |\n| 10003 | 1181 |\n| 10011 | 1129 |\n| 10021 | 1021 |\n| 10018 | 1012 |\n\nThe top ZIP codes are close. ZIP 10003 is second with 1,181 trips, 46 fewer than 10001. All of the top five are in Manhattan and each has more than 1,000 pickups. The sample has 21,932 trips in total. This is the same result as your earlier conversations. [Earlier pickup ZIP analysis](https://workspace.example.com/one/chat/threads/00000000000000000000000000000009?o=1234567890123456)\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000006?o=1234567890123456&utm_source=genie_chat_mcp)\n\n<!-- agent: Tool-call IDs for your follow-up Genie tool calls; not user-facing — do not repeat them in your reply.\n- `conversation_id`: `00000000000000000000000000000006`\n- `response_id`: `00000000000000000000000000000007`\n-->"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000007",
+      "conversation_id": "00000000000000000000000000000006",
+      "status": "completed",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000006?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": "## ZIP 10001 has the most pickups\n\n**ZIP 10001** had the most taxi pickups in the NYC taxi sample: **1,227 trips** between January and March 2016. [Query Result](https://workspace.example.com/one/chat/threads/00000000000000000000000000000006?o=1234567890123456#embed-query_q9msfx) [NYC Taxi Trip Insights](https://workspace.example.com/genie/rooms/00000000000000000000000000000008?isDbOne=true&utm_source=one-chat&o=1234567890123456)\n\n| pickup_zip | trip_count |\n| --- | --- |\n| 10001 | 1227 |\n| 10003 | 1181 |\n| 10011 | 1129 |\n| 10021 | 1021 |\n| 10018 | 1012 |\n\nThe top ZIP codes are close. ZIP 10003 is second with 1,181 trips, 46 fewer than 10001. All of the top five are in Manhattan and each has more than 1,000 pickups. The sample has 21,932 trips in total. This is the same result as your earlier conversations. [Earlier pickup ZIP analysis](https://workspace.example.com/one/chat/threads/00000000000000000000000000000009?o=1234567890123456)",
+      "progress_steps": null,
+      "narration_instruction": null,
+      "query_items": null
+     }
+    }
+   }
+  }
+ ],
+ "qid": "q03",
+ "schema_version": 1,
+ "recorded_on": "demo data (SPK-06)"
+}

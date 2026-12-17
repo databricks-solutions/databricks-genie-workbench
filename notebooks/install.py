@@ -66,6 +66,22 @@ dbutils.widgets.text("warehouse_id", "")
 dbutils.widgets.dropdown("lakebase_mode", "create", ["create", "existing", "skip"])
 dbutils.widgets.text("lakebase_project_name", "")
 dbutils.widgets.dropdown("llm_route", "gateway", ["gateway", "classic"])
+# Genie One Eval: on unless set to false here; an empty group means workspace admins only.
+dbutils.widgets.dropdown("genie_one_eval_enabled", "true", ["true", "false"])
+dbutils.widgets.text("genie_one_eval_group", "")
+# Experiment folder: empty means /Users/<app-sp-application-id>/genie-one-eval
+# (never under /Shared). The evaluation runs as the asking group.
+dbutils.widgets.text("g1e_experiment_folder", "")
+# The default asking group (created when the confirm widget is true, the default; set it to false to skip), the
+# account ID the installer uses to give the app's service principal Act-as, and the trace table (empty is off).
+dbutils.widgets.text("g1e_default_ask_group", "Genie One Eval tester")
+dbutils.widgets.dropdown("g1e_confirm_default_ask_group", "true", ["true", "false"])
+# A person may start a run only as a group they're a member of; true (the default) adds you to the default asking group.
+dbutils.widgets.dropdown("g1e_confirm_ask_group_member", "true", ["true", "false"])
+dbutils.widgets.text("g1e_account_id", "")
+dbutils.widgets.text("g1e_trace_table", "")
+# The writer and judge model's endpoint. Empty keeps the app on the default LLM model.
+dbutils.widgets.text("g1e_llm_endpoint", "")
 # release_check (daily GitHub release check): auto = on for a new app; for an existing
 # app keep the previous answer, or ask users on the Admin tab if there is none.
 # yes / no set it explicitly.
@@ -97,6 +113,8 @@ import scripts.deploy_lib.app_yaml
 import scripts.deploy_lib.apps
 import scripts.deploy_lib.config
 import scripts.deploy_lib.genie_spaces
+import scripts.deploy_lib.g1e_access
+import scripts.deploy_lib.g1e_job
 import scripts.deploy_lib.gso_job
 import scripts.deploy_lib.install
 import scripts.deploy_lib.lakebase
@@ -114,11 +132,13 @@ for module in [
     scripts.deploy_lib.uc,
     scripts.deploy_lib.verify,
     scripts.deploy_lib.gso_job,
+    scripts.deploy_lib.g1e_access,
+    scripts.deploy_lib.g1e_job,
     scripts.deploy_lib.install,
 ]:
     importlib.reload(module)
 
-from scripts.deploy_lib.config import InstallConfig
+from scripts.deploy_lib.config import InstallConfig, parse_g1e_enabled
 from scripts.deploy_lib.install import run_install
 
 
@@ -153,6 +173,15 @@ cfg = InstallConfig(
     lakebase_instance=lakebase_instance,
     repo_root=str(repo_root),
     grant_genie_spaces=True,
+    g1e_enabled=parse_g1e_enabled(dbutils.widgets.get("genie_one_eval_enabled")),
+    g1e_group=dbutils.widgets.get("genie_one_eval_group"),
+    g1e_experiment_folder=dbutils.widgets.get("g1e_experiment_folder").strip(),
+    g1e_default_ask_group=dbutils.widgets.get("g1e_default_ask_group"),
+    g1e_confirm_default_ask_group=dbutils.widgets.get("g1e_confirm_default_ask_group").strip().lower() == "true",
+    g1e_confirm_ask_group_member=dbutils.widgets.get("g1e_confirm_ask_group_member").strip().lower() == "true",
+    g1e_account_id=dbutils.widgets.get("g1e_account_id").strip(),
+    g1e_trace_table=dbutils.widgets.get("g1e_trace_table").strip(),
+    g1e_llm_endpoint=dbutils.widgets.get("g1e_llm_endpoint").strip(),
 )
 
 w = WorkspaceClient()

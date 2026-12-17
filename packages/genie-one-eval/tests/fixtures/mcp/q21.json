@@ -1,0 +1,354 @@
+{
+ "question": "How is on-time performance defined in our flight operations data, and what was it in the most recent month?",
+ "conversation_id": "00000000000000000000000000000049",
+ "response_id": "0000000000000000000000000000004a",
+ "status": "completed",
+ "polls": 7,
+ "secs": 53.0,
+ "exchanges": [
+  {
+   "at": 0.0,
+   "method": "initialize",
+   "params": {
+    "protocolVersion": "2025-06-18",
+    "capabilities": {},
+    "clientInfo": {
+     "name": "g1e-spike-recorder",
+     "version": "0.1"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 260,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+     "protocolVersion": "2025-06-18",
+     "capabilities": {
+      "tools": {
+       "listChanged": true
+      }
+     },
+     "serverInfo": {
+      "name": "genie_chat",
+      "version": "1.0.0"
+     },
+     "instructions": "Answer natural-language data questions over the user's Databricks workspace. Use `genie_ask` to start a question and `genie_poll_response` to retrieve the answer. Best for any question about enterprise data, tables, SQL, or dashboards."
+    }
+   }
+  },
+  {
+   "at": 0.26,
+   "method": "notifications/initialized",
+   "params": null,
+   "http_status": 204,
+   "content_type": "",
+   "ms": 257,
+   "response": null
+  },
+  {
+   "at": 0.518,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_ask",
+    "arguments": {
+     "question": "How is on-time performance defined in our flight operations data, and what was it in the most recent month?"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 454,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "{\"response_id\":\"0000000000000000000000000000004a\",\"conversation_id\":\"00000000000000000000000000000049\",\"status\":\"in_progress\"}"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "0000000000000000000000000000004a",
+      "conversation_id": "00000000000000000000000000000049",
+      "status": "in_progress"
+     }
+    }
+   }
+  },
+  {
+   "at": 5.047,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000049",
+     "response_id": "0000000000000000000000000000004a"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3347,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running — no progress steps yet. Call `genie_poll_response` again silently; no need to narrate yet.\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000049?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "0000000000000000000000000000004a",
+      "conversation_id": "00000000000000000000000000000049",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000049?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": null,
+      "narration_instruction": null,
+      "query_items": null
+     }
+    }
+   }
+  },
+  {
+   "at": 12.467,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000049",
+     "response_id": "0000000000000000000000000000004a"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3334,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 4,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running. 1 progress step so far:\n\n  • Thinking: I'll check the certified Airline Flight Operations Genie space and the DOT on-time glossary page.\n\nBriefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.\n\n<details><summary>Genie's reasoning</summary>\n\nI'll check the certified Airline Flight Operations Genie space and the DOT on-time glossary page.\n\n</details>\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000049?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "0000000000000000000000000000004a",
+      "conversation_id": "00000000000000000000000000000049",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000049?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": [
+       "Thinking: I'll check the certified Airline Flight Operations Genie space and the DOT on-time glossary page."
+      ],
+      "narration_instruction": "Briefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.",
+      "query_items": null
+     }
+    }
+   }
+  },
+  {
+   "at": 19.805,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000049",
+     "response_id": "0000000000000000000000000000004a"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3354,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 5,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running. 1 progress step so far:\n\n  • Thinking: I'll check the certified Airline Flight Operations Genie space and the DOT on-time glossary page.\n\nBriefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.\n\n<details><summary>Genie's reasoning</summary>\n\nI'll check the certified Airline Flight Operations Genie space and the DOT on-time glossary page.\n\n</details>\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000049?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "0000000000000000000000000000004a",
+      "conversation_id": "00000000000000000000000000000049",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000049?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": [
+       "Thinking: I'll check the certified Airline Flight Operations Genie space and the DOT on-time glossary page."
+      ],
+      "narration_instruction": "Briefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.",
+      "query_items": null
+     }
+    }
+   }
+  },
+  {
+   "at": 27.235,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000049",
+     "response_id": "0000000000000000000000000000004a"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3343,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 6,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running. 1 progress step so far:\n\n  • Thinking: I'll check the certified Airline Flight Operations Genie space and the DOT on-time glossary page.\n\nBriefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.\n\n<details><summary>Genie's reasoning</summary>\n\nI'll check the certified Airline Flight Operations Genie space and the DOT on-time glossary page.\n\n</details>\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000049?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "0000000000000000000000000000004a",
+      "conversation_id": "00000000000000000000000000000049",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000049?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": [
+       "Thinking: I'll check the certified Airline Flight Operations Genie space and the DOT on-time glossary page."
+      ],
+      "narration_instruction": "Briefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.",
+      "query_items": null
+     }
+    }
+   }
+  },
+  {
+   "at": 34.637,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000049",
+     "response_id": "0000000000000000000000000000004a"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3450,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 7,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running. 1 progress step so far:\n\n  • Thinking: I'll check the certified Airline Flight Operations Genie space and the DOT on-time glossary page.\n\nBriefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.\n\n<details><summary>Genie's reasoning</summary>\n\nI'll check the certified Airline Flight Operations Genie space and the DOT on-time glossary page.\n\n</details>\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000049?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "0000000000000000000000000000004a",
+      "conversation_id": "00000000000000000000000000000049",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000049?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": [
+       "Thinking: I'll check the certified Airline Flight Operations Genie space and the DOT on-time glossary page."
+      ],
+      "narration_instruction": "Briefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.",
+      "query_items": null
+     }
+    }
+   }
+  },
+  {
+   "at": 42.142,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000049",
+     "response_id": "0000000000000000000000000000004a"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3408,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 8,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running. 1 progress step so far:\n\n  • Thinking: I'll check the certified Airline Flight Operations Genie space and the DOT on-time glossary page.\n\nBriefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.\n\n<details><summary>Genie's reasoning</summary>\n\nI'll check the certified Airline Flight Operations Genie space and the DOT on-time glossary page.\n\n</details>\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000049?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "0000000000000000000000000000004a",
+      "conversation_id": "00000000000000000000000000000049",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000049?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": [
+       "Thinking: I'll check the certified Airline Flight Operations Genie space and the DOT on-time glossary page."
+      ],
+      "narration_instruction": "Briefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.",
+      "query_items": null
+     }
+    }
+   }
+  },
+  {
+   "at": 49.611,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000049",
+     "response_id": "0000000000000000000000000000004a"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3375,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 9,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "<!-- agent: Genie has finished. Your reply MUST include the [Explore in Databricks](url) link rendered verbatim as a markdown link — do not paraphrase it. Also include any other cited artifact links from the body, and bold the key numbers. -->\n\n**Status:** completed\n\n<details><summary>Genie's reasoning</summary>\n\nI'll check the certified Airline Flight Operations Genie space and the DOT on-time glossary page.\n\n</details>\n\n## On-time performance: definition and latest result\n\nOn-time performance follows the **DOT (A14) definition**. In **December 2025**, the latest month in the data, the on-time arrival rate was **71.96%**. [Query Result](https://workspace.example.com/one/chat/threads/00000000000000000000000000000049?o=1234567890123456#embed-query_d5yqmw) [Airline Flight Operations](https://workspace.example.com/genie/rooms/0000000000000000000000000000002a?isDbOne=true&utm_source=one-chat&o=1234567890123456)\n\n### How it's defined\n- **On time:** the flight reaches the gate within **15 minutes** of its scheduled arrival (`arr_del15 = 0`). [[Metric] DOT On-Time Definition](https://workspace.example.com/one/discover/pages/00000000-0000-4000-8000-00000000001f?isDbOne=true&utm_source=one-chat&o=1234567890123456) [Knowledge snippet](#snippet-00000000-0000-4000-8000-000000000011)\n- **How it's calculated:** flights with `arr_del15 = 0` divided by flights with `arr_del15 IS NOT NULL`. **Cancelled and diverted flights are not counted in the denominator**, so the rate is not measured against scheduled or operated flights. [Knowledge snippet](#snippet-00000000-0000-4000-8000-00000000000f)\n- **Official source:** the `On-Time Arrival Rate` measure in the governed flight_operations metric view. [demo_catalog.demo_operations_gold.flight_operations](https://workspace.example.com/explore/data/demo_catalog/demo_operations_gold/flight_operations?isDbOne=true&utm_source=one-chat&o=1234567890123456) Because it is a ratio, monthly rates can't be averaged into a quarter or year. Each period has to be calculated on its own. [Knowledge snippet](#snippet-00000000-0000-4000-8000-000000000020)\n- **Which airlines:** the data covers Alaska Air Group only (Reporting Carrier Family `ALASKA`). That combines Alaska Airlines with Virgin America's records from before the merger. [Knowledge snippet](#snippet-00000000-0000-4000-8000-000000000010)\n\n### Latest month\n- **December 2025: 71.96%**, across 21,102 scheduled and 20,795 operated flights.\n- That's about **9.2 points lower than November** (81.19%) and about **6.2 points lower than December 2024** (78.21%).\n- Over the last 13 months, the rate ranged from **69.36% in July 2025** to **83.62% in September 2025**. The summer peak (June–August) was the weakest period.\n\n| month | on_time_arrival_rate | scheduled_flights | operated_flights |\n| --- | --- | --- | --- |\n| 2024-12-01T00:00:00.000Z | 0.1234567890123456 | 20027 | 19903 |\n| 2025-01-01T00:00:00.000Z | 0.1234567890123456 | 18163 | 17920 |\n| 2025-02-01T00:00:00.000Z | 0.1234567890123456 | 16315 | 15963 |\n| 2025-03-01T00:00:00.000Z | 0.1234567890123456 | 18925 | 18802 |\n| 2025-04-01T00:00:00.000Z | 0.1234567890123456 | 19025 | 18945 |\n| 2025-05-01T00:00:00.000Z | 0.1234567890123456 | 21751 | 21630 |\n| 2025-06-01T00:00:00.000Z | 0.1234567890123456 | 22576 | 22402 |\n| 2025-07-01T00:00:00.000Z | 0.1234567890123456 | 23619 | 23107 |\n| 2025-08-01T00:00:00.000Z | 0.1234567890123456 | 22976 | 22729 |\n| 2025-09-01T00:00:00.000Z | 0.1234567890123456 | 20747 | 20615 |\n| 2025-10-01T00:00:00.000Z | 0.1234567890123456 | 20637 | 20212 |\n| 2025-11-01T00:00:00.000Z | 0.1234567890123456 | 19752 | 19494 |\n| 2025-12-01T00:00:00.000Z | 0.1234567890123456 | 21102 | 20795 |\n\n**Note on data freshness:** the data runs through **December 31, 2025**. No 2026 data has been loaded, so December 2025 is the latest month available, not last month. [Query Result](https://workspace.example.com/one/chat/threads/00000000000000000000000000000049?o=1234567890123456#embed-query_gdabtk) This definition and result match an earlier conversation. [Prior on-time performance analysis](https://workspace.example.com/one/chat/threads/0000000000000000000000000000004b?o=1234567890123456)\n\n### A different definition elsewhere\nThe **Airline Maintenance & Delay Operations Center** dashboard uses its own stricter version on a separate demo dataset. It only counts a flight as on time if `delay_minutes = 0`, and it includes every flight in the denominator. [Knowledge snippet](#snippet-00000000-0000-4000-8000-000000000013) Its numbers can't be compared with the DOT figure above.\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000049?o=1234567890123456&utm_source=genie_chat_mcp)\n\n<!-- agent: Tool-call IDs for your follow-up Genie tool calls; not user-facing — do not repeat them in your reply.\n- `conversation_id`: `00000000000000000000000000000049`\n- `response_id`: `0000000000000000000000000000004a`\n-->"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "0000000000000000000000000000004a",
+      "conversation_id": "00000000000000000000000000000049",
+      "status": "completed",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000049?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": "## On-time performance: definition and latest result\n\nOn-time performance follows the **DOT (A14) definition**. In **December 2025**, the latest month in the data, the on-time arrival rate was **71.96%**. [Query Result](https://workspace.example.com/one/chat/threads/00000000000000000000000000000049?o=1234567890123456#embed-query_d5yqmw) [Airline Flight Operations](https://workspace.example.com/genie/rooms/0000000000000000000000000000002a?isDbOne=true&utm_source=one-chat&o=1234567890123456)\n\n### How it's defined\n- **On time:** the flight reaches the gate within **15 minutes** of its scheduled arrival (`arr_del15 = 0`). [[Metric] DOT On-Time Definition](https://workspace.example.com/one/discover/pages/00000000-0000-4000-8000-00000000001f?isDbOne=true&utm_source=one-chat&o=1234567890123456) [Knowledge snippet](#snippet-00000000-0000-4000-8000-000000000011)\n- **How it's calculated:** flights with `arr_del15 = 0` divided by flights with `arr_del15 IS NOT NULL`. **Cancelled and diverted flights are not counted in the denominator**, so the rate is not measured against scheduled or operated flights. [Knowledge snippet](#snippet-00000000-0000-4000-8000-00000000000f)\n- **Official source:** the `On-Time Arrival Rate` measure in the governed flight_operations metric view. [demo_catalog.demo_operations_gold.flight_operations](https://workspace.example.com/explore/data/demo_catalog/demo_operations_gold/flight_operations?isDbOne=true&utm_source=one-chat&o=1234567890123456) Because it is a ratio, monthly rates can't be averaged into a quarter or year. Each period has to be calculated on its own. [Knowledge snippet](#snippet-00000000-0000-4000-8000-000000000020)\n- **Which airlines:** the data covers Alaska Air Group only (Reporting Carrier Family `ALASKA`). That combines Alaska Airlines with Virgin America's records from before the merger. [Knowledge snippet](#snippet-00000000-0000-4000-8000-000000000010)\n\n### Latest month\n- **December 2025: 71.96%**, across 21,102 scheduled and 20,795 operated flights.\n- That's about **9.2 points lower than November** (81.19%) and about **6.2 points lower than December 2024** (78.21%).\n- Over the last 13 months, the rate ranged from **69.36% in July 2025** to **83.62% in September 2025**. The summer peak (June–August) was the weakest period.\n\n| month | on_time_arrival_rate | scheduled_flights | operated_flights |\n| --- | --- | --- | --- |\n| 2024-12-01T00:00:00.000Z | 0.1234567890123456 | 20027 | 19903 |\n| 2025-01-01T00:00:00.000Z | 0.1234567890123456 | 18163 | 17920 |\n| 2025-02-01T00:00:00.000Z | 0.1234567890123456 | 16315 | 15963 |\n| 2025-03-01T00:00:00.000Z | 0.1234567890123456 | 18925 | 18802 |\n| 2025-04-01T00:00:00.000Z | 0.1234567890123456 | 19025 | 18945 |\n| 2025-05-01T00:00:00.000Z | 0.1234567890123456 | 21751 | 21630 |\n| 2025-06-01T00:00:00.000Z | 0.1234567890123456 | 22576 | 22402 |\n| 2025-07-01T00:00:00.000Z | 0.1234567890123456 | 23619 | 23107 |\n| 2025-08-01T00:00:00.000Z | 0.1234567890123456 | 22976 | 22729 |\n| 2025-09-01T00:00:00.000Z | 0.1234567890123456 | 20747 | 20615 |\n| 2025-10-01T00:00:00.000Z | 0.1234567890123456 | 20637 | 20212 |\n| 2025-11-01T00:00:00.000Z | 0.1234567890123456 | 19752 | 19494 |\n| 2025-12-01T00:00:00.000Z | 0.1234567890123456 | 21102 | 20795 |\n\n**Note on data freshness:** the data runs through **December 31, 2025**. No 2026 data has been loaded, so December 2025 is the latest month available, not last month. [Query Result](https://workspace.example.com/one/chat/threads/00000000000000000000000000000049?o=1234567890123456#embed-query_gdabtk) This definition and result match an earlier conversation. [Prior on-time performance analysis](https://workspace.example.com/one/chat/threads/0000000000000000000000000000004b?o=1234567890123456)\n\n### A different definition elsewhere\nThe **Airline Maintenance & Delay Operations Center** dashboard uses its own stricter version on a separate demo dataset. It only counts a flight as on time if `delay_minutes = 0`, and it includes every flight in the denominator. [Knowledge snippet](#snippet-00000000-0000-4000-8000-000000000013) Its numbers can't be compared with the DOT figure above.",
+      "progress_steps": null,
+      "narration_instruction": null,
+      "query_items": null
+     }
+    }
+   }
+  }
+ ],
+ "qid": "q21",
+ "schema_version": 1,
+ "recorded_on": "demo data (SPK-06)"
+}

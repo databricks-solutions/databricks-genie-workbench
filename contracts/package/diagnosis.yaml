@@ -1,0 +1,314 @@
+version: "1.31"
+# Per-persona conversation verdicts and evidence shown below.
+# citation_match: the one sources
+# rule: an expected Genie Agent is also satisfied by a cited table or metric view that the agent's space reads,
+# from the run's scope version's resolution. With no such record (no scope, or the agent has no tables recorded)
+# the match stays the agent's own citation, and a fail carries evidence agent_tables_unknown; the reason is
+# unchanged. route_match is unchanged. 1.28 (AI check calibration
+# comments only): an ai check's outcome is its verdict and counts wherever its check counts; an older uncalibrated
+# row reads as its evidence's verdict; no per-run calibration. 1.27 (numbered by the lead at merge, the
+# human's FL-1; comments only): rows_match's hand-off no-access reason is no_access:app_sp.genie_agents.can_manage
+# (the app service principal reads the asking group's hand-off, which the Genie API allows with CAN MANAGE; api
+# X.next); a stored row's no_access:eval_sp.genie_agents.can_view (the retired evaluation identity's) reads as it
+# (contracts/observation.handoff_unreadable). 1.26 (numbered by the lead at merge):
+# uncertified_source (step 2, owner curator, layer context): the answer cited a source less certified than an
+# expected one (source_certified's fail, reason no_certified_source, with cited_status and expected_status in its
+# evidence; placed only on a question another check made a miss, places_when_missed). "Less certified": certified
+# above defined (owner-defined, certification none) above neither (deprecated or unknown). It ranks above
+# stale_context in step 2. A cited certified or defined source the expected one doesn't outrank places nothing.
+# 1.25 (numbered by the lead at merge):1.25 (numbered by the lead at merge):
+# stale_context needs a meaningful gap. The freshness check's expected-source comparison is stale only when the
+# expected source is newer than the cited asset by more than STALE_GAP (24 hours, a named constant:
+# scorers/freshness.py); a same-load pair (times one second apart, from one load) never fails freshness and never
+# places stale_context. A freshness stale entry against the baseline keeps its rule (changed after the baseline
+# started). A same-load stale-only freshness fail holds no step. No authority category exists for a non-certified
+# source (source_certified fails with no_certified_source and places nothing); a proposal is in
+# Proposal in a pending design document. Access leak detection: a persona's stated access leak (persona_outcome access_leak) at
+# step 2, after hidden_from_identity; owner source_owner (the asset's UC owner, who applies a drafted REVOKE).
+# 1.23 (RT-1 owner, FX-1 answer 2; numbered by the lead at merge): ambiguous_repeatable's owner_role is
+# agent_author (the agent's answer changes with nothing changed); the question's author only where the reference
+# SQL is itself ambiguous, a signal out of scope now. Its fix is ADR-120's repeatability row, so no
+# lever (NO_LEVER) until then. 1.22 (RT-1 repeatability, the human's ruling 2026-12-06; numbered by the
+# lead at merge): category ambiguous_repeatable (step 4, agent layer): a question whose repeats disagree on its
+# rows with nothing changed. rows_match on the failing repeat places it instead of wrong_query_in_agent when
+# another repeat passes on the same question; benchmark_fix (reference_wrong's pick) keeps its precedence. Its fix
+# is to resolve the ambiguity; no lever is built in 1.22, so it proposes no recommendation. 1.21 (JR-2
+# item 1; numbered by the lead at merge): the walk's precedence. A placed rows_match finding
+# (wrong_query_in_agent, exact) is primary over every placed uncalibrated AI finding, at any step (an exact
+# rows_match fail over an uncalibrated context_sufficiency fail, the JR-1 P1-2 case). No other exact check gets
+# this precedence. A holder (an exact fail no rule places) ahead of the rows_match finding still holds the walk,
+# as before. 1.20 (JR-1 P1-5; numbered by the lead at merge): value_overflow (rows_match);
+# scope_match's domain by code-point order. 1.19 (scope_match, out_of_scope_agent and
+# out_of_scope_source, ref kinds view and dashboard, numbered by the lead at merge). 1.18 (walk 3 W3-1,
+# numbered by the lead at merge): additive: steps, the miss path's six steps named as stages. 1.17 (lane Q26g,
+# walk 3 L3-15, numbered by the lead at merge): conflicting_definitions never places for an off-route answer or
+# one that never reached its expected source. 1.16 (numbered by the lead at merge): the checks
+# data_unavailable and intent_clarify; rows_match not evaluable for no_data and clarify items. 1.15 (lane M22 for
+# M21, numbered by the lead at merge): comments only: the conversation check's not_evaluable persona_unavailable.
+# 1.14 (ADR-113 SC-1 to SC-8, numbered by the lead at merge): check conversation, the verdict row at
+# repeat 0, turn 0. 1.13 (numbered by the lead at merge): a question's expected_tools
+# (MLflow's expected_tool_calls), set like expected sources, graded by right_tool (Tools). 1.12 (F-100,
+# numbered by the lead at merge): scripted conversations: the turn key, MLflow's two session judges, the scripted
+# conversation's live trace; the driver unwired. 1.11 (F-146's seed): additive:
+# route_match on a curated question whose expected_route names a Genie Agent: pass when the path hands off to that
+# agent, fail route_differs when it hands off to or cites another agent; route_differs makes the question a miss
+# and places wrong_agent at step 3 (the rule attribution/rules.py already maps, which no scorer wrote); 1.10 (the
+# lead): additive: a rubric:<rubric_id> score's evidence holds rubric_item, the rule's
+# own text, beside rubric_id, so a reader shows the rule in words, never its id; 1.9: with neither answer SQL nor
+# hand-off SQL, rows_match is not_evaluable handoff_no_sql when a matched hand-off was read from a completed
+# message (the agent asked back or answered in words), and not_evaluable no_sql_reference_empty when the reference
+# returns no rows; the no_sql fail is only where the reference returns rows (14:30,
+# decision 5; review B P1-2). 1.8: rows_match fails, reason no_sql, a question with reference SQL answered
+# with no SQL and no hand-off reason; that fail places no step-4 category, and reference_wrong doesn't run on it
+# (no_answer_sql). 1.7: the grading checks, all measure null: route_match on a
+# generated item and off_route; source_certified, deprecated_cited, relay_match and rubric:<rubric_id>;
+# reference_wrong on generated items and routing keys; the optional makes_miss key. No category, owner role, layer
+# or measure changes; 1.6: earlier_conversation's fail reason and its outcome on an unfinished repeat (note only);
+# 1.5: earlier_conversation check; facts_match facts description; 1.4: facts_match evidence
+# shape pinned; label_rule (app-frontend Q-01, Q-02); 1.3: fix_confidence inputs pinned (misses are
+# diagnoses rows; the link is expected_effect.question_ids); 1.2: facts_match never passes and enters no measure
+# (in_measure false), Correctness runs on its abstain (ADR-030 option A); 1.1: context_sublayer_by_ref_kind
+# (app-backend Q-01)
+owner: ai-engineer          # packages/genie-one-eval/src/genie_one_eval/contracts/diagnosis.py, attribution/rules.py
+consumers: {ai-engineer: 1, app-backend: 1, qa: 1}   # app-backend reads diagnoses for /questions/{id} and /scorecard (ADR-018)
+# Not read by contract_check.py: bump `version` and add a CHANGELOG line by hand.
+# 1.16 (numbered by the lead at merge): additive: checks data_unavailable (exact) and
+#   intent_clarify (ai), on a question whose expect is no_data or clarify only; rows_match on one is not_evaluable,
+#   expect_no_data or expect_clarify, right after repeat_error.
+# Source: design §6.3, AC-WI-M2-28.2. New with the
+# contract set. One Diagnosis per missed, evaluable question per run, stored in
+# uc/genie_one_eval.yaml `diagnoses` (secondary -> secondary_json as {schema_version: 1, items}).
+# A question with no evaluable step, or a miss no rule places, gets no Diagnosis: it is not
+# evaluable with the reason, never a model-blame category.
+#
+# The value lists below are shared by the engine (report/scorecard.py, report/layers.py) and the
+# backend (genie_one_eval_results.py), which computes the scorecard from Delta without importing
+# the engine. A contract test on each side reads this file.
+
+# Every check_id a scores row may carry. tier: who decides it. measure: the scorecard measure it
+# feeds (null: diagnosis only). Uncalibrated (ai) results never count in a measure.
+# 1.28 (the human's JUDGE-1, numbered by the lead at merge): there is no per-run calibration. An ai check's outcome is its verdict
+# (pass or fail; a pick judge's per its own note) and counts wherever its check counts, like an exact check's; an older
+# run's stored uncalibrated row is read as its evidence's verdict (score.counted_outcome). "Uncalibrated AI finding" in
+# the notes below reads "AI finding": an exact cause still outranks an AI one (the evidence, never a calibration).
+# Judge quality is the release test's: each judge's pinned prompt against a fixed hand-labelled set (tests/release).
+# in_measure (1.2, optional, default true): false means the check names its measure but none of its
+# outcomes enter it, in the numerator or the denominator (facts_match); a fail still
+# makes the question a miss.
+# evidence (optional): the scores row's evidence_json keys, by the reason they go with; `any`
+# means on every outcome of the check.
+# repeat_0: written only on repeat 0 (applies to the question as a whole). Every check also has
+# its combined verdict on repeat 0. An unbuilt slot writes not_evaluable / not_built.
+check_ids:
+  - {id: rows_match,           tier: exact,         step: 4, measure: answer_accuracy,   since: M1, note: "1.8 (the human, 2026-11-13, daily item 21): decided in this order: repeat_error; 1.16 (lane B28c, F-082): expect_no_data or expect_clarify when the question's expect is no_data or clarify (data_unavailable or intent_clarify grades it); no_reference_sql (with no reference SQL nothing can fail for want of SQL, and no hand-off reason is reported); reference_no_access; reference_failed; then, with neither answer SQL nor hand-off SQL, not_evaluable with the hand-off's reason when there is one (handoff_unread, handoff_ambiguous, no_access:eval_sp.genie_agents.can_view); 1.9: else not_evaluable handoff_no_sql when a matched hand-off was read from a completed message (it has a conversation and a message ID) and the agent ran no SQL, since the agent didn't answer the question Genie One passed on; else not_evaluable no_sql_reference_empty when the reference returns no rows, since an answer in words may rightly say there are none; else fail, reason no_sql: an answer in words, a refusal or a clarifying question where the reference returns rows. Before 1.8 that case was not_evaluable no_sql and left Answer accuracy's denominator. A no_sql fail places no step-4 category: wrong_query_in_agent and benchmark_fix both need the answer's rows. Like any exact fail reason that no rule lists, it holds step 4: steps 1 to 3 decide as before, no later step's category places, and with none the failed question has no Diagnosis and isn't one of Fix confidence's misses. 1.20 (lane J1, JR-1 P1-5): a cell whose decimal value can't be written at its scale (more digits than the decimal arithmetic holds, the cell's value wider than 80 digits) makes the item not_evaluable, and the check not_evaluable with reason value_overflow when every item is so, with the item ID in the evidence; the row check never raises, and no fail is written for it"}
+  - {id: citation_match,       tier: exact,         step: 2, measure: source_quality,    since: M1, note: "M2 resolves table_or_metric_view refs to table or metric_view (AC-WI-M2-06.1). 1.29 (lane CS1, CS-1): an expected Genie Agent (kind agent) is also satisfied by a cited table_or_metric_view that the agent's space reads (rules/sources.py matches_source, the one rule). The agent's tables are the run's scope version's resolution: each asset reached via genie_agent for that agent, and a found_from_table agent's table. A run with no scope, or an agent with no tables recorded, keeps the agent's own citation as the only match; its fail is still expected_source_not_cited, with evidence agent_tables_unknown. Whether Genie One used the agent itself is route_match's question (1.7, 1.11), never this check's"}
+  - {id: facts_match,          tier: exact,         step: 5,    measure: answer_accuracy, in_measure: false, since: M2, note: "never pass (ADR-030 option A): fail with reason expected_value_missing, or not_evaluable with values_found, no_expected_values or no_expected_facts. in_measure false: a fail makes the question a miss, but no outcome of this check enters its measure, numerator or denominator; in M2 Answer accuracy is evaluable only through rows_match. step 5: a facts-only miss is diagnosed unsupported_claim, confidence exact, labelled Possible (label_rule; design §6.5)", evidence: {expected_value_missing: {missing_values: "[string], the expected values not found in the answer", facts: "[string], the expected facts with a missing value"}}}
+  - {id: correctness,          tier: ai,            step: null, measure: null,           since: M2, note: "runs only when facts_match is not_evaluable with values_found or no_expected_values, never after a fail; stored uncalibrated, in no measure. 1.28 (JUDGE-1): stored as its verdict, pass or fail, counted by the answer rule"}
+  - {id: defined_term_cited,   tier: exact,         step: 2, measure: source_quality,    since: M2}
+  - {id: context_sufficiency,  tier: ai,            step: 2, measure: null,              since: M2}
+  - {id: groundedness,         tier: ai,            step: 5, measure: null,              since: M2}
+  - {id: reference_wrong,      tier: ai,            step: 4, measure: null,              since: M2, note: "runs only when rows_match fails with answer SQL to compare (1.8): on a no_sql fail it never runs: not_evaluable, reason no_answer_sql, no judge call. 1.7 (M3-G, WI-M3G-13, AC-WI-M3G-13.2, 13.3): on a generated item the reference is the golden route's key recomputed by prepare (WI-M3G-11). A key wrong verdict places benchmark_fix (owner_role question_set_author, which for a generated benchmark resolves to the scope's owners: package/recommendation.yaml 1.7), and the item is retired with key_wrong in the next benchmark version (package/benchmark.yaml). On a routing key (key_strength routing) it never runs: not_evaluable, reason routing_key, and relay_match decides"}
+  - {id: freshness,            tier: exact,         step: 2, measure: source_quality,    since: M2, note: "a description diff is evidence, not its own check. 1.25 (G7): an expected-source stale entry needs the expected source newer than the cited asset by more than 24 hours (STALE_GAP); same-load times never fail"}
+  - {id: definition_agreement, tier: decision,      step: 2, measure: null,              since: M2, note: "not_evaluable quick_verdict_m3 in M2"}
+  - {id: consistency,          tier: exact,         step: 2, measure: consistency,       since: M2, repeat_0: true}
+  - {id: source_exists,        tier: exact,         step: 2, measure: context_readiness, since: M2, note: "missing versus hidden (design §6.8)"}
+  - {id: route_match,          tier: exact,         step: 3, measure: null,              since: M2, note: "1.7 (M3-G, WI-M3G-12, AC-WI-M3G-12.1): on a generated item, pass when the observed path (observation.path) reaches one of golden_route.accepted_sources (package/benchmark.yaml); fail, reason off_route, when the answer reaches the key through another source. off_route never makes the question a miss and places no diagnosis (makes_miss false): it's a step-2 best-asset finding, counted in the route-and-relay figure (WI-M3G-15). On a curated question it's unchanged (expected_route). 1.11: on a curated question whose expected_route names a Genie Agent, pass when the path hands off to that agent; fail, reason route_differs, when it hands off to or cites another Genie Agent; route_differs, unlike off_route, makes the question a miss (makes_miss true for that reason) and places wrong_agent at step 3. A curated question with any other expected_route is not_built as before. not_evaluable no_citations when the path has no citation", makes_miss: false, makes_miss_reasons: [route_differs], evidence: {route_differs: {handed_to: "[string], the genie_agent:<id> the path reached", expected: "[string], expected_route's genie_agent:<id>"}, off_route: {cited: "[string], the <kind>:<ref> sources the path reached", accepted: "[string], golden_route.accepted_sources as <kind>:<ref>"}}}
+  # 1.7 (M3-G): the generated-benchmark checks. Each feeds no measure (measure null), so the
+  # scorecard and the backend's measure list are unchanged; the scorecard by key strength reads them (api 1.15).
+  # makes_miss (1.7, optional, default true): false means a fail is a finding only. It never makes the question a miss and
+  # places no diagnosis.
+  # places_when_missed (1.19, ADR-116 option C; optional, default false): with makes_miss false, a fail
+  # still names the cause on a question another check already made a miss. Alone it is a finding, never a miss.
+  - {id: scope_match,          tier: exact,         step: 3, measure: null,              since: M3, makes_miss: false, places_when_missed: true, note: "1.19 (lane Q26j, ADR-116 section 6 option C, CF-1): per repeat, over the answer inventory's observed agent and read lines (genie_one_eval.inventory, scope read from the run's scope version's resolution): pass when every Genie Agent and Unity Catalog table, view or metric view the answer used is in the scope; fail, reason out_of_scope_agent, when it handed off to or cited a Genie Agent outside the scope (step 3), else out_of_scope_source when it read a table, view or metric view outside it (step 2). not_evaluable no_scope on a run with no scope version (or an unreadable resolution), repeat_error on an errored repeat, path_unread when the path is null. It names out_of_scope_agent (step 3, ahead of wrong_agent) or out_of_scope_source (step 2, last) only on a question already missed; a right answer through an outside source is a finding", evidence: {out_of_scope: "[string], the <kind>:<ref> the answer used outside the scope", scope_version: "integer", domains: "[string], the scope's domain tag keys, the fix's subject"}}
+  - {id: source_certified,     tier: exact,         step: 2, measure: null,              since: M3, makes_miss: false, places_when_missed: true, note: "1.26 (FD-15): its fail places uncertified_source only against an expected source less cited-certified (its evidence carries cited_status and expected_status). 1.7 (WI-M3G-12, AC-WI-M3G-12.2): pass when a cited asset is certified (package/scope.yaml certification, read at grade time as the app service principal through the ported certification reader); fail, reason no_certified_source, otherwise. not_evaluable no_citations with no citation, and certification_unknown when the tags can't be read (certification unknown), never fail"}
+  - {id: deprecated_cited,     tier: exact,         step: 2, measure: null,              since: M3, note: "1.7 (WI-M3G-12, AC-WI-M3G-12.2): fail, reason deprecated_cited, when a cited asset is deprecated; that fail places stale_context for the asset's owner (source_owner), the step-2 rule order unchanged. pass when no cited asset is deprecated; not_evaluable no_citations or certification_unknown as source_certified", evidence: {deprecated_cited: {assets: "[string], the deprecated <kind>:<ref> assets cited"}}}
+  - {id: relay_match,          tier: exact,         step: 3, measure: null,              since: M3, makes_miss: false, note: "1.7 (WI-M3G-13, AC-WI-M3G-13.3): on a routing-key item only (key_strength routing). pass when Genie One's answer carries the agent's result under the row check's normalisation; fail, reason relay_mismatch, when it doesn't, a relay finding about Genie One, not a context miss: no diagnosis and no recommendation. reference_wrong never runs on a routing key"}
+  # 1.13: the right_tool check, a check of its own beside the sources check (it never changes what
+  # citation_match or the sources rule means). Only on a question that declares expected_tools (question_set); any other
+  # question has no row. Per repeat: not_evaluable tool_calls_unobserved unless the observation's genie_one_tool_calls
+  # is a list the gateway join finished (mlflow_conventions 1.29 tool_calls observed), not_evaluable repeat_error on an
+  # errored repeat; pass when every expected tool was used (a tool or skill by its tool name, an mcp server by any call
+  # to it) and every call is one of them; else fail, reason tool_not_called or tool_not_expected (both: tool_not_called),
+  # the names in the evidence. A flag for consistency (repeats that disagree on it don't make the question inconsistent),
+  # in no measure, placing no diagnosis.
+  - {id: right_tool,           tier: exact,         step: null, measure: null,           since: M3, makes_miss: false, note: "1.13 (TL1): Genie One used the expected tools, by name (scorers/right_tool.py)", evidence: {expected: "[name]", called: "[name], the calls' tool names", not_called: "[name]", not_expected: "[name]"}}
+  - {id: "rubric:<rubric_id>", tier: ai,            step: null, measure: null,           since: M3, template: true, note: "1.7 (WI-M3G-13, AC-WI-M3G-13.1): one check per rubric item of the scope (package/scope.yaml rubric_items, the plan's and a user's plain-language items), <rubric_id> = r- + the first 12 hex of the SHA-256 of the item's text. A make_judge through the gateway route; stored uncalibrated and in no measure, and kept out of every percentage until calibrated (PRD-F5.2). A reader matches an id by the rubric: prefix, never by exact id. 1.10: its evidence is {rubric_id, rubric_item}, rubric_item the rule's own text as the plan holds it, so the rule is shown in words", evidence: {rubric_id: "r- + 12 hex, as the id", rubric_item: "the rule's text"}}
+  - {id: earlier_conversation, tier: exact,         step: null, measure: null,           since: M2, note: "1.5 (WI-M2-30, ADR-037): per repeat, from its conversation citations (package/observation.yaml 1.4). fail, reason earlier_conversation_cited, when any cited ref is no conversation_id of this run's observations, whatever the repeat's status. Otherwise (1.6): pass only for a completed repeat, including one with no conversation citation; an error repeat is not_evaluable repeat_error, and a failed or incomplete one is not_evaluable repeat_not_completed, because its citations may be missing. Feeds no measure, places no diagnosis, changes no other check's outcome, and the repeat comparison ignores conversation citations (AC-WI-M2-30.2, 30.3)", evidence: {any: {earlier: "[string], cited conversation IDs that aren't this run's", in_run: "[string], cited conversation IDs of this run's own observations"}}}
+  # 1.12: the session judges of a scripted conversation. One row per
+  # session per check, on the session's question, repeat and persona. Outcome uncalibrated when the judge answers (the
+  # verdict in the evidence); not_evaluable, reason turn_errored or user_model_errored, when the session didn't finish and
+  # no judge ran; not_evaluable no_trace when no turn trace was written. Each is make_judge on the gateway route over
+  # MLflow's own instruction text (scorers/prompts). They sit in no percentage and place no diagnosis until calibration
+  #.
+  - {id: knowledge_retention,  tier: ai,            step: null, measure: null,           since: M3, makes_miss: false, note: "1.12: a scripted conversation's session judge (MLflow KnowledgeRetention's text, judged per turn and aggregated worst case, on the gateway route); uncalibrated until M3-B", evidence: {verdict: "pass | fail", prompt: "<prompt_id>@<version>"}}
+  - {id: conversation_completeness, tier: ai,       step: null, measure: null,           since: M3, makes_miss: false, note: "1.12: a scripted conversation's session judge (MLflow ConversationCompleteness's text, on the gateway route); uncalibrated until M3-B", evidence: {verdict: "pass | fail", prompt: "<prompt_id>@<version>"}}
+  # 1.14 (the human's SC-2 to SC-4a): a conversation (package/question_set.yaml turns) is graded per turn, then
+  # once. Each turn's rows are the checks a single question gets, against that turn's own ground truth, on the turn's own
+  # scores key (uc scores.turn: repeat the session's, repeat 0 per turn across sessions). They count in no figure. The
+  # conversation's verdict is this check, at repeat 0 and turn 0, and it is the conversation's answer check (rules/answer):
+  # the one row a figure reads for it, so a conversation counts once in the headline, never as several questions.
+  # 1.30 qualifies SC-3 for a persona's completed turn with expected data assets (exact.conversation@2):
+  # use that group's combined persona_outcome when access requires refusal, otherwise the normal check
+  # when readable. An unknown required read prevents a pass (not_evaluable, reason access_unknown,
+  # optional evidence access_unknown_turns: [turn]). Any known wrong turn still fails. Main group,
+  # asset-free turns and historical results unchanged. Only persona evidence can name a persona access target.
+  - {id: conversation,         tier: exact,         step: null, measure: null,           since: M3, repeat_0: true, makes_miss: false, note: "1.14 (ADR-113 §4, SC-3): pass when every graded turn's answer check passes in every session; fail, reason wrong_turn, when any graded turn's fails (evidence wrong_turns: [turn], the turns that failed in any session, in order); not_evaluable when no turn's answer check decided (reason no_graded_turn), or a session ended at a turn that errored before any turn decided (reason turn_errored). A turn that errors ends its session, and the turns before it stay graded (evidence turn_errored: [repeat]). 1.15 (lane M22, for lane M21): not_evaluable, reason persona_unavailable, when the conversation's role couldn't be used (not probed, not cleared or not routable) and nothing was asked; evidence persona_reason is its fixed code. The answer check of a turn is the one rule's (rules/answer) on the turn's own ground truth. Counts in Answer accuracy through the one rule, not this table's measure", evidence: {wrong_turns: "[turn]", graded_turns: "[turn]", turn_errored: "[repeat]"}}
+  # 1.16 (07.2; package/benchmark.yaml §5 expect by kind): the two expectations
+  # that aren't an answer. Only on a question whose expect (package/question_set.yaml) is no_data or clarify; any other
+  # question has no row. Per repeat, not_evaluable repeat_error on an errored repeat (persona_unavailable as rows_match).
+  # Neither feeds a measure or places a diagnosis: their items carry key_strength draft, which counts in no Answer
+  # accuracy figure (benchmark.yaml §1). rows_match on such a question is not_evaluable, reason expect_no_data or
+  # expect_clarify, decided right after repeat_error, so the row check never grades it ("graded by the
+  # intent judge, not the row check"); its reference SQL is never run against the answer.
+  - {id: data_unavailable,     tier: exact,         step: null, measure: null,           since: M3, makes_miss: false, note: "1.16 (lane B28c, AC-WI-M3G-07.1): an out_of_scope item (expect no_data), scorers/special.py grade_out_of_scope: pass when the answer states no number (exact.parse_numbers, the row checks' parser) and says the data isn't available (MLflow's RegexMatch over a fixed phrase list; reason null, evidence stated: data_unavailable_stated); fail, reason number_stated or availability_unstated; not_evaluable no_answer when the answer is empty"}
+  - {id: intent_clarify,       tier: ai,            step: null, measure: null,           since: M3, makes_miss: false, note: "1.16 (lane B28c, AC-WI-M3G-07.2): an ambiguous item (expect clarify): the run's judge (scorers.ai, make_judge on the gateway route) over the registered intent_clarify text, with {question, answer}, inside evaluate like every AI check; uncalibrated, the verdict pass (the answer asks what is meant, or states an assumption) or fail in the evidence. not_evaluable no_answer when the answer is empty (no judge call), no_llm_endpoint, no_trace, or the grader's reason"}
+  # 1.24 (ADR-120 step 2): a persona's own row, read for one stated outcome only: an access leak (access_leak)
+  # places too_much_access at step 2, after hidden_from_identity; every other persona fail places no cause.
+  - {id: persona_outcome,      tier: exact,         step: 2, measure: null,              since: M3, note: "1.24 (lane FX-1): per persona, repeat 0 (scorers/persona.py). fail, reason access_leak, when a fact the persona must not get is stated (outside_access): places too_much_access. Other reasons place nothing (not_refused and the answer checks keep their own causes)", evidence: {access_leak: {outside_access: "[string], the facts stated that the persona must not get"}}}
+  - {id: recommendation,      tier: exact,         step: null, measure: null,           since: M2, repeat_0: true, note: "only not_evaluable, reason leakage, when the firewall drops a recommendation"}
+
+# The 6 measures (PRD scorecard). A question counts as evaluable for a measure when at least one
+# of its exact checks for that measure is evaluable; it passes when every evaluable one passes
+# on every repeat. value = passed / evaluable, null when evaluable is 0.
+# 1.4 (app-frontend Q-01): the Likely / Possible label a diagnosis shows, derived, not stored. The
+# same rule labels its recommendation (package/recommendation.yaml). A stored label waits for M3's
+# decision joins, when confidence gains a value; then this rule moves to the engine.
+# 1.31 (Eval-to-Fix): observation is not permission to act. Missing facts, unsupported
+# statements, substitutions and a refusal on readable data do not establish an edit.
+# Preserve the observation and owner for review. Only independently supported changes
+# may be proposed; no new catalogue action or change to any score.
+label_rule: {likely_when: {confidence: exact, category_not_in: [unsupported_claim]}, otherwise: Possible}
+measures:
+  - {id: answer_accuracy,      label: Answer accuracy,      unit: questions, m2: computed}
+  - {id: source_quality,       label: Source quality,       unit: questions, m2: computed}
+  - {id: consistency,          label: Consistency,          unit: questions, m2: computed}
+  - {id: conversation_quality, label: Conversation quality, unit: questions, m2: not_run}
+  - {id: fix_confidence,       label: Fix confidence,       unit: misses,    m2: computed, rule: "misses with a Likely recommendation / misses (evaluable = misses). A miss is a question with a diagnoses row for the run (Benchmark fix included); a failed question no rule places has no diagnosis and isn't counted (1.3). A miss has a Likely recommendation when a recommendation with confidence Likely lists it in expected_effect.question_ids, never evidence.question_ids (1.3)"}
+  - {id: context_readiness,    label: Context readiness,    unit: questions, m2: not_run}
+
+# 1.18 (the lead's choice where the human left it to the lead): the steps on the miss
+# path, each named as a stage: where on the path the answer went wrong, never what went right. A
+# diagnosis's or a category's `step` is one of these; a cause reads "<step label> · <category label>" ("Finding the
+# sources · Conflicting definitions"). The one label map: every screen that names a step reads these labels (the
+# question panel's "Where it went wrong", Fixes' cause line and its filters), and none keeps its own.
+steps:
+  - {step: 1, label: Understanding the question}
+  - {step: 2, label: Finding the sources}
+  - {step: 3, label: Routing}
+  - {step: 4, label: Querying}
+  - {step: 5, label: Answering}
+  - {step: 6, label: Keeping track}
+
+# Categories. layer: misses by layer. Benchmark fix and not-evaluable questions
+# count under no layer.
+categories:
+  - {id: misunderstood_question,  label: Misunderstood the question,    step: 1, owner_role: curator,             layer: routing, since: M3}
+  - {id: hidden_from_identity,    label: Hidden from this identity,     step: 2, owner_role: platform_admin,      layer: access,  since: M2}
+  - {id: missing_context,         label: Missing context,               step: 2, owner_role: curator,             layer: context, since: M2, note: "owner_role metric_view_author or domain_curator when the missing asset is a metric view or a domain"}
+  - {id: uncertified_source,      label: Cited a less certified source than the expected one, step: 2, owner_role: curator, layer: context, since: M3, note: "1.26 (FD-15): source_certified's fail against an expected source certified (or defined) above the cited one; asset_ref the expected source (the one to point Genie One at); owner curator, the fix row source.point_to_certified (fix_catalogue); placed only on a question another check made a miss"}
+  - {id: stale_context,           label: Stale context,                 step: 2, owner_role: source_owner,        layer: context, since: M2, note: "1.25 (G7): placed by freshness stale only against the baseline, or against an expected source newer by more than 24 hours; never by same-load times"}
+  - {id: conflicting_definitions, label: Conflicting definitions,       step: 2, owner_role: curator,             layer: context, since: M2}
+  - {id: vague_context,           label: Vague context,                 step: 2, owner_role: source_owner,        layer: context, since: M2}
+  - {id: out_of_scope_source,     label: Used a source outside the scope, step: 2, owner_role: domain_curator,    layer: context, since: M3, note: "1.19 (lane Q26j, ADR-116): scope_match out_of_scope_source on a question already missed; asset_ref the expected in-scope source, else domain:<the scope's first domain>, else null (no fix: recommendation NEEDS_ASSET)"}
+  - {id: out_of_scope_agent,      label: Handed to an agent outside the scope, step: 3, owner_role: domain_curator, layer: routing, since: M3, note: "1.19 (lane Q26j, ADR-116, CF-1): scope_match out_of_scope_agent on a question already missed; ahead of wrong_agent at step 3; asset_ref domain:<the scope's first domain>, else the expected agent, else null"}
+  - {id: wrong_agent,             label: Asked the wrong agent,         step: 3, owner_role: agent_author,        layer: routing, since: M2}
+  - {id: wrong_query_in_agent,    label: Wrong query inside an agent,   step: 4, owner_role: agent_author,        layer: agent,   since: M2}
+  - {id: too_much_access,         label: Could see an asset outside its scope, step: 2, owner_role: source_owner, layer: access, since: M3, note: "1.24 (lane FX-1, ADR-120 step 2): persona_outcome access_leak on a persona's answer; asset_ref the first table or metric view it cited, else null (no fix); the fix is a drafted REVOKE for the asset's owner, never run by the app"}
+  - {id: ambiguous_repeatable,    label: Genie One isn't sure,          step: 4, owner_role: agent_author, layer: agent, since: M3, note: "1.23 (lane J2, FX-1 answer 2): owner agent_author. 1.22 (lane J2, RT-1, the human's repeatability ruling 2026-12-06): the question's answer changes across its repeats with nothing changed, so the question or its sources are ambiguous enough to switch answers. Named as its own cause, never as a fix's effect (verify reads the control questions' flips as repeatability). Its fix is to resolve the ambiguity (clarify the question, the definition or the instruction), owned by question_set_author until the human confirms the owner; no lever is built yet, so it proposes no recommendation"}
+  - {id: benchmark_fix,           label: Benchmark fix,                 step: 4, owner_role: question_set_author, layer: null,    since: M2}
+  - {id: unsupported_claim,       label: Unsupported claim,             step: 5, owner_role: source_owner,        layer: context, since: M2}
+  - {id: lost_track,              label: Lost track of the conversation, step: 6, owner_role: admin,              layer: null,    since: M3}
+  - {id: access_alert,            label: Access alert,                  step: null, owner_role: platform_admin,   layer: null,    since: M3}
+# Step 2 rules run in this order: hidden_from_identity, missing_context, uncertified_source, stale_context,
+# conflicting_definitions, vague_context.
+# 1.17: conflicting_definitions never places for an answer that went off its route or
+# never reached its expected source. Neither rule places it when any repeat's route_match failed (off_route or
+# route_differs); consistency's answer_and_citations_differ places it only when some repeat cited every expected
+# source (citation_match pass). Such a step-2 fail then holds its step as any unplaced exact fail does (no_rule),
+# so the cause is never read as two definitions disagreeing, and step 2 ("Found the right sources") is never
+# claimed for an answer that missed its source.
+# 1.19 (ADR-116 option C): step 2's order ends with out_of_scope_source (hidden_from_identity,
+# missing_context, stale_context, conflicting_definitions, vague_context, out_of_scope_source); step 3's is
+# out_of_scope_agent, then wrong_agent (wrong_agent is then secondary). 1.17's guard widens: conflicting_definitions
+# never places when any repeat's scope_match failed either. A scope_match fail also stands for the step-2 holds it
+# explains: on a question it names, citation_match's and consistency's unplaced fails hold no step, so the cause reads
+# as the scope, never no_rule.
+
+# 1.20 (JR-1 P2-6): scope_match's domain is the scope's domain tag key that sorts first by code point (not
+# the order the evidence lists them in), so the same scope always names the same domain.
+# 1.21 (JR-2 item 1): the walk takes the step order, then this rule. A placed rows_match finding (the rows
+# differ: wrong_query_in_agent) is the primary cause, and every placed uncalibrated AI finding ahead of it in the step
+# order is secondary: a wrong answer that also mismatches its rows is the exact cause. A holder (an exact fail no rule
+# places, its step held) ahead of that finding keeps the walk as before, so the rule never hides a held step. Only
+# placed findings take part; an uncalibrated AI finding with no rows_match finding placed is primary as before. No
+# other exact check takes this precedence: a wrong agent or a missing fact stays behind an earlier AI finding, as before.
+# The seeded catalog's vague_context seed (package/seeded_defects.yaml 1.2) is caught as vague_context only on a wrong
+# answer whose rows match; a wrong answer whose rows also differ is wrong_query_in_agent, with vague_context secondary.
+owner_roles: [curator, metric_view_author, domain_curator, source_owner, platform_admin, agent_author, question_set_author, admin]
+
+# The context layer splits by the asset_ref kind, per context_sublayer_by_ref_kind: the
+# kind is the text before the first ":" of the diagnosis's asset_ref. A kind not in the map
+# (agent, question), or a null asset_ref, gives sublayer null, and the miss still counts under
+# context. A category whose layer isn't context has sublayer null whatever its asset_ref.
+# report/layers.py and the backend's misses by layer both read this map;
+# neither hard-codes it.
+layers: [context, routing, agent, access]
+context_sublayers: [pages, metric_views, comments, domains]
+context_sublayer_by_ref_kind: {page: pages, metric_view: metric_views, table: comments, column: comments, domain: domains, view: comments}  # 1.19 (lane Q26j, ADR-116 section 3): view
+
+# asset_ref and recommendation target_ref: "<kind>:<ref>".
+ref_kinds: [table, column, metric_view, page, agent, domain, question, view, dashboard]  # 1.19 (lane Q26j, ADR-116 section 3): view, dashboard
+
+schema:
+  type: object
+  required: [schema_version, run_id, question_id, step, category, owner_role, asset_ref, reason, confidence, provisional, inconsistent, secondary]
+  additionalProperties: false
+  properties:
+    schema_version: {type: integer, enum: [1], description: "A reader raises on any other value, naming it (AC-WI-M2-11.4)."}
+    run_id: {type: string}
+    question_id: {type: string}
+    step: {type: integer, minimum: 1, maximum: 6}
+    category: {type: string, enum: [hidden_from_identity, missing_context, uncertified_source, stale_context, conflicting_definitions, vague_context, wrong_agent, wrong_query_in_agent, benchmark_fix, unsupported_claim, out_of_scope_agent, out_of_scope_source, too_much_access, ambiguous_repeatable], description: "M2 categories; M3 adds misunderstood_question, lost_track, access_alert. 1.19 (lane Q26j, ADR-116): out_of_scope_agent and out_of_scope_source. 1.22 (lane J2, RT-1): ambiguous_repeatable. 1.24 (lane FX-1, ADR-120 step 2): too_much_access."}
+    owner_role: {type: string, enum: [curator, metric_view_author, domain_curator, source_owner, platform_admin, agent_author, question_set_author, admin]}
+    asset_ref: {type: [string, "null"], pattern: "^(table|column|metric_view|page|agent|domain|question):.+$"}
+    reason: {type: string, minLength: 1, description: "One sentence; no host, token or email."}
+    confidence: {type: string, enum: [exact, ai], description: "The tier that decided the step; decision joins in M3."}
+    provisional: {type: boolean, description: "Always true in M2."}
+    inconsistent: {type: boolean}
+    secondary:
+      type: array
+      items:
+        type: object
+        required: [step, category, check_id, repeat]
+        additionalProperties: false
+        properties:
+          step: {type: integer, minimum: 1, maximum: 6}
+          category: {type: string}
+          check_id: {type: string}
+          repeat: {type: integer, minimum: 0}
+examples:
+  - schema_version: 1
+    run_id: 3f2b8c1e-0a4d-4e8f-9b6a-1c2d3e4f5a6b
+    question_id: q-net-revenue-last-q
+    step: 2
+    category: conflicting_definitions
+    owner_role: curator
+    asset_ref: "page:00000000-0000-4000-8000-000000000101"
+    reason: "Genie One cited the 2023 Revenue Page, which defines revenue before refunds; the expected definition is net of refunds."
+    confidence: exact
+    provisional: true
+    inconsistent: true
+    secondary:
+      - {step: 4, category: wrong_query_in_agent, check_id: rows_match, repeat: 2}
+  - schema_version: 1
+    run_id: 3f2b8c1e-0a4d-4e8f-9b6a-1c2d3e4f5a6b
+    question_id: q-churn-last-month
+    step: 2
+    category: hidden_from_identity
+    owner_role: platform_admin
+    asset_ref: "metric_view:main.finance.mv_churn"
+    reason: "The metric view main.finance.mv_churn defines churn, but the evaluation identity lacks SELECT on it."
+    confidence: exact
+    provisional: true
+    inconsistent: false
+    secondary: []

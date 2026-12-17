@@ -1,0 +1,266 @@
+"""WI-M2-12 the report and its cost: planted faults, run by path (see plantkit).
+
+Review r1: P1-1 (an exact statement count), P1-2 (model requests counted where they're sent) and
+P1-3 (the actual cost is every part) each have plants; P2's plant now gives a wrong value, and every
+report plant must fail on the test's own ``assert`` (``OWN``), never a crash the helper wraps."""
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from plantkit import Plant, run  # noqa: E402
+
+T = "tests/unit/test_wi_m2_12_report.py::"
+M = "src/genie_one_eval/report/markdown.py"
+C = "src/genie_one_eval/report/cost.py"
+P = "src/genie_one_eval/pipeline.py"
+A = "src/genie_one_eval/scorers/ai.py"
+# The test's own assertion (pytest writes it "assert ..." or "AssertionError: assert ..."), never
+# report()'s wrapped crash ("AssertionError: the report didn't render: TypeError") nor any other error.
+OWN = r"^E\s+(AssertionError: )?assert\b"
+
+PLANTS = [
+    # --- the report (a wrong value, rejected by the test's own assertion) -----------------------
+    Plant("a measure with no evaluable question shown as 0%", M,
+          '        return f"| {label} | {NO_EVALUABLE} | 0 of {m[\'total\']} evaluable |"\n',
+          '        return f"| {label} | 0% | 0 of {m[\'total\']} evaluable |"\n',
+          T + "test_wi_m2_12_a_measure_with_0_evaluable_shows_no_evaluable_questions_and_no_percentage", OWN),
+    Plant("a measure not run shown with a value", M,
+          '    if m["status"] == "not_run":\n        return f"| {label} | {NOT_RUN} | {NOT_RUN} |"\n', "",
+          T + "test_wi_m2_12_the_report_has_the_6_measures_with_n_of_n_evaluable"),
+    Plant("an owner's email shown", M, '    if not ref or "@" in ref or ref.startswith("platform_admin:"):\n',
+          '    if not ref or ref.startswith("platform_admin:"):\n',
+          T + "test_wi_m2_12_the_report_holds_no_host_token_or_email"),
+    Plant("the leak scan skipped", M, "    for kind, pattern in _LEAKS:\n        if pattern.search(text):\n            raise ReportLeak(kind)\n",
+          "    return None\n", "-k test_wi_m2_12_a_report_that_would_leak_is_never_written"),
+    Plant("a repeat never asked not counted as errored", M,
+          '    errored = sum(1 for o in observations if o.status == "error") + max(0, expected - len(observations))\n',
+          '    errored = sum(1 for o in observations if o.status == "error")\n',
+          T + "test_wi_m2_12_a_repeat_never_asked_counts_as_errored", OWN),
+    Plant("the cleared history's count left out", M,
+          "        return f\"History: cleared, {n if isinstance(n, int) and not isinstance(n, bool) else 'an unknown number of'} earlier conversations deleted.\"\n",
+          '        return "History: cleared."\n', "-k test_wi_m2_12_the_report_states_the_history_record", OWN),
+    Plant("an earlier conversation counted on the combined verdict too", M,
+          '                  and _get(s, "repeat") != 0 and _get(s, "outcome") == "fail")\n',
+          '                  and _get(s, "outcome") in ("fail", "pass"))\n',
+          T + "test_wi_m2_12_the_report_counts_answers_citing_an_earlier_conversation", OWN),
+    Plant("a cost that can't be tied to one run shown as a 0", M,
+          "        return NOT_TIED\n", '        return "0.000 DBUs, 0.00 USD at list price"\n',
+          "-k test_wi_m2_12_the_report_shows_the_counts_and_the_cost_status_never_a_zero", OWN),
+    Plant("the amount labelled as the run's total", M,
+          'ACTUAL_LABEL = "Job compute and Genie One"', 'ACTUAL_LABEL = "Total"',
+          "-k test_wi_m2_12_the_report_shows_the_counts_and_the_cost_status_never_a_zero", OWN),
+    Plant("the report ignores the components", M,
+          '    parts = cost.get("components") if isinstance(cost.get("components"), dict) else {}\n',
+          "    parts = {}\n", T + "test_wi_m2_12_the_report_reads_the_components", OWN),
+    # --- the job's billing ------------------------------------------------------------------------
+    Plant("billing not landed shown as a joined 0", C,
+          '    return read if read["status"] == NOT_EVALUABLE else _actual(PENDING, BILLING_NOT_LANDED)\n',
+          "    return read\n", T + "test_wi_m2_12_cost_before_billing_lands_is_pending", OWN),
+    Plant("D-JOBCOST: landed rows joined at publish (E-57: a repair's compute left out)", C,
+          '    return read if read["status"] == NOT_EVALUABLE else _actual(PENDING, BILLING_NOT_LANDED)\n',
+          "    return _priced(rows) if rows else _actual(PENDING, BILLING_NOT_LANDED)\n",
+          "-k g_shr_06", OWN),
+    Plant("D-JOBCOST: an unreadable row read as pending", C,
+          '    return read if read["status"] == NOT_EVALUABLE else _actual(PENDING, BILLING_NOT_LANDED)\n',
+          "    return _actual(PENDING, BILLING_NOT_LANDED)\n",
+          "-k test_wi_m2_12_cost_with_billing_unreadable_is_not_evaluable", OWN),
+    Plant("billing refused read as pending", C,
+          "    except PermissionError:\n        return _actual(NOT_EVALUABLE, BILLING_NO_ACCESS)\n",
+          "    except PermissionError:\n        return _actual(PENDING, BILLING_NOT_LANDED)\n",
+          "-k test_wi_m2_12_cost_with_billing_unreadable_is_not_evaluable"),
+    Plant("an unpriced row priced at 0", C, "        if price is None:\n            unpriced = True\n",
+          "        if price is None:\n            pass\n", T + "test_wi_m2_12_cost_with_a_row_unpriced_has_no_list_cost"),
+    Plant("a partial billing read summed", C,
+          "        if result.incomplete is not None:\n            raise OSError(f\"{BILLING_TABLE}: read incomplete\")\n", "",
+          T + "test_wi_m2_12_the_billing_reader_refuses_a_partial_read"),
+    Plant("a malformed earlier cost read as a count", C,
+          "    if _counted(cost.get(\"genie_calls\")) is None or _counted(cost.get(\"warehouse_statements\")) is None:\n        return None\n",
+          "", T + "test_wi_m2_12_a_malformed_cost_json_restarts_the_count"),
+    # --- P1-3, architect's ruling (uc 1.15): job compute + Genie, the components ---------------------
+    Plant("P1-3: actual is the job's compute alone (round 1)", C,
+          "    open_ = [p for p in IN_ACTUAL if known[p][\"status\"] != JOINED]\n",
+          "    return known[JOB_COMPUTE]\n", "-k test_wi_m2_12_actual_not_joined_when_either_part_isnt", OWN),
+    Plant("P1-3: a missing component read as joined", C,
+          '    known = {p: parts.get(p) or _actual(NOT_EVALUABLE, "component_missing") for p in IN_ACTUAL}\n',
+          '    known = {p: parts.get(p) or _actual(JOINED, None, 0.0, 0.0) for p in IN_ACTUAL}\n',
+          T + "test_wi_m2_12_actual_pending_beside_not_evaluable_is_not_evaluable_and_a_missing_part_too", OWN),
+    Plant("P1-3: a pending beside a not evaluable reported pending", C,
+          "        status = NOT_EVALUABLE if any(known[p][\"status\"] != PENDING for p in open_) else PENDING\n",
+          "        status = PENDING if any(known[p][\"status\"] == PENDING for p in open_) else NOT_EVALUABLE\n",
+          T + "test_wi_m2_12_actual_pending_beside_not_evaluable_is_not_evaluable_and_a_missing_part_too", OWN),
+    Plant("P1-3: a run that asked as app joins Genie anyway", C,
+          "    if principal is None:\n        return _actual(NOT_EVALUABLE, GENIE_IDENTITY_SHARED)  # no read\n", "",
+          T + "test_wi_m2_12_genie_for_a_run_that_asked_as_app_is_shared_with_no_read"),
+    Plant("P1-3: another run of the identity in the hours not checked", C,
+          "            return _actual(NOT_EVALUABLE, GENIE_USAGE_SHARED)\n", "            continue\n",
+          "-k test_wi_m2_12_genie_shared_with_another_run_of_the_identity_in_one_of_the_hours", OWN),
+    Plant("P1-3: a run still running not counted as overlapping", C,
+          "        o_end = _utc(other.get(\"finished_at\")) or now\n", "        o_end = _utc(other.get(\"finished_at\")) or o_start\n",
+          "-k test_wi_m2_12_genie_shared_with_another_run_of_the_identity_in_one_of_the_hours", OWN),
+    Plant("P1-3: another identity's run counted as sharing", C,
+          "        if theirs is False or o_start is None or (theirs == principal and o_start < last and o_end >= first):\n",
+          "        if theirs is False or o_start is None or (o_start < last and o_end >= first):\n",
+          T + "test_wi_m2_12_genie_never_counts_another_identitys_rows", OWN),
+    Plant("P1-3: the other runs unread (sharing assumed away)", C,
+          "        others = other_runs()\n", "        others = []\n",
+          "-k test_wi_m2_12_genie_shared_with_another_run_of_the_identity_in_one_of_the_hours", OWN),
+    Plant("P1-3: a partial runs read accepted", "src/genie_one_eval/store/reader.py",
+          '        if rows.incomplete is not None:\n            raise OSError("runs: read incomplete")\n', "",
+          T + "test_wi_m2_12_the_other_runs_read_refuses_a_partial_result", r"Failed: DID NOT RAISE"),
+    Plant("P1-3: Genie joined before each asked hour landed", C, "    if asked - landed:\n", "    if False:\n",
+          T + "test_wi_m2_12_genie_pending_until_each_asked_hour_has_a_row", OWN),
+    Plant("P1-3: the window stops before the last ask's hour", C,
+          "    first, last = _hour(window[0]), _hour(window[1]) + HOUR", "    first, last = _hour(window[0]), _hour(window[1])",
+          T + "test_wi_m2_12_genie_joins_the_identitys_rows_in_the_hours_the_run_spans", OWN),
+    # --- R2-2: the window is the run's own asking window ------------------------------------------------
+    Plant("R2-2: the window taken from started_at and finished_at (round 2)", C,
+          '    window = window_of(run.get("cost_json"))\n',
+          '    started = _utc(run.get("started_at"))\n'
+          '    window = (started, _utc(run.get("finished_at")) or now) if started is not None else None\n',
+          T + "test_wi_m2_12_r2_2_a_republish_never_moves_the_window_the_lead_s_case", OWN),
+    Plant("R2-2: a grade or publish repair records the window again", P,
+          '    if phase == "ask":\n        try:  # read before the count is taken, so it\'s in it\n',
+          '    if phase in ("ask", "grade", "publish"):\n        try:  # read before the count is taken, so it\'s in it\n',
+          T + "test_wi_m2_12_r2_2_only_the_ask_phase_records_the_window"),
+    Plant("R2-2: a window that can't be read keeps the stale one", P,
+          "            window = None\n", "            window = costs.KEEP_WINDOW\n",
+          T + "test_wi_m2_12_r2_2_an_asking_window_that_cant_be_read_is_recorded_unknown", OWN),
+    Plant("R2-2: the last ask's end taken as its start", C,
+          "        ends.append(start + timedelta(milliseconds=latency) if",
+          "        ends.append(start if",
+          T + "test_wi_m2_12_r2_2_the_asking_window_is_the_first_asks_start_to_the_last_asks_end", OWN),
+    Plant("R2-2: an ask with no known end taken as ended at its start", C,
+          "isinstance(latency, int) and latency >= 0 else _utc(phase_end))",
+          "isinstance(latency, int) and latency >= 0 else start)",
+          T + "test_wi_m2_12_r2_2_the_asking_window_is_the_first_asks_start_to_the_last_asks_end", OWN),
+    Plant("R2-2: no recorded window read as one", C,
+          "    if principal is False or window is None:\n        return _actual(NOT_EVALUABLE, RUN_WINDOW_UNKNOWN)\n",
+          "    if principal is False:\n        return _actual(NOT_EVALUABLE, RUN_WINDOW_UNKNOWN)\n"
+          "    window = window or (now, now)\n",
+          T + "test_wi_m2_12_genie_with_the_other_runs_unreadable_or_no_window_is_not_evaluable", OWN),
+    Plant("R2-2: a backwards window accepted", C,
+          "and end is not None and end >= start else None", "and end is not None else None",
+          T + "test_wi_m2_12_genie_with_the_other_runs_unreadable_or_no_window_is_not_evaluable", OWN),
+    Plant("P1-3: the Genie read not bound to the identity", C,
+          "WHERE u.billing_origin_product = 'GENIE' AND u.identity_metadata.run_as = :run_as \"\n    \"AND ",
+          "WHERE u.billing_origin_product = 'GENIE' AND :run_as IS NOT NULL \"\n    \"AND ",
+          T + "test_wi_m2_12_the_genie_read_is_one_read_only_select_on_billing", OWN),
+    Plant("P1-3: the warehouse given a cost of 0", C,
+          "            WAREHOUSE: _actual(NOT_EVALUABLE, NOT_ATTRIBUTABLE), GRADERS: _actual(NOT_EVALUABLE, NOT_ATTRIBUTABLE)}\n",
+          "            WAREHOUSE: _actual(JOINED, None, 0.0, 0.0), GRADERS: _actual(NOT_EVALUABLE, NOT_ATTRIBUTABLE)}\n",
+          T + "test_wi_m2_12_the_components_are_uc_1_15s", OWN),
+    Plant("P1-3: the components not written to cost_json", C,
+          '"actual": actual_cost(parts), "components": parts}', '"actual": actual_cost(parts)}',
+          T + "test_wi_m2_12_a_publish_joins_the_identitys_genie_hours_and_holds_job_compute_pending"),
+    # --- P1-1: the statement count is exact -------------------------------------------------------------
+    Plant("P1-1: the accounting's own write not counted", C,
+          '    cost = added(run.get("cost_json"), counter.take() + 1, calls, tokens=tokens)\n',
+          '    cost = added(run.get("cost_json"), counter.take(), calls, tokens=tokens)\n',
+          T + "test_wi_m2_12_p1_1_each_task_counts_every_statement_it_ran_exactly"),
+    Plant("P1-1: the count taken before the accounting's read (round 1)", C,
+          '    run = store.get_run(run_id) or {}\n    cost = added(run.get("cost_json"), counter.take() + 1, calls, tokens=tokens)\n',
+          '    n = counter.take()\n    run = store.get_run(run_id) or {}\n    cost = added(run.get("cost_json"), n + 1, calls, tokens=tokens)\n',
+          T + "test_wi_m2_12_p1_1_each_task_counts_every_statement_it_ran_exactly"),
+    Plant("P1-1: what the write left on the counter not taken (counted again next phase)", C,
+          "    after = counter.take()\n", "    after = 1\n", T + "test_wi_m2_12_p1_1_in_one_process_too"),
+    Plant("P1-1: publish's final write not counted in", P,
+          "        remaining = 1  # final run update\n",
+          "        remaining = 0\n",
+          T + "test_wi_m2_12_p1_1_the_report_and_cost_json_carry_the_same_final_count"),
+    Plant("P1-1: publish's statements taken before the billing and runs reads", C,
+          '    parts = components(run, billing=billing, asked_at=asked_at, other_runs=other_runs, now=finished_at)\n'
+          '    cost["warehouse_statements"] += statements()\n',
+          '    cost["warehouse_statements"] += statements()\n'
+          '    parts = components(run, billing=billing, asked_at=asked_at, other_runs=other_runs, now=finished_at)\n',
+          T + "test_wi_m2_12_the_statements_are_taken_after_every_read", OWN),
+    Plant("P1-1: publish's count taken, not peeked (a failed publish loses it)", P,
+          "        recorded.append(counter.count + remaining if counter is not None else 0)\n",
+          "        recorded.append(counter.take() + remaining if counter is not None else 0)\n",
+          T + "test_wi_m2_12_p1_1_a_failed_publish_keeps_its_statements_for_the_repair"),
+    Plant("P1-1: publish's cost written apart from its status (counted after the report, round 1)", P,
+          "        s.store.update_run(\n"
+          "            run_id,\n"
+          "            cost_json=json.dumps(cost, sort_keys=True),\n"
+          "            status=status,\n"
+          "            error=error,\n"
+          "            finished_at=finished_at,\n"
+          "        )\n",
+          "        s.store.update_run(run_id, cost_json=json.dumps(cost, sort_keys=True))\n"
+          "        s.store.update_run(run_id, status=status, error=error, finished_at=finished_at)\n",
+          T + "test_wi_m2_12_p1_1_the_report_and_cost_json_carry_the_same_final_count"),
+    Plant("P1-1: the phases' counts never saved", P,
+          "            _account(run_id, services, phase)\n", "            pass\n",
+          T + "test_wi_m2_12_p1_1_each_task_counts_every_statement_it_ran_exactly"),
+    # --- P1-2: model requests counted where they're sent -------------------------------------------------
+    Plant("P1-2: an attempt not counted at the boundary", A, "        calls.sent(kind)\n", "",
+          T + "test_wi_m2_12_p1_2_judges_and_the_drafter_combined_by_kind", OWN),
+    Plant("P1-2: a judge call not counted (batch 7 review P1-2)", A,
+          "            self.calls.sent(self.kind)\n        except ModelCallCapReached:",
+          "            pass\n        except ModelCallCapReached:",
+          T + "test_wi_m2_12_p1_2_a_judge_call_that_answers_is_one_call", OWN),
+    Plant("P1-2: a judge counted before its route is built", A,
+          "        try:\n"
+          "            judge = self.build(self.w, self.model, prompt, registered.text, run_id=run_id)\n",
+          "        self.calls.sent(self.kind)\n"
+          "        try:\n"
+          "            judge = self.build(self.w, self.model, prompt, registered.text, run_id=run_id)\n",
+          T + "test_wi_m2_12_p1_2_a_judge_whose_route_cant_be_built_sends_nothing", OWN),
+    Plant("P1-2: only an answered request counted (failures and retries left out)", A,
+          "        calls.sent(kind)\n        try:\n            response = client.chat.completions.create(model=model, messages=messages, timeout=TIMEOUT_S, **kwargs)\n",
+          "        try:\n            response = client.chat.completions.create(model=model, messages=messages, timeout=TIMEOUT_S, **kwargs)\n            calls.sent(kind)\n",
+          "-k test_wi_m2_12_r2_1_transport_attempts_equal_the_persisted_count"),
+    Plant("P1-2: the drafter's requests counted as the graders'", A,
+          "read=_draft_reply, final=(DraftFailed,), calls=tally, kind=DRAFT_CALL_KIND,",
+          "read=_draft_reply, final=(DraftFailed,), calls=tally, kind=GRADER_CALL_KIND,",
+          T + "test_wi_m2_12_p1_2_judges_and_the_drafter_combined_by_kind"),
+    Plant("P1-2: the run's tally not given to the grader", P,
+          "        services.judge = Judge(workspace_client, config.llm_endpoint, services.prompts, calls=services.model_calls)\n",
+          "        services.judge = Judge(workspace_client, config.llm_endpoint, services.prompts)\n",
+          T + "test_wi_m2_12_p1_2_the_judge_and_the_drafter_count_into_the_runs_one_tally"),
+    Plant("P1-2: the drafter's tally not the run's", P,
+          "        services.drafter = LlmDrafter(workspace_client, config.llm_endpoint, services.prompts,\n"
+          "                                      calls=services.model_calls)\n",
+          "        services.drafter = LlmDrafter(workspace_client, config.llm_endpoint, services.prompts)\n",
+          T + "test_wi_m2_12_p1_2_the_judge_and_the_drafter_count_into_the_runs_one_tally"),
+    Plant("P1-2: a phase's model requests not persisted", P,
+          "    calls, tokens = _taken_calls(services), _taken_tokens(services)\n",
+          "    calls, tokens = {}, _taken_tokens(services)\n",
+          T + "test_wi_m2_12_p1_2_a_phases_model_requests_are_persisted_by_kind"),
+    Plant("P1-2: earlier phases' requests replaced, not added", C,
+          "        merged[kind] = merged.get(kind, 0) + n\n", "        merged[kind] = n\n",
+          T + "test_wi_m2_12_p1_2_a_phases_model_requests_are_persisted_by_kind"),
+    # --- R2-1: the SDK's own retries off on every counted call -------------------------------------------
+    Plant("R2-1: SDK retries left on (round 2: no with_options, no check)", A,
+          "        client = llm_client.get_openai_client(w).with_options(max_retries=0)\n        retries = client.max_retries\n",
+          "        client = llm_client.get_openai_client(w)\n        retries = 0\n",
+          "-k test_wi_m2_12_r2_1_transport_attempts_equal_the_persisted_count"),
+    Plant("R2-1: SDK retries left on, the check still there (nothing is sent)", A,
+          "        client = llm_client.get_openai_client(w).with_options(max_retries=0)\n",
+          "        client = llm_client.get_openai_client(w)\n",
+          "-k test_wi_m2_12_r2_1_transport_attempts_equal_the_persisted_count"),
+    Plant("R2-1: one SDK retry allowed", A,
+          "        client = llm_client.get_openai_client(w).with_options(max_retries=0)\n        retries = client.max_retries\n",
+          "        client = llm_client.get_openai_client(w).with_options(max_retries=1)\n        retries = 0\n",
+          "-k test_wi_m2_12_r2_1_transport_attempts_equal_the_persisted_count"),
+    Plant("R2-1: a client still set to retry sent through", A,
+          "    if retries != 0:  # an uncounted retry layer: never sent through\n", "    if False:\n",
+          T + "test_wi_m2_12_r2_1_a_client_still_set_to_retry_is_refused_before_anything_is_sent"),
+    Plant("R2-1: a second client built without the option", A,
+          "        rc = llm_route.resolve_chat(w.config.host, endpoint, COMPONENT, run_id=run_id)\n",
+          "        rc = llm_route.resolve_chat(w.config.host, endpoint, COMPONENT, run_id=run_id)\n"
+          "        _spare = llm_client.get_openai_client(w)\n",
+          T + "test_wi_m2_12_r2_1_every_counted_client_is_built_with_the_sdks_retries_off"),
+    # --- publish ---------------------------------------------------------------------------------------
+    Plant("publish writes no report", P, "    markdown.write(s.store, run_id, text)\n", "",
+          T + "test_wi_m2_12_publish_writes_the_report_to_the_volume_and_the_cost_to_the_run"),
+    Plant("a count that can't be saved fails the phase", P,
+          "    except Exception as exc:  # noqa: BLE001 -- the cost count never changes a phase's outcome\n"
+          "        log.warning(\"the phase's cost counts weren't saved: %s\", type(exc).__name__)\n",
+          "    except ZeroDivisionError:\n        pass\n",
+          T + "test_wi_m2_12_a_count_that_cant_be_saved_never_changes_the_phase"),
+]
+
+if __name__ == "__main__":
+    sys.exit(run(PLANTS))

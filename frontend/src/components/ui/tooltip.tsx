@@ -6,10 +6,12 @@ interface TooltipProps {
   children: React.ReactNode
   side?: "top" | "bottom" | "left" | "right"
   className?: string
+  /** The wrapper's classes (default inline-flex), e.g. a full-width block for a list row. */
+  wrapperClassName?: string
   defaultOpen?: boolean
 }
 
-function Tooltip({ content, children, side = "top", className, defaultOpen = false }: TooltipProps) {
+function Tooltip({ content, children, side = "top", className, wrapperClassName, defaultOpen = false }: TooltipProps) {
   const [show, setShow] = React.useState(defaultOpen)
 
   const positionClasses = {
@@ -21,7 +23,7 @@ function Tooltip({ content, children, side = "top", className, defaultOpen = fal
 
   return (
     <div
-      className="relative inline-flex"
+      className={cn("relative", wrapperClassName ?? "inline-flex")}
       onMouseEnter={() => setShow(true)}
       onMouseLeave={() => setShow(false)}
       onFocus={() => setShow(true)}

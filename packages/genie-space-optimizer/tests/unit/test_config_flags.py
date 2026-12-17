@@ -2,12 +2,14 @@
 from __future__ import annotations
 
 
-def test_llm_endpoint_default_is_sonnet(monkeypatch):
+def test_llm_endpoint_default_is_the_workbench_default(monkeypatch):
+    """With nothing set, GSO calls the workbench's one default model (backend llm_utils.DEFAULT_LLM_MODEL)."""
     monkeypatch.delenv("LLM_MODEL", raising=False)
     monkeypatch.delenv("GSO_LLM_ENDPOINT", raising=False)
+    from backend.services.llm_utils import DEFAULT_LLM_MODEL
     from genie_space_optimizer.common.config import get_llm_endpoint
 
-    assert get_llm_endpoint() == "databricks-claude-sonnet-4-6"
+    assert get_llm_endpoint() == DEFAULT_LLM_MODEL
 
 
 def test_llm_endpoint_uses_app_model(monkeypatch):

@@ -1,0 +1,111 @@
+version: "1.3"   # 1.3 (lane G1, P0, numbered by the lead at merge, 1.3): source.point_to_certified goes from designed to built, its page lever action point_to_certified now in recommendation.yaml (the page lever's actions); the template is the one a grade builds (no drafted prose). 1.2 (lane G1, FD-15, numbered by the lead at merge): source.point_to_certified (cause uncertified_source, owner curator, lever page, designed): the Page context names the certified source the answer should have used. 1.1 (lane FX-3, FD-1:the unsupported_claim row, designed, so each cause's diagnosis owner has a row). 1.0 (lane FX-1, a new contract; ADR-120 build steps 1 and 2; numbered by the lead at merge): the revoke lever and access.revoke_too_much are built (asset_owner, source_owner); a persona's access fix names its asking group. The fix catalogue, one row per fix kind, in CM-1's layer order.
+owner: ai-engineer          # packages/genie-one-eval/src/genie_one_eval/contracts/fix_catalogue.py (the Python mirror), recommend/, attribution/rules.py
+consumers: {ai-engineer: 1, app-backend: 1, qa: 1}
+# Not read by contract_check.py: bump `version` and add a CHANGELOG line by hand.
+# Source: ADR-120 section 2 (the catalogue) and section 3 (the path from verdict to fix); ADR-116 sections 3 and 5;
+# PP-1 (the owner is the platform privilege that may change the object); ADR-119 (run as person).
+#
+# One row per fix kind. The path (ADR-120 section 3) is one lookup: (cause, ref_kind) -> row. A row gives the lever, the
+# action, the owner role and its privilege, the applier, the firewall destination and the status.
+#   layer:      CM-1's layer names (diagnosis.yaml layers: context, routing, agent, access).
+#   sublayer:   context_sublayer (diagnosis.yaml context_sublayers), or null.
+#   cause:      diagnosis.yaml category ids. A cause with no category yet (tool_not_used)
+#               is named here as the design's cause; its category is added by the contract bump it needs (ADR-120 step 2).
+#   ref_kind:   ADR-116 section 3 ref kinds (table, view, column, metric_view, function, volume, dashboard, page, snippet,
+#               agent, mcp, mcp_tool, skill, domain, question, none). `none` is no asset.
+#   lever:      a lever id (levers below); the lever decides the destination and, for a built lever, the owner role.
+#   action:     the action the lever emits (recommendation.py Action).
+#   owner_role: the owner role the row's recommendation goes to (recommendation.py OwnerRole; tool_owner is ADR-116
+#               section 5.2's new role, designed).
+#   owner_privilege: the platform privilege that may change the object, in words.
+#   applier:    drafted (text for the owner to apply) | run_as_person | handoff_gso (a lever-scoped GSO run that
+#               the agent's CAN_MANAGE holder starts; a cause never starts one, ADR-120 answer 1) | never (never by the
+#               app's service principal).
+#   firewall:   the destination the text is gated by (levers destinations below), `gso_gate` (GSO's own gate), `template_only`
+#               (identifiers, SQL, grants and tags are template-only, ADR-120 section 3 step 5), or `fixed_template`.
+#   status:     built (the code produces it today) or designed (the row exists; no code beyond it yet).
+#
+# Lever ids for GSO handoffs follow Genie Space Optimizer's own patch types (packages/genie-space-optimizer, read only):
+#   lever 1 metadata (update_description, update_column_description, add_column_synonym);
+#   lever 2 metric views (add_mv_measure, update_mv_measure, remove_mv_measure, add_mv_dimension, remove_mv_dimension,
+#           update_mv_yaml, mv_attach_data_source; common/config.py, Lever 2) and tables (add_table, remove_table; their
+#           canonical lever is not in source, ADR-120 section 2 names 1 or 2);
+#   lever 4 joins (add_join_spec, update_join_spec);
+#   lever 5 instructions and example SQL (add_instruction, update_instruction_section, add_example_sql);
+#   lever 6 SQL snippets (add_sql_snippet_measure, add_sql_snippet_filter, add_sql_snippet_expression).
+# GSO's lever ids are never answer keys (ADR-120 section 4, build 3): a handoff names the levers and the question's shape.
+
+levers:
+  # The six built levers, as recommendation.yaml levers (a test holds destination and owner_role equal).
+  - {id: comment,             destination: genie_context, owner_role: source_owner, status: built}
+  - {id: page,                destination: genie_context, owner_role: curator,      status: built}
+  - {id: domain,              destination: genie_context, owner_role: domain_curator, status: built}
+  - {id: access,              destination: asset_owner,   owner_role: platform_admin, status: built}
+  - {id: auto_optimize_seeds, destination: agent_author,  owner_role: agent_author, status: built}
+  - {id: benchmark_fix,       destination: benchmark_owner, owner_role: question_set_author, status: built}
+  # Designed levers: rows exist, no code beyond them.
+  - {id: gso_handoff,         destination: gso_gate,     owner_role: agent_author, status: built}  # 1.0 (FX-2, ADR-120 step 3): the instructions row is built; join, example SQL, snippet and table rows stay designed
+  - {id: metric_view_ddl,     destination: template_only, owner_role: metric_view_author, status: designed}
+  - {id: tag,                 destination: template_only, owner_role: source_owner, status: designed}
+  - {id: tool_description,    destination: genie_context, owner_role: tool_owner, status: designed}
+  - {id: repeatability_note,  destination: agent_author,  owner_role: agent_author, status: built}  # 1.0 (FX-2, ADR-120 step 5): the drafted note for the agent author
+  - {id: sample_questions,    destination: genie_context, owner_role: agent_author, status: designed}
+  - {id: create_agent,        destination: genie_context, owner_role: agent_author, status: designed}
+  - {id: access_removal,      destination: asset_owner,  owner_role: source_owner, status: built}
+
+rows:
+  # --- Domain ---
+  - {id: domain.assign_domain,     layer: context, sublayer: domains, cause: missing_context, ref_kind: [table, metric_view], lever: domain, action: assign_domain, owner_role: domain_curator, owner_privilege: "the domain's Business owner, then its Technical owner; MANAGE DOMAIN when neither is set", applier: drafted, firewall: genie_context, status: built}
+  - {id: domain.assign_domain_scope, layer: context, sublayer: domains, cause: out_of_scope_agent, ref_kind: [domain], lever: domain, action: assign_domain, owner_role: domain_curator, owner_privilege: "the domain's Business owner, then its Technical owner; MANAGE DOMAIN when neither is set", applier: drafted, firewall: genie_context, status: built}
+  - {id: domain.create_subdomain,  layer: context, sublayer: domains, cause: missing_context, ref_kind: [table, metric_view], lever: domain, action: create_subdomain, owner_role: domain_curator, owner_privilege: "MANAGE DOMAIN on the parent domain", applier: drafted, firewall: genie_context, status: built}
+  - {id: domain.describe_or_own,   layer: context, sublayer: domains, cause: out_of_scope_source, ref_kind: [domain], lever: domain, action: set_description, owner_role: domain_curator, owner_privilege: "MANAGE DOMAIN on the domain; owners are set in Catalog Explorer and linked, never written (ADR-117)", applier: drafted, firewall: genie_context, status: designed}
+
+  # --- Page ---
+  - {id: page.create_page,         layer: context, sublayer: pages, cause: missing_context, ref_kind: [none, table, metric_view], lever: page, action: create_page, owner_role: curator, owner_privilege: "MANAGE DISCOVER holders (PP-1); named as the fallback when none is visible", applier: drafted, firewall: genie_context, status: built}
+  - {id: page.update_page,         layer: context, sublayer: pages, cause: vague_context, ref_kind: [page], lever: page, action: update_page, owner_role: curator, owner_privilege: "MANAGE DISCOVER holders (PP-1); named as the fallback when none is visible", applier: drafted, firewall: genie_context, status: built}
+  - {id: page.consolidate_pages,   layer: context, sublayer: pages, cause: conflicting_definitions, ref_kind: [page, table, metric_view], lever: page, action: consolidate_pages, owner_role: curator, owner_privilege: "MANAGE DISCOVER holders (PP-1); named as the fallback when none is visible", applier: drafted, firewall: genie_context, status: built}
+
+  # --- Genie Agent ---
+  - {id: agent.seed_shape,         layer: agent, sublayer: null, cause: wrong_agent, ref_kind: [agent], lever: auto_optimize_seeds, action: seed_benchmark, owner_role: agent_author, owner_privilege: "CAN_MANAGE on the agent; the seeds are the question's shape, never its text or SQL", applier: handoff_gso, firewall: agent_author, status: built}
+  - {id: agent.seed_shape_wrong_query, layer: agent, sublayer: null, cause: wrong_query_in_agent, ref_kind: [agent], lever: auto_optimize_seeds, action: seed_benchmark, owner_role: agent_author, owner_privilege: "CAN_MANAGE on the agent", applier: handoff_gso, firewall: agent_author, status: built}
+  - {id: agent.update_instructions, layer: agent, sublayer: null, cause: vague_context, ref_kind: [agent], lever: gso_handoff, action: update_instruction_section, owner_role: agent_author, owner_privilege: "CAN_MANAGE on the agent starts the GSO run (GSO lever 5)", applier: handoff_gso, firewall: gso_gate, status: built}
+  - {id: agent.add_table,          layer: agent, sublayer: null, cause: wrong_agent, ref_kind: [table, metric_view], lever: gso_handoff, action: add_table, owner_role: agent_author, owner_privilege: "CAN_MANAGE on the agent starts the run; the asset owner's SELECT grant is run as the person (ADR-119)", applier: handoff_gso, firewall: gso_gate, status: designed}
+  - {id: agent.remove_table,       layer: agent, sublayer: null, cause: wrong_agent, ref_kind: [table, metric_view], lever: gso_handoff, action: remove_table, owner_role: agent_author, owner_privilege: "CAN_MANAGE on the agent starts the run", applier: handoff_gso, firewall: gso_gate, status: designed}
+  - {id: agent.add_join,           layer: agent, sublayer: null, cause: wrong_query_in_agent, ref_kind: [agent], lever: gso_handoff, action: add_join_spec, owner_role: agent_author, owner_privilege: "CAN_MANAGE on the agent starts the run (GSO lever 4)", applier: handoff_gso, firewall: gso_gate, status: designed}
+  - {id: agent.add_example_sql,    layer: agent, sublayer: null, cause: wrong_query_in_agent, ref_kind: [agent], lever: gso_handoff, action: add_example_sql, owner_role: agent_author, owner_privilege: "CAN_MANAGE on the agent starts the run; the shape, never the SQL (GSO lever 5)", applier: handoff_gso, firewall: gso_gate, status: designed}
+  - {id: agent.add_snippet,        layer: agent, sublayer: null, cause: wrong_query_in_agent, ref_kind: [agent], lever: gso_handoff, action: add_sql_snippet_measure, owner_role: agent_author, owner_privilege: "CAN_MANAGE on the agent starts the run (GSO lever 6)", applier: handoff_gso, firewall: gso_gate, status: designed}
+  - {id: agent.sample_questions,   layer: agent, sublayer: null, cause: vague_context, ref_kind: [agent], lever: sample_questions, action: draft_sample_questions, owner_role: agent_author, owner_privilege: "CAN_MANAGE on the agent; config.sample_questions text for its author", applier: drafted, firewall: genie_context, status: designed}
+  - {id: agent.create,             layer: agent, sublayer: null, cause: out_of_scope_agent, ref_kind: [none], lever: create_agent, action: create_agent_plan, owner_role: agent_author, owner_privilege: "create rights in the target folder; run as the person", applier: run_as_person, firewall: genie_context, status: designed}
+
+  # --- Dashboard ---
+  - {id: dashboard.update_description, layer: context, sublayer: null, cause: stale_context, ref_kind: [dashboard], lever: comment, action: update_description, owner_role: source_owner, owner_privilege: "CAN_MANAGE on the dashboard", applier: drafted, firewall: genie_context, status: designed}
+
+  # --- Metric view ---
+  - {id: metric_view.update_measure_attached, layer: agent, sublayer: metric_views, cause: wrong_query_in_agent, ref_kind: [metric_view], lever: gso_handoff, action: update_mv_measure, owner_role: metric_view_author, owner_privilege: "CAN_MANAGE on the agent starts the run (GSO lever 2: add_mv_measure, update_mv_measure, add_mv_dimension); the metric view's owner applies its own YAML", applier: handoff_gso, firewall: gso_gate, status: designed}
+  - {id: metric_view.create_unattached, layer: context, sublayer: metric_views, cause: missing_context, ref_kind: [metric_view], lever: metric_view_ddl, action: create_metric_view_ddl, owner_role: metric_view_author, owner_privilege: "the UC owner, with CREATE on the schema; the owner reviews and applies the DDL", applier: drafted, firewall: template_only, status: designed}
+  - {id: metric_view.comment,      layer: context, sublayer: metric_views, cause: missing_context, ref_kind: [metric_view], lever: comment, action: extend_comment, owner_role: metric_view_author, owner_privilege: "the UC owner", applier: drafted, firewall: genie_context, status: built}
+  - {id: metric_view.synonym,      layer: context, sublayer: metric_views, cause: defined_term_cited, ref_kind: [metric_view], lever: comment, action: add_synonym, owner_role: metric_view_author, owner_privilege: "the UC owner; no GSO patch carries a metric view synonym", applier: drafted, firewall: genie_context, status: designed}
+
+  # --- Table or view ---
+  - {id: table.comment,            layer: context, sublayer: comments, cause: stale_context, ref_kind: [table, column], lever: comment, action: extend_comment, owner_role: source_owner, owner_privilege: "the UC owner, or MANAGE on the table", applier: drafted, firewall: genie_context, status: built}
+  - {id: table.add_comment,        layer: context, sublayer: comments, cause: vague_context, ref_kind: [table, column], lever: comment, action: add_comment, owner_role: source_owner, owner_privilege: "the UC owner, or MANAGE on the table", applier: drafted, firewall: genie_context, status: built}
+  - {id: table.certify_or_deprecate, layer: context, sublayer: comments, cause: deprecated_cited, ref_kind: [table, view, metric_view], lever: tag, action: tag_plan, owner_role: source_owner, owner_privilege: "the UC owner, with APPLY TAG; the tag plan is never applied by the app", applier: drafted, firewall: template_only, status: designed}
+  # 1.1: the diagnosis owner (source_owner, diagnosis.yaml) is among this row's owner roles; no behaviour change.
+  - {id: source.unsupported_claim, layer: context, sublayer: comments, cause: unsupported_claim, ref_kind: [table, view, metric_view], lever: comment, action: extend_comment, owner_role: source_owner, owner_privilege: "the UC owner, or MANAGE on the table; the owner states or corrects the claim in the asset's comment", applier: drafted, firewall: genie_context, status: designed}
+  # 1.2: the cited source is less certified than an expected one; the Page context points Genie One at the certified source.
+  - {id: source.point_to_certified, layer: context, sublayer: pages, cause: uncertified_source, ref_kind: [table, view, metric_view], lever: page, action: point_to_certified, owner_role: curator, owner_privilege: "MANAGE DISCOVER holders (PP-1); named as the fallback when none is visible", applier: drafted, firewall: genie_context, status: built}
+  - {id: view.comment,             layer: context, sublayer: comments, cause: vague_context, ref_kind: [view], lever: comment, action: extend_comment, owner_role: source_owner, owner_privilege: "the UC owner", applier: drafted, firewall: genie_context, status: designed}
+  - {id: view.create,              layer: context, sublayer: comments, cause: missing_context, ref_kind: [view], lever: metric_view_ddl, action: create_view, owner_role: source_owner, owner_privilege: "the UC owner, with CREATE on the schema; proposed from repeated GSO join or measure handoffs on one table set", applier: drafted, firewall: template_only, status: designed}
+
+  # --- Skill and MCP server ---
+  - {id: mcp.tool_description,     layer: routing, sublayer: null, cause: tool_not_used, ref_kind: [mcp, mcp_tool], lever: tool_description, action: update_tool_description, owner_role: tool_owner, owner_privilege: "the owner of the UC connection behind the external MCP server; a managed server resolves to the underlying asset's owner (ADR-116 section 5.2)", applier: drafted, firewall: genie_context, status: designed}
+  - {id: skill.description,        layer: routing, sublayer: null, cause: tool_not_used, ref_kind: [skill], lever: tool_description, action: update_tool_description, owner_role: tool_owner, owner_privilege: "the skill's author; no signal yet (ADR-116 section 5.3)", applier: drafted, firewall: genie_context, status: designed}
+
+  # --- Permissions (persona-aware, ADR-120 section 2.2) ---
+  - {id: access.grant_persona,     layer: access, sublayer: null, cause: hidden_from_identity, ref_kind: [table, metric_view, column, page], lever: access, action: grant_access, owner_role: platform_admin, owner_privilege: "the object owner, or MANAGE on it; the grant goes to the persona's asking group (ADR-118), never <evaluation-identity>", applier: run_as_person, firewall: asset_owner, status: built}
+  - {id: access.confirm_intent,    layer: access, sublayer: null, cause: hidden_from_identity, ref_kind: [table, metric_view, column, page, none], lever: access, action: confirm_intent, owner_role: platform_admin, owner_privilege: "the object owner, or MANAGE on it, when no privilege is known", applier: drafted, firewall: asset_owner, status: built}
+  - {id: access.revoke_too_much,   layer: access, sublayer: null, cause: too_much_access, ref_kind: [table, metric_view], lever: access_removal, action: revoke_access, owner_role: source_owner, owner_privilege: "the UC owner, or MANAGE on the object; a drafted REVOKE the app never runs (ADR-119 excludes REVOKE)", applier: drafted, firewall: fixed_template, status: built}
+
+  # --- Benchmark and repeatability ---
+  - {id: benchmark.fix_reference,  layer: null, sublayer: null, cause: benchmark_fix, ref_kind: [question], lever: benchmark_fix, action: fix_reference, owner_role: question_set_author, owner_privilege: "the question-set author", applier: drafted, firewall: benchmark_owner, status: built}
+  - {id: repeatability.note,       layer: agent, sublayer: null, cause: ambiguous_repeatable, ref_kind: [agent, question], lever: repeatability_note, action: review_repeatability, owner_role: agent_author, owner_privilege: "CAN_MANAGE on the agent when its answer changes between repeats; the question-set author only when the reference SQL admits two answers (ADR-120 answer 2)", applier: drafted, firewall: agent_author, status: built}  # 1.0 (FX-2, ADR-120 step 5): the cause is diagnosis 1.22's ambiguous_repeatable

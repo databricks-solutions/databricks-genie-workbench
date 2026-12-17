@@ -2136,7 +2136,7 @@ def test_get_mv_ddl_surfaces_yaml_and_grant(client, monkeypatch):
     # create-and-attach run), not the broad space audience. Never a `<grantee>`.
     monkeypatch.setattr(
         auto_optimize, "_gso_sp_application_id",
-        lambda: "a803ebc5-232f-44c0-9ed6-fb17d7c77f9e",
+        lambda: "22222222-2222-4222-8222-222222222222",
     )
     monkeypatch.setattr(
         auto_optimize, "_load_latest_artifact",
@@ -2157,7 +2157,7 @@ def test_get_mv_ddl_surfaces_yaml_and_grant(client, monkeypatch):
     assert data["yaml_text"] == "version: 0.1\n"
     assert (
         "GRANT SELECT ON VIEW `finance`.`sales`.`revenue_metrics` TO "
-        "`a803ebc5-232f-44c0-9ed6-fb17d7c77f9e`;" in data["grant_sql"]
+        "`22222222-2222-4222-8222-222222222222`;" in data["grant_sql"]
     )
     assert "<grantee>" not in data["grant_sql"]
     # Exactly one GRANT statement now — the "why so many grants?" noise is gone.
@@ -2284,7 +2284,7 @@ def test_get_mv_ddl_falls_back_to_candidate_yaml_text(client, monkeypatch):
     # Deployed-review fix: the advice-run fallback GRANT also names the GSO SP.
     monkeypatch.setattr(
         auto_optimize, "_gso_sp_application_id",
-        lambda: "a803ebc5-232f-44c0-9ed6-fb17d7c77f9e",
+        lambda: "22222222-2222-4222-8222-222222222222",
     )
     monkeypatch.setattr(
         warehouse, "wh_load_mv_candidates",
@@ -2305,7 +2305,7 @@ def test_get_mv_ddl_falls_back_to_candidate_yaml_text(client, monkeypatch):
     assert "CREATE VIEW `finance`.`sales`.`revenue_metrics`" in data["ddl"]
     assert (
         "GRANT SELECT ON VIEW `finance`.`sales`.`revenue_metrics` TO "
-        "`a803ebc5-232f-44c0-9ed6-fb17d7c77f9e`;" in data["grant_sql"]
+        "`22222222-2222-4222-8222-222222222222`;" in data["grant_sql"]
     )
     assert data["validation"] is None
 
@@ -2464,7 +2464,7 @@ def test_an_unpinned_run_with_no_artifact_serves_the_best_row(client, monkeypatc
 
 def test_the_grant_quotes_a_spaced_view_name():
     grant = auto_optimize._mv_optimizer_grant_sql(
-        "main.sales.order revenue", "a803ebc5-232f-44c0-9ed6-fb17d7c77f9e"
+        "main.sales.order revenue", "22222222-2222-4222-8222-222222222222"
     )
     assert "`main`.`sales`.`order revenue`" in grant
 
@@ -2481,7 +2481,7 @@ def test_the_grant_helper_returns_none_for_a_refused_name(caplog):
     """MV-D122: a name ``quote_fqn`` refuses offers no GRANT rather than raising."""
     with caplog.at_level("DEBUG", logger="backend.routers.auto_optimize"):
         grant = auto_optimize._mv_optimizer_grant_sql(
-            _CORRUPT_NAME, "a803ebc5-232f-44c0-9ed6-fb17d7c77f9e"
+            _CORRUPT_NAME, "22222222-2222-4222-8222-222222222222"
         )
     assert grant is None
     assert caplog.records
@@ -2492,7 +2492,7 @@ def test_the_grant_helper_returns_none_for_a_refused_name(caplog):
 def test_a_corrupt_stored_name_yields_no_grant_on_mv_ddl(client, monkeypatch, caplog):
     monkeypatch.setattr(
         auto_optimize, "_gso_sp_application_id",
-        lambda: "a803ebc5-232f-44c0-9ed6-fb17d7c77f9e",
+        lambda: "22222222-2222-4222-8222-222222222222",
     )
     monkeypatch.setattr(
         auto_optimize, "_load_candidate_ddl_artifact",
@@ -2900,7 +2900,7 @@ def test_list_mv_created_returns_provenance(client, monkeypatch):
             {
                 "run_id": "r1", "suggestion_id": "byo1",
                 "full_name": "finance.sales.net_revenue",
-                "created_by": "prashanth@example.com", "status": "CREATED",
+                "created_by": "demo.user@example.com", "status": "CREATED",
                 "provenance": "USER_CREATED",
             },
             {

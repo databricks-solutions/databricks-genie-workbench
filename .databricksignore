@@ -31,6 +31,10 @@ frontend/.vite/
 tests/
 test_*.py
 /scratch/
+
+# Harness state and the PRD: project records, not app code; nothing at runtime reads them
+/.harness/
+/prd/
 /output/
 
 # Documentation (not needed at runtime)

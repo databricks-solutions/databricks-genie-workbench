@@ -69,7 +69,7 @@ The SP is used in three scenarios:
 
 #### 1. Genie API scope fallback
 
-Some user OAuth tokens lack the `dashboards.genie` scope, even though it is listed in `app.yaml` `user_api_scopes`. When `get_genie_space()` or `list_genie_spaces()` in `backend/services/genie_client.py` catches a scope error, it transparently retries with the SP:
+Some user OAuth tokens lack the `genie` scope, even though it is listed in `app.yaml` `user_api_scopes`. When `get_genie_space()` or `list_genie_spaces()` in `backend/services/genie_client.py` catches a scope error, it transparently retries with the SP:
 
 ```python
 def _is_scope_error(e: Exception) -> bool:
@@ -123,17 +123,17 @@ The `user_api_scopes` in `app.yaml` request these scopes for the user's OBO toke
 | Scope | Purpose |
 |-------|---------|
 | `sql` | Execute SQL queries via warehouses |
-| `dashboards.genie` | Access Genie Agent API |
-| `serving.serving-endpoints` | Call model serving endpoints (LLM on the classic route) |
+| `genie` | Access Genie Agent API |
+| `model-serving` | Call model serving endpoints (LLM on the classic route) |
 | `ai-gateway` | Call Unity AI Gateway (LLM on the gateway route, the default) |
 | `catalog.catalogs:read` | Browse Unity Catalog catalogs |
 | `catalog.schemas:read` | Browse Unity Catalog schemas |
 | `catalog.tables:read` | Browse Unity Catalog tables |
-| `files.files` | Access workspace files |
+| `files` | Access workspace files |
 
 The same list is applied in three places that must stay identical: `app.yaml`, `APP_SCOPES` in `scripts/deploy_lib/apps.py` (notebook installer) and the `scopes` list in `scripts/deploy.sh`. Databricks asks each user to consent once per app and set of scopes, so adding a scope, as the `ai-gateway` scope was added, prompts every existing user to consent again on their next visit.
 
-If the workspace or user's OAuth consent doesn't grant all scopes, the app degrades gracefully — the SP fallback handles the most common gap (`dashboards.genie`). LLM calls on the gateway route do the same: when Unity AI Gateway refuses the user's token for a missing scope (`403 Invalid scope`), Create Agent and the other backend LLM calls retry once as the app service principal and log a warning, so that usage is attributed to the SP instead of the user. [OBO-only routes](#obo-only-routes) are the exception: they return `401` instead of falling back.
+If the workspace or user's OAuth consent doesn't grant all scopes, the app degrades gracefully — the SP fallback handles the most common gap (`genie`). LLM calls on the gateway route do the same: when Unity AI Gateway refuses the user's token for a missing scope (`403 Invalid scope`), Create Agent and the other backend LLM calls retry once as the app service principal and log a warning, so that usage is attributed to the SP instead of the user. [OBO-only routes](#obo-only-routes) are the exception: they return `401` instead of falling back.
 
 ## Model Access for LLM Calls
 
@@ -154,7 +154,7 @@ A caller without access gets `404` from the gateway, because the gateway hides m
 
 The install-time check runs as the installing user, so it can pass while the app service principal, or another user, has no access. For the SP, that shows up at the first optimization run.
 
-To avoid the gateway entirely, install with `llm_route=classic` (notebook) or `GENIE_LLM_ROUTE=classic` (terminal). The app then calls serving endpoints directly, under the `serving.serving-endpoints` scope and your existing serving-endpoint permissions.
+To avoid the gateway entirely, install with `llm_route=classic` (notebook) or `GENIE_LLM_ROUTE=classic` (terminal). The app then calls serving endpoints directly, under the `model-serving` scope and your existing serving-endpoint permissions.
 
 ## SP Permissions Required
 

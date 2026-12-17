@@ -10,6 +10,7 @@ import asyncio
 import json
 import logging
 import os
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -61,9 +62,13 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
+from fastapi.routing import APIRoute
 from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.datastructures import MutableHeaders
+from starlette.middleware.gzip import GZipMiddleware
 from starlette.requests import Request
 from starlette.responses import Response
+from starlette.routing import Match
 
 from backend.app_version import read_version
 from backend.services.auth import is_running_on_databricks_apps, set_obo_user_token, clear_obo_user_token
@@ -74,6 +79,8 @@ from backend.routers.app_info import router as app_info_router
 from backend.routers.auth import router as auth_router
 from backend.routers.create import router as create_router
 from backend.routers.auto_optimize import router as auto_optimize_router
+from backend.routers.genie_one_eval import router as genie_one_eval_router
+from backend.routers.genie_one_eval_chat import router as genie_one_eval_chat_router
 from backend.watch.routers import (
     watch_admin_router,
     watch_cost_router,
@@ -140,6 +147,50 @@ class OBOAuthMiddleware(BaseHTTPMiddleware):
         return response
 
 
+class GzipAssetsAndEval:
+    """gzip, when the client accepts it, for the built assets and Genie One Eval's API only.
+    GZipMiddleware never compresses an event stream."""
+
+    _PATHS = ("/assets/", "/api/genie-one-eval/")
+
+    def __init__(self, app) -> None:
+        self.app = app
+        self.gzip = GZipMiddleware(app, minimum_size=1024, compresslevel=6)
+
+    async def __call__(self, scope, receive, send) -> None:
+        if scope["type"] == "http" and scope["path"].startswith(self._PATHS):
+            await self.gzip(scope, receive, send)
+        else:
+            await self.app(scope, receive, send)
+
+
+class EvalServerTiming:
+    """A Server-Timing header on Genie One Eval's API: the response's time and its statements'."""
+
+    def __init__(self, app) -> None:
+        self.app = app
+
+    async def __call__(self, scope, receive, send) -> None:
+        if scope["type"] != "http" or not scope["path"].startswith("/api/genie-one-eval/"):
+            await self.app(scope, receive, send)
+            return
+        from backend.services import genie_one_eval_store as store
+
+        start = time.monotonic()
+        spans, token = store.record_statements()
+
+        async def send_timed(message) -> None:
+            if message["type"] == "http.response.start":
+                MutableHeaders(scope=message).append(
+                    "Server-Timing", store.server_timing(spans, time.monotonic() - start))
+            await send(message)
+
+        try:
+            await self.app(scope, receive, send_timed)
+        finally:
+            store.stop_recording(token)
+
+
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     """Add security headers to all responses."""
 
@@ -157,9 +208,37 @@ async def lifespan(app: FastAPI):
     # Startup
     from backend.services.lakebase import init_pool
     await init_pool()
+    from backend.services.genie_one_eval_chat.review_qualification import (
+        install_review_runtime,
+    )
+    # One installation's admin binding (app_settings advisor_binding) may supply the
+    # deployment. Bounded, read-only and off on any failure; the rest of the app starts as usual.
+    import threading
+    from backend.services.genie_one_eval_chat.review_single_install import install_single_install_deployment
+    _advisor_stop = threading.Event()
+    try:
+        await asyncio.wait_for(
+            asyncio.to_thread(install_single_install_deployment, app, stop=_advisor_stop), timeout=90)
+    except (asyncio.TimeoutError, Exception):  # noqa: BLE001 - the Advisor stays off
+        _advisor_stop.set()
+    if getattr(app.state, "advisor_single_install", False):
+        from backend.services.genie_one_eval_chat import review_session
+        from backend.services.genie_one_eval_chat.review_single_install import ensure_reservation_tables
+        await ensure_reservation_tables(review_session.pool())
+    install_review_runtime(app)  # Disabled unless the deployment supplied independently governed evidence.
+    # Pending verdict writes in Lakebase when it's configured, in this process when it isn't
+    from backend.services.genie_one_eval_pending_verdicts import install as install_pending_verdicts
+    install_pending_verdicts(asyncio.get_running_loop())
     from backend.services.create_agent_session import _ensure_table
     await _ensure_table()
+    # The draft question set's table (additive, as agent_sessions is); the drafts refuse without it.
+    from backend.services.genie_one_eval_drafts import ensure_table as ensure_draft_table
+    await ensure_draft_table()
     _ensure_gso_job_run_as()
+    _ensure_g1e_job_run_as()
+    _ensure_g1e_generate_job_run_as()
+    from backend.services.genie_one_eval_schema import start_ensure_schema
+    start_ensure_schema()  # Genie One Eval: the job's additive schema step, once, in the background
     try:
         # Bug #2 schema probe — synchronous Delta SELECT (a few seconds worst
         # case on a cold warehouse). Run in a worker thread so we don't pin
@@ -172,6 +251,7 @@ async def lifespan(app: FastAPI):
     # Pre-warm the Cost-tab overview cache in the background since it
     # takes a long time to run.
     asyncio.create_task(asyncio.to_thread(warm_cost_overview_cache, 7))
+    _warm_g1e_grants()
 
     yield
 
@@ -202,13 +282,23 @@ if app.state.vc_observe is not None:
 else:
     logger.info("VC observe surface not configured; VC routes disabled")
 
-if _mlflow_configured:
+def setup_git_version_tracking() -> bool:
+    """MLflow's git-based version tracking, guarded: an MLflow without the call, or one whose call
+    raises, logs a warning and returns False; startup never fails on it. True when the call ran."""
     try:
         from mlflow.genai.agent_server import setup_mlflow_git_based_version_tracking
         setup_mlflow_git_based_version_tracking()
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - any failure here is a warning, never a failed startup
         logger.warning(f"MLflow git-based version tracking not configured: {e}")
+        return False
+    return True
 
+
+if _mlflow_configured:
+    setup_git_version_tracking()
+
+app.add_middleware(GzipAssetsAndEval)
+app.add_middleware(EvalServerTiming)
 app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(OBOAuthMiddleware)
 
@@ -244,6 +334,67 @@ def _ensure_gso_job_run_as() -> None:
         logger.warning("Could not verify GSO job run_as", exc_info=True)
 
 
+def _ensure_g1e_job_run_as() -> None:
+    """Ensure the Genie One Eval job's run_as matches this app's SP.
+
+    The same step as ``_ensure_gso_job_run_as``, for ``G1E_JOB_ID``: the bundle job sets
+    no run_as, and a run must evaluate as the app SP (eval_identity=app). A
+    no-op while the feature flag is off or the job ID is unset or still a placeholder.
+    """
+    if os.environ.get("GENIE_ONE_EVAL_ENABLED", "").strip().lower() != "true":
+        return
+    job_id_str = os.environ.get("G1E_JOB_ID", "")
+    if not job_id_str.isdigit():
+        return
+    try:
+        from backend.services.auth import get_service_principal_client
+        from genie_space_optimizer.backend.job_launcher import ensure_job_run_as
+
+        ws = get_service_principal_client()
+        sp_client_id = ws.config.client_id or os.environ.get("DATABRICKS_CLIENT_ID", "")
+        if sp_client_id:
+            ensure_job_run_as(ws, int(job_id_str), sp_client_id)
+    except Exception:
+        logger.warning("Could not verify Genie One Eval job run_as", exc_info=True)
+
+
+def _warm_g1e_grants() -> None:
+    """Start Genie One Eval's grant probes in the background, so the first GET /config after a
+    deploy needn't run them all while a screen waits. A no-op while the flag is off."""
+    try:
+        from backend.services import genie_one_eval_grants
+        from backend.services.genie_one_eval_settings import load_settings
+
+        genie_one_eval_grants.warm(load_settings())
+    except Exception:
+        logger.warning("Could not start the Genie One Eval grant probes", exc_info=True)
+
+
+def _ensure_g1e_generate_job_run_as() -> None:
+    """Ensure the Genie One Eval generate job's run_as matches this app's SP.
+
+    The same step as ``_ensure_g1e_job_run_as``, for ``G1E_GENERATE_JOB_ID``: the bundle's
+    generate job sets no run_as, so without it a terminal install would generate as the
+    deployer. A no-op while the feature flag is off or the job ID is unset or still a placeholder.
+    """
+    if os.environ.get("GENIE_ONE_EVAL_ENABLED", "").strip().lower() != "true":
+        return
+    job_id_str = os.environ.get("G1E_GENERATE_JOB_ID", "")
+    if not job_id_str.isdigit():
+        return
+    try:
+        from genie_space_optimizer.backend.job_launcher import ensure_job_run_as
+
+        from backend.services.auth import get_service_principal_client
+
+        ws = get_service_principal_client()
+        sp_client_id = ws.config.client_id or os.environ.get("DATABRICKS_CLIENT_ID", "")
+        if sp_client_id:
+            ensure_job_run_as(ws, int(job_id_str), sp_client_id)
+    except Exception:
+        logger.warning("Could not verify Genie One Eval generate job run_as", exc_info=True)
+
+
 # Mount all routers
 app.include_router(analysis_router)
 app.include_router(spaces_router)
@@ -252,6 +403,8 @@ app.include_router(app_info_router)
 app.include_router(auth_router)
 app.include_router(create_router)
 app.include_router(auto_optimize_router)
+app.include_router(genie_one_eval_router)
+app.include_router(genie_one_eval_chat_router)  # the Chat face (api 1.86)
 
 # GenieWatch (observability) — all routes under /api/watch/*
 app.include_router(watch_spaces_router)
@@ -269,39 +422,64 @@ if app.state.vc_observe is not None:
 
     mount_observe_routers(app, app.state.vc_observe)
 
+class PageRoute(APIRoute):
+    """The SPA catch-all, which never matches a path under ``/api``.
+
+    ``/api`` and every ``/api/...`` path that no router matched fall through to
+    FastAPI's 404 JSON (``{"detail": "Not Found"}``) for every method, instead of
+    the page (GET) or a 405 (other methods). The first path segment is compared
+    exactly, so ``/apix`` and ``/api-docs`` still get the page.
+    """
+
+    def matches(self, scope):
+        match, child_scope = super().matches(scope)
+        if match is not Match.NONE and child_scope["path_params"]["full_path"].split("/", 1)[0] == "api":
+            return Match.NONE, {}
+        return match, child_scope
+
+
+def mount_frontend(app: FastAPI, dist: Path) -> None:
+    """Serve the React build in ``dist``, or a debug root when it isn't built.
+
+    Call after every router is included: the catch-all must come last.
+    """
+    dist_resolved = dist.resolve()
+
+    if dist.exists():
+        if (dist / "assets").exists():
+            app.mount(
+                "/assets", StaticFiles(directory=dist / "assets"), name="assets"
+            )
+
+        _NO_CACHE = {"Cache-Control": "no-store, must-revalidate"}
+
+        @app.get("/")
+        async def serve_root():
+            return FileResponse(dist / "index.html", headers=_NO_CACHE)
+
+        async def serve_spa(full_path: str):
+            # Serve static files from dist/ (e.g. favicon.svg) if they exist
+            # .resolve() + .is_relative_to() prevents path traversal via encoded ..
+            static_file = (dist / full_path).resolve()
+            if static_file.is_file() and static_file.is_relative_to(dist_resolved):
+                return FileResponse(static_file)
+            return FileResponse(dist / "index.html", headers=_NO_CACHE)
+
+        app.router.routes.append(PageRoute("/{full_path:path}", serve_spa, methods=["GET"]))
+
+    else:
+        @app.get("/")
+        async def serve_root_debug():
+            return {
+                "error": "Frontend not built or not deployed",
+                "expected_path": str(dist),
+                "hint": "Run: cd frontend && npm run build",
+            }
+
+
 # Serve static files from React build
 FRONTEND_DIST = Path(__file__).parent.parent / "frontend" / "dist"
-FRONTEND_DIST_RESOLVED = FRONTEND_DIST.resolve()
-
-if FRONTEND_DIST.exists():
-    if (FRONTEND_DIST / "assets").exists():
-        app.mount(
-            "/assets", StaticFiles(directory=FRONTEND_DIST / "assets"), name="assets"
-        )
-
-    _NO_CACHE = {"Cache-Control": "no-store, must-revalidate"}
-
-    @app.get("/")
-    async def serve_root():
-        return FileResponse(FRONTEND_DIST / "index.html", headers=_NO_CACHE)
-
-    @app.get("/{full_path:path}")
-    async def serve_spa(full_path: str):
-        # Serve static files from dist/ (e.g. favicon.svg) if they exist
-        # .resolve() + .is_relative_to() prevents path traversal via encoded ..
-        static_file = (FRONTEND_DIST / full_path).resolve()
-        if static_file.is_file() and static_file.is_relative_to(FRONTEND_DIST_RESOLVED):
-            return FileResponse(static_file)
-        return FileResponse(FRONTEND_DIST / "index.html", headers=_NO_CACHE)
-
-else:
-    @app.get("/")
-    async def serve_root_debug():
-        return {
-            "error": "Frontend not built or not deployed",
-            "expected_path": str(FRONTEND_DIST),
-            "hint": "Run: cd frontend && npm run build",
-        }
+mount_frontend(app, FRONTEND_DIST)
 
 
 def main():

@@ -1,0 +1,496 @@
+{
+ "question": "",
+ "status": "bogus_poll",
+ "is_error": true,
+ "secs": 1.4,
+ "exchanges": [
+  {
+   "at": 0.0,
+   "method": "initialize",
+   "params": {
+    "protocolVersion": "2025-06-18",
+    "capabilities": {},
+    "clientInfo": {
+     "name": "g1e-spike-recorder",
+     "version": "0.1"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 282,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+     "protocolVersion": "2025-06-18",
+     "capabilities": {
+      "tools": {
+       "listChanged": true
+      }
+     },
+     "serverInfo": {
+      "name": "genie_chat",
+      "version": "1.0.0"
+     },
+     "instructions": "Answer natural-language data questions over the user's Databricks workspace. Use `genie_ask` to start a question and `genie_poll_response` to retrieve the answer. Best for any question about enterprise data, tables, SQL, or dashboards."
+    }
+   }
+  },
+  {
+   "at": 0.282,
+   "method": "notifications/initialized",
+   "params": null,
+   "http_status": 204,
+   "content_type": "",
+   "ms": 276,
+   "response": null
+  },
+  {
+   "at": 0.559,
+   "method": "tools/list",
+   "params": {},
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 317,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": {
+     "tools": [
+      {
+       "name": "genie_ask",
+       "description": "Ask Databricks Genie a natural-language data question. Genie searches the user's enterprise data in Databricks, writes SQL, and returns a grounded answer with a deep link back into the Databricks UI where the user can see the full result (including any visualizations Genie produced).\n\n## Transport behavior\nThis tool returns one of two response shapes depending on the host's MCP transport:\n- **Streaming-capable hosts** (those that attach `_meta.progressToken` to the request): the server holds the connection open and yields progress notifications while Genie thinks, then returns the final answer in the same `tools/call` result. Do NOT call `genie_poll_response` afterwards — the answer is already in the response.\n- **Polling hosts** (no `progressToken`): the server returns immediately with `conversation_id`, `response_id`, and `status: in_progress`. Call `genie_poll_response` to retrieve the final answer.\nDetect which path you got: if the response contains `status: in_progress` with IDs, you are on the polling path and must call `genie_poll_response`. Otherwise the final answer is already in this response.\n\n## Typical flow (polling host)\n1. Call `genie_ask(question='...')` — returns `conversation_id`, `response_id`, and an initial `status`. The Genie agent continues running in the background. (The `deep_link` back into the Databricks UI comes from `genie_poll_response`, not from this call.)\n2. Acknowledge to the user in ONE short sentence that you've sent the question to Genie (e.g. \"Asking Genie now — let me check on progress.\"). Don't describe what Genie is doing yet — you don't know.\n3. Call `genie_poll_response(conversation_id, response_id)` repeatedly while `status == \"in_progress\"`. The poll exposes step summaries on two surfaces: a bulleted list at the top of the textual `content` (Thinking / Running SQL / Query result) plus a one-line instruction, and a typed `structuredContent.progress_steps` list with the same entries. Use whichever your host surfaces. After each poll:\n   - **If progress steps are present** (non-empty `progress_steps`, or step bullets in the body): write ONE sentence (~25 words max) narrating the LAST step — pull the specific table name, query, or result from it (e.g. \"Found `samples.nyctaxi.trips`, ran a pickup-ZIP count — 10001 leads with 1,227 trips.\"). No internal system language (\"Databricks thread\", \"MCP\", \"backend\").\n   - **If no progress steps yet:** say nothing — just call `genie_poll_response` again silently.\n4. When `status == \"completed\"`, reply to the user with Genie's result. The markdown body contains Genie's final response, tables, and links. Your reply MUST include:\n   - **Bold the key numbers** the user asked about.\n   - The `[Explore in Databricks](url)` link rendered as a clickable markdown link — copy it verbatim from the body, do not paraphrase it.\n   - Any other `[...](url)` links to cited artifacts (dashboards, tables, queries) that appear in the body.\n\n## Conversations\nFor follow-up questions on the same topic, pass `conversation_id` from the previous `genie_ask` response to continue the same Genie conversation.\n\n## Notes\n- Very large result sets may be truncated when returned through this tool — the `[Explore in Databricks]` deep link is the canonical destination for the complete answer.",
+       "inputSchema": {
+        "type": "object",
+        "properties": {
+         "question": {
+          "type": "string",
+          "description": "The natural-language data question to ask Genie."
+         },
+         "conversation_id": {
+          "type": "string",
+          "description": "Optional. Continue an existing Genie conversation by passing its ID."
+         }
+        },
+        "required": [
+         "question"
+        ]
+       },
+       "title": "Ask Genie",
+       "annotations": {
+        "readOnlyHint": false,
+        "openWorldHint": true
+       },
+       "outputSchema": {
+        "description": "Result of starting a Genie response via the `genie_ask` tool.\n\nGenie's response API is asynchronous: `genie_ask` returns immediately with\nthe IDs needed to follow up via `genie_poll_response`. The status is always\n`in_progress` here; clients drive it to a terminal state by polling.",
+        "properties": {
+         "response_id": {
+          "description": "ID of the Genie response. Pass to `genie_poll_response`.",
+          "title": "Response Id",
+          "type": "string"
+         },
+         "conversation_id": {
+          "description": "ID of the Genie conversation. Pass back to `genie_ask` on follow-up questions to continue the same conversation; pass to `genie_poll_response` alongside `response_id` to fetch state.",
+          "title": "Conversation Id",
+          "type": "string"
+         },
+         "status": {
+          "default": "in_progress",
+          "description": "Status at the moment `genie_ask` returned. Always `in_progress`.",
+          "enum": [
+           "in_progress",
+           "completed",
+           "incomplete",
+           "failed",
+           "unknown"
+          ],
+          "title": "Status",
+          "type": "string"
+         }
+        },
+        "required": [
+         "response_id",
+         "conversation_id"
+        ],
+        "title": "AskResult",
+        "type": "object"
+       }
+      },
+      {
+       "name": "genie_poll_response",
+       "description": "Fetch the latest state of an in-flight or completed Genie response. Returns the current state as rendered markdown in `content` and the typed fields (status, response_id, conversation_id, deep_link, final_answer, progress_steps, narration_instruction) under `structuredContent` for hosts that parse it. Call repeatedly while `status == \"in_progress\"`; each call re-fetches the full response so far. Wait approximately 2–5 seconds between polls — Genie agent turns typically complete in 70–260 seconds, so polling faster wastes upstream capacity without improving latency.\n\n## How to narrate progress to the user\nBoth surfaces carry the same data: the in_progress body opens with a bullet list of step summaries and a one-line instruction, and `structuredContent.progress_steps` / `narration_instruction` mirror them as typed fields. Use whichever your host surfaces. After each poll:\n- **If `progress_steps` is non-empty** (equivalently: the body lists step bullets): narrate the LAST step to the user in ONE sentence (~25 words max), keeping the specific table, query, or result detail intact (e.g. \"Found `samples.nyctaxi.trips`, ran a pickup-ZIP count — 10001 leads with 1,227 trips.\"). The user does not see this tool's output, only your text messages, so do NOT collapse multiple polls into one generic \"still working\" or \"querying data\" line.\n- **If `progress_steps` is null / empty:** say nothing — just call `genie_poll_response` again silently.\n- Never mention internal system language (\"Databricks thread\", \"MCP\", \"backend\", \"polling\").\n\nWhen `status == \"completed\"` (or \"incomplete\"/\"failed\"), stop polling and reply to the user. Your reply MUST include the `[Explore in Databricks](url)` link rendered verbatim from the body — do not paraphrase it. Also include any other cited artifact links, and bold the key numbers.",
+       "inputSchema": {
+        "type": "object",
+        "properties": {
+         "conversation_id": {
+          "type": "string",
+          "description": "The `conversation_id` from the `genie_ask` response (same conversation, whether new or continued)."
+         },
+         "response_id": {
+          "type": "string",
+          "description": "The `response_id` from the `genie_ask` response."
+         }
+        },
+        "required": [
+         "conversation_id",
+         "response_id"
+        ]
+       },
+       "title": "Poll Genie Response",
+       "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+       },
+       "outputSchema": {
+        "$defs": {
+         "QueryItemRef": {
+          "description": "Pointer to a query-producing item in a Genie response, so a caller can\nfetch its full result via `genie_get_query_result`.",
+          "properties": {
+           "item_id": {
+            "description": "Pass to `genie_get_query_result` as `item_id`.",
+            "title": "Item Id",
+            "type": "string"
+           },
+           "sql": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "default": null,
+            "description": "The SQL Genie ran for this item, when available.",
+            "title": "Sql"
+           }
+          },
+          "required": [
+           "item_id"
+          ],
+          "title": "QueryItemRef",
+          "type": "object"
+         }
+        },
+        "description": "Result of polling a Genie response via the `genie_poll_response` tool.\n\nHosts that consume `structuredContent` parse these typed fields directly.\nThe textual `content` payload still carries the full rendered markdown\n(question text, SQL, table, deep link, reasoning) so the LLM has the\nhuman-friendly form available too.",
+        "properties": {
+         "response_id": {
+          "description": "ID of the polled Genie response.",
+          "title": "Response Id",
+          "type": "string"
+         },
+         "conversation_id": {
+          "description": "ID of the conversation the response belongs to.",
+          "title": "Conversation Id",
+          "type": "string"
+         },
+         "status": {
+          "description": "Lifecycle state of the response.",
+          "enum": [
+           "in_progress",
+           "completed",
+           "incomplete",
+           "failed",
+           "unknown"
+          ],
+          "title": "Status",
+          "type": "string"
+         },
+         "deep_link": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "description": "Absolute URL into the Databricks OneChat UI for this conversation, or `null` when the workspace host isn't navigable (e.g. CP-internal calls).",
+          "title": "Deep Link"
+         },
+         "final_answer": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "description": "Concatenated text of the Genie agent's `FINAL_RESPONSE` items, or `null` if the agent has not produced one yet. The full rendered markdown lives in the textual `content` field.",
+          "title": "Final Answer"
+         },
+         "progress_steps": {
+          "anyOf": [
+           {
+            "items": {
+             "type": "string"
+            },
+            "type": "array"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "description": "Short one-line summaries of Genie's progress steps so far, in chronological order — one entry per public THOUGHT / QUERY_EXECUTION item (e.g. `[\"Thinking: Checking the trips schema\", \"Running SQL: SELECT pickup_zip ...\"]`). Populated when `status == \"in_progress\"`; `null` on completed / terminal states. Mirrors the bullet list at the top of the textual `content`, so structured-only hosts (those that don't surface `content` to the LLM) still get the per-step detail needed to narrate progress between polls.",
+          "title": "Progress Steps"
+         },
+         "narration_instruction": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "description": "Plain-text instruction telling the agent what to do before the next poll, mirrored from the textual `content`. Populated when `status == \"in_progress\"`; `null` otherwise. Pair with `progress_steps[-1]` to produce a one-sentence user-facing narration of the latest step. Provided for structured-only hosts; hosts that consume the textual `content` will see the same guidance inline.",
+          "title": "Narration Instruction"
+         },
+         "query_items": {
+          "anyOf": [
+           {
+            "items": {
+             "$ref": "#/$defs/QueryItemRef"
+            },
+            "type": "array"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "description": "Query-producing items in this response, each with an `item_id` to pass to `genie_get_query_result` to fetch the full SQL result (schema + rows). `null` when there are no query items.",
+          "title": "Query Items"
+         }
+        },
+        "required": [
+         "response_id",
+         "conversation_id",
+         "status"
+        ],
+        "title": "PollResponseState",
+        "type": "object"
+       }
+      },
+      {
+       "name": "genie_get_query_result",
+       "description": "Fetch the full SQL result — column schema and rows — for a single query Genie ran in a response. Use this after `genie_poll_response` reports `status: completed`. Pass the same `conversation_id` and `response_id` you polled with, plus the query's `item_id`. The `item_id` appears on two surfaces of that poll — use whichever your host shows you: `structuredContent.query_items[].item_id`, or the `Tool-call IDs` agent comment at the end of the poll text. A valid `item_id` looks like `pub_..._output`. NEVER pass a `query_...` embed id (from the result-table comment markers) as `item_id` — it will not resolve.\n\nReturns the result on both surfaces: the serialized result in `content` for you to read and reason over, and the same typed `structuredContent` (`columns`, `rows`, `total_row_count`, `truncated`) for a host UI to render its own table or chart.\n\nNotes:\n- If `ready` is false (statement still RUNNING/PENDING), call `genie_poll_response` until `status: completed`, then retry.\n- Large results are the inline chunk Genie produced; when `truncated` is true, the `[Explore in Databricks]` deep link from `genie_poll_response` is the canonical destination for the complete result.",
+       "inputSchema": {
+        "type": "object",
+        "properties": {
+         "conversation_id": {
+          "type": "string",
+          "description": "The `conversation_id` from `genie_ask` / `genie_poll_response`."
+         },
+         "response_id": {
+          "type": "string",
+          "description": "The `response_id` from `genie_ask` / `genie_poll_response`."
+         },
+         "item_id": {
+          "type": "string",
+          "description": "The query item id from `genie_poll_response` — `structuredContent.query_items[].item_id`, or the `Tool-call IDs` agent comment in the poll text. Looks like `pub_..._output`; never a `query_...` embed id."
+         }
+        },
+        "required": [
+         "conversation_id",
+         "response_id",
+         "item_id"
+        ]
+       },
+       "title": "Get Genie Query Result",
+       "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+       },
+       "outputSchema": {
+        "$defs": {
+         "QueryColumn": {
+          "description": "One column of a Genie query result, mirrored from the SQL Statement\nExecution API `manifest.schema.columns[]` shape.",
+          "properties": {
+           "name": {
+            "description": "Column name.",
+            "title": "Name",
+            "type": "string"
+           },
+           "type_text": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "default": null,
+            "description": "SQL type text (e.g. `INT`, `STRING`), when the backend provides it.",
+            "title": "Type Text"
+           }
+          },
+          "required": [
+           "name"
+          ],
+          "title": "QueryColumn",
+          "type": "object"
+         }
+        },
+        "description": "A Genie query's SQL result: schema + the inline result chunk.\n\nMirrors what the OneChat UI receives — the first/inline chunk the backend\nreturns (already row-limited by Genie). `truncated` / `total_row_count`\nflag when the full result is larger; the deep link from `genie_poll_response`\nis the canonical destination for everything.",
+        "properties": {
+         "conversation_id": {
+          "description": "Conversation the result belongs to.",
+          "title": "Conversation Id",
+          "type": "string"
+         },
+         "response_id": {
+          "description": "Response (turn) the result belongs to.",
+          "title": "Response Id",
+          "type": "string"
+         },
+         "item_id": {
+          "description": "The query item this result is for.",
+          "title": "Item Id",
+          "type": "string"
+         },
+         "statement_state": {
+          "description": "SQL statement state: SUCCEEDED, RUNNING, PENDING, FAILED, CANCELED, CLOSED, or UNKNOWN when the upstream response omits a state.",
+          "title": "Statement State",
+          "type": "string"
+         },
+         "ready": {
+          "description": "True when rows are available (state SUCCEEDED). When False, poll first then retry.",
+          "title": "Ready",
+          "type": "boolean"
+         },
+         "columns": {
+          "description": "Result column schema.",
+          "items": {
+           "$ref": "#/$defs/QueryColumn"
+          },
+          "title": "Columns",
+          "type": "array"
+         },
+         "rows": {
+          "description": "Inline result rows; each row is a list aligned to `columns`.",
+          "items": {
+           "items": {},
+           "type": "array"
+          },
+          "title": "Rows",
+          "type": "array"
+         },
+         "total_row_count": {
+          "anyOf": [
+           {
+            "type": "integer"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "default": null,
+          "description": "Total rows in the full result; may exceed `len(rows)` when truncated.",
+          "title": "Total Row Count"
+         },
+         "truncated": {
+          "default": false,
+          "description": "True when the result was trimmed; use the conversation deep link for the full result.",
+          "title": "Truncated",
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "conversation_id",
+         "response_id",
+         "item_id",
+         "statement_state",
+         "ready"
+        ],
+        "title": "QueryResult",
+        "type": "object"
+       }
+      },
+      {
+       "name": "genie_cancel_response",
+       "description": "Stop a Genie response that is still being generated. Use this when the user asks to cancel/stop a question you started with `genie_ask` and were tracking with `genie_poll_response`.\n\nPass the `conversation_id` from that `genie_ask` response. Cancellation is conversation-scoped and best-effort: it asks Genie to stop the turn that is currently running. It does NOT guarantee the turn stopped — if the answer had already finished, nothing changes. The result `status` is always `cancellation_requested`.\n\n## After cancelling\nTo ask a follow-up, call `genie_ask` again with the same `conversation_id` to continue the conversation.",
+       "inputSchema": {
+        "type": "object",
+        "properties": {
+         "conversation_id": {
+          "type": "string",
+          "description": "The `conversation_id` from the `genie_ask` response whose in-flight turn should stop."
+         }
+        },
+        "required": [
+         "conversation_id"
+        ]
+       },
+       "title": "Cancel Genie Response",
+       "annotations": {
+        "readOnlyHint": false,
+        "openWorldHint": true
+       },
+       "outputSchema": {
+        "description": "Result of requesting cancellation of a Genie turn via `genie_cancel_response`.\n\nThe OneChat cancel endpoint is fire-and-forget and conversation-scoped: a\nsuccessful call means the cancellation event was published, not that the\nin-flight turn has actually stopped (it may have already completed). The\n`status` is therefore always `cancellation_requested`, never a claim that the\nturn was cancelled.",
+        "properties": {
+         "conversation_id": {
+          "description": "ID of the conversation whose in-flight turn was asked to stop.",
+          "title": "Conversation Id",
+          "type": "string"
+         },
+         "status": {
+          "const": "cancellation_requested",
+          "default": "cancellation_requested",
+          "description": "Always `cancellation_requested`. Cancellation is best-effort and asynchronous; this does not guarantee the turn stopped.",
+          "title": "Status",
+          "type": "string"
+         }
+        },
+        "required": [
+         "conversation_id"
+        ],
+        "title": "CancelResult",
+        "type": "object"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "at": 0.877,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000041",
+     "response_id": "00000000000000000000000000000041"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 488,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Your input couldn't be processed: polling Genie response failed with HTTP 404: Conversation not found: 00000000000000000000000000000041. Check the conversation/response IDs and question wording, then try again."
+      }
+     ],
+     "isError": true
+    }
+   }
+  }
+ ],
+ "qid": "fail-bogus-poll",
+ "schema_version": 1,
+ "recorded_on": "demo data (SPK-06)"
+}

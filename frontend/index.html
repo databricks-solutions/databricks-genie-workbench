@@ -29,9 +29,70 @@
         }
       })();
     </script>
+
+    <!-- Genie One Eval's first reads, the ones that need nothing read first, start with the page
+         instead of after the app's script (AC-WI-UX2-10.4). The API client takes each once, while
+         fresh, in place of its own request (src/lib/api.ts, takeEarly). -->
+    <script id="g1e-early">
+      (function() {
+        var q = new URLSearchParams(location.search);
+        if (q.get('view') !== 'genie-one-eval' || typeof fetch !== 'function') return;
+        var base = '/api/genie-one-eval';
+        var urls = [base + '/config'];
+        var run = (q.get('run') || '').trim();
+        var lists = [base + '/question-sets', base + '/runs?per_set=true'];
+        var lean = base + '/benchmarks?runs=false';
+        if (run) {
+          var path = base + '/runs/' + encodeURIComponent(run);
+          var tab = q.get('tab');
+          if (tab === 'fixes') tab = 'recommendations';
+          var more = {
+            overview: [path + '/scorecard', path + '/recommendations?include_review=true'],
+            questions: [],
+            pathmap: [],
+            recommendations: [path + '/recommendations?include_review=true'].concat(lists),
+            report: [path + '/report', path + '/recommendations?include_review=true']
+          };
+          urls = urls.concat(path, more.hasOwnProperty(tab) ? more[tab] : more.overview);
+        } else if (q.get('tab') !== 'how') {
+          // Match parseAppRoute precedence, including old links to tabs moved to a benchmark.
+          if ((q.get('set') || '').trim()) {
+            urls = urls.concat(lean, lists);
+          } else if ((q.get('scope') || '').trim()) {
+            if (['overview', 'runs', 'benchmark', 'fixes', 'map'].includes(q.get('step'))) urls.push(lean);
+          } else if (q.get('new_scope') !== '1' &&
+              ((q.get('benchmark') || '').trim() || q.get('scopes') === '1' || q.get('setup') !== '1')) {
+            urls.push(lean);
+          }
+        }
+        var reads = window.__g1eEarly = {};
+        urls.forEach(function(url) {
+          if (reads[url]) return void reads[url].left++;  // one request; each read takes its own body
+          var response = fetch(url);
+          response.catch(function() {});
+          reads[url] = { at: performance.now(), response: response, left: 1 };
+        });
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <!-- Genie One Eval's loading state paints with the page, before the app's script has
+         downloaded (AC-WI-UX2-10.4); React's first render replaces it. -->
+    <script id="g1e-boot">
+      (function() {
+        if (new URLSearchParams(location.search).get('view') !== 'genie-one-eval') return;
+        var bar = '<div class="animate-pulse rounded-md bg-elevated ';
+        document.getElementById('root').innerHTML =
+          '<div class="min-h-screen bg-background text-primary" data-testid="g1e-boot" role="status" aria-busy="true">' +
+            '<span class="sr-only">Loading Genie One Eval</span>' +
+            '<div class="h-14"></div>' +
+            '<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-4">' +
+              bar + 'h-8 w-2/3"></div>' + bar + 'h-4 w-1/3"></div>' + bar + 'h-24 w-full"></div>' +
+            '</div>' +
+          '</div>';
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

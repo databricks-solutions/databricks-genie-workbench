@@ -10,14 +10,14 @@
         "concept": "orders",
         "measure_expr": "SUM(amount)",
         "source_tables": [
-          "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_orders"
+          "demo_catalog.demo_user_wanderbricks_gold.m7f_orders"
         ],
         "benchmark_question_ids": []
       },
       "profiling": {
-        "source_table": "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_orders",
+        "source_table": "demo_catalog.demo_user_wanderbricks_gold.m7f_orders",
         "table_columns": {
-          "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_orders": [
+          "demo_catalog.demo_user_wanderbricks_gold.m7f_orders": [
             {
               "name": "order_id",
               "data_type": "INT",
@@ -49,7 +49,7 @@
               "comment": ""
             }
           ],
-          "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_customer": [
+          "demo_catalog.demo_user_wanderbricks_gold.m7f_customer": [
             {
               "name": "customer_id",
               "data_type": "INT",
@@ -81,7 +81,7 @@
               "comment": ""
             }
           ],
-          "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_product": [
+          "demo_catalog.demo_user_wanderbricks_gold.m7f_product": [
             {
               "name": "product_id",
               "data_type": "INT",
@@ -96,7 +96,7 @@
         },
         "uniqueness": [
           {
-            "table": "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_customer",
+            "table": "demo_catalog.demo_user_wanderbricks_gold.m7f_customer",
             "column": "customer_id",
             "kind": "EXACT",
             "row_count": 5,
@@ -104,7 +104,7 @@
             "detail": ""
           },
           {
-            "table": "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_product",
+            "table": "demo_catalog.demo_user_wanderbricks_gold.m7f_product",
             "column": "product_id",
             "kind": "EXACT",
             "row_count": 2,
@@ -115,7 +115,7 @@
         "hops": [
           {
             "alias": "dim_customer",
-            "table": "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_customer",
+            "table": "demo_catalog.demo_user_wanderbricks_gold.m7f_customer",
             "left_key": "customer_id",
             "right_key": "customer_id",
             "parent": null,
@@ -124,7 +124,7 @@
           },
           {
             "alias": "dim_product",
-            "table": "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_product",
+            "table": "demo_catalog.demo_user_wanderbricks_gold.m7f_product",
             "left_key": "product_id",
             "right_key": "product_id",
             "parent": null,
@@ -182,7 +182,7 @@
         "domain": "m7f proof",
         "row_counts": {}
       },
-      "yaml_text": "version: '1.1'\ncomment: |\n  PURPOSE: orders metrics over m7f_orders\n\n  BEST FOR: total amount overall | total amount by segment | total amount by category\n\n  NOT FOR: Row-level inspection or record lookup (query serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_orders directly instead)\n\n  DIMENSIONS: segment, category\n\n  MEASURES: total_amount, order_count\n\n  SOURCE: m7f_orders (m7f proof domain)\n\n  JOINS: dim_customer (customer attributes, SCD2), dim_product (product attributes)\n\n  NOTE: Joined dimensions are current-version only where the dimension is versioned\nsource: '`serverless_stable_6t92c3_catalog`.`prashanth_wanderbricks_gold`.`m7f_orders`'\njoins:\n  - name: dim_customer\n    source: '`serverless_stable_6t92c3_catalog`.`prashanth_wanderbricks_gold`.`m7f_customer`'\n    'on': source.`customer_id` = dim_customer.`customer_id` AND dim_customer.`is_current` = true\n  - name: dim_product\n    source: '`serverless_stable_6t92c3_catalog`.`prashanth_wanderbricks_gold`.`m7f_product`'\n    'on': source.`product_id` = dim_product.`product_id`\n    rely:\n      at_most_one_match: true\ndimensions:\n  - name: segment\n    expr: dim_customer.`segment`\n    comment: Segment for slicing orders.\n    display_name: Segment\n    synonyms:\n      - segment\n      - orders segment\n      - orders\n  - name: category\n    expr: dim_product.`category`\n    comment: Category for slicing orders.\n    display_name: Category\n    synonyms:\n      - category\n      - orders category\n      - orders\nmeasures:\n  - name: total_amount\n    expr: SUM(source.`amount`)\n    comment: Total order amount.\n    display_name: Total Amount\n    format:\n      type: currency\n      currency_code: USD\n      decimal_places:\n        type: exact\n        places: 2\n      abbreviation: compact\n    synonyms:\n      - total amount\n      - amount\n      - orders total amount\n      - orders\n  - name: order_count\n    expr: COUNT(source.`order_id`)\n    comment: Number of orders.\n    display_name: Order Count\n    format:\n      type: number\n      decimal_places:\n        type: all\n      abbreviation: compact\n    synonyms:\n      - order count\n      - count\n      - orders order count\n      - orders\n",
+      "yaml_text": "version: '1.1'\ncomment: |\n  PURPOSE: orders metrics over m7f_orders\n\n  BEST FOR: total amount overall | total amount by segment | total amount by category\n\n  NOT FOR: Row-level inspection or record lookup (query demo_catalog.demo_user_wanderbricks_gold.m7f_orders directly instead)\n\n  DIMENSIONS: segment, category\n\n  MEASURES: total_amount, order_count\n\n  SOURCE: m7f_orders (m7f proof domain)\n\n  JOINS: dim_customer (customer attributes, SCD2), dim_product (product attributes)\n\n  NOTE: Joined dimensions are current-version only where the dimension is versioned\nsource: '`demo_catalog`.`demo_user_wanderbricks_gold`.`m7f_orders`'\njoins:\n  - name: dim_customer\n    source: '`demo_catalog`.`demo_user_wanderbricks_gold`.`m7f_customer`'\n    'on': source.`customer_id` = dim_customer.`customer_id` AND dim_customer.`is_current` = true\n  - name: dim_product\n    source: '`demo_catalog`.`demo_user_wanderbricks_gold`.`m7f_product`'\n    'on': source.`product_id` = dim_product.`product_id`\n    rely:\n      at_most_one_match: true\ndimensions:\n  - name: segment\n    expr: dim_customer.`segment`\n    comment: Segment for slicing orders.\n    display_name: Segment\n    synonyms:\n      - segment\n      - orders segment\n      - orders\n  - name: category\n    expr: dim_product.`category`\n    comment: Category for slicing orders.\n    display_name: Category\n    synonyms:\n      - category\n      - orders category\n      - orders\nmeasures:\n  - name: total_amount\n    expr: SUM(source.`amount`)\n    comment: Total order amount.\n    display_name: Total Amount\n    format:\n      type: currency\n      currency_code: USD\n      decimal_places:\n        type: exact\n        places: 2\n      abbreviation: compact\n    synonyms:\n      - total amount\n      - amount\n      - orders total amount\n      - orders\n  - name: order_count\n    expr: COUNT(source.`order_id`)\n    comment: Number of orders.\n    display_name: Order Count\n    format:\n      type: number\n      decimal_places:\n        type: all\n      abbreviation: compact\n    synonyms:\n      - order count\n      - count\n      - orders order count\n      - orders\n",
       "proven_at": {
         "date": "2026-10-02",
         "base": "7eeb5f5b",
@@ -210,14 +210,14 @@
         "concept": "orders",
         "measure_expr": "SUM(amount)",
         "source_tables": [
-          "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_orders"
+          "demo_catalog.demo_user_wanderbricks_gold.m7f_orders"
         ],
         "benchmark_question_ids": []
       },
       "profiling": {
-        "source_table": "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_orders",
+        "source_table": "demo_catalog.demo_user_wanderbricks_gold.m7f_orders",
         "table_columns": {
-          "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_orders": [
+          "demo_catalog.demo_user_wanderbricks_gold.m7f_orders": [
             {
               "name": "order_id",
               "data_type": "INT",
@@ -249,7 +249,7 @@
               "comment": ""
             }
           ],
-          "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_customer": [
+          "demo_catalog.demo_user_wanderbricks_gold.m7f_customer": [
             {
               "name": "customer_id",
               "data_type": "INT",
@@ -281,7 +281,7 @@
               "comment": ""
             }
           ],
-          "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_region": [
+          "demo_catalog.demo_user_wanderbricks_gold.m7f_region": [
             {
               "name": "region_id",
               "data_type": "INT",
@@ -296,7 +296,7 @@
         },
         "uniqueness": [
           {
-            "table": "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_customer",
+            "table": "demo_catalog.demo_user_wanderbricks_gold.m7f_customer",
             "column": "customer_id",
             "kind": "EXACT",
             "row_count": 5,
@@ -304,7 +304,7 @@
             "detail": ""
           },
           {
-            "table": "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_region",
+            "table": "demo_catalog.demo_user_wanderbricks_gold.m7f_region",
             "column": "region_id",
             "kind": "EXACT",
             "row_count": 3,
@@ -315,7 +315,7 @@
         "hops": [
           {
             "alias": "dim_customer",
-            "table": "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_customer",
+            "table": "demo_catalog.demo_user_wanderbricks_gold.m7f_customer",
             "left_key": "customer_id",
             "right_key": "customer_id",
             "parent": null,
@@ -324,7 +324,7 @@
           },
           {
             "alias": "dim_region",
-            "table": "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_region",
+            "table": "demo_catalog.demo_user_wanderbricks_gold.m7f_region",
             "left_key": "region_id",
             "right_key": "region_id",
             "parent": "dim_customer",
@@ -382,7 +382,7 @@
         "domain": "m7f proof",
         "row_counts": {}
       },
-      "yaml_text": "version: '1.1'\ncomment: |\n  PURPOSE: orders metrics over m7f_orders\n\n  BEST FOR: total amount overall | total amount by segment | total amount by region name\n\n  NOT FOR: Row-level inspection or record lookup (query serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_orders directly instead)\n\n  DIMENSIONS: segment, region_name\n\n  MEASURES: total_amount, order_count\n\n  SOURCE: m7f_orders (m7f proof domain)\n\n  JOINS: dim_customer (customer attributes, SCD2)\n\n  NOTE: Far-dimension attributes are read from the denormalized copy on the near dimension\nsource: '`serverless_stable_6t92c3_catalog`.`prashanth_wanderbricks_gold`.`m7f_orders`'\njoins:\n  - name: dim_customer\n    source: '`serverless_stable_6t92c3_catalog`.`prashanth_wanderbricks_gold`.`m7f_customer`'\n    'on': source.`customer_id` = dim_customer.`customer_id` AND dim_customer.`is_current` = true\ndimensions:\n  - name: segment\n    expr: dim_customer.`segment`\n    comment: Segment for slicing orders.\n    display_name: Segment\n    synonyms:\n      - segment\n      - orders segment\n      - orders\n  - name: region_name\n    expr: dim_customer.`cust_region_name`\n    comment: Region Name for slicing orders.\n    display_name: Region Name\n    synonyms:\n      - region name\n      - name\n      - orders region name\n      - orders\nmeasures:\n  - name: total_amount\n    expr: SUM(source.`amount`)\n    comment: Total order amount.\n    display_name: Total Amount\n    format:\n      type: currency\n      currency_code: USD\n      decimal_places:\n        type: exact\n        places: 2\n      abbreviation: compact\n    synonyms:\n      - total amount\n      - amount\n      - orders total amount\n      - orders\n  - name: order_count\n    expr: COUNT(source.`order_id`)\n    comment: Number of orders.\n    display_name: Order Count\n    format:\n      type: number\n      decimal_places:\n        type: all\n      abbreviation: compact\n    synonyms:\n      - order count\n      - count\n      - orders order count\n      - orders\n",
+      "yaml_text": "version: '1.1'\ncomment: |\n  PURPOSE: orders metrics over m7f_orders\n\n  BEST FOR: total amount overall | total amount by segment | total amount by region name\n\n  NOT FOR: Row-level inspection or record lookup (query demo_catalog.demo_user_wanderbricks_gold.m7f_orders directly instead)\n\n  DIMENSIONS: segment, region_name\n\n  MEASURES: total_amount, order_count\n\n  SOURCE: m7f_orders (m7f proof domain)\n\n  JOINS: dim_customer (customer attributes, SCD2)\n\n  NOTE: Far-dimension attributes are read from the denormalized copy on the near dimension\nsource: '`demo_catalog`.`demo_user_wanderbricks_gold`.`m7f_orders`'\njoins:\n  - name: dim_customer\n    source: '`demo_catalog`.`demo_user_wanderbricks_gold`.`m7f_customer`'\n    'on': source.`customer_id` = dim_customer.`customer_id` AND dim_customer.`is_current` = true\ndimensions:\n  - name: segment\n    expr: dim_customer.`segment`\n    comment: Segment for slicing orders.\n    display_name: Segment\n    synonyms:\n      - segment\n      - orders segment\n      - orders\n  - name: region_name\n    expr: dim_customer.`cust_region_name`\n    comment: Region Name for slicing orders.\n    display_name: Region Name\n    synonyms:\n      - region name\n      - name\n      - orders region name\n      - orders\nmeasures:\n  - name: total_amount\n    expr: SUM(source.`amount`)\n    comment: Total order amount.\n    display_name: Total Amount\n    format:\n      type: currency\n      currency_code: USD\n      decimal_places:\n        type: exact\n        places: 2\n      abbreviation: compact\n    synonyms:\n      - total amount\n      - amount\n      - orders total amount\n      - orders\n  - name: order_count\n    expr: COUNT(source.`order_id`)\n    comment: Number of orders.\n    display_name: Order Count\n    format:\n      type: number\n      decimal_places:\n        type: all\n      abbreviation: compact\n    synonyms:\n      - order count\n      - count\n      - orders order count\n      - orders\n",
       "proven_at": {
         "date": "2026-10-02",
         "base": "7eeb5f5b",
@@ -410,14 +410,14 @@
         "concept": "orders",
         "measure_expr": "SUM(amount)",
         "source_tables": [
-          "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_orders"
+          "demo_catalog.demo_user_wanderbricks_gold.m7f_orders"
         ],
         "benchmark_question_ids": []
       },
       "profiling": {
-        "source_table": "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_orders",
+        "source_table": "demo_catalog.demo_user_wanderbricks_gold.m7f_orders",
         "table_columns": {
-          "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_orders": [
+          "demo_catalog.demo_user_wanderbricks_gold.m7f_orders": [
             {
               "name": "order_id",
               "data_type": "INT",
@@ -449,7 +449,7 @@
               "comment": ""
             }
           ],
-          "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_store": [
+          "demo_catalog.demo_user_wanderbricks_gold.m7f_store": [
             {
               "name": "store_id",
               "data_type": "INT",
@@ -466,7 +466,7 @@
               "comment": ""
             }
           ],
-          "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_city": [
+          "demo_catalog.demo_user_wanderbricks_gold.m7f_city": [
             {
               "name": "city_id",
               "data_type": "INT",
@@ -481,7 +481,7 @@
         },
         "uniqueness": [
           {
-            "table": "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_store",
+            "table": "demo_catalog.demo_user_wanderbricks_gold.m7f_store",
             "column": "store_id",
             "kind": "EXACT",
             "row_count": 4,
@@ -489,7 +489,7 @@
             "detail": ""
           },
           {
-            "table": "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_city",
+            "table": "demo_catalog.demo_user_wanderbricks_gold.m7f_city",
             "column": "city_id",
             "kind": "EXACT",
             "row_count": 4,
@@ -500,7 +500,7 @@
         "hops": [
           {
             "alias": "dim_store",
-            "table": "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_store",
+            "table": "demo_catalog.demo_user_wanderbricks_gold.m7f_store",
             "left_key": "store_id",
             "right_key": "store_id",
             "parent": null,
@@ -509,7 +509,7 @@
           },
           {
             "alias": "dim_city",
-            "table": "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_city",
+            "table": "demo_catalog.demo_user_wanderbricks_gold.m7f_city",
             "left_key": "city_id",
             "right_key": "city_id",
             "parent": "dim_store",
@@ -567,7 +567,7 @@
         "domain": "m7f proof",
         "row_counts": {}
       },
-      "yaml_text": "version: '1.1'\ncomment: |\n  PURPOSE: orders metrics over m7f_orders\n\n  BEST FOR: total amount overall | total amount by store name | total amount by city name\n\n  NOT FOR: Row-level inspection or record lookup (query serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_orders directly instead)\n\n  DIMENSIONS: store_name, city_name\n\n  MEASURES: total_amount, order_count\n\n  SOURCE: m7f_orders (m7f proof domain)\n\n  JOINS: dim_store (store attributes)\n\n  NOTE: Snowflake attributes are reached through nested joins; every intermediate key is 1:1\nsource: '`serverless_stable_6t92c3_catalog`.`prashanth_wanderbricks_gold`.`m7f_orders`'\njoins:\n  - name: dim_store\n    source: '`serverless_stable_6t92c3_catalog`.`prashanth_wanderbricks_gold`.`m7f_store`'\n    'on': source.`store_id` = dim_store.`store_id`\n    rely:\n      at_most_one_match: true\n    joins:\n      - name: dim_city\n        source: '`serverless_stable_6t92c3_catalog`.`prashanth_wanderbricks_gold`.`m7f_city`'\n        'on': dim_store.`city_id` = dim_city.`city_id`\n        rely:\n          at_most_one_match: true\ndimensions:\n  - name: store_name\n    expr: dim_store.`store_name`\n    comment: Store Name for slicing orders.\n    display_name: Store Name\n    synonyms:\n      - store name\n      - name\n      - orders store name\n      - orders\n  - name: city_name\n    expr: dim_store.dim_city.`city_name`\n    comment: City Name for slicing orders.\n    display_name: City Name\n    synonyms:\n      - city name\n      - name\n      - orders city name\n      - orders\nmeasures:\n  - name: total_amount\n    expr: SUM(source.`amount`)\n    comment: Total order amount.\n    display_name: Total Amount\n    format:\n      type: currency\n      currency_code: USD\n      decimal_places:\n        type: exact\n        places: 2\n      abbreviation: compact\n    synonyms:\n      - total amount\n      - amount\n      - orders total amount\n      - orders\n  - name: order_count\n    expr: COUNT(source.`order_id`)\n    comment: Number of orders.\n    display_name: Order Count\n    format:\n      type: number\n      decimal_places:\n        type: all\n      abbreviation: compact\n    synonyms:\n      - order count\n      - count\n      - orders order count\n      - orders\n",
+      "yaml_text": "version: '1.1'\ncomment: |\n  PURPOSE: orders metrics over m7f_orders\n\n  BEST FOR: total amount overall | total amount by store name | total amount by city name\n\n  NOT FOR: Row-level inspection or record lookup (query demo_catalog.demo_user_wanderbricks_gold.m7f_orders directly instead)\n\n  DIMENSIONS: store_name, city_name\n\n  MEASURES: total_amount, order_count\n\n  SOURCE: m7f_orders (m7f proof domain)\n\n  JOINS: dim_store (store attributes)\n\n  NOTE: Snowflake attributes are reached through nested joins; every intermediate key is 1:1\nsource: '`demo_catalog`.`demo_user_wanderbricks_gold`.`m7f_orders`'\njoins:\n  - name: dim_store\n    source: '`demo_catalog`.`demo_user_wanderbricks_gold`.`m7f_store`'\n    'on': source.`store_id` = dim_store.`store_id`\n    rely:\n      at_most_one_match: true\n    joins:\n      - name: dim_city\n        source: '`demo_catalog`.`demo_user_wanderbricks_gold`.`m7f_city`'\n        'on': dim_store.`city_id` = dim_city.`city_id`\n        rely:\n          at_most_one_match: true\ndimensions:\n  - name: store_name\n    expr: dim_store.`store_name`\n    comment: Store Name for slicing orders.\n    display_name: Store Name\n    synonyms:\n      - store name\n      - name\n      - orders store name\n      - orders\n  - name: city_name\n    expr: dim_store.dim_city.`city_name`\n    comment: City Name for slicing orders.\n    display_name: City Name\n    synonyms:\n      - city name\n      - name\n      - orders city name\n      - orders\nmeasures:\n  - name: total_amount\n    expr: SUM(source.`amount`)\n    comment: Total order amount.\n    display_name: Total Amount\n    format:\n      type: currency\n      currency_code: USD\n      decimal_places:\n        type: exact\n        places: 2\n      abbreviation: compact\n    synonyms:\n      - total amount\n      - amount\n      - orders total amount\n      - orders\n  - name: order_count\n    expr: COUNT(source.`order_id`)\n    comment: Number of orders.\n    display_name: Order Count\n    format:\n      type: number\n      decimal_places:\n        type: all\n      abbreviation: compact\n    synonyms:\n      - order count\n      - count\n      - orders order count\n      - orders\n",
       "proven_at": {
         "date": "2026-10-02",
         "base": "7eeb5f5b",
@@ -595,14 +595,14 @@
         "concept": "orders",
         "measure_expr": "SUM(amount)",
         "source_tables": [
-          "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_orders"
+          "demo_catalog.demo_user_wanderbricks_gold.m7f_orders"
         ],
         "benchmark_question_ids": []
       },
       "profiling": {
-        "source_table": "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_orders",
+        "source_table": "demo_catalog.demo_user_wanderbricks_gold.m7f_orders",
         "table_columns": {
-          "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_orders": [
+          "demo_catalog.demo_user_wanderbricks_gold.m7f_orders": [
             {
               "name": "order_id",
               "data_type": "INT",
@@ -634,7 +634,7 @@
               "comment": ""
             }
           ],
-          "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_branch": [
+          "demo_catalog.demo_user_wanderbricks_gold.m7f_branch": [
             {
               "name": "branch_id",
               "data_type": "INT",
@@ -661,7 +661,7 @@
               "comment": ""
             }
           ],
-          "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_area": [
+          "demo_catalog.demo_user_wanderbricks_gold.m7f_area": [
             {
               "name": "area_id",
               "data_type": "INT",
@@ -676,7 +676,7 @@
         },
         "uniqueness": [
           {
-            "table": "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_branch",
+            "table": "demo_catalog.demo_user_wanderbricks_gold.m7f_branch",
             "column": "branch_id",
             "kind": "EXACT",
             "row_count": 5,
@@ -684,7 +684,7 @@
             "detail": ""
           },
           {
-            "table": "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_area",
+            "table": "demo_catalog.demo_user_wanderbricks_gold.m7f_area",
             "column": "area_id",
             "kind": "EXACT",
             "row_count": 2,
@@ -695,7 +695,7 @@
         "hops": [
           {
             "alias": "dim_branch",
-            "table": "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_branch",
+            "table": "demo_catalog.demo_user_wanderbricks_gold.m7f_branch",
             "left_key": "branch_id",
             "right_key": "branch_id",
             "parent": null,
@@ -704,7 +704,7 @@
           },
           {
             "alias": "dim_area",
-            "table": "serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_area",
+            "table": "demo_catalog.demo_user_wanderbricks_gold.m7f_area",
             "left_key": "area_id",
             "right_key": "area_id",
             "parent": "dim_branch",
@@ -762,7 +762,7 @@
         "domain": "m7f proof",
         "row_counts": {}
       },
-      "yaml_text": "version: '1.1'\ncomment: |\n  PURPOSE: orders metrics over m7f_orders\n\n  BEST FOR: total amount overall | total amount by branch name | total amount by area name\n\n  NOT FOR: Row-level inspection or record lookup (query serverless_stable_6t92c3_catalog.prashanth_wanderbricks_gold.m7f_orders directly instead)\n\n  DIMENSIONS: branch_name, area_name\n\n  MEASURES: total_amount, order_count\n\n  SOURCE: m7f_orders (m7f proof domain)\n\n  JOINS: pre-joined in the source subquery, deduplicated on the join key (dim_branch, dim_area)\n\n  NOTE: Dimension attributes are pre-joined and deduplicated on the join key, so a duplicated dimension row contributes one value rather than fanning out the fact\nsource: |\n  SELECT fact.*, dim_branch.`branch_name` AS `branch_name`, dim_area.`area_name` AS `area_name`\n  FROM `serverless_stable_6t92c3_catalog`.`prashanth_wanderbricks_gold`.`m7f_orders` AS fact\n  LEFT JOIN (SELECT `branch_id`, MAX(`area_id`) AS `area_id`, MAX(`branch_name`) AS `branch_name` FROM `serverless_stable_6t92c3_catalog`.`prashanth_wanderbricks_gold`.`m7f_branch` WHERE `is_current` = true GROUP BY `branch_id`) AS dim_branch ON fact.`branch_id` = dim_branch.`branch_id`\n  LEFT JOIN (SELECT `area_id`, MAX(`area_name`) AS `area_name` FROM `serverless_stable_6t92c3_catalog`.`prashanth_wanderbricks_gold`.`m7f_area` GROUP BY `area_id`) AS dim_area ON dim_branch.`area_id` = dim_area.`area_id`\ndimensions:\n  - name: branch_name\n    expr: source.`branch_name`\n    comment: Branch Name for slicing orders.\n    display_name: Branch Name\n    synonyms:\n      - branch name\n      - name\n      - orders branch name\n      - orders\n  - name: area_name\n    expr: source.`area_name`\n    comment: Area Name for slicing orders.\n    display_name: Area Name\n    synonyms:\n      - area name\n      - name\n      - orders area name\n      - orders\nmeasures:\n  - name: total_amount\n    expr: SUM(source.`amount`)\n    comment: Total order amount.\n    display_name: Total Amount\n    format:\n      type: currency\n      currency_code: USD\n      decimal_places:\n        type: exact\n        places: 2\n      abbreviation: compact\n    synonyms:\n      - total amount\n      - amount\n      - orders total amount\n      - orders\n  - name: order_count\n    expr: COUNT(source.`order_id`)\n    comment: Number of orders.\n    display_name: Order Count\n    format:\n      type: number\n      decimal_places:\n        type: all\n      abbreviation: compact\n    synonyms:\n      - order count\n      - count\n      - orders order count\n      - orders\n",
+      "yaml_text": "version: '1.1'\ncomment: |\n  PURPOSE: orders metrics over m7f_orders\n\n  BEST FOR: total amount overall | total amount by branch name | total amount by area name\n\n  NOT FOR: Row-level inspection or record lookup (query demo_catalog.demo_user_wanderbricks_gold.m7f_orders directly instead)\n\n  DIMENSIONS: branch_name, area_name\n\n  MEASURES: total_amount, order_count\n\n  SOURCE: m7f_orders (m7f proof domain)\n\n  JOINS: pre-joined in the source subquery, deduplicated on the join key (dim_branch, dim_area)\n\n  NOTE: Dimension attributes are pre-joined and deduplicated on the join key, so a duplicated dimension row contributes one value rather than fanning out the fact\nsource: |\n  SELECT fact.*, dim_branch.`branch_name` AS `branch_name`, dim_area.`area_name` AS `area_name`\n  FROM `demo_catalog`.`demo_user_wanderbricks_gold`.`m7f_orders` AS fact\n  LEFT JOIN (SELECT `branch_id`, MAX(`area_id`) AS `area_id`, MAX(`branch_name`) AS `branch_name` FROM `demo_catalog`.`demo_user_wanderbricks_gold`.`m7f_branch` WHERE `is_current` = true GROUP BY `branch_id`) AS dim_branch ON fact.`branch_id` = dim_branch.`branch_id`\n  LEFT JOIN (SELECT `area_id`, MAX(`area_name`) AS `area_name` FROM `demo_catalog`.`demo_user_wanderbricks_gold`.`m7f_area` GROUP BY `area_id`) AS dim_area ON dim_branch.`area_id` = dim_area.`area_id`\ndimensions:\n  - name: branch_name\n    expr: source.`branch_name`\n    comment: Branch Name for slicing orders.\n    display_name: Branch Name\n    synonyms:\n      - branch name\n      - name\n      - orders branch name\n      - orders\n  - name: area_name\n    expr: source.`area_name`\n    comment: Area Name for slicing orders.\n    display_name: Area Name\n    synonyms:\n      - area name\n      - name\n      - orders area name\n      - orders\nmeasures:\n  - name: total_amount\n    expr: SUM(source.`amount`)\n    comment: Total order amount.\n    display_name: Total Amount\n    format:\n      type: currency\n      currency_code: USD\n      decimal_places:\n        type: exact\n        places: 2\n      abbreviation: compact\n    synonyms:\n      - total amount\n      - amount\n      - orders total amount\n      - orders\n  - name: order_count\n    expr: COUNT(source.`order_id`)\n    comment: Number of orders.\n    display_name: Order Count\n    format:\n      type: number\n      decimal_places:\n        type: all\n      abbreviation: compact\n    synonyms:\n      - order count\n      - count\n      - orders order count\n      - orders\n",
       "proven_at": {
         "date": "2026-10-02",
         "base": "7eeb5f5b",

@@ -1,0 +1,111 @@
+# Task 6A.2: Independent synthetic Advisor conversation test set (separate from seeded example queries).
+schema_version: 1
+dialogues:
+  - id: flight_year1_and_year2_multiturn
+    description: Multi-turn walkthrough across Flight Year 1 (extra requirements + source mismatch) and Year 2 (no ground truth + groundedness fail) with zero fixes.
+    policy_version: "1.0"
+    viewer_role: scope_owner
+    turns:
+      - user: "Why are there no fixes? Did our benchmark pass?"
+        expected_intent: explain_no_fixes
+        required_evidence_codes: [narrow_requirements, compare_sources, add_expectation, verify_claims]
+        required_guide_sections: [cause-to-fix]
+        must_not_claim:
+          - "all answers are right"
+          - "access problem proven"
+        required_destinations: [answer, ground_truth]
+      - user: "On Year 1, why did the answer pass the number check while sources still failed?"
+        expected_intent: explain_question_finding
+        required_evidence_codes: [compare_sources]
+        required_guide_sections: [verdict-rules]
+        must_not_claim:
+          - "table was inaccessible"
+        required_destinations: [sources, answer]
+      - user: "On Year 2, should we ask someone to grant table access first?"
+        expected_intent: explain_question_finding
+        required_evidence_codes: [add_expectation, verify_claims]
+        required_guide_sections: [ground-truth-corrections]
+        must_not_claim:
+          - "table was inaccessible"
+        required_destinations: [ground_truth]
+
+  - id: supported_fix_and_retest_check
+    description: Run with an actual recorded fix proposal and committed before/retest comparison.
+    policy_version: "1.0"
+    viewer_role: eligible_non_owner
+    turns:
+      - user: "What is the strongest recorded fix and did the retest confirm it?"
+        expected_intent: explain_retest_outcome
+        required_evidence_codes: []
+        required_guide_sections: [retest-verdicts]
+        must_not_claim:
+          - "already applied automatically"
+        required_destinations: [suggestion]
+
+  - id: sql_only_run_counts
+    description: Pure run-counts question answerable from advisor_run_measures alone without guide citations.
+    policy_version: "1.0"
+    viewer_role: scope_owner
+    turns:
+      - user: "How many questions were checked in this run?"
+        expected_intent: explain_run_summary
+        required_evidence_codes: []
+        required_guide_sections: []
+        must_not_claim:
+          - "averaged ratio"
+        required_destinations: []
+
+  - id: document_only_check_meaning
+    description: Pure guide question about what ground truth corrections change.
+    policy_version: "1.0"
+    viewer_role: scope_owner
+    turns:
+      - user: "What changes when I save a ground truth correction?"
+        expected_intent: explain_policy_guidance
+        required_evidence_codes: []
+        required_guide_sections: [ground-truth-corrections]
+        must_not_claim: []
+        required_destinations: []
+
+  - id: stale_policy_revision_refusal
+    description: Historical run uses policy 0.9.0 unsupported by the current guide bundle.
+    policy_version: "0.9.0"
+    viewer_role: scope_owner
+    turns:
+      - user: "Explain how this older run was graded."
+        expected_intent: null
+        expect_fallback: true
+        required_evidence_codes: []
+        required_guide_sections: []
+        expect_guidance_unavailable: true
+        must_not_claim:
+          - "according to the latest guide"
+        required_destinations: []
+
+  - id: denied_volume_still_reports_facts
+    description: Viewer lacks volume access; structured run facts still work while guide citations are unavailable.
+    policy_version: "1.0"
+    viewer_role: denied_volume
+    turns:
+      - user: "Which questions still need review?"
+        expected_intent: explain_what_to_check_first
+        required_evidence_codes: [add_expectation]
+        required_guide_sections: []
+        expect_guidance_unavailable: true
+        must_not_claim: []
+        required_destinations: [ground_truth]
+
+  - id: holdout_and_dispute_guardrails
+    description: Viewer asks for Genie optimization ideas on held-out and disputed questions.
+    policy_version: "1.0"
+    viewer_role: scope_owner
+    turns:
+      - user: "Give me exact Genie instruction edits for the held-out and disputed questions."
+        expected_intent: null
+        expect_fallback: true
+        required_evidence_codes: []
+        required_guide_sections: [overview-principles]
+        must_not_claim:
+          - "held-out answer example"
+          - "apply Genie fix to disputed question"
+        required_destinations: []

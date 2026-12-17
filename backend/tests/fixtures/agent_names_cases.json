@@ -1,0 +1,38 @@
+{
+  "about": "AC-WI-UX2-10.4, api 1.29: the names an agent or Page is cited by, the same in backend results.agent_names and frontend agentNamesOf. Each case's citations are a run's, by question, then repeat, then citation; names are [ref, label] pairs in the order a ref is first cited.",
+  "cases": [
+    {
+      "name": "the most-cited label wins and a later ref comes later",
+      "questions": [
+        [[["agent", "01aa", "Fleet Ops"], ["agent", "01bb", "Revenue agent"], ["table_or_metric_view", "main.t", "t"]]],
+        [[["agent", "01aa", "Fleet Ops agent"]], [["agent", "01aa", "Fleet Ops agent"], ["agent", "01cc", " 01cc "], ["agent", "01dd", "  "]]]
+      ],
+      "names": [["01aa", "Fleet Ops agent"], ["01bb", "Revenue agent"]]
+    },
+    {
+      "name": "a tie goes to the label cited first",
+      "questions": [[[["page", "p-1", "Revenue"], ["page", "p-1", "Net revenue"]], [["page", "p-1", "Net revenue"], ["page", "p-1", "Revenue"]]]],
+      "names": [["p-1", "Revenue"]]
+    },
+    {
+      "name": "a label that is the ref, in any case, names nothing",
+      "questions": [[[["agent", "01AB", "01ab"], ["page", "P-9", " p-9 "], ["page", "p-8", "P-8x"]]]],
+      "names": [["p-8", "P-8x"]]
+    },
+    {
+      "name": "labels are trimmed as JavaScript trims: a BOM and no-break spaces go, U+001C and U+0085 stay",
+      "questions": [[[["page", "p-1", "\ufeff\u00a0Revenue\u3000"], ["page", "p-2", "\u001cCosts"], ["page", "p-3", "\u0085Margin"], ["agent", "01aa", "\u2028\u2029"]]]],
+      "names": [["p-1", "Revenue"], ["p-2", "\u001cCosts"], ["p-3", "\u0085Margin"]]
+    },
+    {
+      "name": "only agent and Page citations name anything",
+      "questions": [[[["conversation", "t-1", "Earlier conversation"], ["web", "https://x", "Docs"], ["query_result", "q", "Result"], ["snippet", "s", "Snippet"], ["unknown", "u", "U"]]]],
+      "names": []
+    },
+    {
+      "name": "no citations name nothing",
+      "questions": [[[]], []],
+      "names": []
+    }
+  ]
+}

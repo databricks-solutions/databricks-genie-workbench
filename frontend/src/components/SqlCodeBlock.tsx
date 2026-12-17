@@ -7,6 +7,7 @@ import { Highlight, themes } from "prism-react-renderer"
 import { ChevronDown, ChevronUp, Copy, Check } from "lucide-react"
 import { format as formatSql, type SqlLanguage } from "sql-formatter"
 import { useTheme } from "@/hooks/useTheme"
+import { useCopiedFlag } from "@/hooks/useCopiedFlag"
 
 interface SqlCodeBlockProps {
   code: string
@@ -22,7 +23,7 @@ interface SqlCodeBlockProps {
 
 export function SqlCodeBlock({ code, maxLines = 10, format = false, language = "spark", label = "SQL" }: SqlCodeBlockProps) {
   const [isExpanded, setIsExpanded] = useState(false)
-  const [copied, setCopied] = useState(false)
+  const [copied, markCopied] = useCopiedFlag()
   const { resolvedTheme } = useTheme()
 
   const code_ = useMemo(() => {
@@ -42,8 +43,7 @@ export function SqlCodeBlock({ code, maxLines = 10, format = false, language = "
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(code_)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    markCopied()
   }
 
   // Use dark theme for dark mode, light theme for light mode

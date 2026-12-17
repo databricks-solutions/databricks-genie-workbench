@@ -19,6 +19,7 @@ interface ChatModelMenuProps {
   onChange: (model: string | null) => void
   disabled?: boolean
   className?: string
+  assistantOptions?: boolean
 }
 
 function useModelCatalog() {
@@ -115,6 +116,7 @@ export function ChatModelMenu({
   onChange,
   disabled = false,
   className,
+  assistantOptions = false,
 }: ChatModelMenuProps) {
   const { models, loading, error, defaultModel } = useModelCatalog()
   const [open, setOpen] = useState(false)
@@ -124,6 +126,7 @@ export function ChatModelMenu({
   const selectedModel = models.find((model) => model.name === selectedValue) ?? defaultModel
   const isDisabled = disabled || loading
   const menuOpen = open && !isDisabled
+  const trigger = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (!menuOpen) return
@@ -145,10 +148,28 @@ export function ChatModelMenu({
       : selectedModel?.displayName ?? "No models"
 
   return (
-    <div ref={rootRef} className={cn("relative", className)}>
+    <div ref={rootRef} className={cn("relative", className)} onKeyDown={(event) => {
+      if (!assistantOptions || !menuOpen) return
+      if (event.key === "Escape") {
+        event.stopPropagation()
+        setOpen(false)
+        trigger.current?.focus()
+      } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        const options = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="option"]')]
+        if (!options.length) return
+        event.preventDefault()
+        const i = options.indexOf(document.activeElement as HTMLButtonElement)
+        const next = event.key === "ArrowDown" ? i + 1 : i < 0 ? -1 : i - 1
+        options[(next + options.length) % options.length].focus()
+      }
+    }} onBlur={(event) => {
+      if (assistantOptions && !event.currentTarget.contains(event.relatedTarget)) setOpen(false)
+    }}>
       <button
+        ref={trigger}
         type="button"
         disabled={isDisabled}
+        title={assistantOptions ? disabled ? "Start a new chat to change the assistant model" : `Assistant model: ${buttonLabel}` : undefined}
         aria-haspopup="listbox"
         aria-expanded={menuOpen}
         onClick={() => setOpen((next) => !next)}
@@ -157,6 +178,7 @@ export function ChatModelMenu({
           "hover:border-accent/40 hover:bg-elevated hover:text-primary",
           "focus:outline-none focus:ring-2 focus:ring-accent/25",
           "disabled:cursor-not-allowed disabled:opacity-55",
+          assistantOptions && "max-w-40 border-transparent bg-transparent px-1 shadow-none",
         )}
       >
         {loading ? (
@@ -166,20 +188,23 @@ export function ChatModelMenu({
         ) : (
           <Bot className="h-3.5 w-3.5 flex-shrink-0 text-accent" />
         )}
-        <span className="truncate">{buttonLabel}</span>
+        <span className={cn("truncate", assistantOptions && "max-[359px]:sr-only")}>{assistantOptions ? "Chat options" : buttonLabel}</span>
+        {assistantOptions && disabled && <span className="sr-only">Start a new chat to change the assistant model.</span>}
         <ChevronDown className={cn("h-3.5 w-3.5 flex-shrink-0 text-muted transition-transform", menuOpen && "rotate-180")} />
       </button>
 
       {menuOpen && (
         <div
           role="listbox"
-          className="absolute bottom-full right-0 z-50 mb-2 w-72 overflow-hidden rounded-xl border border-default bg-surface p-1.5 shadow-xl"
+          aria-label={assistantOptions ? "Assistant model" : undefined}
+          className={cn("absolute bottom-full right-0 z-50 mb-2 w-72 overflow-hidden rounded-xl border border-default bg-surface p-1.5 shadow-xl",
+            assistantOptions && "left-0 right-auto max-h-[44dvh] max-w-[calc(100vw-6rem)] overflow-y-auto")}
         >
-          <div className="px-2.5 py-2 text-xs font-medium text-muted">Model</div>
+          <div className="px-2.5 py-2 text-xs font-medium text-muted">{assistantOptions ? "Assistant model · Set before your first message" : "Model"}</div>
           {error ? (
-            <div className="px-2.5 pb-2 text-xs text-warning-foreground">{error}</div>
+            <div className="px-2.5 pb-2 text-xs text-warning-foreground">{assistantOptions ? "Couldn't load models. You can still use the default." : error}</div>
           ) : models.length === 0 ? (
-            <div className="px-2.5 pb-2 text-xs text-muted">No chat models found</div>
+            <div className="px-2.5 pb-2 text-xs text-muted">{assistantOptions ? "No alternative models available." : "No chat models found"}</div>
           ) : (
             <div className="max-h-72 overflow-y-auto">
               {models.map((model) => {
@@ -193,6 +218,7 @@ export function ChatModelMenu({
                     onClick={() => {
                       onChange(model.name)
                       setOpen(false)
+                      if (assistantOptions) trigger.current?.focus()
                     }}
                     className={cn(
                       "flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm transition-colors",

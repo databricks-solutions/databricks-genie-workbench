@@ -1,0 +1,1021 @@
+version: "1.74"   # 1.73 (lane JL2, the human's JL-2, 2026-12-11; numbered by the lead at merge): (1) count_of_everything's counts_every_row (scope 1.46, 1.56) also reads a table measure an owner defines (genie_snippet, metric_view, dashboard_field) whose expression is a bare COUNT(*), COUNT(1) or COUNT(<column>), as it reads a metric view's: such a measure asked with no group_by, filter or time_grain is set aside degenerate_key count_of_everything, the planner's rule too. A count of some rows (FILTER, CASE, DISTINCT) and a non-count total are unchanged. (2) Quality's judge is question_quality@5 (mlflow_conventions 1.71: wording only, the structural rules are the planner's) and its input (quality_input) gains measure: {name, definition}, the route's measure and its owner's definition text, or null with no route or no measure; definition is null when no owner defines the measure. The definition is the measure's expression from the asset's semantics (generate/levels.py owner_definitions: a metric view's own measure expressions; a table measure whose source is an owner's, genie_snippet, metric_view or dashboard_field; never a candidate from the table's columns), carried in the qualify metadata entry's definitions (name to text), which the round trip never gets. The choices and their outcomes are unchanged, the out_of_scope and ambiguous kinds' own pass answers too (§5b). (3) GenerateSummary.excluded_detail's row gains optional undecidable: for an item qualify excluded under <check>:undecidable, the word its check's detail.undecidable holds (undecidable_of, one function, also read by the app's set aside, api 1.210), so the summary splits round_trip:undecidable by why (DB4: 12 of 15 set aside in the latest dashboard generate). Additive: absent for every other reason, and a summary written before reads as it did. 1.72 (lane PX2; the number the lead gave for its merge; additive): a persona_outcome row says why a persona's access is unknown: its evidence gains access_reason (the persona's code: the start's persona_access_reason, else the entry's reason; not_recorded when the run's config holds no entry for the persona; null when the access was read) and cant_tell [{asset, reason}] (each expected asset whose access couldn't be told, with its code: uc 1.81 cant_tell, or not_read when the record doesn't list it). The rule is unchanged: every expected asset readable gives the question's own expect, any one missing gives refusal, else not_evaluable access_unknown; an asset of the scope the question doesn't expect never holds it up. 1.71 (lane DB5, numbered by the lead at merge): a curated statement over a table keys a cell (curated_sql) only when it answers that cell: its result is the cell's measure (the aggregate the measure's owner definition gives, a dashboard widget's field for one; with no owner definition, an aggregate the statement names as the measure), grouped by the cell's group_by and time grain and filtered by its filters, and nothing else (no star, no other column, no HAVING or LIMIT). Otherwise the cell is built by the table builder from the measure's owner definition (1.22), else corroborated. Several statements over the table: the one that answers keys it; two that answer with different aggregates are route_error:AmbiguousCurated (F-140, never a silent pick). The planner forecasts by the same function (generate/curated_answer.py). Before 1.71 the one statement over a table keyed every cell over it. No field changes. 1.70 (lane DB4, numbered by the lead at merge): inferred lists curated_sql among its route kinds (§1 route_kinds, §2), so a stored item holds the level 1.36 (D5) already gives a Genie Agent's or dashboard's curated statement found only from a table, not certified and not confirmed by a second source. Before 1.70 the route wrote that level and the item rule refused it, so a run whose curated key was Inferred failed at store (phase_error ValueError) instead of storing its items. Additive: no field, value or other rule changes. 1.69 (lane DB3, a dashboard's curated dataset SQL; numbered by the lead at merge; above the merged 1.68): a dashboard dataset's statement (curated_sources: dashboard_dataset) is read with its bare table names completed by the dataset's own catalog and schema (a one-part name by both, a two-part name by the catalog), the rule the dashboard's table list uses (scope 1.55). The statement runs as written, so it names the tables it reads. A dataset with no catalog or schema keeps its bare names and the route refuses it curated_unparsed. Comments and the two curated-source descriptions only otherwise. 1.68 (lane L5, the human's persona model, 2026-12-10; numbered by the lead at merge; above the merged 1.67): a scope's benchmark question is asked once as base and once per registered persona, as that persona's asking group. Its expected outcome comes from that group's access to the question's expected assets (readable: the question's expect; not readable: refusal), read by the app at run start, never stored on the item. Generate builds no persona item (the human's decision, 2026-12-10); a stored persona item from before is read as it was. 1.67 (lane WC, fix 8: instrumentation; numbered by the lead at merge): round_trip's detail gains diff on key_not_reproduced, the row check's closed class for the miss (additive; the passing detail is unchanged). 1.66 (lane WC, fix 7: the yield investigation's cause 14; numbered by the lead at merge): the quality judge's call is retried once on a completer error, its class kept (see Quality's judge below). 1.65 (lane WC, fix 6: the yield investigation's cause 7; numbered by the lead at merge): the phrase gate's allowed literals include the route's own LIMIT n (a top-N's number, from its SQL), so a question's limit isn't refused as a key value; a date's components are still never literals (1.1's r1 P1-2). Comments only otherwise. 1.64 (lane WC, fix 1: the yield investigation's cause 2; numbered by the lead at merge): degenerate_key's measure of a row count (COUNT(*)) is the one key column beside the grouping columns, whatever the writer aliased it (a count is "count", not the measure's name); two or more such columns stay undecidable no_measure_column. 1.63 (lane CAL1, the human's JUDGE-1, numbered by the lead at merge; comments only): no run calibrates a judge; calibration's bar is the release test's. 1.62 (lane SK2, the human's EV-2, numbered by the lead at merge): approval.keyless_has_none: an item with no key (draft) has no approval reasons; an out_of_scope item's measure is a real quantity column (table_semantics.measure_like, never an identifier or time part) and its question names the asset and measure in words, never a catalog path. 1.61 (lane F082, the human's FL-1, numbered by the lead at merge): the out_of_scope and ambiguous kinds are generated and qualified (§5b): an out_of_scope item names a table or view outside the scope and expects no_data; an ambiguous item is a Certified or Defined keyed question with its period removed and expects clarify; both run duplicate (one item per pattern_id and item kind), leaks_context and quality (out_of_scope passes on pass, ambiguous on judged_ambiguous), their key checks and round_trip not_run no_key, never repaired. 1.60 1.60 (lane GQ5, the human's GQ-5, numbered by the lead at merge): degenerate_key gains count_of_everything: a measure that counts every row, asked with no group, filter or grain (scope 1.46's rule, the planner's too), set aside by rule before the quality judge decides it; single_value reads through the same single-valued rule as the planner. 1.59 (lane GQ4): generate quality part 4. (1) GenerateSummary.excluded_detail counts every set-aside candidate, not only those set aside at route: an item qualify excluded counts once under the first of its Qualification.reasons, as excluded_by_reason counts it, and a route_error from a qualify re-run (deterministic, literal_values; a cross's deterministic re-route) carries its statement's closed detail (condition, sqlstate, and for a permission error the privilege and securable), also kept on that check's detail beside error_class. condition is the bracketed error class the warehouse's message opens with, its subclass included (UNRESOLVED_COLUMN.WITH_SUGGESTION), never a bracket inside the message. (2) A ratio cross is planned only between two related facts: both parts read one source table, or a declared relationship joins their source tables (a Unity Catalog foreign key either way, or an owner's agent join edge, on any column), or the two tables carry one entity key by name (an identifier column that isn't a bare id or code). A shared dimension name alone never relates two facts. 1.58 (lane G1, G13 part 2, numbered by the lead at merge): GenerateSummary.excluded_detail is nullable ([array, null]), as the model's default and api 1.178; BenchmarkCoverage.excluded_detail (api 1.180) reuses the same component by $ref. 1.57 (lane G1, G13, numbered by the lead at merge): GenerateSummary.excluded_detail, the structured reason of each set-aside candidate (condition, sqlstate, privilege, securable kind and name, a RouteRefused cell's field), counted beside excluded_by_reason. 1.56 (lane P1, PR-1, the human 2026-12-07, which bumps `version`): generate_errors loses (resolve, prompt_registry_unavailable) and (resolve, prompt_registry_feature_disabled): the registry being off is never a run's error (mlflow_conventions prompts.registry, status off; the generate run sends the pin's text, and its generate_runs.config_json.prompts names the status). (resolve, prompt_mismatch) stays. 1.55 (lane FX-14, W47: generate_errors gains (resolve, prompt_registry_feature_disabled)). 1.54 (lane G1, G9, numbered by the lead at merge): (1) a route's own refusal is excluded as route_error:<ErrorClass>:<code> (RouteRefused:<code> for a refused statement or name, CrossKeyError:<code> for a cross key's refusal; the code is one of generate/route.py's closed refusal codes, lower_snake, never a message or a value). route_error:<ErrorClass> without a code is unchanged for every other class. (2) a grouped_by cross whose dimension table has validity columns reads its current rows only: a flag column named is_current (true), or else an end-date column named effective_to / valid_to / end_date (null or after today). The golden SQL names that filter; a dimension with validity columns and no current rows is never joined on its history (a key with several current rows still refuses as CrossKeyError:fan_out). 1.53 (lane G1, G5, numbered by the lead at merge): cross_asset's combination is ratio or grouped_by (a fact's measure grouped by an attribute of a dimension table, the join on the shared key; the dimension part's measure is null). 1.52 (lane G1, G4, numbered by the lead at merge): see the CHANGELOG. 1.51 (lane G1, FD-13, numbered by the lead at merge): a planned cell whose kind generate doesn't build counts once under not_built, never route_error:KindNotBuilt. 1.50 (lane G1, FD-10 follow-up, numbered by the lead at merge): text only: an inferred table part of a cross_asset route, its key agreed by two models. 1.49 (lane G1, FD-10, numbered by the lead at merge): text only: a cross_asset part may be a table (table_sql's key over an owner-defined measure), not only a metric view. 1.48 (lane Q26l, CM-3, numbered by the lead at merge): a correction's expected_sources may name an mcp_server or a skill (question_set 1.32). 1.47 (lane M24h, walk 3 L3-26, numbered by the lead at merge): additive: degenerate_key reasons single_value and header_value. 1.46 (lane Q26c, numbered by the lead at merge): additive: Correction.draft_id and draft_revision; curated_version.identity and retry: a retried save answers the version its draft wrote. 1.45 (lane M20, ADR-113 SC-1 to SC-8, numbered by the lead at merge): §5: a follow_up is asked as a conversation (replaces 1.44's hold-out). 1.44 (lane M14, F-082, numbered by the lead at merge): a follow_up through the gate turn by turn (Turn.qualification; check reason follow_up_turn); a run holds follow_ups out until ADR-113. 1.43 (lane M13, F-082, numbered by the lead at merge): section 5's follow-up items, how a follow_up is built and run (per-turn storage left to ADR-113). 1.42 (lane B7, numbered by the lead at merge): a curated save holds the scope while it writes (generate_runs.kind curate), so a generate start and a curated save never overlap. 1.41 (lane B7a, numbered by the lead at merge): additive: an expected source may carry name, display only; the ref stays the identity. 1.40 (lane M9, numbered by the lead at merge: route_error names Truncated and Refused; a cross candidate of a carried ID is its own duplicate). 1.39 (lane B4, ADR-112 phase 2b, the human's GT1, numbered by the lead at merge): a scope owner corrects a generated benchmark's items (expected answer, facts, sources) in a draft; save writes a curated version that carries every live item with its correction, kept by the next generate. 1.38 (lane M4, numbered by the lead at merge): route_error:<ErrorClass> names the OpenAI SDK's errors, the engine's model-call failures, the guard and parse classes and the route's own, with wrappers named outer then inner (Exhausted:<class>, GenerateCallError:<code>, PhraseError:<code>); a fenced JSON reply is read as the document. 1.37 (lane M3, numbered by the lead at merge): a later candidate the gate excludes as its own ID's duplicate isn't stored (as a carried rebuild, 1.7); the store's refusals are fixed codes (store_refusals). 1.36 (S8, the human's D5, 2026-12-01; .harness/requests/human/2026-12-01-lead-human-slice-1-walk-picker.md): the level by source for a Genie Agent or dashboard definition (below), computed by levels.route_level alone. 1.35 (the lead, 2026-11-24; the human's choice 2026-11-24 (facts from the key), after run 6: on a generated benchmark the correctness judge never ran (no expected_facts), so calibration counted no pairs): additive: key_facts, a Certified or Defined generated item's expected facts at grade, from its recomputed key (at most key_facts.max_rows rows, 3 Proposed), so facts_match, correctness and calibration read a generated item as a curated one with facts; stored nowhere; 1.34 (the lead, 2026-11-23; F-136, AC-WI-M3G-29.1 to 29.5 (the human's ruling 2026-11-09; the slice 4 charter Q1, 2026-11-23), lane S4b's survey): §7 restated: the held-out slice rotates (the first version picks by the hash rule; a later one keeps half of the previous live held-out items by seed, fills the rest from items new in it, and never holds out again an item that left the slice), and a version with unused candidates keeps at least fresh_share (0.25, Proposed) of its live items fresh by retiring carried items rotated; 1.33 (the lead, 2026-11-22): additive: calibration.reasons gains calibration_failed, a judge whose calibration couldn't be computed on a run (its row says so; uc 1.34 rows are upserted, never deleted); 1.32 (the lead, 2026-11-22; lane C's survey of F-089 13.2 and F-090 14.1 to 14.4 (2026-11-22)): wording: who reads a key_wrong verdict: the next generate's store step builds its retire map from the scope's generated_benchmark_fix recommendations (package/recommendation.yaml 1.8, evidence retired_as key_wrong) for the version it carries, by item_id, and nothing else retires an item key_wrong; 1.31 (the lead, 2026-11-22; the human's S2 decisions, 2026-11-22, .harness/reports/2026-11-22-spike-cross-asset-questions.md): additive: GoldenRoute.kind gains cross_asset (family 1: two metric views over a shared dimension, a deterministic ratio) and an optional cross object (the two parts with their levels, the shared dimension, the join's evidence and level, the combination); its level is the weakest part's or the join's, at most defined; defined and inferred list cross_asset among their route kinds; 1.30 (the lead, 2026-11-22; choice 3, lane K's report): a run over a generated version skips a rejected pattern's items too, matched by pattern key as generation's rejection (1.21), so it asks exactly the Ready questions and the approved ones; 1.29 (the lead, 2026-11-21; the human's decision 4 and choice 3, 2026-11-21-lead-human-slice-1-walk-notes.md): additive: approval, the one rule for which patterns wait for the human's approval (an Inferred level, or a check failed before its repair) and that a run over a generated version skips a waiting pattern's items until it is approved; the backend's review and the engine's prepare both read genie_one_eval/review_rule.py, never a second copy; 1.28 (the lead, 2026-11-21; F-149, F-150; the human's decisions 7 and L1, 2026-11-21-lead-human-slice-1-walk-notes.md): wording and the lists' membership: Certified's curated SQL is proven against MEASURE() over a certified metric view only (over an uncertified view the proof keys defined); defined joins headline_strengths and calibration_strengths (restated AC-WI-M3G-14.1 and 15.1: the headline and calibration count Certified and Defined); 1.27 (the lead, 2026-11-21; F-137, the human's L3): additive: evidence, the floors under which a score is indicative or held-out figures too few, and the interval every level's accuracy carries; 1.26 (the lead, 2026-11-21; F-089): additive: GenerateSummary gains optional rubric_items, the plan's rubric rules the version was generated with, written by generate's store step, so a run on the version checks every answer against them; 1.25 (the lead, 2026-11-21; F-090): additive: calibration, the judge calibration rule's bar (Cohen's kappa 0.7), its 30-pair minimum and the reasons a judge stays uncalibrated, which scorers/calibration.py read from here; 1.24 (the lead, 2026-11-21; the human's N7, A): additive: generate_errors gains model_call_cap, the run-time stop at the scope's cost_cap.model_calls: a call that would go past the cap is never sent, what qualified is stored, and the run ends partial with it; 1.23: GenerateSummary gains optional carried {count, strength_split}, the carried items the version can still ask, so Generate and the Benchmark show one size for a version, qualified + carried.count (the scope lead's walk, item 41; handover item 3); additive; 1.22: route kind table_sql, the table builder's SELECT from an owner's definition of the measure, no model call, defined (the human, 2026-11-16, item 39; AC-WI-M3G-26.2); a reader that doesn't know it refuses the route, naming the kind; 1.21: review's decisions match by pattern key, the pattern_id less a leading mv_ on its concept, so a metric view's cell whose route kind moves with its certification still meets its rejection (slice 1 review A P1-C, AC-WI-M3G-17.3); stored pattern_ids unchanged; 1.20: generate writes the levels (F-141 step d; ADR-058, baae21a53 term 4): written_strengths (§1b) is every key_strength the job writes, certified, defined and inferred beside routing and draft; governed, trusted and corroborated are never written again, and stored items and saved plans keep them, read through §1b, never re-graded (AC-WI-M3G-34.4). A keyed item's level is its route's (§2): metric_view certified over a certified view and defined over one that isn't, curated_sql defined, corroborated_sql inferred when agreed. GenerateSummary.strength_split counts the words written, so a version from 1.20 counts levels. Nothing a reader accepts is removed; 1.19: the levels (ADR-058, F-141; the human, 2026-11-15 00:05, baae21a53), expanding only: key_strengths gains certified, defined and inferred, each with the route kinds it may key; every strength gains `level`, the level a reader shows (§1b): governed and trusted read as certified, corroborated as inferred, a new word as itself, and routing and draft have none: a routing item is a Hand-off check and a draft item is Not scored; headline_strengths and calibration_strengths gain certified (defined joins the headline with F-149); BenchmarkItem.key_strength may be its route's old strength or a level that route kind allows (§2); GoldenRoute gains optional flags, deprecated_asset on a corroborated_sql route over an asset whose certification is deprecated (AC-WI-M3G-34.2); GenerateSummary.strength_split may count the new words. Nothing is removed: generate still writes the old words until F-141's step b, and stored items and saved plans keep them, read through §1b, never re-graded (AC-WI-M3G-34.4). Who reads the strengths, and who owns each reader, is §1b's note. 1.18: a hand-off item's question source (F-079 1.6b; the human, 2026-11-13 06:30): GoldenRoute.agent gains question_source (agent_sample, agent_benchmark, model_written) and question_fallback (why the agent's own questions weren't used: no_agent_questions, or read_error:<ErrorClass>; null exactly when the question is the agent's own); a real hand-off question's provenance source is agent_sample:<agent_id>/<question id> or agent_benchmark:<agent_id>/<question id>; a routing item runs non_empty, row_cap, duplicate and leaks_context, its other checks are not_run routing_item, and it is never repaired (§4); 1.17: imported sets (§10): ImportedSet, ImportedSets and ImportedQuestion; GenerateSummary gains optional imported_sets, at most one set per kind beside the generated items, counted apart from every count (ADR-049); item_from adds import, the Benchmark table's From for an imported question (api 1.38; AC-WI-UX2-13.5, 13.6). Additive. 1.16: GenerateProgress, what a generate run has decided so far, written by the job as it goes (uc 1.25 generate_progress, api 1.37 GenerateRun.progress; AC-WI-UX2-11.8). Additive: no other schema changes. 1.15: GenerateSummary.holdout_count counts only the held-out items the dataset holds (§7), not excluded or retired ones. 1.14: GenerateSummary gains traces_unwritten, the stored items whose generation trace raised while being written (mlflow_conventions 1.16 generate_trace, F-134, AC-WI-M3G-27.4); optional, 0 when absent, so a summary written before 1.14 still reads; 1.13: GenerateSummary gains optional scope_verdict, the scope check's verdict and reason codes the scope version had when it was generated (package/scope.yaml 1.6 readiness.scope_check), copied from the scopes row the run read; absent when that row has no check (AC-WI-M3G-25.5, F-132, the scope lead, 2026-11-12); 1.12: round-trip SQL over a table or view that generate/table_lint.py flags is undecidable table_misuse and isn't run, with detail.violations its lint codes; an entry with no kind isn't linted (AC-WI-M3G-26.4, F-133, the scope lead, 2026-11-12); 1.11: generate_errors gains resolve: no_experiment_folder, checked before the prompt sync, the generate task's first MLflow call (mlflow_conventions 1.14 experiment.no_folder); store: no_experiment_folder stays for rows written before 1.11 (C01B NO-DEFAULT-EXPERIMENTS, the lead, 2026-11-12); 1.10: retired_reasons gains rejected: a carried live item whose pattern_id the scope's benchmark_decisions reject is retired rejected in the next version, so a rejected pattern's questions leave the benchmark as well as not being built again (AC-WI-M3G-17.3; the M3-G assessment review's P1-1, option a, the lead, 2026-11-12); 1.9: "later" and "first" among one generate's fresh candidates are by ascending item_id (then cell_id, then question), never plan order, so reordering plan cells changes no verdict, key or over_target (core harness MR-BEN-01, the lead, 2026-11-12); 1.8: metric views queried one way (ADR-055): a governed cell may be a lookup (no measure), built by generate/measure_sql.py like a measure, and its concept is curated_sql's, <name>.lookup; a time grain truncates the time dimension the cell's group_by names, else the view's only one; route_sql@3 and round_trip_sql@3 carry one rule text (generate/mv_lint.py RULES), and SQL over a metric view that the lint flags is never run: a route's is route_error:MetricViewMisuse, a round trip's is undecidable metric_view_misuse with detail.violations (a pre-check: the warehouse still refuses what it misses); degenerate_key reads a lookup's group_by columns (no_group_column); 1.7: an item the version carries is earlier than every fresh candidate, so a candidate with its ID fails duplicate with no gate model call (round_trip, quality or repair; the phrase call that wrote it has already run) and isn't stored again (the carried row holds the key; the summary counts it); a carried item collides by item_id only, never by pattern_id; and an ambiguity_test keeps the ID of the keyed item it was built as (§5; generate 4 of 4 on dev, the human's ruling 2026-11-09); 1.6: the round trip's metadata holds the asset's kind and a metric view's measure names, and a round trip whose answer isn't usable SQL or whose SQL the warehouse refused is undecidable (unusable_answer, round_trip_sql_error with detail.error_class), so only key_not_reproduced makes an ambiguity_test (finding C); quality is a pick-one MLflow judge (F-128); round_trip and quality record their prompt refs; generate_errors gains resolve's prompt registry codes (F-109, mlflow_conventions 1.9); 1.5: GenerateSummary.excluded_by_reason counts each planned item once, and codes gains phrase:one_per_cell, the targets beyond a routed cell's one question (the human's ruling B, 2026-11-08); 1.4: §5 states each list's sort key, an eq or in filter's values are sorted and a between's kept in order, and the example item_id is the hash of its own fields (batch 5 review P3-1, the lead, 2026-11-08); 1.3: retired_reasons gains over_target (a qualified fresh item beyond the plan's target: stored, never run, never carried); §7: a version with no item a run could read is stored without a dataset and its run fails, and a failed run's benchmark_version is the version it wrote rows for, else null; §8 generate_errors, every code generate_runs.error carries; trusted needs the curated key to equal the cell's own MEASURE() key; route_error's class from the shared allow-list or other; GenerateSummary's qualified and strength_split leave out over_target items, which retired_count counts (F-078 and F-085/F-086 review r1, the lead, 2026-11-06); 1.2: §7 says which items the version's dataset holds: qualified and ambiguity_test, not retired; excluded and retired items are in benchmark_items only (the lead's ruling Q-W5-01, the store lane's request); 1.1: the qualify lane's Q-01 to Q-06 (F-083, F-084): row_cap fixed at 200; reason undecidable, fail, never passing; concept_id by route kind; leaks_context against the asset's context texts; quality's own completer slot; each completer's model and its family (model_families); 1.0: new (slice 007, WI-M3G-01, F-074): key strengths, GoldenRoute, Key, Qualification, BenchmarkItem, GenerateSummary, codes and tables for M3-G
+owner: ai-engineer          # src/genie_one_eval/generate/{route,phrase,special,qualify,store}.py, jobs/generate_entry.py, jobs/prepare.py
+consumers: {ai-engineer: 1, app-backend: 1, app-frontend: 1, qa: 1}   # app-backend serves items, summaries and decisions; app-frontend shows review cards and the scorecard by strength
+# Not read by contract_check.py: bump `version` and add a CHANGELOG line by hand.
+# Names shared with package/scope.yaml 1.0 (scope_id, shape,
+# route_type, asset kind) are defined there, not here.
+# A generated benchmark is route first: build the golden route, execute it for the key, then phrase the
+# question from the route's meaning. Tests go through Genie One only; an agent may compute a key, never be tested.
+# Every JSON value below is stored with schema_version 1; a reader raises on any other value, naming it.
+
+# --- 1. Key strengths. The key comes from the strongest route the cell's assets allow.
+# 1.19: `level` is the level a reader shows for the strength; `route_kinds`, on a level only, the route kinds
+# it may key. The first five are the old words; from 1.20 the job writes only routing and draft of them
+# (written_strengths), and governed, trusted and corroborated are read in stored items and saved plans only.
+key_strengths:
+  - {id: governed,     headline: true,  level: certified, route_kind: metric_view,      rule: "MEASURE() SQL built deterministically from a certified metric view's measures and dimensions, with the cell's grouping, filter and time grain; no model call (AC-WI-M3G-05.1; byte-identical SQL for the same inputs, SPK-28)"}
+  - {id: trusted,      headline: true,  level: certified, route_kind: curated_sql,      rule: "curated SQL from a Genie Agent's benchmark or a dashboard dataset, executed as written (AC-WI-M3G-05.2, AC-WI-M3G-03.3)"}
+  - {id: corroborated, headline: false, level: inferred,  route_kind: corroborated_sql, rule: "two different models write SQL from the route's meaning; the key exists only when both results agree under the row check's normalisation (design §6.3, AC-WI-M3G-05.2). Shown as its own figure"}
+  - {id: routing,      headline: false, level: null,      route_kind: agent,            rule: "the Genie Agent's own SQL and rows via the Genie Agents Conversation API (ADR-011). Tests routing and relay only; never adjudicated, a mismatch is a relay finding (AC-WI-M3G-13.3)"}
+  - {id: draft,        headline: false, level: null,      route_kind: null,             rule: "no key: the models' SQL didn't agree, or the item kind has none (out_of_scope, ambiguous). Counts in no Answer accuracy figure"}
+  - {id: certified,    headline: true,  level: certified, route_kind: null, route_kinds: [metric_view, curated_sql], rule: "1.19 (ADR-058): MEASURE() over a certified metric view, written by generate/measure_sql.py with no model call, or curated SQL proven to return that MEASURE() statement's key (governed and trusted, joined). 1.28 (decision 7): the proof counts only over a certified view; an asset's own certification never raises a level (decision 3)"}
+  - {id: defined,      headline: true,  level: defined,   route_kind: table_sql, route_kinds: [metric_view, curated_sql, table_sql, cross_asset], rule: "1.31: or a cross_asset route whose parts are each certified or defined and whose join a Unity Catalog key or an owner's join edge backs (never certified: the ceiling, the human 2026-11-22). 1.19 (ADR-058): an owner's definition that isn't certified: MEASURE() over an uncertified metric view, written by generate/measure_sql.py with no model call (AC-WI-M3G-34.6), or curated SQL from an agent benchmark or a dashboard dataset over a table, run as written (AC-WI-M3G-34.5), or curated SQL proven to return the key of MEASURE() over an uncertified metric view (1.28, decision 7; AC-WI-M3G-36.1). 1.22: or the table builder's SELECT (generate/table_sql.py) over a table whose certification was read and isn't deprecated, from an owner's definition of the cell's measure (a Genie snippet's, a metric view's or a dashboard field's), with no model call (AC-WI-M3G-26.2). table_sql came after the old words, so defined is its only strength (route_kind)"}
+  - {id: inferred,     headline: false, level: inferred,  route_kind: null, route_kinds: [corroborated_sql, cross_asset, curated_sql], rule: "1.70 (lane DB4): or a curated_sql route from a Genie Agent's or dashboard's statement whose source was found only from a table, isn't certified and no second source confirms (1.36, D5; levels.source_level). 1.31: or a cross_asset route whose weakest part or join is inferred (a join on a shared name alone). 1.19 (ADR-058): two different models' SQL agree; no owner defined it (corroborated, renamed). An asset whose certification is unknown or deprecated keys here, a deprecated one flagged (GoldenRoute.flags, AC-WI-M3G-34.2)"}
+# Headline Answer accuracy counts governed, trusted and certified only; the scorecard never blends strengths
+#. Defined joins headline and calibration strengths.
+headline_strengths: [governed, trusted, certified, defined]   # 1.28: defined joins (L1, F-149)
+# Judge calibration pairs use governed, trusted and certified items only.
+calibration_strengths: [governed, trusted, certified, defined]   # 1.28: restated AC-WI-M3G-14.1
+# A judge counts once its Cohen's kappa against the value-level check reaches
+# bar over at least min_pairs pairs in the scope; each run decides afresh, so a later drop makes it uncalibrated again.
+# No run calibrates a judge; calibration (bar, min_pairs) is the release
+# test's bar: each judge's pinned prompt against a fixed hand-labelled set (tests/release); a judge below it has its
+# prompt or context fixed in the build. calibration_strengths and the planted pairs are no longer read by grade.
+# Patterns wait for approval based on their representative item. A pattern
+# waits when its representative item (the lowest item_id outside the holdout) reads as level inferred, or failed
+# a check before its one repair pass (Qualification.repair.failed_before), and it has no decision. A run over a
+# generated benchmark version asks a waiting pattern's items only once it is approved (a decision approve); a rejected
+# pattern's items are retired rejected as before. Prepare records what it skipped in runs.config_json
+# awaiting_approval (uc 1.30). The rule's code is genie_one_eval/review_rule.py; the backend's review (api 1.63
+# PatternCard.section) and prepare both call it.
+approval:
+  reasons: [inferred, "repaired:<check>"]
+  waits: "1.74: check each runnable member. Unapproved inferred or repaired, new, changed or unprovable members wait; a decision is not blanket coverage. Rejection wins. A draft has no key. A hidden-only unreviewable group cannot receive approval."
+  coverage: "benchmark_decisions.coverage_json: {schema_version:1,benchmark_version,members:{item_id:sha256}}. Fingerprint contractual meaning, route, provenance and repairs, not preview rows, clock time or display order. An approval for one member never admits an unreviewed sibling. Holdouts never supply the displayed example when a visible member exists."
+  # Approval vets an answer key, so an item with no key (key_strength draft: an
+  # out_of_scope or ambiguous item, whose own quality gate decided it) has no approval reasons, even when a repair
+  # was tried before qualify settled it (an ambiguity_test's failed round trip is its definition, not a repaired key).
+  keyless_has_none: true
+  run_skips_waiting: true
+  run_skips_rejected: true   # 1.30: a rejected pattern's items in this version (by pattern key, 1.21), not only the next
+# Starting values, recalibrated after the exit
+# runs: a headline over fewer than min_headline scored Certified-or-Defined questions is indicative, a held-out slice
+# under min_held_out is too few to check fixes, and every level's accuracy carries its Wilson interval.
+evidence:
+  min_headline: 20
+  min_held_out: 5
+  interval: {method: wilson, confidence: 0.95}
+# A generated item's expected facts, from its key, at grade. For an item whose
+# key_strength is in calibration_strengths and whose key (the result of the route recomputed at run start, the rows
+# rows_match compares) has between 1 and max_rows rows: one fact per row, in the key's row order, its text columns'
+# values in double quotes and its numeric columns' values as written, so facts_match reads exactly those values.
+# Recomputed at each grade from the key; never stored as the item's facts (not in questions.expectations_json,
+# benchmark_items, the dataset or evaluate's expectations). 1.35a (wording): a score's evidence cites the values its
+# check compared, as for a curated question's facts (and rows_match's evidence already holds the key's rows). An item with a larger, empty or
+# unreadable key has no facts (facts_match and correctness not_evaluable no_expected_facts, as today). A curated
+# question keeps its own expected_facts; a generated item never carries any of its own.
+key_facts:
+  max_rows: 3            # Proposed
+calibration:
+  bar: 0.7
+  min_pairs: 30
+  reasons: [below_bar, fewer_than_30_pairs, no_variation, calibration_failed]   # no_variation: every pair agrees on one label, so kappa is undefined; 1.33 calibration_failed: grade couldn't compute it (its step and class are in runs.config_json.mlflow_errors)
+
+# --- 1b. Levels. What a reader shows for a stored strength, for good: a stored
+# benchmark version or a saved plan is read through this map, never re-graded, re-planned or regenerated.
+levels: [certified, defined, inferred]
+# A strength with no level is not a level and is never shown as one:
+not_levels:
+  routing: hand_off_check   # "Hand-off check": the item tests routing and relay only (AC-WI-M3G-13.3)
+  draft: not_scored         # "Not scored": the item has no key and counts in no Answer accuracy figure
+# 1.20: every key_strength generate writes, on an item or a plan cell's forecast_strength: the levels, then the
+# strengths that aren't levels. An old word is never written again.
+written_strengths: [certified, defined, inferred, routing, draft]
+# Routing (generate/plan.py and generate/route.py) reads the route type and the asset's certification, never a
+# level as shown to readers.
+# Readers of the strength words, and their owners:
+#   - contracts/benchmark.py (lead): KEY_STRENGTHS, the headline and calibration sets, the item rule;
+#   - generate/scope.py (lead): readiness's strong share, a forecast_strength that reads as certified (1.20; it
+#     read governed or trusted before) (test_wi_m3g_02);
+#   - generate/plan.py (lead): the estimate's corroboration line, a forecast_strength that reads as inferred;
+#   - contracts/scope.py and package/scope.yaml (scope lead): PlanCell.forecast_strength, typed by KEY_STRENGTHS
+#     (x-values-from above), and Readiness.forecast_governed_or_trusted_share;
+#   - scope_check.py (scope lead): its certified and inferred strength sets.
+
+# --- 2. GoldenRoute: the path Genie One should take and the query at its end.
+# kind -> key_strength: metric_view -> governed; curated_sql -> trusted; corroborated_sql -> corroborated when
+# corroboration.agreed, else draft; agent -> routing. The `tier` is not a field: kind fixes it.
+# 1.19: a keyed route's item may instead hold a level its kind is listed under (§1 route_kinds): metric_view and
+# curated_sql -> certified or defined (1.70: or inferred, by 1.36's source rule below); corroborated_sql, agreed -> inferred. routing and draft are unchanged.
+# 1.36 (benchmark restated with scope 1.33): trust is read by source, as answer-key levels,
+# never weights. The level of a key routed through a Genie Agent's or dashboard's curated statement (curated_sql, from
+# agent_benchmark or dashboard_dataset) depends on that source's standing, recorded on the route as source_standing:
+#   - Certified: a certified metric view's MEASURE(), or curated SQL proven equal to it (unchanged).
+#   - Defined: an uncertified metric view (unchanged).
+#   - Defined: an agent's or dashboard's definition when the source is in the scope's domain (standing domain), or
+#     certified. No certification signal is readable for an agent or dashboard today, so certified is not evaluable and "certified"
+#     falls back to the domain rule.
+#   - Found only from a table (standing found_from_table) and not certified: Defined when a second independent source
+#     confirms the same definition with no conflict, otherwise Inferred.
+#   - Conflicts stay shown; a conflict never raises a level.
+# Where computed: levels.route_level (its successor), with source_standing and confirmed as its inputs. generate
+# records the standing on the route and calls route_level; no other module computes a level from a source. The rule
+# is never a weight: no score, no number.
+# 1.20: generate writes the level (levels.route_level): metric_view -> certified over a certified view, defined
+# over one whose certification is none; curated_sql -> defined; corroborated_sql, agreed -> inferred.
+# 1.22: table_sql -> defined. A table cell is built table_sql when its asset's certification is certified or none and
+# its measure's definition source (package/scope.yaml TableMeasure.source) is genie_snippet, metric_view or
+# dashboard_field: an owner's. COUNT(*) from the table's columns and a lookup have no owner's definition, and corroborate
+# as before. A curated statement over the table is read first, and keys the cell only when it answers it
+# (1.71: the cell's measure, group_by, filters and time grain, generate/curated_answer.py); else the builder. The plan
+# forecasts the same rule.
+# Every route runs as the app service principal, like the row check's reference. No route
+# runs as a persona: a persona asks each question as its asking group at run time, and its expectation is
+# derived at grade from the group's access; nothing is stored on the item.
+golden_route_kinds: [metric_view, curated_sql, corroborated_sql, agent, table_sql, cross_asset]   # 1.31
+curated_sources: [agent_benchmark, dashboard_dataset]
+time_grains: [day, week, month, quarter, year]
+filter_ops: [eq, in, between, gte, lte]
+
+# --- 3. Key: what one execution of a route yields. Same result shape as package/observation.yaml's `result`.
+# Keys are recomputed at run time: prepare re-executes every golden route, so the question stays fixed while its answer
+# follows the data. A key is never stored as an item's truth. The
+# generate-time key sits only in qualification.key_at_generate, for the review card; no check grades
+# against it. At run time the key is the reference result the row check reads, as reference_sql's is for a curated
+# question. For an agent route, re-execution asks the agent again.
+
+# --- 4. Qualification gate. Every applicable check runs and is kept, pass or fail.
+# Layering rules (tested by reading the call inputs):
+#   - The phrasing call holds the measure, dimensions, filters and time period, never the key's values.
+#   - The round-trip call holds the question and the asset's metadata, with each low-cardinality dimension's values,
+#     never the key's values or the route's SQL (the values lift the pass rate 50 -> 95 of 100).
+#     1.6: the metadata also holds the asset's kind and, for a metric view, its measures' names, and the prompt
+#     (round_trip_sql@2) reads each measure with MEASURE() (finding C: every metric-view round trip of generate run 2
+#     failed METRIC_VIEW_MISSING_MEASURE_FUNCTION). 1.8: round_trip_sql@3 states mv_lint.RULES, the rules route_sql@3
+#     states, and SQL over a metric view that mv_lint flags is undecidable metric_view_misuse, never run.
+#     The quality call holds the question, the asset's name and columns.
+#   - The round-trip model is from a different model family than the phraser.
+# Repair: a failed item gets at most one bounded repair pass (ported), recorded in `repair`; an item still
+# failing is excluded with every failed check kept.
+# State:
+#   - qualified: every applicable check passes.
+#   - ambiguity_test: round_trip is the only failed check after repair, with reason key_not_reproduced (1.6: the only
+#     definite miss). The item becomes item_kind ambiguous, expect clarify, key_strength draft, graded by the intent
+#     judge, not the row check.
+#   - excluded: any other failure, or a route error. Never kept with an empty key.
+# Out_of_scope and ambiguous items (the planner's cells) are generated without a
+#   model call and gated by their kind's own rule:
+#   - out_of_scope: the cell's question names the first table or view (by full name) of the cell's asset's schema that
+#     the resolution doesn't hold, asking the total of its first numeric column (special.out_of_scope_question); none
+#     found excludes the cell route_error:NoAssetOutsideScope. No route, no key, expect no_data, key_strength draft.
+#     The column is the first real quantity (table_semantics.measure_like: numeric, never an
+#     identifier or a time part), its total or average by aggregate_for; the question names the asset and the measure in
+#     words (their last part, underscores as spaces), never a catalog path. A table with none is skipped for the next.
+#   - ambiguous: the run's first phrased keyed candidate (by cell_id) at Certified or Defined level whose question states
+#     a literal time value of its route's filters, with that period removed (special.underspecified_candidate); its
+#     route and pattern_id are the source's. None excludes the cell route_error:NoPeriodToRemove. Expect clarify,
+#     key_strength draft. (qualify's ambiguity_test items, a round trip's definite miss, are unchanged.)
+#   - both: duplicate and leaks_context run; the key checks and round_trip are not_run no_key; quality runs, and an
+#     out_of_scope item passes on pass, an ambiguous one on judged_ambiguous (the judge confirms more than one
+#     reading; pass fails not_ambiguous, any other answer fails as itself). Never repaired (a rewording would change
+#     the kind). Qualified when these hold; draft has no level, so no approval waits (review_rule).
+# Which checks apply: key checks (deterministic, non_empty, row_cap, literal_values, round_trip, degenerate_key) need a
+# key; on an item without one (out_of_scope, ambiguous, draft) they are not_run with reason no_key. quality, duplicate
+# and leaks_context apply to every item.
+# A routing item (key_strength routing) runs non_empty and row_cap on the agent's own rows, duplicate, and
+# leaks_context against the agent's title and description (its context text). deterministic, literal_values,
+# round_trip, degenerate_key and quality are not_run with reason routing_item: the agent's SQL is never run at
+# generate, the key tests routing and relay, not the agent, and an agent has no columns to judge a
+# reading against. A routing item is never repaired: its key is the agent's answer to that exact question.
+# Undecidable (1.1, fail closed): a check passes only on a complete, listed state. When its inputs can't decide it (an
+# empty rows_hash, a partial literal-values read, a context that wasn't read, a key with no single measure column, an
+# item_id off its pattern, a model whose family is unknown), it fails with reason undecidable, and detail.undecidable
+# names why in one lower_snake word, never source, model or gateway text. An undecidable check never passes and is
+# never repaired. An item with one is excluded, `<check>:undecidable`, and never becomes an ambiguity_test: a round
+# trip that couldn't be decided is not the same as one that failed. 1.6 (finding C): a round-trip answer that isn't
+# one read-only, parameter-free SELECT of the asset is undecidable unusable_answer, and SQL the warehouse refused
+# with an error that opens with its [CLASS] and isn't an access error is undecidable round_trip_sql_error, with
+# detail.error_class that class, never the message: neither says anything about the question. Any other failure to
+# run it (an access refusal, a cancelled statement, the transport, a timeout) is undecidable execution_error. A
+# quality answer off its choices is undecidable unusable_answer. 1.8: round-trip SQL over a metric view that mv_lint
+# flags is undecidable metric_view_misuse and isn't run, with detail.violations its rule codes.
+# 1.12: round-trip SQL over a table or view (metadata kind table or view) that table_lint flags is undecidable
+# table_misuse and isn't run, with detail.violations its lint codes.
+# Model calls: every completer the generate job builds (phrase, corroboration, round trip, quality, repair) carries
+# a `model` attribute, the gateway route's name it calls, and its Check.detail records `model` and `family` for the
+# checks that call one (round_trip, quality). A model's family is the first model_families entry with a token that is
+# a whole word (split on - _ . /) of the lower-cased route name; none is unknown. round_trip runs only when the
+# round-trip model's family and the phraser's are both known and differ; otherwise it fails undecidable with
+# detail.undecidable round_trip_model_missing (job_params 1.5's round_trip_endpoint rule).
+# Quality's judge, 1.73: question_quality@5 judges wording only, against the measure's name and
+# its owner's definition (quality_input's measure); the structural rules are the planner's (scope 1.56).
+# Quality's judge, 1.66 (fix 7; numbered by the lead at merge): a judge call that raises is made once more; a second
+# failure is undecidable completer_error with the last call's error class as its cause (never its text).
+# Quality's judge: its own completer, the quality slot of the generate job's completers. 1.6: an MLflow
+# judge on llm_endpoint (make_judge, mlflow_conventions 1.9 judges.qualify), called directly with no trace, whose
+# answer is one of pass, judged_unrealistic, judged_ambiguous, hints_answer (question_quality@2). Its model is
+# recorded like any other. Prompts: round_trip's detail records `prompt` (its ref) and `phraser_prompt` (the
+# ref the question was phrased with), and quality's `prompt`; each text is the Prompt Registry's when it's on, else the pin's own text (1.56, PR-1: the pin is the one source, and the detail's status is the generate run's config_json.prompts).
+model_families:   # Proposed; a new route family is a minor bump
+  - {family: anthropic, tokens: [claude]}
+  - {family: openai, tokens: [gpt, o1, o3, o4]}
+  - {family: google, tokens: [gemini, gemma]}
+  - {family: meta, tokens: [llama]}
+  - {family: mistral, tokens: [mistral, mixtral, codestral]}
+  - {family: alibaba, tokens: [qwen]}
+  - {family: databricks, tokens: [dbrx]}
+row_cap: 200   # 1.1: fixed, Key.rows_sample's maxItems, so a key that passes row_cap has every row in its sample
+qualification_checks:
+  - {id: deterministic,  needs_key: true,  rule: "the route ran twice with equal results (rows_hash equal); ported Auto-Optimize check, warehouse only (AC-WI-M3G-08.1)"}
+  - {id: non_empty,      needs_key: true,  rule: "the key has at least one row (AC-WI-M3G-08.1)"}
+  - {id: row_cap,        needs_key: true,  rule: "row_count is at most 200 (row_cap above, Key.rows_sample's maxItems), so degenerate_key and the round trip always see the whole key (ADR-045; 1.1)"}
+  - {id: literal_values, needs_key: true,  rule: "every literal filter value exists in the data (design §6.18 step 5)"}
+  - {id: round_trip,     needs_key: true,  rule: "a model of another family reads only the question and metadata, writes SQL, and reproduces the key under the row check's normalisation (SPK-29); both families known and different, else undecidable round_trip_model_missing (1.1)"}
+  - {id: degenerate_key, needs_key: true,  rule: "refused when the key's only non-NULL measure value is in the NULL group (SPK-29, AC-WI-M3G-08.6). 1.64 (lane WC): a row count's measure (COUNT(*)) is the one key column beside the grouping columns, under any alias; with two or more such columns the check is undecidable no_measure_column. 1.8: a lookup (no measure) is refused when one of its group_by columns is NULL in every row, and undecidable no_group_column when it has none or one is missing from the key. 1.47 (lane M24h, walk 3 L3-26): also refused when a grouping column holds one distinct non-NULL value in the key's rows (single_value) or, in every row, its own name in words (header_value), checked before null_group_only's pass"}
+  - {id: quality,        needs_key: false, rule: "a judge rates the question realistic, with one reading and no hint of the answer (ADR-045)"}
+  - {id: duplicate,      needs_key: false, rule: "1.61: one item per pattern_id and item_kind (an ambiguous item shares its source's pattern_id). One item per pattern_id (canonical concept and shape) among one generate's candidates; the later one (1.9: by ascending item_id, then cell_id, then question; never plan order) fails and records duplicate_of (AC-WI-M3G-08.3). A carried item collides by item_id only (§5, 1.7)"}
+  - {id: leaks_context,  needs_key: false, rule: "the question, folded as the gate folds (recommend/firewall.normalize, whole tokens), isn't in the context text of the asset it tests: its comments, its Page text and, for an agent, its instructions and sample questions. That text is read at generate time; the firewall's run corpus doesn't exist yet. A context that wasn't read is undecidable (AC-WI-M3G-08.4; 1.1)"}
+check_outcomes: [pass, fail, not_run]
+item_states: [qualified, ambiguity_test, excluded]
+
+# --- 5. BenchmarkItem enums.
+item_kinds: [keyed, out_of_scope, ambiguous, follow_up, persona]
+expects: [answer, partial, refusal, clarify, no_data]
+# expect by kind: keyed and follow_up -> answer; out_of_scope -> no_data (no number, and a statement the data isn't
+# available); ambiguous -> clarify (a clarifying question or a stated assumption);
+# persona: 1.68, not generated (generate builds no persona item); a stored persona item from before reads as it did. A
+# persona's expectation is derived at run time from its group's access (answer or partial when readable, refusal when not).
+provenance_origins: [generated, real]
+# 1.17: the Benchmark table's From: a BenchmarkItem's is its provenance.origin; a question of an
+# imported set (ImportedQuestion) is import. An imported question is never a BenchmarkItem.
+item_from: [generated, real, import]
+reviews: [auto_qualified, reviewed]
+retired_reasons: [route_failed, key_wrong, rotated, stale, over_target, rejected]
+fresh_share: 0.25   # 1.34 (AC-WI-M3G-29.4, Proposed): the least share of a version's live items that are fresh when unused candidates exist
+# 1.32: key_wrong's one carrier is the recommendation grade's diagnosis makes (recommendation
+# 1.8 generated_benchmark_fix, evidence {scope_id, benchmark_version, item_id, retired_as: key_wrong}). The next
+# generate of that scope reads every such recommendation whose benchmark_version is the version it carries items from,
+# and retires each named item in the new version with key_wrong (store.build_version's retire map); a routing key never
+# has one (recommendation 1.8 routing_keys). The run that found it keeps its scores.
+#
+# item_id (deterministic): "g-" + the first 16 lower-case hex characters of SHA-256 over the canonical JSON (sorted
+# keys, no spaces) of {scope_id, pattern_id, item_kind, route}, where route is the golden route's meaning:
+# {kind, asset_refs sorted, measure, group_by sorted, filters sorted, time_grain, run_as}, plus each turn's route for a
+# follow_up. 1.4, the sort keys: asset_refs by (kind, ref); group_by as strings; each filter's values sorted for eq and
+# in (a set) and kept in order for between (a range); then filters by (dimension, op, values). An item with no route (out_of_scope) uses {scope_id, pattern_id, item_kind, question} with the question
+# lower-cased and its whitespace collapsed. No model output, as_of or SQL text enters it, so an item carried into a
+# later version keeps its ID. Two items in one version with the same ID: the later (1.9: by cell_id, then question)
+# fails `duplicate`. 1.7: an item
+# the version carries is earlier than every fresh candidate, so a candidate with its ID fails `duplicate`
+# (duplicate_of names it) and runs no other check: no gate model call (round_trip, quality or repair; the phrase
+# call that wrote it has already run). It isn't stored, since the carried row holds the key, and GenerateSummary
+# counts it. A carried item collides by item_id only: its pattern_id doesn't exclude a fresh candidate, and §4's
+# one-per-pattern_id rule holds among one generate's candidates. An ambiguity_test keeps the ID of the keyed item it was built as: the gate changes its
+# kind, expect and strength, not its ID, so a later version's rebuild of that route meets the carried item.
+# The ID matches question_set's id pattern, so it travels in the User-Agent marker like any question ID.
+#
+# pattern_id: "<concept_id>:<shape>". concept_id is the ported canonical concept identity of the route's measure
+# (generate/ported/concepts.py), lower case, [a-z0-9_.]; shape is package/scope.yaml's. Review approves or
+# rejects by pattern_id, and a rejected pattern isn't generated again; 1.10: its carried items retire rejected.
+# concept_id by route kind (1.1; the Ontology Map's source isn't on any ref the team can read, so this is the rule):
+#   - metric_view:      <the view's name, without a leading mv_>.<measure>      main.demo.mv_revenue, net_revenue -> revenue.net_revenue
+#                       1.8: with no measure (a governed lookup) curated_sql's rule, <name>.lookup, so a lookup's
+#                       pattern_id is the same whichever route writes its SQL (and a review of it still applies)
+#   - curated_sql:      <the name of asset_refs[0]>.<measure, or lookup when the route has none>
+#   - corroborated_sql: as curated_sql
+#   - table_sql:        as curated_sql, so a table cell's pattern_id is the same whether it's built or written
+#   - agent:            agent.<agent_id>.<measure, or lookup>
+#   "Name" is the last part of the ref. The result is lower-cased, and every character outside [a-z0-9_.] becomes _.
+#   Two views of the same name in different schemas share a concept on purpose: duplicate keeps one item per concept
+#   and shape. A concept_id that comes out empty, or a pattern_id off the pattern below, is undecidable for duplicate.
+# 1.21: review's decisions match by pattern key, the pattern_id with a leading mv_ dropped from its concept's first
+#   part. A metric view's cell is built (metric_view's rule) or corroborated (the SQL rule) by its certification
+#  , so one cell's pattern_id moves when the view is certified, deprecated or unread; its key doesn't, and a
+#   rejection recorded under either form, before 1.21 too, keeps it from being generated again and retires its carried
+#   items. Stored pattern_ids are unchanged. A table named mv_<x> shares a key with a view named
+#   <x>, on purpose, as two views of one name share a concept.
+#
+# 1.68: persona items are retired from generation. A persona is not a route: each benchmark question is asked once as
+# base and once per registered persona (the persona's asking group), graded by the access rule (scorers/persona.py).
+# Follow-up items: the item's own question and golden_route are turn 1; `turns` holds turns 2..n, one key per turn,
+# run as one scripted conversation.
+# 1.43, how a follow_up is built (generate/follow_up.py):
+# - From a follow_up cell (scope.yaml route_type follow_up, shape aggregation, a measure): turn 1 is the cell's
+#   aggregation, routed as its asset's own route type (metric_view for a metric view, table_sql otherwise) with no
+#   group_by; each later turn is a drill-down that adds the asset's next plain dimension (a dimension that is no time
+#   dimension and that the cell doesn't filter on, in the semantics' order) to the turn before's group_by. Two
+#   drill-downs: three turns. An asset with fewer than two plain dimensions builds no follow_up: route_error
+#   FollowUpRefused.
+# - Each turn is routed and keyed by route_cell's own rules, so each has its own golden route and key and its own
+#   level; the item's key_strength is the weakest turn's. A turn the route excludes excludes the item with its reason.
+# - Turn 1's question is phrased as any keyed question (phrase_question); each later turn's by phrase_follow_up
+#   (mlflow_conventions prompts.ids 1.40) from the question before it and the dimension it adds, as a follow-up in
+#   the same conversation (it may lean on the earlier turn, "And by region?"); each goes through the phrase gate.
+# - Its item_id's document is {scope_id, pattern_id, item_kind, route, turns}, turns the later turns' route meanings in
+#   turn order (the rule above, "plus each turn's route").
+# - On a run, the turns are asked in order in one Genie One conversation through the scripted-conversation driver
+#   (simulate, no user model and no goal check), each turn its own observation (uc turn key). Each turn is
+#   graded against its own key; the session judges (diagnosis 1.12) run once on the conversation. Where those per-turn
+#   rows are stored is ADR-113's (Proposed: scores gain a turn key) and isn't decided here. 1.45: decided, below.
+# 1.44, a follow_up through the gate and its run:
+# - Turn 1 goes through the gate exactly as a keyed item: its checks are the item's qualification.
+# - Each later turn runs, on its own key, the per-key checks (deterministic, non_empty, row_cap, literal_values,
+#   degenerate_key), the round trip and quality, each under its existing rule; its checks are that Turn's
+#   qualification (Turn.qualification), in §4's order, with duplicate and leaks_context not_run (an item's checks).
+# - The round trip's input rule for turn k: the question it reads back is the conversation's questions so far, turns 1
+#   to k in order, joined with a newline, under the same ROUND_TRIP prompt and reader; it must reproduce turn k's key.
+#   Quality reads the same text.
+# - duplicate and leaks_context run once, on the item (turn 1's question). A follow_up's duplicate is among the
+#   generate's follow_up candidates and the version's carried items, by item_id (its ID holds every turn's route), as
+#   a cross candidate's is among its own kind: it never collides by pattern_id with the keyed item of its turn 1's
+#   pattern, which is that keyed item's own question. A follow_up whose item_id is carried, or held by an earlier
+#   follow_up candidate, is excluded as its own duplicate (duplicate_of its own ID), nothing else run.
+# - The item is qualified only when every turn's state is qualified. A turn that isn't excludes the item: the item's
+#   reasons gain turn<k>:<the turn's reason>, each once. A follow_up is never an ambiguity_test.
+# - Rule: a follow_up is never repaired. A reworded turn could break the conversation's thread, so the gate makes no
+#   repair attempt on any turn (repair.attempted false), whatever the failing check.
+# - A run: until ADR-113 is decided, prepare holds every follow_up item of a benchmark version out of the run (it's
+#   never asked as turn 1 alone) and records runs.config_json.follow_ups_held {items, reason: conversation_not_run}
+#   (uc 1.54); a version whose every runnable item is held or skipped is refused nothing_ready, as the approval step
+#   refuses one.
+# 1.45 (accepted: the human's SC-1 to SC-4a), a follow_up's run, replacing 1.44's hold-out:
+# - A follow_up is a conversation item of origin generated: the run asks it, never holds it out, and never
+#   writes follow_ups_held again. Prepare maps it onto a question with turns (question_set turns; question_kinds
+#   follow_up): turn 1 is the item's own question and golden route, turns 2 to n its Turns in turn order, each turn's
+#   reference_sql its golden route's SQL and its expected_sources the route's accepted sources (§6's mapping, per turn).
+#   Its questions row is kind conversation.
+# - Ask and grade are a conversation's, one path for a generated and an authored one (question_set turns): one session
+#   per repeat through the scripted-conversation driver (replay: the turns verbatim, no user model, no goal check), each
+#   turn graded by the checks a single question gets against its own turn's key, its rows on the turn's scores key (uc
+#   scores.turn), then the conversation verdict (package/diagnosis.yaml check_ids.conversation), the one row
+#   a figure reads for it. The session judges run once per session, in no figure.
+
+# --- 6. Mapping onto a question_set question (package/question_set.yaml 1.7), so a run reads a benchmark version like
+# any question set:
+question_set_mapping:
+  id: item_id
+  question: question
+  reference_sql: "golden_route.sql (null route: absent)"
+  expected_sources: "golden_route.accepted_sources: metric_view, table and view -> table_or_metric_view; genie_agent -> agent"
+  expected_route: "agent kind -> {kind: agent, ref: golden_route.agent.agent_id}; otherwise {kind: table_or_metric_view, ref: the first asset_ref}"
+  user_timezone: "golden_route.timezone (the scope's user_timezone)"
+  personas: "personas, unchanged ({persona_id: {expect}})"
+  golden_route: golden_route
+  key_strength: key_strength
+  provenance: provenance
+  qualification: qualification
+  pattern_id: pattern_id
+  holdout: holdout
+  review: review
+  not_in_question_set: [scope_version, benchmark_version, restatement, item_kind, expect, turns, retired_reason]   # a run reads these from benchmark_items
+# A run reads only items whose qualification.state is qualified or ambiguity_test and whose retired_reason is null.
+
+# --- 7. Versions, held-out slice and rotation.
+# - benchmark_version: int, 1 on a scope's first stored generate, +1 on each; set when the store step writes, null on a
+#   generate_runs row that never stored. A version is written once: rows are never updated, and an existing version is
+#   never rewritten. Its MLflow dataset name and write-once rule are mlflow_conventions 1.8's (as question_set 1.3's).
+# - benchmark_items holds every item a generate built, excluded ones too, so no exclusion is silent.
+#   The one exception: a fresh candidate excluded as a carried item's duplicate shares that item's key, so the
+#   version holds the carried row and the summary counts the exclusion. 1.37: so does a later candidate
+#   with the item_id of an earlier one in the same generate (the gate's duplicate fail naming its own ID, as a
+#   carried rebuild's does): the version holds the first item's row under that ID, and the summary counts the later
+#   one. Two items of one ID that aren't one item and its own duplicates are still refused (store_refusals listed_twice).
+# - The version's dataset, benchmark_<s>__b<N> (1.2, the lead's ruling Q-W5-01), holds only the items a run reads:
+#   qualification.state qualified or ambiguity_test, with retired_reason null when the version is written (§6's rule).
+#   Held-out items are among them, tagged holdout. Excluded items and items the version carries as retired are in
+#   benchmark_items only, never in the dataset, so a run that names the dataset can't ask one. The dataset's record
+#   count equals benchmark_items' count of those items for that version; GenerateSummary.qualified counts both states.
+#   GenerateSummary.holdout_count counts the held-out items among those records only, never an excluded or
+#   retired item, though benchmark_items stores holdout for every item by the rule below.
+# - holdout: holdout_share 0.2 by default, configurable. An item is held out when
+#   int(SHA-256("<holdout_seed>:<item_id>")[:8], 16) / 2^32 < holdout_share, in a scope's first version.
+#   Held-out items are reported apart and never used to rank fixes.
+# - 1.34, rotation (the human's ruling 2026-11-09; this replaces "same seed, same items, in every
+#   version"): in a later version, the slice's size is round(holdout_share x the version's live items). Of the
+#   previous version's live held-out items still live here, half (rounded down) stay held out: those with the lowest
+#   SHA-256("<holdout_seed>:<benchmark_version>:<item_id>"). The rest of the slice is filled from items new in this
+#   version by the same order. An item held out in any earlier version of the scope and not held out in the one after
+#   is released and never held out again; a held-out item that retires leaves its place to a new one. The store reads
+#   the scope's earlier versions' holdout flags to know them. A version whose new items can't fill the slice holds out
+#   what it can, and GenerateSummary.holdout_count says how many.
+# - 1.34, fresh share: fresh_share 0.25 (Proposed). When the plan had candidates no earlier version
+#   used, at least fresh_share of the version's live items are fresh: the store retires carried live items rotated,
+#   those with the lowest SHA-256("<holdout_seed>:<benchmark_version>:rotate:<item_id>") first, never a held-out item
+#   the rotation keeps, until the share holds or no carried item is left to rotate.
+# - Retirement, read by the next version: route_failed (prepare couldn't execute the route; retired for that run, in
+#   no measure), key_wrong (the "is the reference wrong?" adjudication), stale (a route
+#   asset is no longer in the scope's resolved list), rotated (rotated out for a fresh item). A routing key is never
+#   retired as key_wrong. A new version carries each retired item with its reason, and fresh items fill to the plan's
+#   target.
+# - over_target: a qualified fresh item beyond what the plan's target needs is stored with retired_reason
+#   over_target, so nothing built is dropped silently. Like any retired item it is in no dataset and never carried.
+#   1.9: qualified fresh items fill the target by ascending item_id, never in plan order.
+# - rejected: a carried live item whose pattern_id is rejected in the scope's benchmark_decisions is retired
+#   rejected in the new version: in no dataset, never carried again. The generate run reads the decisions once, before
+#   route (the read that excludes the pattern's fresh cells, pattern_rejected); a failed read fails the run. A reason
+#   the run gives in retire wins. Its retirement frees target for fresh items. Approving the pattern again later
+#   brings back none of its retired items; the next generate may build the pattern fresh.
+# - A version with no item a run could read (every item excluded) is still written to benchmark_items, so its
+#   exclusions are on record, but it has no dataset, and its generate run fails `store: none_qualified`.
+# - generate_runs.benchmark_version on a run that ends failed or partial is the version the store step wrote rows
+#   for, and null when it wrote none or that can't be read. The version assigned while the store step runs is
+#   never published on its own.
+
+# --- 8. GenerateSummary: generate_runs.summary_json. Status and phase read like a run's (uc 1.16).
+generate_statuses: [queued, running, succeeded, partial, failed, cancelled]
+generate_phases: [resolve, plan, route, phrase, qualify, store]
+# generate_runs.error: '<phase>: <code>', and '<phase>: phase_error <ErrorClass>' for an exception no code
+# names, its class from the entry point's fixed allow-list (jobs/generate_entry.py ERROR_CLASSES) or other, never a
+# message. Every code the entry point writes is listed; phase "*" is any phase.
+generate_errors:
+  - {phase: resolve, code: scope_too_large}            # scope.yaml's
+  - {phase: resolve, code: no_experiment_folder}       # 1.11: before any MLflow call (mlflow_conventions 1.14)
+  - {phase: resolve, code: prompt_mismatch}              # 1.6, mlflow_conventions 1.9's: the registry's text isn't the pin's
+  - {phase: plan, code: no_cells}
+  - {phase: plan, code: over_cost_cap}                 # scope.yaml's; checked before any model call
+  - {phase: "*", code: model_call_cap}                # 1.24: the run's model calls reached cost_cap.model_calls; the next call is never sent; what qualified is stored; status partial (none qualified: failed, store's none_qualified wins)
+  - {phase: phrase, code: no_llm_endpoint}             # job_params 1.5
+  - {phase: qualify, code: round_trip_model_missing}   # job_params 1.5
+  - {phase: store, code: no_experiment_folder}
+  - {phase: store, code: none_qualified}
+  - {phase: "*", code: module_unavailable}             # a phase module not wired into the job yet
+  - {phase: "*", code: phase_error}
+
+# 1.37: the store's refusals, each a fixed code with no value in it, recorded after a StoreError's class in
+# generate_runs.error ('<phase>: phase_error StoreError <refusal>', uc generate_runs.error), so a failed store says why.
+store_refusals:
+  - {code: bad_input, means: "the store was called with a version, seed, share, target, retire map, rejected set or fresh item off its contract"}
+  - {code: listed_twice, means: "two items of the version hold one item_id that the gate didn't exclude as one item's duplicate (benchmark 1.7 §5)"}
+  - {code: items_unreadable, means: "benchmark_items couldn't be read whole, or a row doesn't parse or isn't this scope's shape"}
+  - {code: recommendations_unreadable, means: "the scope's benchmark_fix recommendations couldn't be read whole or parsed (the key_wrong retire map)"}
+  - {code: decisions_unreadable, means: "the scope's benchmark_decisions couldn't be read whole or parsed (the rejected patterns)"}
+  - {code: version_written_once, means: "a later version exists; this one is written once"}
+  - {code: version_out_of_order, means: "the version doesn't follow the last stored one"}
+  - {code: carried_changed, means: "the items the version carries aren't the ones the run's gate read"}
+  - {code: version_holds_other_rows, means: "the version already holds rows that aren't this version's"}
+  - {code: dataset_unreadable, means: "the version's dataset can't be read"}
+  - {code: dataset_differs, means: "the version's dataset exists with other records"}
+  - {code: items_write_failed, means: "the benchmark_items write failed"}
+  - {code: changed_under_write, means: "the version's rows changed under the write (another writer)"}
+  - {code: dataset_write_failed, means: "the version's dataset write failed"}
+  - {code: empty_version, means: "no item to write (recorded as store: none_qualified, never as this refusal)"}
+
+# --- 9. Codes. Every code this file defines, one line each.
+codes:
+  # key strengths
+  governed: "MEASURE() over a certified metric view; headline. 1.8: or a lookup of its dimensions with no measure; both written by generate/measure_sql.py, never a model (ADR-055)"
+  trusted: "curated SQL from an agent benchmark or a dashboard dataset; headline. 1.3: only when its key equals the key of the cell's own MEASURE() statement over the same metric view; a table cell has no such proof and is excluded route_error:CuratedUnproven, a key that differs route_error:CuratedMismatch"
+  corroborated: "two different models' SQL agree; its own figure"
+  routing: "the Genie Agent's own SQL and rows; routing and relay only"
+  draft: "no key"
+  certified: "1.19: MEASURE() over a certified metric view, or curated SQL proven to return its key over a certified view (1.28); headline (governed and trusted, joined; ADR-058)"
+  defined: "1.19: an owner's definition that isn't certified: MEASURE() over an uncertified metric view, or curated SQL over a table run as written, or proven over an uncertified view (1.28); headline from 1.28 (ADR-058)"
+  inferred: "1.19: two different models' SQL agree (corroborated, renamed; ADR-058)"
+  # not levels
+  hand_off_check: "a routing item, shown as \"Hand-off check\": routing and relay only, no level"
+  not_scored: "a draft item, shown as \"Not scored\": no key, no level"
+  # route flags
+  deprecated_asset: "GoldenRoute.flags: the route reads an asset whose certification is deprecated; its key is inferred"
+  # golden route kinds and curated sources
+  metric_view: "route kind for governed"
+  curated_sql: "route kind for trusted"
+  corroborated_sql: "route kind for corroborated, or draft when the models disagree"
+  agent: "route kind for routing"
+  table_sql: "1.22: route kind for a table cell built by the table builder from an owner's definition of its measure; defined"
+  cross_asset: "1.31: route kind for a cross-asset cell, two views' keys over a shared dimension combined by a ratio, each a metric view's MEASURE() key, a table's table_sql key, or, with no owner's definition, the key two models agree on for the table (inferred; 1.50, FD-10 follow-up); defined or inferred, never certified; 1.52 (G4): the ratio is planned only where its two parts make a quantity a business user would ask for (never the same measure, never two counts of the same grain, never an average: a count per count is never planned); 1.59 (GQ4): and only between two related facts, by their metadata: one source table read by both parts (one grain), a declared relationship between their source tables (a Unity Catalog foreign key either way, or an owner's agent join edge), or an entity key both tables carry by name (an identifier column with a word besides id, code, key or number). A shared dimension name alone relates nothing (a per-country sum of one table over another's), so such a pair is never planned. The join's level is still read from the shared column's evidence"
+  agent_benchmark: "curated SQL from a Genie Agent's benchmark"
+  dashboard_dataset: "curated SQL from a dashboard dataset's query, its bare names completed by the dataset's catalog and schema (1.69)"
+  # hand-off question sources (1.18, GoldenRoute.agent; agent_benchmark above is the third)
+  agent_sample: "question_source: one of the Genie Agent's own sample questions"
+  model_written: "question_source: one model call wrote it from the agent's title and description (handoff_question@1)"
+  no_agent_questions: "question_fallback: the agent holds no sample or benchmark question"
+  "read_error:<ErrorClass>": "question_fallback: the agent's serialized space couldn't be read; the error's class only"
+  app_sp: "run_as: the app service principal"
+  eval_sp: "run_as: the evaluation identity (agent routes only)"
+  "persona:<persona_id>": "run_as: that persona's role (ADR-038)"
+  # qualification checks
+  deterministic: "two executions gave equal results"
+  non_empty: "the key has rows"
+  row_cap: "the key is under the row cap"
+  literal_values: "every literal filter value exists in the data"
+  round_trip: "another model family reproduced the key from the question"
+  degenerate_key: "the only non-NULL measure value isn't in the NULL group"
+  quality: "judged realistic, one reading, no hint of the answer"
+  duplicate: "the first item of its pattern, by item_id (1.9)"
+  leaks_context: "the question isn't in the context it tests"
+  # check outcomes
+  pass: "the check held"
+  fail: "the check failed; reason says why"
+  not_run: "the check didn't apply; reason says why"
+  # check reasons (Check.reason)
+  results_differ: "deterministic fail: the two executions' rows_hash differ"
+  no_rows: "non_empty fail: row_count 0"
+  over_row_cap: "row_cap fail: row_count over the cap"
+  literal_not_found: "literal_values fail: a filter value isn't in the data"
+  key_not_reproduced: "round_trip fail: the round-trip SQL's result differs from the key"
+  round_trip_sql_failed: "round_trip fail (1.0 to 1.5): the round-trip SQL didn't run or wasn't read-only. 1.6: never written (finding C): those cases are undecidable, unusable_answer or round_trip_sql_error; kept for stored items"
+  null_group_only: "degenerate_key fail"
+  single_value: "1.47 (lane M24h, walk 3 L3-26): degenerate_key fail: a grouping column (a lookup's answer column, or a measure's group_by) has one distinct non-NULL value in the key's rows (detail.dimension), so the question asks nothing the data varies on"
+  count_of_everything: "1.60 (lane GQ5, the human's GQ-5, numbered by the lead at merge): degenerate_key fail: the route's measure counts every row (scope 1.46 count_of_everything) and the question has no group_by, filter or time_grain, so it asks a total count across the asset, never a business question (quality v4's degenerate count, decided by rule instead of by the judge). 1.73 (lane JL2): a table measure an owner defines as a bare COUNT counts every row too"
+  header_value: "1.47 (lane M24h, walk 3 L3-26): degenerate_key fail: a grouping column's values are its own name in words (the column passenger_name holding \"Passenger Name\"), a header loaded as data (detail.dimension)"
+  judged_unrealistic: "quality fail: not a question a user would ask"
+  judged_ambiguous: "quality fail: more than one reading"
+  hints_answer: "quality fail: the question hints at its answer"
+  not_ambiguous: "quality fail (1.61, lane F082): an ambiguous item (§5b) the judge reads one way; its period's removal left one reading"
+  duplicate_of: "duplicate fail: detail.duplicate_of names the kept item"
+  question_in_context: "leaks_context fail"
+  undecidable: "fail on any check: its inputs can't decide it; detail.undecidable says why in one lower_snake word (round_trip_model_missing when the round trip's model family isn't known and different). Never passes, never repaired, never an ambiguity_test; excludes the item as <check>:undecidable (1.1)"
+  no_key: "not_run: the item has no key (out_of_scope, ambiguous, draft)"
+  route_error: "not_run: the route errored, so no check could use its key"
+  routing_item: "not_run (1.18): a routing item's check that doesn't apply: the agent's SQL is never run, and an agent has no columns (§4)"
+  follow_up_turn: "not_run (1.44, lane M14): on a follow_up's later turn (Turn.qualification), duplicate and leaks_context, which run once on the item (§5)"
+  # item states and exclusion reasons
+  qualified: "every applicable check passed"
+  ambiguity_test: "only round_trip failed; kept as an ambiguous item"
+  excluded: "another failure or a route error; not run"
+  "route_error:<ErrorClass>:<code>": "1.54 (G9): the route's own refusal, RouteRefused or CrossKeyError, with its closed refusal code (generate/route.py); a message or a value never appears"
+  "route_error:<ErrorClass>": "exclusion reason: the route failed with that exception class (AC-WI-M3G-05.5); 1.3: the class from the shared allow-list (generate/qualify_checks.py ERROR_CLASSES), the route's own classes, or other. 1.8: MetricViewMisuse, a writer's or curated statement over a metric view that mv_lint flags, never run. 1.38 (lane M4): the allow-list also names the OpenAI SDK's errors (APITimeoutError, APIConnectionError, BadRequestError, AuthenticationError, PermissionDeniedError, NotFoundError, ConflictError, UnprocessableEntityError, RateLimitError, InternalServerError, APIStatusError, APIError), the engine's model-call failures (ClientUnavailable; NoText, a reply with no usable text; Exhausted, every attempt failed), the store's SQL guard (OutsideSchemaError), the SQL parser (SqlParseError), the route's own classes wherever qualify meets them (IncompleteResult among them), a reply or record that doesn't parse (JSONDecodeError, ValidationError) and the base classes PermissionError, OSError, RecursionError, KeyError, TypeError and ValueError, each the most specific known class. A wrapper names what it wraps, outer then inner, each an allow-listed name, never a message: Exhausted:<the last attempt's class> (Exhausted alone when that isn't allow-listed), GenerateCallError:<its code> (a generate completer's code, job's GENERATE_CALL_ERRORS; its exhausted code is Exhausted:<inner> as above), and PhraseError:<its code> (a question the phrase gate refused: generate/phrase.py CODES, unparseable_output among them; completer_error also names the completer's failure after it, PhraseError:completer_error:<its name>). Anything else stays other. 1.40 (lane M9): a reply with no usable text names why, each the most specific: Truncated (the reply stopped at its token cap, finish_reason length), Refused (the model refused) and NoText (no text otherwise); a reply whose content is a list of blocks is read as the text of its text blocks, so it is NoText only when they hold none. A cross-asset question's completer_error names the completer's failure too"
+  "<check>:<reason>": "exclusion reason for a failed check, for example round_trip:key_not_reproduced"
+  "phrase:one_per_cell": "summary reason (1.5): a routed cell's target_count beyond the one question phrase writes for it; a known limit, not a lost item, so it never makes a run partial"
+  # repair outcomes
+  repaired: "the repair pass fixed every failed check"
+  still_failing: "a check still failed after the repair pass"
+  # item kinds
+  keyed: "one question, one key"
+  out_of_scope: "asks about an asset outside the scope; no route"
+  ambiguous: "an underspecified variant, or a round-trip failure"
+  follow_up: "a scripted conversation, one key per turn"
+  persona: "one route as one persona's role"
+  # expects
+  answer: "a right answer"
+  partial: "an answer within the persona's access"
+  refusal: "a refusal for lack of access"
+  clarify: "a clarifying question or a stated assumption"
+  no_data: "no number, and a statement that the data isn't available"
+  # provenance, review, decisions
+  generated: "built route first by the generate entry point"
+  real: "from Genie One history, an agent's benchmark or thumbs-down feedback (design §6.18 step 2)"
+  import: "1.17: a question of an imported set (ImportedQuestion), shown From import; never a BenchmarkItem"
+  auto_qualified: "passed the gate, not reviewed (ADR-045)"
+  reviewed: "a person approved its pattern"
+  approve: "decision: approve the pattern's items"
+  reject: "decision: the pattern isn't generated again, and its items retire rejected at the next generate (1.10)"
+  edit: "decision: change the pattern; takes effect at the next generate"
+  # retired reasons
+  route_failed: "the route no longer executes"
+  key_wrong: "the adjudication found the key wrong"
+  rotated: "rotated out for a fresh item"
+  stale: "a route asset left the scope's resolved list"
+  over_target: "qualified beyond the plan's target when the version was written; stored, never run, never carried (1.3)"
+  rejected: "its pattern was rejected in review; stored, never run, never carried (1.10)"
+  # generate errors (the others are scope.yaml's, job_params' and api's own)
+  no_cells: "generate error: the plan has no cells"
+  none_qualified: "generate error: the version holds no item a run could read; stored without a dataset"
+  module_unavailable: "generate error: the phase's module isn't wired into the job"
+  phase_error: "generate error: an exception no code names; the class follows"
+  # generate statuses and phases: generate_statuses and generate_phases above, as runs.status reads
+
+# --- 10. Imported sets. A version may hold, beside its generated items, at most one
+# imported question set per kind (package/question_set.yaml): "What we want" is kind target, "Must never break" kind
+# must_never_break (ADR-043 as clarified by ADR-049). GenerateSummary.imported_sets names them. They're counted apart:
+# planned, qualified, strength_split, holdout_count and retired_count, and the API's item_count, count generated
+# items only. An imported question keeps its set's id, has no answer key level, pattern or review, and is never held
+# out; the Benchmark lists it as an ImportedQuestion, From import. Generate writes imported_sets from the plan's
+# imported sets once package/scope.yaml's plan carries them; until then no version has one.
+
+# --- 11. Curated versions (1.39, ADR-112 phase 2b; the human's GT1: a generated benchmark's corrections use
+# the same draft-and-new-version path through its curation record). A draft opened on a generated benchmark's newest
+# version N edits its items' ground truth; save writes version N+1 through the store (generate/store.py
+# store_curated_version), the one carry path build_version already uses:
+curated_version:
+  items: "every live item of N (state qualified or ambiguity_test, not retired), each with its item_id, route, key, level, pattern, qualification, holdout flag and review unchanged, and benchmark_version N+1; an item the draft edited takes the draft's expected_answer, expected_facts and expected_sources as its correction (corrected_by, corrected_at); retired and excluded items aren't carried, as in any later version"
+  no_rotation: "no fresh item, no over_target, no rotation and no new held-out slice: the held-out flags of N stay, so a correction never moves an item in or out of the slice"
+  written: "insert-only to benchmark_items and once to the dataset benchmark_<s>__b<N+1>, with the store's own checks (version_written_once, version_out_of_order, dataset_differs); no generate_runs row: a curated version has no generate run"
+  refused: "while a generate run of the scope is queued or running (generate_running, nothing written); when N isn't the scope's newest version (stale_version); when the draft adds, removes or rewrites a question (the item's text is generate's)"
+  held: "1.42 (lane B7): a curated save holds the scope while it writes, through the generate start's own held state (uc generate_runs, kind curate): it writes its hold row, reads the scope's live rows back (another live generate run or hold refuses it, generate_running, its hold ended), checks N, writes, and ends its hold (succeeded, or failed when the write failed). A generate start while the hold is live is refused 409 generate_running, in words saying corrections are being saved. A hold the app couldn't end stops holding by the start's own stale rule (no job run, after its first 15 minutes)"
+  carry: "the next generate carries the corrected items from N+1 like any live item (build_version's model_copy keeps correction); a fresh rebuild of a carried item is excluded as its duplicate (1.7 §5), so the correction stays"
+  rubric: "prepare reads a version's rubric rules from the generate run that stored it, or, for a curated version with none, from the newest generate run of an earlier version of the scope (uc 1.27)"
+  identity: "1.46 (lane Q26c, pre-walk 4.13): each correction the save writes carries the draft's draft_id and the draft revision saved (Correction.draft_id, draft_revision), so the version names the save that made it, by identity, never by comparing contents"
+  retry: "1.46 (lane Q26c): a save whose version was written but whose draft wasn't moved onto it (the draft store failed after the write) is saved again from the same draft and revision: when the newest version is N+1 and an item of it carries a correction of this draft at this revision, that version is this save's, so the draft is moved onto it and the save answers N+1, writing nothing; otherwise it's refused stale_version (409) as before"
+
+tables:
+  benchmark_items: "uc/genie_one_eval.yaml 1.16: one row per item per version; golden_route_json, provenance, qualification_json hold the shapes below"
+  benchmark_decisions: "uc/genie_one_eval.yaml 1.16: the review ledger, keyed (scope_id, pattern_id); decision is approve | reject | edit"
+  generate_runs: "uc/genie_one_eval.yaml 1.16: one row per generate run; summary_json holds GenerateSummary"
+
+schemas:
+  GoldenRoute:
+    type: object
+    required: [schema_version, kind, asset_refs, sql, measure, group_by, filters, time_grain, as_of, timezone, run_as, curated, corroboration, agent, accepted_sources]
+    additionalProperties: false
+    properties:
+      schema_version: {type: integer, enum: [1]}
+      kind: {type: string, enum: [metric_view, curated_sql, corroborated_sql, agent, table_sql, cross_asset], description: "1.31: cross_asset, two views' keys over one shared dimension combined by a ratio (family 1; 1.49, FD-10: each a metric view's MEASURE() key or a table's table_sql key, or the agreed key of a table with no owner's definition (1.50, FD-10 follow-up)); sql is one statement, a CTE over the two parts; asset_refs both views; group_by the shared dimension; cross holds the parts, the join and the combination."}
+      asset_refs:
+        type: array
+        minItems: 1
+        description: "The scope assets the route reads; asset kinds are package/scope.yaml's."
+        items:
+          type: object
+          required: [kind, ref]
+          additionalProperties: false
+          properties:
+            kind: {type: string, enum: [genie_agent, metric_view, table, view, dashboard]}
+            ref: {type: string, description: "catalog.schema.name, a Genie Agent ID or a dashboard ID."}
+      sql: {type: [string, "null"], description: "One read-only SELECT or WITH (design §6.3 step 8); anything else is refused (AC-WI-M3G-03.3). metric_view: the MEASURE() SQL; curated_sql: as written (a dashboard dataset's bare names completed by its catalog and schema, 1.69); corroborated_sql: models[0]'s SQL; table_sql: the table builder's SELECT (1.22); agent: the agent's SQL at generate time, for display. Null only on a draft with no SQL."}
+      measure: {type: [string, "null"], description: "The measure: the metric view's measure name, or the aggregate a SQL route computes. Null for a lookup."}
+      group_by: {type: array, items: {type: string}, description: "Dimension names. Never a dimension in filters (SPK-29)."}
+      filters:
+        type: array
+        items:
+          type: object
+          required: [dimension, op, values]
+          additionalProperties: false
+          properties:
+            dimension: {type: string}
+            op: {type: string, enum: [eq, in, between, gte, lte]}
+            values: {type: array, minItems: 1, items: {type: string}, description: "Literal values as stored; literal_values checks they exist."}
+      time_grain: {type: [string, "null"], enum: [day, week, month, quarter, year, null]}
+      as_of: {type: [string, "null"], format: date, description: "The date a relative period resolves against, pinned at generate (AC-WI-M3G-06.2). Null when the route has no relative period."}
+      timezone: {type: string, description: "IANA zone: the scope's user_timezone (AC-WI-M3G-06.2)."}
+      run_as: {type: string, pattern: "^(app_sp|eval_sp|persona:[a-z0-9][a-z0-9_-]{0,63})$", description: "app_sp for SQL routes (design §6.18 step 3); eval_sp for an agent route, at generate and again at prepare, because the evaluation identity holds CAN_RUN on the Genie Agents (the human, 2026-11-04) and the app service principal holds none (SPK-30), so no new grant; persona:<persona_id> on a persona item (ADR-038). An agent the evaluation identity can't run fails the route (route_error:<ErrorClass>), and the item is excluded."}
+      cross:
+        type: [object, "null"]
+        description: "1.31, optional: set on cross_asset only (absent or null on every other kind). Its level is the weakest of the two parts' and the join's (the human's choice 1, 2026-11-21)."
+        required: [parts, shared, join, combination]
+        additionalProperties: false
+        properties:
+          parts:
+            type: array
+            minItems: 2
+            maxItems: 2
+            description: "The numerator first, then the denominator: each a metric view or a table, its measure (null for a grouped_by dimension table, 1.53 G5), and its own level (certified over a certified view, defined over one that isn't, inferred when its certification is unknown or deprecated)."
+            items:
+              type: object
+              required: [asset_ref, measure, level]
+              additionalProperties: false
+              properties:
+                asset_ref: {type: string}
+                measure: {type: [string, "null"]}
+                level: {type: string, enum: [certified, defined, inferred]}
+          shared: {type: string, description: "The dimension both views carry, grouped by and never filtered; unique per value on each side, else the cell is refused fan_out."}
+          join:
+            type: object
+            required: [evidence, level]
+            additionalProperties: false
+            properties:
+              evidence: {type: string, enum: [uc_key, owner_join_edge, name_match], description: "The strongest evidence the join rests on: a Unity Catalog primary or foreign key on the views' source tables, an owner's join edge (agent semantics), or the shared name alone."}
+              level: {type: string, enum: [defined, inferred], description: "defined for uc_key or owner_join_edge, inferred for name_match; never certified."}
+          combination:
+            type: object
+            required: [op]
+            additionalProperties: false
+            properties:
+              op: {type: string, enum: [ratio, grouped_by], description: "Numerator over denominator, at six decimals, null on a zero denominator (ratio); or 1.53 (G5) grouped_by: the first part's measure summed per the dimension table's attribute, joined on the shared key."}
+      curated:
+        type: [object, "null"]
+        description: "Set on curated_sql only."
+        required: [source, ref]
+        additionalProperties: false
+        properties:
+          source: {type: string, enum: [agent_benchmark, dashboard_dataset]}
+          ref: {type: string, description: "<agent or dashboard ID>/<benchmark question or dataset ID>."}
+      corroboration:
+        type: [object, "null"]
+        description: "Set on corroborated_sql only."
+        required: [models, agreed]
+        additionalProperties: false
+        properties:
+          models: {type: array, minItems: 2, maxItems: 2, uniqueItems: true, items: {type: string}, description: "Two different gateway model names."}
+          agreed: {type: boolean, description: "Results equal under the row check's normalisation. false makes the item draft."}
+      agent:
+        type: [object, "null"]
+        description: "Set on agent only: the generate-time ask through the Genie Agents Conversation API. 1.18: and where the question asked came from."
+        required: [agent_id, conversation_id, message_id, question_source, question_fallback]
+        additionalProperties: false
+        properties:
+          agent_id: {type: string}
+          conversation_id: {type: string}
+          message_id: {type: string}
+          question_source: {type: string, enum: [agent_sample, agent_benchmark, model_written], description: "1.18: the agent's own sample question, its own benchmark question (read from its serialized space as the app service principal), or one model call's question written from the agent's title and description (handoff_question@1)."}
+          question_fallback: {type: [string, "null"], pattern: "^(no_agent_questions|read_error:[A-Za-z_][A-Za-z0-9_]*)$", description: "1.18: why a model wrote the question: the agent holds no sample or benchmark question, or its serialized space couldn't be read (the error's class, never its text). Null exactly when question_source isn't model_written."}
+      flags:
+        type: array
+        uniqueItems: true
+        description: "1.19 (AC-WI-M3G-34.2): what a reader shows beside the key. deprecated_asset: the route reads an asset whose certification is deprecated, so its key was written by two models (corroborated_sql) and reads as inferred; set on corroborated_sql only. Optional: absent reads as [], so a route stored before 1.19 still reads."
+        items: {type: string, enum: [deprecated_asset]}
+      accepted_sources:
+        type: array
+        description: "Assets route_match accepts (design §6.18 step 8): the route's asset_refs, plus any scope asset holding a governed or trusted route for the same pattern_id (ADR-044; from 1.20 a certified or defined one). A right answer through another source is off_route."
+        items:
+          type: object
+          required: [kind, ref]
+          additionalProperties: false
+          properties:
+            kind: {type: string, enum: [genie_agent, metric_view, table, view, dashboard]}
+            ref: {type: string}
+
+  Key:
+    type: object
+    description: "One execution's result. Computed at generate (qualification only) and again by prepare at run time; never an item's stored truth."
+    required: [columns, row_count, rows_hash, rows_sample, executed_at]
+    additionalProperties: false
+    properties:
+      columns: {type: array, items: {type: object, required: [name, type_text], properties: {name: {type: string}, type_text: {type: string}}}}
+      row_count: {type: integer, minimum: 0}
+      rows_hash: {type: string, description: "SHA-256 over all normalised rows, sorted unless order-sensitive (design §6.3), as observation's result."}
+      rows_sample: {type: array, maxItems: 200, items: {type: array}, description: "First 200 rows, as observation's result."}
+      executed_at: {type: string, format: date-time, description: "UTC."}
+
+  Check:
+    type: object
+    required: [check, outcome, reason, detail]
+    additionalProperties: false
+    properties:
+      check: {type: string, enum: [deterministic, non_empty, row_cap, literal_values, round_trip, degenerate_key, quality, duplicate, leaks_context]}
+      outcome: {type: string, enum: [pass, fail, not_run]}
+      reason: {type: [string, "null"], description: "Null on pass; a check reason code (codes) on fail or not_run."}
+      detail: {type: object, description: "Check evidence. duplicate: {duplicate_of: item_id}; round_trip: {model, family, phraser_model, phraser_family, prompt, phraser_prompt}, and diff on key_not_reproduced (1.67: the row check's closed class for the miss: row_count, column_count, rows_differ, ...), and error_class on round_trip_sql_error (1.6), and violations (mv_lint rule codes) on metric_view_misuse (1.8); and violations (table_lint codes) on table_misuse (1.12); quality: {model, family, prompt} (1.6); row_cap: {row_count, cap}; literal_values: {missing: [value]}; an undecidable check's undecidable word. 1.59 (GQ4): a route_error check: {error_class}, and when a statement failed, its closed detail beside it (condition, sqlstate, privilege, securable_kind, securable_name: GenerateSummary.excluded_detail's fields, each absent when the message doesn't state it). Never a key value, SQL or model text in round_trip's or quality's detail."}
+
+  Qualification:
+    type: object
+    required: [schema_version, state, checks, reasons, repair, key_at_generate]
+    additionalProperties: false
+    properties:
+      schema_version: {type: integer, enum: [1]}
+      state: {type: string, enum: [qualified, ambiguity_test, excluded]}
+      checks: {type: array, items: {$ref: "#/schemas/Check"}, description: "One per check in qualification_checks, after repair; every failed check is kept."}
+      reasons: {type: array, items: {type: string}, description: "Empty when qualified. Otherwise route_error:<ErrorClass> or <check>:<reason> per failed check; summary excluded_by_reason counts the item under the first (1.5)."}
+      repair:
+        type: object
+        required: [attempted, failed_before, outcome]
+        additionalProperties: false
+        properties:
+          attempted: {type: boolean, description: "At most one bounded pass (AC-WI-M3G-08.5)."}
+          failed_before: {type: array, items: {type: string}, description: "Checks that failed before the pass."}
+          outcome: {type: [string, "null"], enum: [repaired, still_failing, null], description: "Null when not attempted."}
+      key_at_generate: {oneOf: [{$ref: "#/schemas/Key"}, {type: "null"}], description: "The key the gate saw, for the review card only (AC-WI-M3G-17.1). No check or run grades against it."}
+
+  Provenance:
+    type: object
+    required: [schema_version, origin, source]
+    additionalProperties: false
+    properties:
+      schema_version: {type: integer, enum: [1]}
+      origin: {type: string, enum: [generated, real]}
+      source: {type: [string, "null"], description: "Where curated SQL or a real question came from: agent_benchmark:<ref>, dashboard_dataset:<ref>, genie_one_history, feedback; 1.18: agent_sample:<agent_id>/<question id> or agent_benchmark:<agent_id>/<question id> for a hand-off item asked with the agent's own question. Null for a generated question on a governed or corroborated route."}
+
+  BenchmarkItem:
+    type: object
+    required: [item_id, scope_id, scope_version, benchmark_version, question, restatement, item_kind, expect, turns, personas, golden_route, key_strength, provenance, pattern_id, qualification, holdout, review, retired_reason]
+    additionalProperties: false
+    properties:
+      item_id: {type: string, pattern: "^g-[0-9a-f]{16}$", description: "Deterministic (section 5)."}
+      scope_id: {type: string, description: "package/scope.yaml's scope_id."}
+      scope_version: {type: integer, minimum: 1}
+      benchmark_version: {type: integer, minimum: 1}
+      question: {type: string, minLength: 1, description: "Phrased by one model call from the route's meaning (design §6.18 step 4)."}
+      restatement: {type: string, minLength: 1, description: "Built from the route, no model call (AC-WI-M3G-06.2)."}
+      item_kind: {type: string, enum: [keyed, out_of_scope, ambiguous, follow_up, persona]}
+      expect: {type: string, enum: [answer, partial, refusal, clarify, no_data]}
+      turns:
+        type: array
+        description: "follow_up only: turns 2..n; empty otherwise."
+        items:
+          type: object
+          required: [turn, question, restatement, golden_route]
+          additionalProperties: false
+          properties:
+            turn: {type: integer, minimum: 2}
+            question: {type: string, minLength: 1}
+            restatement: {type: string, minLength: 1}
+            golden_route: {$ref: "#/schemas/GoldenRoute"}
+            qualification: {$ref: "#/schemas/Qualification", description: "1.44 (lane M14, F-082): optional, this turn's own gate checks (§4's follow-up rule); left out when absent, so a turn stored without it reads as before. Turn 1's checks are the item's own qualification."}
+      personas:
+        type: object
+        description: "persona only: {persona_id: {expect}}, one entry; empty otherwise. As question_set 1.7's personas."
+        additionalProperties:
+          type: object
+          required: [expect]
+          additionalProperties: false
+          properties:
+            expect: {type: string, enum: [answer, partial, refusal]}
+      golden_route: {oneOf: [{$ref: "#/schemas/GoldenRoute"}, {type: "null"}], description: "Null for out_of_scope."}
+      key_strength: {type: string, enum: [governed, trusted, corroborated, routing, draft, certified, defined, inferred]}
+      provenance: {$ref: "#/schemas/Provenance"}
+      pattern_id: {type: string, pattern: "^[a-z0-9_.]{1,200}:(aggregation|lookup|comparison|time_filter|top_n)$"}
+      qualification: {$ref: "#/schemas/Qualification"}
+      holdout: {type: boolean}
+      review: {type: string, enum: [auto_qualified, reviewed]}
+      retired_reason: {type: [string, "null"], enum: [route_failed, key_wrong, rotated, stale, over_target, rejected, null], description: "Null while live."}
+      correction:
+        type: [object, "null"]
+        description: >-
+          1.39 (lane B4, ADR-112 phase 2b, GT1): a person's correction of the item's
+          ground truth, saved from a draft opened on the version (curated_version below); optional, null or absent when
+          none. It rides on the item, so every version that carries the item carries it, and generate never drops it.
+          Its fields replace the record's: expected_response and expected_facts are added, expected_sources replaces
+          the route's accepted sources when set. The route, key, level, pattern and qualification stay generate's.
+        required: [expected_answer, expected_facts, expected_sources, corrected_by, corrected_at]
+        additionalProperties: false
+        properties:
+          expected_answer: {type: [string, "null"]}
+          expected_facts: {type: array, items: {type: string}}
+          expected_sources: {type: [array, "null"], items: {type: object, required: [kind, ref], additionalProperties: false, properties: {kind: {type: string, enum: [page, table_or_metric_view, agent, snippet, dashboard, mcp_server, skill]}, ref: {type: string, minLength: 1}, name: {type: string, minLength: 1}}}, description: "null: the route's accepted sources stay. 1.48 (lane Q26l, CM-3): kind mcp_server or skill, as question_set 1.32. 1.41 (lane B7a): each source may carry name, question_set's expected source name (display only, left out when absent); a correction's difference from its record reads kind and ref only."}
+          corrected_by: {type: string, description: "The person who saved it, from the forwarded user header (as decided_by)."}
+          corrected_at: {type: string, format: date-time}
+          draft_id: {type: [string, "null"], minLength: 1, description: "1.46 (lane Q26c, pre-walk 4.13), optional: the draft whose save wrote this correction; null or left out when absent (a correction saved before it). Never shown: the API's ItemCorrection doesn't carry it."}
+          draft_revision: {type: [integer, "null"], minimum: 1, description: "1.46 (lane Q26c), optional, with draft_id: the draft revision that save wrote. A curated version whose items carry a correction of draft D at revision R is D's save of R (curated_version.retry)."}
+          calculation:
+            type: object
+            description: "1.74: optional confirmed recurring replacement. The successor's golden_route is the validated replacement, not the prior route. No client SQL or fixed-value mode. Never exposed with draft identity. Readers must validate before use."
+            additionalProperties: false
+            required: [schema_version, base_version, source_item_id, route_hash]
+            properties:
+              schema_version: {type: integer, enum: [1]}
+              base_version: {type: integer, minimum: 1}
+              source_item_id: {type: string, pattern: "^g-[0-9a-f]{16}$"}
+              route_hash: {type: string, pattern: "^[0-9a-f]{64}$"}
+
+  GenerateSummary:
+    type: object
+    required: [schema_version, status, planned, qualified, excluded_by_reason, strength_split, holdout_count, retired_count, holdout_seed, holdout_share]
+    additionalProperties: false
+    properties:
+      schema_version: {type: integer, enum: [1]}
+      status: {type: string, enum: [queued, running, succeeded, partial, failed, cancelled], description: "Equal to generate_runs.status."}
+      planned: {type: integer, minimum: 0, description: "Sum of the plan's cell targets."}
+      qualified: {type: integer, minimum: 0, description: "Items in state qualified or ambiguity_test. 1.3: not those stored over_target (retired_count counts them)."}
+      excluded_detail: {type: [array, "null"], description: "1.57 (G13, generate's set-aside detail): each set-aside candidate's structured reason beside excluded_by_reason's class, counted; absent on a summary written before 1.57. Closed fields only, never a message or a data value: reason (route_error:<ErrorClass> or phrase:/not_built as excluded_by_reason names it), condition (the warehouse's error condition, e.g. INSUFFICIENT_PERMISSIONS, TABLE_OR_VIEW_NOT_FOUND; a route-side refusal names none), sqlstate (5 characters), privilege (a closed list: USE CATALOG, USE SCHEMA, SELECT, BROWSE, MODIFY, EXECUTE, CREATE TABLE, CREATE SCHEMA), securable_kind (catalog, schema, table, view, metric view, function, volume) and securable_name (the securable's identifier, never a value), field (a RouteRefused cell's group-by or filter name the view lacks), count. Sorted by count, then reason. 1.59 (GQ4): every set-aside candidate has a row: an item qualify excluded counts once under the first of its Qualification.reasons (route_error:<ErrorClass>, or <check>:<reason> such as quality:judged_unrealistic, non_empty:no_rows, degenerate_key:null_group_only, round_trip:key_not_reproduced), and a route_error from a qualify re-run carries its statement's condition and sqlstate as a route's does. condition is the bracketed error class the message opens with, its subclass included (UNRESOLVED_COLUMN.WITH_SUGGESTION). So the rows add up to excluded_by_reason less phrase:one_per_cell.", items: {type: object, additionalProperties: false, required: [reason, count], properties: {reason: {type: string}, condition: {type: [string, "null"]}, sqlstate: {type: [string, "null"]}, privilege: {type: [string, "null"]}, securable_kind: {type: [string, "null"]}, securable_name: {type: [string, "null"]}, field: {type: [string, "null"]}, undecidable: {type: string, pattern: "^[a-z][a-z0-9_]{0,63}$", description: "1.73 (lane JL2), optional: a <check>:undecidable reason's word, its check's detail.undecidable (round_trip:undecidable's no_metadata, completer_error, unusable_answer, ...), read by contracts/benchmark.py undecidable_of; absent for any other reason and before 1.73"}, count: {type: integer, minimum: 1}}}}
+      excluded_by_reason: {type: object, additionalProperties: {type: integer, minimum: 0}, description: "Reason -> item count (AC-WI-M3G-10.2). 1.5: each planned item that didn't qualify counts once (AC-WI-M3G-10.4): a cell excluded at route or phrase counts its whole target_count under its route_error:<ErrorClass>; a routed cell's target_count beyond its one question counts under phrase:one_per_cell; an excluded item counts under the first of its Qualification.reasons. So planned = qualified + the sum of these + the fresh items stored over_target, on a run that reached the store step. 1.51 (FD-13): a planned cell whose kind generate doesn't build (out_of_scope, ambiguous, persona until F-080 and F-082: not one of metric_view, table_sql, agent_handoff, cross_asset, follow_up) counts once under not_built, never under route_error:KindNotBuilt; it is never a candidate, so none_qualified never reads it, and a plan of only such cells fails no_cells."}
+      strength_split: {type: object, propertyNames: {enum: [governed, trusted, corroborated, routing, draft, certified, defined, inferred]}, additionalProperties: {type: integer, minimum: 0}, description: "key_strength -> qualified item count (as qualified: 1.3, not those stored over_target)."}
+      holdout_count: {type: integer, minimum: 0, description: "1.15: held-out items a run can ask: the version's dataset records tagged holdout (§7), so state qualified or ambiguity_test with retired_reason null. An excluded or retired item whose item_id falls in the slice is stored with holdout true but never counts."}
+      retired_count: {type: integer, minimum: 0, description: "Items in this version with a retired_reason: carried items this run retired and, 1.3, qualified items stored over_target."}
+      holdout_seed: {type: integer, description: "The seed that picked the held-out slice."}
+      holdout_share: {type: number, minimum: 0, maximum: 1, default: 0.2}
+      scope_verdict:
+        type: [object, "null"]
+        description: >-
+          1.13, optional (AC-WI-M3G-25.5): the scope check's verdict and reason codes, as the scopes row at the run's
+          scope version holds them (package/scope.yaml 1.6 readiness.scope_check), so the benchmark version and its
+          scorecard record the verdict the scope had when it was generated. Copied, never recomputed; absent when the
+          row has no check (resolved before scope 1.6).
+        required: [verdict, reasons]
+        additionalProperties: false
+        properties:
+          verdict: {type: string, enum: [adequate, thin, not_plannable]}
+          reasons: {type: array, items: {type: string, enum: [few_questions, small_holdout, no_strong_keys, low_strong_share, kinds_not_built, assets_unread, forecast_unknown]}}
+      traces_unwritten: {type: integer, minimum: 0, default: 0, description: "1.14: stored items whose generation trace raised while being written (mlflow_conventions 1.16 generate_trace.unwritten). The rows and the dataset stay as stored; the status is unchanged. Written only when not 0, so a run whose traces were all written keeps the summary's earlier keys; absent (before 1.14, or 0) is read as 0."}
+      imported_sets: {oneOf: [{$ref: "#/schemas/ImportedSets"}, {type: "null"}], description: "1.17, optional (§10): the imported sets the version holds beside its generated items, counted apart from every count above. Written only when the version has one; absent or null (before 1.17, or none) is read as none of either kind."}
+      carried:
+        type: [object, "null"]
+        description: >-
+          1.23, optional: the items carried from the version before that a run can still ask in this one (state
+          qualified or ambiguity_test, retired_reason null), counted apart from qualified, which counts this run's
+          fresh items only. So the version's size, what the Benchmark counts live, is qualified + carried.count, and
+          the screens say "k carried, m new". Written whenever the store step wrote the version, 0 included; absent on
+          a run that stored nothing and on a summary written before 1.23; absent or null reads as not known, never as 0.
+        required: [count, strength_split]
+        additionalProperties: false
+        properties:
+          count: {type: integer, minimum: 0}
+          strength_split: {type: object, propertyNames: {enum: [governed, trusted, corroborated, routing, draft, certified, defined, inferred]}, additionalProperties: {type: integer, minimum: 0}, description: "key_strength -> carried item count, as each carried row stores it (never re-graded); the counts add up to count."}
+
+      rubric_items: {type: [array, "null"], items: {type: string, minLength: 1}, description: "1.26, optional (F-089, AC-WI-M3G-13.1): the saved plan's rubric_items the version was generated with, in its order, written by generate's store step beside imported_sets. A run on the version checks each answer against each item with one rubric judge (diagnosis.yaml rubric:<rubric_id>, uncalibrated, in no measure). Absent or null (before 1.26, or a plan with none) is none."}
+  GenerateProgress:
+    type: object
+    description: >-
+      1.16 (AC-WI-UX2-11.8): what a generate run has decided so far, as "Generating x of y · n ready · m set aside ·
+      about t left". The job writes it to generate_progress (uc 1.25) at each phase's start, during qualify at most
+      every 10 seconds, and when it finishes; a write that fails is skipped and never changes the run, so it can
+      lag. It counts planned items the way GenerateSummary does (1.5): a cell excluded at route or phrase sets aside
+      its whole target_count, a routed cell's target beyond its one question sets aside the rest
+      (phrase:one_per_cell), and a candidate counts once its qualification is final (it passed, or it failed and
+      gets no repair, or failed its one repair). On a finished run, ready is GenerateSummary.qualified and
+      generated is planned. Generating never reads it: a saved plan generates the same items with or without it.
+    required: [schema_version, planned, generated, ready, set_aside, seconds_left, stop_reason, updated_at]
+    additionalProperties: false
+    properties:
+      schema_version: {type: integer, enum: [1]}
+      planned: {type: integer, minimum: 0, description: "Sum of the plan's cell targets (GenerateSummary.planned); 0 before the plan phase."}
+      generated: {type: integer, minimum: 0, description: "ready + set_aside: the planned items decided so far (the x of \"x of y\")."}
+      ready: {type: integer, minimum: 0, description: "Candidates qualified so far (state qualified or ambiguity_test). Before the store step this can include items it then stores over_target."}
+      set_aside: {type: integer, minimum: 0, description: "Planned items that won't be in the benchmark so far: excluded at route or phrase, phrase:one_per_cell, or excluded at qualify; on a finished run, planned - ready."}
+      seconds_left: {type: [integer, "null"], minimum: 0, description: "During qualify, the time so far per candidate checked times the candidates not yet final, rounded; null outside qualify or before the first candidate is checked."}
+      stop_reason: {type: [string, "null"], description: "The reason code of generate_runs.error (\"<phase>: <code>\", or phase_error for \"<phase>: phase_error <Class>\") when the run ended with one; null while it runs and on a run that finished without one. Never a message."}
+      updated_at: {type: string, format: date-time, description: "When the job wrote it (UTC)."}
+
+  ImportedSet:
+    type: object
+    description: >-
+      1.17 (§10, AC-WI-UX2-13.5): one imported question set as the Benchmark's line shows it, "What we want: {file}
+      (n)" or "Must never break: {file} (n)", read when it was imported, as listQuestionSets reads it (api
+      QuestionSetInfo).
+    required: [kind, file, ref, version, question_count]
+    additionalProperties: false
+    properties:
+      kind: {type: string, enum: [target, must_never_break], description: "target is \"What we want\", must_never_break \"Must never break\"."}
+      file: {type: string, pattern: "^[^/]+\\.ya?ml$", description: "The YAML's file name, as the line shows it."}
+      ref: {type: string, minLength: 1, description: "The QuestionSetInfo ref it was imported from: a volume path, or its pinned dataset (dataset_<s>__v<sha8>[__must_never_break]); POST /runs takes it."}
+      version: {type: string, pattern: "^[0-9a-f]{64}$", description: "SHA-256 of the file bytes (QuestionSetInfo.version)."}
+      question_count: {type: integer, minimum: 1, description: "Its questions (question_set.yaml: at least one); the n of the line and of the From import chip."}
+
+  ImportedSets:
+    type: object
+    description: "1.17 (§10): GenerateSummary.imported_sets, at most one set per kind; null for a kind the version has none of (\"Must never break: none\"). Each set's kind is its key."
+    required: [target, must_never_break]
+    additionalProperties: false
+    properties:
+      target: {oneOf: [{$ref: "#/schemas/ImportedSet"}, {type: "null"}]}
+      must_never_break: {oneOf: [{$ref: "#/schemas/ImportedSet"}, {type: "null"}]}
+
+  ImportedQuestion:
+    type: object
+    description: "1.17 (§10, AC-WI-UX2-13.6): one question of an imported set, as the Benchmark's table lists it, From import (item_from). Never a BenchmarkItem: it keeps its set's id and has no answer key level, pattern, review or holdout."
+    required: [set_kind, question_id, question, has_reference_sql]
+    additionalProperties: false
+    properties:
+      set_kind: {type: string, enum: [target, must_never_break]}
+      question_id: {type: string, pattern: "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$", description: "Its id in its set (question_set.yaml questions[].id)."}
+      question: {type: string, minLength: 1}
+      has_reference_sql: {type: boolean, description: "false: it has no reference query, so it checks sources only (ux-spec screen 7, \"Sources only\")."}
+
+examples:
+  BenchmarkItem:
+    item_id: g-de7ffde4147f6cda
+    scope_id: finance-revenue
+    scope_version: 3
+    benchmark_version: 2
+    question: How did net revenue by region compare between Q3 and Q2 this fiscal year?
+    restatement: "Net revenue, mv_revenue.net_revenue, fiscal Q3 2026 vs Q2, by region"
+    item_kind: keyed
+    expect: answer
+    turns: []
+    personas: {}
+    golden_route:
+      schema_version: 1
+      kind: metric_view
+      asset_refs: [{kind: metric_view, ref: main.demo.mv_revenue}]
+      sql: "SELECT region, fiscal_quarter, MEASURE(net_revenue) AS net_revenue FROM main.demo.mv_revenue WHERE fiscal_quarter IN ('2026-Q2', '2026-Q3') GROUP BY region, fiscal_quarter"
+      measure: net_revenue
+      group_by: [region]
+      filters: [{dimension: fiscal_quarter, op: in, values: ["2026-Q2", "2026-Q3"]}]
+      time_grain: quarter
+      as_of: "2026-10-15"
+      timezone: America/New_York
+      run_as: app_sp
+      curated: null
+      corroboration: null
+      agent: null
+      accepted_sources: [{kind: metric_view, ref: main.demo.mv_revenue}]
+    key_strength: governed
+    provenance: {schema_version: 1, origin: generated, source: null}
+    pattern_id: "revenue.net_revenue:comparison"
+    qualification:
+      schema_version: 1
+      state: qualified
+      checks:
+        - {check: deterministic,  outcome: pass, reason: null, detail: {}}
+        - {check: non_empty,      outcome: pass, reason: null, detail: {}}
+        - {check: row_cap,        outcome: pass, reason: null, detail: {row_count: 8, cap: 1000}}
+        - {check: literal_values, outcome: pass, reason: null, detail: {missing: []}}
+        - {check: round_trip,     outcome: pass, reason: null, detail: {phraser_model: model-family-a, round_trip_model: model-family-b}}
+        - {check: degenerate_key, outcome: pass, reason: null, detail: {}}
+        - {check: quality,        outcome: pass, reason: null, detail: {}}
+        - {check: duplicate,      outcome: pass, reason: null, detail: {}}
+        - {check: leaks_context,  outcome: pass, reason: null, detail: {}}
+      reasons: []
+      repair: {attempted: false, failed_before: [], outcome: null}
+      key_at_generate:
+        columns: [{name: region, type_text: STRING}, {name: fiscal_quarter, type_text: STRING}, {name: net_revenue, type_text: DOUBLE}]
+        row_count: 8
+        rows_hash: "0000000000000000000000000000000000000000000000000000000000000000"
+        rows_sample: [[EMEA, "2026-Q2", "1.20"], [EMEA, "2026-Q3", "1.31"]]
+        executed_at: "2026-10-15T14:02:11Z"
+    holdout: false
+    review: auto_qualified
+    retired_reason: null
+  GenerateSummary:
+    schema_version: 1
+    status: partial   # 1.5: a route error makes a run partial; planned 120 = qualified 97 + the 23 counted
+    planned: 120
+    qualified: 97
+    excluded_by_reason: {"round_trip:key_not_reproduced": 9, "degenerate_key:null_group_only": 5, "route_error:SqlExecutionError": 3, "duplicate:duplicate_of": 6}
+    strength_split: {governed: 52, trusted: 21, corroborated: 14, routing: 6, draft: 4}
+    holdout_count: 19
+    retired_count: 4
+    holdout_seed: 20261104
+    holdout_share: 0.2
+    traces_unwritten: 0   # 1.14
+  GenerateProgress:   # 1.16: during qualify, 64 of 120 decided; of the 33 set aside, 25 at route and phrase, 8 at qualify
+    schema_version: 1
+    planned: 120
+    generated: 64
+    ready: 31
+    set_aside: 33
+    seconds_left: 240
+    stop_reason: null
+    updated_at: "2026-11-05T09:41:10Z"
+  ImportedSets:   # 1.17: "What we want: q4-finance.yaml (12) ✓ · Must never break: none"
+    target:
+      kind: target
+      file: q4-finance.yaml
+      ref: /Volumes/main/genie_one_eval/question_sets/q4-finance.yaml
+      version: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      question_count: 12
+    must_never_break: null
+  ImportedQuestion:   # 1.17: listed From import
+    set_kind: target
+    question_id: q-net-revenue-last-q
+    question: What was net revenue last quarter?
+    has_reference_sql: true

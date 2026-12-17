@@ -136,6 +136,17 @@ def metric_view_only_space():
 
 
 @pytest.fixture(autouse=True)
+def _no_verdict_write_carried_over():
+    """Tracing/verdict.py carries each acknowledged verdict write for the process (read your writes), so a
+    test's write would be laid over a later test's read of the same fake trace. Each test starts and ends with none."""
+    from genie_one_eval.tracing import verdict
+
+    verdict.reset_acknowledged_for_tests()
+    yield
+    verdict.reset_acknowledged_for_tests()
+
+
+@pytest.fixture(autouse=True)
 def _grant_space_access_by_default(request, monkeypatch):
     """Route tests exercise their route, not the access gate; the gate has its own tests."""
     from backend.services import space_access

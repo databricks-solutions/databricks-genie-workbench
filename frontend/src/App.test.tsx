@@ -4,7 +4,10 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { ApiError } from '@/lib/api'
 
-const api = vi.hoisted(() => ({ getSpaceDetail: vi.fn() }))
+const api = vi.hoisted(() => ({
+  getSpaceDetail: vi.fn(),
+  getGenieOneEvalConfig: vi.fn(async () => { throw new Error('Not Found') }),
+}))
 vi.mock('@/lib/api', async (importOriginal) => ({ ...(await importOriginal<typeof import('@/lib/api')>()), ...api }))
 
 // Only the deep-link loader is under test; the views and the theme are stubbed.

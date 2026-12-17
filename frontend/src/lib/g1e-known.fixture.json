@@ -1,0 +1,132 @@
+{
+  "unknown_text": "Not counted",
+  "count_of": [
+    {
+      "wire": 0,
+      "count": {
+        "known": 0
+      },
+      "shown": "0",
+      "value": 0
+    },
+    {
+      "wire": 1,
+      "count": {
+        "known": 1
+      },
+      "shown": "1",
+      "value": 1
+    },
+    {
+      "wire": 12,
+      "count": {
+        "known": 12
+      },
+      "shown": "12",
+      "value": 12
+    },
+    {
+      "wire": -1,
+      "count": {
+        "unknown": "not_counted"
+      },
+      "shown": "Not counted",
+      "value": null
+    },
+    {
+      "wire": 1.5,
+      "count": {
+        "unknown": "not_counted"
+      },
+      "shown": "Not counted",
+      "value": null
+    },
+    {
+      "wire": true,
+      "count": {
+        "unknown": "not_counted"
+      },
+      "shown": "Not counted",
+      "value": null
+    },
+    {
+      "wire": false,
+      "count": {
+        "unknown": "not_counted"
+      },
+      "shown": "Not counted",
+      "value": null
+    },
+    {
+      "wire": "3",
+      "count": {
+        "unknown": "not_counted"
+      },
+      "shown": "Not counted",
+      "value": null
+    },
+    {
+      "wire": null,
+      "count": {
+        "unknown": "not_counted"
+      },
+      "shown": "Not counted",
+      "value": null
+    },
+    {
+      "wire": [],
+      "count": {
+        "unknown": "not_counted"
+      },
+      "shown": "Not counted",
+      "value": null
+    },
+    {
+      "wire": {},
+      "count": {
+        "unknown": "not_counted"
+      },
+      "shown": "Not counted",
+      "value": null
+    }
+  ],
+  "total": [
+    {
+      "wire": [
+        0,
+        1,
+        2
+      ],
+      "total": {
+        "known": 3
+      }
+    },
+    {
+      "wire": [
+        3,
+        null
+      ],
+      "total": {
+        "unknown": "not_counted"
+      }
+    },
+    {
+      "wire": [
+        null,
+        "x"
+      ],
+      "total": {
+        "unknown": "not_counted"
+      }
+    },
+    {
+      "wire": [
+        7,
+        0
+      ],
+      "total": {
+        "known": 7
+      }
+    }
+  ]
+}

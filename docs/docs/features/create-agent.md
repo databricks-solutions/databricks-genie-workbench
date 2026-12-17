@@ -173,7 +173,7 @@ Agent sessions are persisted across page refreshes:
 - **L1 (in-memory)**: Fast access for active sessions
 - **L2 (Lakebase)**: Durable storage; sessions survive app restarts
 
-`backend/services/create_agent_session.py` manages the two-tier cache. Sessions store the full message history and current step, enabling reconnection via `GET /api/create/agent/sessions/{session_id}`.
+The shared agent runtime's session store (`backend/services/agent_runtime/session.py`; Create's sessions are kind `create`, through `create_agent_session.py`) manages the two-tier cache. Sessions store the full message history and current step, enabling reconnection via `GET /api/create/agent/sessions/{session_id}`. A session belongs to the user who started it: anyone else gets 404 when reading, continuing or deleting it.
 
 ## Source Files
 

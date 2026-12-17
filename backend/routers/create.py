@@ -5,7 +5,6 @@ import asyncio
 import json
 import logging
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from backend.models import CreateSpaceRequest, CreateSpaceResponse
@@ -195,7 +194,8 @@ class AgentChatRequest(BaseModel):
 async def agent_chat(body: AgentChatRequest, request: Request):
     """Conversational endpoint for the Create Genie Agent.
 
-    Returns a streaming SSE response with typed events:
+    Returns a streaming SSE response with typed events (the shared runtime's, contract f):
+    - session: the session's ID, first
     - thinking: agent is processing
     - tool_call: agent is calling a tool
     - tool_result: tool returned a result
@@ -203,18 +203,22 @@ async def agent_chat(body: AgentChatRequest, request: Request):
     - created: space was created successfully
     - error: something went wrong
     - done: turn is complete
+
+    A session belongs to the caller who created it; anyone else gets 404.
     """
+    from backend.services.agent_runtime import caller_of, sse_response
     from backend.services.create_agent import get_create_agent
     from backend.services.create_agent_session import (
         create_session, get_session_async, persist_session,
     )
-    from backend.services.auth import get_workspace_client, set_obo_user_token, clear_obo_user_token
+    from backend.services.auth import get_workspace_client
     from backend.services.model_catalog import ModelValidationError, validate_chat_model
 
     if body.space_id and not body.session_id:
         await require_space_access(body.space_id, SpaceAccessLevel.EDIT)
 
     agent = get_create_agent()
+    caller = caller_of(request)
 
     is_continuation = not body.message.strip()
     if is_continuation and not body.session_id:
@@ -222,10 +226,10 @@ async def agent_chat(body: AgentChatRequest, request: Request):
 
     if body.session_id:
         session = await get_session_async(body.session_id)
-        if session is None:
+        if session is None or not session.owned_by(caller):
             raise HTTPException(status_code=404, detail="Session not found or expired")
     else:
-        session = create_session()
+        session = create_session(owner=caller)
         if body.space_id:
             session.space_id = body.space_id
             # Pre-load existing space config so update_config works immediately
@@ -264,60 +268,32 @@ async def agent_chat(body: AgentChatRequest, request: Request):
             session.selected_tables = selections["selected_tables"]
             logger.info("Session tables updated from selections: %d tables", len(session.selected_tables))
 
-    # Capture the user token so the streaming generator can re-establish
-    # the OBO context (ContextVars don't propagate into async generators
-    # that outlive the middleware's call_next).
-    user_token = getattr(request.state, "user_token", "")
+    def vc_capture(sid):
+        return capture_initial_version(request, sid)
 
-    _KEEPALIVE_INTERVAL = 15  # seconds between SSE keepalive comments
+    def rounds():
+        return agent.chat(session, user_message, selections=selections, vc_capture=vc_capture)
 
-    async def event_stream():
-        if user_token:
-            set_obo_user_token(user_token)
-        try:
-            yield _sse_event("session", {"session_id": session.session_id})
-
-            async with session._lock:
-                vc_capture = lambda sid: capture_initial_version(request, sid)
-                agent_iter = agent.chat(session, user_message, selections=selections, vc_capture=vc_capture).__aiter__()
-                next_coro = None
-                while True:
-                    if next_coro is None:
-                        next_coro = asyncio.ensure_future(agent_iter.__anext__())
-                    try:
-                        event = await asyncio.wait_for(
-                            asyncio.shield(next_coro), timeout=_KEEPALIVE_INTERVAL
-                        )
-                        next_coro = None
-                        yield _sse_event(event["event"], event["data"])
-                    except asyncio.TimeoutError:
-                        yield ": keepalive\n\n"
-                    except StopAsyncIteration:
-                        break
-
-            await persist_session(session)
-        finally:
-            clear_obo_user_token()
-
-    return StreamingResponse(
-        event_stream(),
-        media_type="text/event-stream",
-        headers={
-            "Cache-Control": "no-cache",
-            "Connection": "keep-alive",
-            "X-Accel-Buffering": "no",
-        },
-    )
+    # The user token, stashed by the middleware, so the stream can re-establish the OBO context.
+    return sse_response(rounds, session=session, user_token=getattr(request.state, "user_token", ""),
+                        persist=persist_session)
 
 
-@router.get("/agent/sessions/{session_id}")
-async def get_agent_session(session_id: str):
-    """Get session history for page refresh / reconnection."""
+async def _owned_session(session_id: str, request: Request):
+    """The caller's session, or 404 for a missing, expired or someone else's one."""
+    from backend.services.agent_runtime import caller_of
     from backend.services.create_agent_session import get_session_async
 
     session = await get_session_async(session_id)
-    if session is None:
+    if session is None or not session.owned_by(caller_of(request)):
         raise HTTPException(status_code=404, detail="Session not found or expired")
+    return session
+
+
+@router.get("/agent/sessions/{session_id}")
+async def get_agent_session(session_id: str, request: Request):
+    """Get session history for page refresh / reconnection."""
+    session = await _owned_session(session_id, request)
 
     display_history = []
     for msg in session.history:
@@ -337,17 +313,12 @@ async def get_agent_session(session_id: str):
 
 
 @router.delete("/agent/sessions/{session_id}")
-async def delete_agent_session(session_id: str):
-    """Delete a session."""
+async def delete_agent_session(session_id: str, request: Request):
+    """Delete the caller's session."""
     from backend.services.create_agent_session import delete_session_async
 
+    await _owned_session(session_id, request)
     deleted = await delete_session_async(session_id)
     if not deleted:
         raise HTTPException(status_code=404, detail="Session not found")
     return {"deleted": True}
-
-
-def _sse_event(event_type: str, data: dict) -> str:
-    """Format a dict as an SSE event string."""
-    payload = json.dumps(data, default=str)
-    return f"event: {event_type}\ndata: {payload}\n\n"

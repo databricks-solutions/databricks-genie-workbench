@@ -1,0 +1,1435 @@
+{
+ "qualified": [
+  {
+   "cell_id": "c-<hex 1>",
+   "item_id": "g-<hex 2>",
+   "key_strength": "certified",
+   "pattern_id": "mv_revenue.lookup:lookup",
+   "qualification": {
+    "checks": [
+     {
+      "check": "deterministic",
+      "detail": {},
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "non_empty",
+      "detail": {
+       "row_count": 2
+      },
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "row_cap",
+      "detail": {
+       "cap": 200,
+       "row_count": 2
+      },
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "literal_values",
+      "detail": {
+       "missing": []
+      },
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "round_trip",
+      "detail": {
+       "family": "openai",
+       "model": "databricks-gpt-oss-120b",
+       "phraser_family": "anthropic",
+       "phraser_model": "databricks-claude-sonnet-4-5",
+       "phraser_prompt": "phrase_question@2",
+       "prompt": "round_trip_sql@3"
+      },
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "degenerate_key",
+      "detail": {
+       "grouped": true
+      },
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "quality",
+      "detail": {
+       "family": "anthropic",
+       "model": "databricks-claude-sonnet-4-5",
+       "prompt": "question_quality@5"
+      },
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "duplicate",
+      "detail": {},
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "leaks_context",
+      "detail": {},
+      "outcome": "pass",
+      "reason": null
+     }
+    ],
+    "key_at_generate": {
+     "columns": [
+      {
+       "name": "region",
+       "type_text": "STRING"
+      }
+     ],
+     "executed_at": "2026-11-08T09:30:00Z",
+     "row_count": 2,
+     "rows_hash": "<hex 3>",
+     "rows_sample": [
+      [
+       "EMEA"
+      ],
+      [
+       "APAC"
+      ]
+     ]
+    },
+    "reasons": [],
+    "repair": {
+     "attempted": false,
+     "failed_before": [],
+     "outcome": null
+    },
+    "schema_version": 1,
+    "state": "qualified"
+   },
+   "question": "What was the business total for case 1 by area?"
+  },
+  {
+   "cell_id": "c-<hex 4>",
+   "item_id": "g-<hex 5>",
+   "key_strength": "certified",
+   "pattern_id": "revenue.net_revenue:aggregation",
+   "qualification": {
+    "checks": [
+     {
+      "check": "deterministic",
+      "detail": {},
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "non_empty",
+      "detail": {
+       "row_count": 2
+      },
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "row_cap",
+      "detail": {
+       "cap": 200,
+       "row_count": 2
+      },
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "literal_values",
+      "detail": {
+       "missing": []
+      },
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "round_trip",
+      "detail": {
+       "family": "openai",
+       "model": "databricks-gpt-oss-120b",
+       "phraser_family": "anthropic",
+       "phraser_model": "databricks-claude-sonnet-4-5",
+       "phraser_prompt": "phrase_question@2",
+       "prompt": "round_trip_sql@3"
+      },
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "degenerate_key",
+      "detail": {
+       "grouped": false
+      },
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "quality",
+      "detail": {
+       "family": "anthropic",
+       "model": "databricks-claude-sonnet-4-5",
+       "prompt": "question_quality@5"
+      },
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "duplicate",
+      "detail": {},
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "leaks_context",
+      "detail": {},
+      "outcome": "pass",
+      "reason": null
+     }
+    ],
+    "key_at_generate": {
+     "columns": [
+      {
+       "name": "region",
+       "type_text": "STRING"
+      },
+      {
+       "name": "net_revenue",
+       "type_text": "DECIMAL(18,2)"
+      }
+     ],
+     "executed_at": "2026-11-08T09:30:00Z",
+     "row_count": 2,
+     "rows_hash": "<hex 6>",
+     "rows_sample": [
+      [
+       "EMEA",
+       "120.5"
+      ],
+      [
+       "APAC",
+       "98.0"
+      ]
+     ]
+    },
+    "reasons": [],
+    "repair": {
+     "attempted": false,
+     "failed_before": [],
+     "outcome": null
+    },
+    "schema_version": 1,
+    "state": "qualified"
+   },
+   "question": "What was the business total for case 2 by area?"
+  },
+  {
+   "cell_id": "c-<hex 7>",
+   "item_id": "g-<hex 8>",
+   "key_strength": "certified",
+   "pattern_id": "revenue.order_count:comparison",
+   "qualification": {
+    "checks": [
+     {
+      "check": "deterministic",
+      "detail": {},
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "non_empty",
+      "detail": {
+       "row_count": 2
+      },
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "row_cap",
+      "detail": {
+       "cap": 200,
+       "row_count": 2
+      },
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "literal_values",
+      "detail": {
+       "missing": []
+      },
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "round_trip",
+      "detail": {
+       "family": "openai",
+       "model": "databricks-gpt-oss-120b",
+       "phraser_family": "anthropic",
+       "phraser_model": "databricks-claude-sonnet-4-5",
+       "phraser_prompt": "phrase_question@2",
+       "prompt": "round_trip_sql@3"
+      },
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "degenerate_key",
+      "detail": {
+       "undecidable": "no_measure_column"
+      },
+      "outcome": "fail",
+      "reason": "undecidable"
+     },
+     {
+      "check": "quality",
+      "detail": {
+       "family": "anthropic",
+       "model": "databricks-claude-sonnet-4-5",
+       "prompt": "question_quality@5"
+      },
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "duplicate",
+      "detail": {},
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "leaks_context",
+      "detail": {},
+      "outcome": "pass",
+      "reason": null
+     }
+    ],
+    "key_at_generate": {
+     "columns": [
+      {
+       "name": "region",
+       "type_text": "STRING"
+      },
+      {
+       "name": "net_revenue",
+       "type_text": "DECIMAL(18,2)"
+      }
+     ],
+     "executed_at": "2026-11-08T09:30:00Z",
+     "row_count": 2,
+     "rows_hash": "<hex 6>",
+     "rows_sample": [
+      [
+       "EMEA",
+       "120.5"
+      ],
+      [
+       "APAC",
+       "98.0"
+      ]
+     ]
+    },
+    "reasons": [
+     "degenerate_key:undecidable"
+    ],
+    "repair": {
+     "attempted": false,
+     "failed_before": [
+      "degenerate_key"
+     ],
+     "outcome": null
+    },
+    "schema_version": 1,
+    "state": "excluded"
+   },
+   "question": "What was the business total for case 3 by area?"
+  },
+  {
+   "cell_id": "c-<hex 9>",
+   "item_id": "g-<hex 10>",
+   "key_strength": "certified",
+   "pattern_id": "revenue.net_revenue:top_n",
+   "qualification": {
+    "checks": [
+     {
+      "check": "deterministic",
+      "detail": {},
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "non_empty",
+      "detail": {
+       "row_count": 2
+      },
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "row_cap",
+      "detail": {
+       "cap": 200,
+       "row_count": 2
+      },
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "literal_values",
+      "detail": {
+       "missing": []
+      },
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "round_trip",
+      "detail": {
+       "family": "openai",
+       "model": "databricks-gpt-oss-120b",
+       "phraser_family": "anthropic",
+       "phraser_model": "databricks-claude-sonnet-4-5",
+       "phraser_prompt": "phrase_question@2",
+       "prompt": "round_trip_sql@3"
+      },
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "degenerate_key",
+      "detail": {
+       "grouped": true
+      },
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "quality",
+      "detail": {
+       "family": "anthropic",
+       "model": "databricks-claude-sonnet-4-5",
+       "prompt": "question_quality@5"
+      },
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "duplicate",
+      "detail": {},
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "leaks_context",
+      "detail": {},
+      "outcome": "pass",
+      "reason": null
+     }
+    ],
+    "key_at_generate": {
+     "columns": [
+      {
+       "name": "region",
+       "type_text": "STRING"
+      },
+      {
+       "name": "net_revenue",
+       "type_text": "DECIMAL(18,2)"
+      }
+     ],
+     "executed_at": "2026-11-08T09:30:00Z",
+     "row_count": 2,
+     "rows_hash": "<hex 6>",
+     "rows_sample": [
+      [
+       "EMEA",
+       "120.5"
+      ],
+      [
+       "APAC",
+       "98.0"
+      ]
+     ]
+    },
+    "reasons": [],
+    "repair": {
+     "attempted": false,
+     "failed_before": [],
+     "outcome": null
+    },
+    "schema_version": 1,
+    "state": "qualified"
+   },
+   "question": "What was the business total for case 4 by area?"
+  },
+  {
+   "cell_id": "c-<hex 11>",
+   "item_id": "g-<hex 12>",
+   "key_strength": "certified",
+   "pattern_id": "revenue.order_count:time_filter",
+   "qualification": {
+    "checks": [
+     {
+      "check": "deterministic",
+      "detail": {},
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "non_empty",
+      "detail": {
+       "row_count": 2
+      },
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "row_cap",
+      "detail": {
+       "cap": 200,
+       "row_count": 2
+      },
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "literal_values",
+      "detail": {
+       "missing": []
+      },
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "round_trip",
+      "detail": {
+       "family": "openai",
+       "model": "databricks-gpt-oss-120b",
+       "phraser_family": "anthropic",
+       "phraser_model": "databricks-claude-sonnet-4-5",
+       "phraser_prompt": "phrase_question@2",
+       "prompt": "round_trip_sql@3"
+      },
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "degenerate_key",
+      "detail": {
+       "undecidable": "no_measure_column"
+      },
+      "outcome": "fail",
+      "reason": "undecidable"
+     },
+     {
+      "check": "quality",
+      "detail": {
+       "family": "anthropic",
+       "model": "databricks-claude-sonnet-4-5",
+       "prompt": "question_quality@5"
+      },
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "duplicate",
+      "detail": {},
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "leaks_context",
+      "detail": {},
+      "outcome": "pass",
+      "reason": null
+     }
+    ],
+    "key_at_generate": {
+     "columns": [
+      {
+       "name": "region",
+       "type_text": "STRING"
+      },
+      {
+       "name": "net_revenue",
+       "type_text": "DECIMAL(18,2)"
+      }
+     ],
+     "executed_at": "2026-11-08T09:30:00Z",
+     "row_count": 2,
+     "rows_hash": "<hex 6>",
+     "rows_sample": [
+      [
+       "EMEA",
+       "120.5"
+      ],
+      [
+       "APAC",
+       "98.0"
+      ]
+     ]
+    },
+    "reasons": [
+     "degenerate_key:undecidable"
+    ],
+    "repair": {
+     "attempted": false,
+     "failed_before": [
+      "degenerate_key"
+     ],
+     "outcome": null
+    },
+    "schema_version": 1,
+    "state": "excluded"
+   },
+   "question": "What was the business total for case 5 by area?"
+  },
+  {
+   "cell_id": "c-<hex 13>",
+   "item_id": "g-<hex 14>",
+   "key_strength": "certified",
+   "pattern_id": "revenue.net_revenue:time_filter",
+   "qualification": {
+    "checks": [
+     {
+      "check": "deterministic",
+      "detail": {},
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "non_empty",
+      "detail": {
+       "row_count": 2
+      },
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "row_cap",
+      "detail": {
+       "cap": 200,
+       "row_count": 2
+      },
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "literal_values",
+      "detail": {
+       "missing": []
+      },
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "round_trip",
+      "detail": {
+       "family": "openai",
+       "model": "databricks-gpt-oss-120b",
+       "phraser_family": "anthropic",
+       "phraser_model": "databricks-claude-sonnet-4-5",
+       "phraser_prompt": "phrase_question@2",
+       "prompt": "round_trip_sql@3"
+      },
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "degenerate_key",
+      "detail": {
+       "undecidable": "no_group_column"
+      },
+      "outcome": "fail",
+      "reason": "undecidable"
+     },
+     {
+      "check": "quality",
+      "detail": {
+       "family": "anthropic",
+       "model": "databricks-claude-sonnet-4-5",
+       "prompt": "question_quality@5"
+      },
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "duplicate",
+      "detail": {},
+      "outcome": "pass",
+      "reason": null
+     },
+     {
+      "check": "leaks_context",
+      "detail": {},
+      "outcome": "pass",
+      "reason": null
+     }
+    ],
+    "key_at_generate": {
+     "columns": [
+      {
+       "name": "region",
+       "type_text": "STRING"
+      },
+      {
+       "name": "net_revenue",
+       "type_text": "DECIMAL(18,2)"
+      }
+     ],
+     "executed_at": "2026-11-08T09:30:00Z",
+     "row_count": 2,
+     "rows_hash": "<hex 6>",
+     "rows_sample": [
+      [
+       "EMEA",
+       "120.5"
+      ],
+      [
+       "APAC",
+       "98.0"
+      ]
+     ]
+    },
+    "reasons": [
+     "degenerate_key:undecidable"
+    ],
+    "repair": {
+     "attempted": false,
+     "failed_before": [
+      "degenerate_key"
+     ],
+     "outcome": null
+    },
+    "schema_version": 1,
+    "state": "excluded"
+   },
+   "question": "What was the business total for case 6 by area?"
+  }
+ ],
+ "round_trip_payloads": [
+  {
+   "asset": {
+    "columns": [
+     {
+      "comment": "Sales region",
+      "name": "region",
+      "type_text": "STRING"
+     },
+     {
+      "comment": null,
+      "name": "product_line",
+      "type_text": "STRING"
+     },
+     {
+      "comment": null,
+      "name": "order_month",
+      "type_text": "DATE"
+     },
+     {
+      "comment": null,
+      "name": "order_date",
+      "type_text": "DATE"
+     },
+     {
+      "comment": "Revenue net of refunds",
+      "name": "net_revenue",
+      "type_text": "DECIMAL(18,2)"
+     },
+     {
+      "comment": null,
+      "name": "order_count",
+      "type_text": "BIGINT"
+     }
+    ],
+    "kind": "metric_view",
+    "measures": [
+     "net_revenue",
+     "order_count"
+    ],
+    "name": "main.demo.mv_revenue",
+    "values": {
+     "product_line": [
+      "Hardware",
+      "Services"
+     ],
+     "region": [
+      "APAC",
+      "EMEA"
+     ]
+    }
+   },
+   "question": "What was the business total for case 1 by area?"
+  },
+  {
+   "asset": {
+    "columns": [
+     {
+      "comment": "Sales region",
+      "name": "region",
+      "type_text": "STRING"
+     },
+     {
+      "comment": null,
+      "name": "product_line",
+      "type_text": "STRING"
+     },
+     {
+      "comment": null,
+      "name": "order_month",
+      "type_text": "DATE"
+     },
+     {
+      "comment": null,
+      "name": "order_date",
+      "type_text": "DATE"
+     },
+     {
+      "comment": "Revenue net of refunds",
+      "name": "net_revenue",
+      "type_text": "DECIMAL(18,2)"
+     },
+     {
+      "comment": null,
+      "name": "order_count",
+      "type_text": "BIGINT"
+     }
+    ],
+    "kind": "metric_view",
+    "measures": [
+     "net_revenue",
+     "order_count"
+    ],
+    "name": "main.demo.mv_revenue",
+    "values": {
+     "product_line": [
+      "Hardware",
+      "Services"
+     ],
+     "region": [
+      "APAC",
+      "EMEA"
+     ]
+    }
+   },
+   "question": "What was the business total for case 2 by area?"
+  },
+  {
+   "asset": {
+    "columns": [
+     {
+      "comment": "Sales region",
+      "name": "region",
+      "type_text": "STRING"
+     },
+     {
+      "comment": null,
+      "name": "product_line",
+      "type_text": "STRING"
+     },
+     {
+      "comment": null,
+      "name": "order_month",
+      "type_text": "DATE"
+     },
+     {
+      "comment": null,
+      "name": "order_date",
+      "type_text": "DATE"
+     },
+     {
+      "comment": "Revenue net of refunds",
+      "name": "net_revenue",
+      "type_text": "DECIMAL(18,2)"
+     },
+     {
+      "comment": null,
+      "name": "order_count",
+      "type_text": "BIGINT"
+     }
+    ],
+    "kind": "metric_view",
+    "measures": [
+     "net_revenue",
+     "order_count"
+    ],
+    "name": "main.demo.mv_revenue",
+    "values": {
+     "product_line": [
+      "Hardware",
+      "Services"
+     ],
+     "region": [
+      "APAC",
+      "EMEA"
+     ]
+    }
+   },
+   "question": "What was the business total for case 3 by area?"
+  },
+  {
+   "asset": {
+    "columns": [
+     {
+      "comment": "Sales region",
+      "name": "region",
+      "type_text": "STRING"
+     },
+     {
+      "comment": null,
+      "name": "product_line",
+      "type_text": "STRING"
+     },
+     {
+      "comment": null,
+      "name": "order_month",
+      "type_text": "DATE"
+     },
+     {
+      "comment": null,
+      "name": "order_date",
+      "type_text": "DATE"
+     },
+     {
+      "comment": "Revenue net of refunds",
+      "name": "net_revenue",
+      "type_text": "DECIMAL(18,2)"
+     },
+     {
+      "comment": null,
+      "name": "order_count",
+      "type_text": "BIGINT"
+     }
+    ],
+    "kind": "metric_view",
+    "measures": [
+     "net_revenue",
+     "order_count"
+    ],
+    "name": "main.demo.mv_revenue",
+    "values": {
+     "product_line": [
+      "Hardware",
+      "Services"
+     ],
+     "region": [
+      "APAC",
+      "EMEA"
+     ]
+    }
+   },
+   "question": "What was the business total for case 4 by area?"
+  },
+  {
+   "asset": {
+    "columns": [
+     {
+      "comment": "Sales region",
+      "name": "region",
+      "type_text": "STRING"
+     },
+     {
+      "comment": null,
+      "name": "product_line",
+      "type_text": "STRING"
+     },
+     {
+      "comment": null,
+      "name": "order_month",
+      "type_text": "DATE"
+     },
+     {
+      "comment": null,
+      "name": "order_date",
+      "type_text": "DATE"
+     },
+     {
+      "comment": "Revenue net of refunds",
+      "name": "net_revenue",
+      "type_text": "DECIMAL(18,2)"
+     },
+     {
+      "comment": null,
+      "name": "order_count",
+      "type_text": "BIGINT"
+     }
+    ],
+    "kind": "metric_view",
+    "measures": [
+     "net_revenue",
+     "order_count"
+    ],
+    "name": "main.demo.mv_revenue",
+    "values": {
+     "product_line": [
+      "Hardware",
+      "Services"
+     ],
+     "region": [
+      "APAC",
+      "EMEA"
+     ]
+    }
+   },
+   "question": "What was the business total for case 5 by area?"
+  },
+  {
+   "asset": {
+    "columns": [
+     {
+      "comment": "Sales region",
+      "name": "region",
+      "type_text": "STRING"
+     },
+     {
+      "comment": null,
+      "name": "product_line",
+      "type_text": "STRING"
+     },
+     {
+      "comment": null,
+      "name": "order_month",
+      "type_text": "DATE"
+     },
+     {
+      "comment": null,
+      "name": "order_date",
+      "type_text": "DATE"
+     },
+     {
+      "comment": "Revenue net of refunds",
+      "name": "net_revenue",
+      "type_text": "DECIMAL(18,2)"
+     },
+     {
+      "comment": null,
+      "name": "order_count",
+      "type_text": "BIGINT"
+     }
+    ],
+    "kind": "metric_view",
+    "measures": [
+     "net_revenue",
+     "order_count"
+    ],
+    "name": "main.demo.mv_revenue",
+    "values": {
+     "product_line": [
+      "Hardware",
+      "Services"
+     ],
+     "region": [
+      "APAC",
+      "EMEA"
+     ]
+    }
+   },
+   "question": "What was the business total for case 6 by area?"
+  }
+ ],
+ "routes": [
+  {
+   "cell_id": "c-<hex 1>",
+   "excluded": null,
+   "key": {
+    "columns": [
+     {
+      "name": "region",
+      "type_text": "STRING"
+     }
+    ],
+    "executed_at": "2026-11-08T09:30:00Z",
+    "row_count": 2,
+    "rows_hash": "<hex 3>",
+    "rows_sample": [
+     [
+      "EMEA"
+     ],
+     [
+      "APAC"
+     ]
+    ]
+   },
+   "key_strength": "certified",
+   "route": {
+    "accepted_sources": [
+     {
+      "kind": "metric_view",
+      "ref": "main.demo.mv_revenue"
+     }
+    ],
+    "agent": null,
+    "as_of": null,
+    "asset_refs": [
+     {
+      "kind": "metric_view",
+      "ref": "main.demo.mv_revenue"
+     }
+    ],
+    "corroboration": null,
+    "curated": null,
+    "filters": [],
+    "group_by": [
+     "region"
+    ],
+    "kind": "metric_view",
+    "measure": null,
+    "run_as": "app_sp",
+    "schema_version": 1,
+    "sql": "SELECT `region` FROM `main`.`demo`.`mv_revenue` GROUP BY `region`",
+    "time_grain": null,
+    "timezone": "America/New_York"
+   }
+  },
+  {
+   "cell_id": "c-<hex 4>",
+   "excluded": null,
+   "key": {
+    "columns": [
+     {
+      "name": "region",
+      "type_text": "STRING"
+     },
+     {
+      "name": "net_revenue",
+      "type_text": "DECIMAL(18,2)"
+     }
+    ],
+    "executed_at": "2026-11-08T09:30:00Z",
+    "row_count": 2,
+    "rows_hash": "<hex 6>",
+    "rows_sample": [
+     [
+      "EMEA",
+      "120.5"
+     ],
+     [
+      "APAC",
+      "98.0"
+     ]
+    ]
+   },
+   "key_strength": "certified",
+   "route": {
+    "accepted_sources": [
+     {
+      "kind": "metric_view",
+      "ref": "main.demo.mv_revenue"
+     }
+    ],
+    "agent": null,
+    "as_of": null,
+    "asset_refs": [
+     {
+      "kind": "metric_view",
+      "ref": "main.demo.mv_revenue"
+     }
+    ],
+    "corroboration": null,
+    "curated": null,
+    "filters": [],
+    "group_by": [],
+    "kind": "metric_view",
+    "measure": "net_revenue",
+    "run_as": "app_sp",
+    "schema_version": 1,
+    "sql": "SELECT MEASURE(`net_revenue`) AS `net_revenue` FROM `main`.`demo`.`mv_revenue`",
+    "time_grain": null,
+    "timezone": "America/New_York"
+   }
+  },
+  {
+   "cell_id": "c-<hex 7>",
+   "excluded": null,
+   "key": {
+    "columns": [
+     {
+      "name": "region",
+      "type_text": "STRING"
+     },
+     {
+      "name": "net_revenue",
+      "type_text": "DECIMAL(18,2)"
+     }
+    ],
+    "executed_at": "2026-11-08T09:30:00Z",
+    "row_count": 2,
+    "rows_hash": "<hex 6>",
+    "rows_sample": [
+     [
+      "EMEA",
+      "120.5"
+     ],
+     [
+      "APAC",
+      "98.0"
+     ]
+    ]
+   },
+   "key_strength": "certified",
+   "route": {
+    "accepted_sources": [
+     {
+      "kind": "metric_view",
+      "ref": "main.demo.mv_revenue"
+     }
+    ],
+    "agent": null,
+    "as_of": null,
+    "asset_refs": [
+     {
+      "kind": "metric_view",
+      "ref": "main.demo.mv_revenue"
+     }
+    ],
+    "corroboration": null,
+    "curated": null,
+    "filters": [],
+    "group_by": [
+     "region"
+    ],
+    "kind": "metric_view",
+    "measure": "order_count",
+    "run_as": "app_sp",
+    "schema_version": 1,
+    "sql": "SELECT `region`, MEASURE(`order_count`) AS `order_count` FROM `main`.`demo`.`mv_revenue` GROUP BY `region`",
+    "time_grain": null,
+    "timezone": "America/New_York"
+   }
+  },
+  {
+   "cell_id": "c-<hex 9>",
+   "excluded": null,
+   "key": {
+    "columns": [
+     {
+      "name": "region",
+      "type_text": "STRING"
+     },
+     {
+      "name": "net_revenue",
+      "type_text": "DECIMAL(18,2)"
+     }
+    ],
+    "executed_at": "2026-11-08T09:30:00Z",
+    "row_count": 2,
+    "rows_hash": "<hex 6>",
+    "rows_sample": [
+     [
+      "EMEA",
+      "120.5"
+     ],
+     [
+      "APAC",
+      "98.0"
+     ]
+    ]
+   },
+   "key_strength": "certified",
+   "route": {
+    "accepted_sources": [
+     {
+      "kind": "metric_view",
+      "ref": "main.demo.mv_revenue"
+     }
+    ],
+    "agent": null,
+    "as_of": null,
+    "asset_refs": [
+     {
+      "kind": "metric_view",
+      "ref": "main.demo.mv_revenue"
+     }
+    ],
+    "corroboration": null,
+    "curated": null,
+    "filters": [],
+    "group_by": [
+     "region"
+    ],
+    "kind": "metric_view",
+    "measure": "net_revenue",
+    "run_as": "app_sp",
+    "schema_version": 1,
+    "sql": "SELECT `region`, MEASURE(`net_revenue`) AS `net_revenue` FROM `main`.`demo`.`mv_revenue` GROUP BY `region`",
+    "time_grain": null,
+    "timezone": "America/New_York"
+   }
+  },
+  {
+   "cell_id": "c-<hex 11>",
+   "excluded": null,
+   "key": {
+    "columns": [
+     {
+      "name": "region",
+      "type_text": "STRING"
+     },
+     {
+      "name": "net_revenue",
+      "type_text": "DECIMAL(18,2)"
+     }
+    ],
+    "executed_at": "2026-11-08T09:30:00Z",
+    "row_count": 2,
+    "rows_hash": "<hex 6>",
+    "rows_sample": [
+     [
+      "EMEA",
+      "120.5"
+     ],
+     [
+      "APAC",
+      "98.0"
+     ]
+    ]
+   },
+   "key_strength": "certified",
+   "route": {
+    "accepted_sources": [
+     {
+      "kind": "metric_view",
+      "ref": "main.demo.mv_revenue"
+     }
+    ],
+    "agent": null,
+    "as_of": null,
+    "asset_refs": [
+     {
+      "kind": "metric_view",
+      "ref": "main.demo.mv_revenue"
+     }
+    ],
+    "corroboration": null,
+    "curated": null,
+    "filters": [],
+    "group_by": [
+     "order_month"
+    ],
+    "kind": "metric_view",
+    "measure": "order_count",
+    "run_as": "app_sp",
+    "schema_version": 1,
+    "sql": "SELECT DATE_TRUNC('MONTH', `order_month`) AS `order_month`, MEASURE(`order_count`) AS `order_count` FROM `main`.`demo`.`mv_revenue` GROUP BY DATE_TRUNC('MONTH', `order_month`)",
+    "time_grain": "month",
+    "timezone": "America/New_York"
+   }
+  },
+  {
+   "cell_id": "c-<hex 13>",
+   "excluded": null,
+   "key": {
+    "columns": [
+     {
+      "name": "region",
+      "type_text": "STRING"
+     },
+     {
+      "name": "net_revenue",
+      "type_text": "DECIMAL(18,2)"
+     }
+    ],
+    "executed_at": "2026-11-08T09:30:00Z",
+    "row_count": 2,
+    "rows_hash": "<hex 6>",
+    "rows_sample": [
+     [
+      "EMEA",
+      "120.5"
+     ],
+     [
+      "APAC",
+      "98.0"
+     ]
+    ]
+   },
+   "key_strength": "certified",
+   "route": {
+    "accepted_sources": [
+     {
+      "kind": "metric_view",
+      "ref": "main.demo.mv_revenue"
+     }
+    ],
+    "agent": null,
+    "as_of": null,
+    "asset_refs": [
+     {
+      "kind": "metric_view",
+      "ref": "main.demo.mv_revenue"
+     }
+    ],
+    "corroboration": null,
+    "curated": null,
+    "filters": [],
+    "group_by": [
+     "order_date"
+    ],
+    "kind": "metric_view",
+    "measure": "net_revenue",
+    "run_as": "app_sp",
+    "schema_version": 1,
+    "sql": "SELECT DATE_TRUNC('MONTH', `order_date`) AS `order_date`, MEASURE(`net_revenue`) AS `net_revenue` FROM `main`.`demo`.`mv_revenue` GROUP BY DATE_TRUNC('MONTH', `order_date`)",
+    "time_grain": "month",
+    "timezone": "America/New_York"
+   }
+  },
+  {
+   "cell_id": "c-<hex 15>",
+   "excluded": "not_built",
+   "key": null,
+   "key_strength": "certified",
+   "route": null
+  },
+  {
+   "cell_id": "c-<hex 16>",
+   "excluded": "not_built",
+   "key": null,
+   "key_strength": "certified",
+   "route": null
+  },
+  {
+   "cell_id": "c-<hex 17>",
+   "excluded": "not_built",
+   "key": null,
+   "key_strength": "draft",
+   "route": null
+  },
+  {
+   "cell_id": "c-<hex 18>",
+   "excluded": "not_built",
+   "key": null,
+   "key_strength": "draft",
+   "route": null
+  }
+ ],
+ "warehouse_reads": [
+  "SELECT `region` FROM `main`.`demo`.`mv_revenue` GROUP BY `region`",
+  "SELECT MEASURE(`net_revenue`) AS `net_revenue` FROM `main`.`demo`.`mv_revenue`",
+  "SELECT `region`, MEASURE(`order_count`) AS `order_count` FROM `main`.`demo`.`mv_revenue` GROUP BY `region`",
+  "SELECT `region`, MEASURE(`net_revenue`) AS `net_revenue` FROM `main`.`demo`.`mv_revenue` GROUP BY `region`",
+  "SELECT DATE_TRUNC('MONTH', `order_month`) AS `order_month`, MEASURE(`order_count`) AS `order_count` FROM `main`.`demo`.`mv_revenue` GROUP BY DATE_TRUNC('MONTH', `order_month`)",
+  "SELECT DATE_TRUNC('MONTH', `order_date`) AS `order_date`, MEASURE(`net_revenue`) AS `net_revenue` FROM `main`.`demo`.`mv_revenue` GROUP BY DATE_TRUNC('MONTH', `order_date`)",
+  "SELECT 'region' AS `dimension`, `region` AS `value` FROM (SELECT `region` FROM `main`.`demo`.`mv_revenue` WHERE `region` IS NOT NULL GROUP BY `region` LIMIT 51) UNION ALL SELECT 'product_line' AS `dimension`, `product_line` AS `value` FROM (SELECT `product_line` FROM `main`.`demo`.`mv_revenue` WHERE `product_line` IS NOT NULL GROUP BY `product_line` LIMIT 51)",
+  "SELECT `region` FROM `main`.`demo`.`mv_revenue` GROUP BY `region`",
+  "SELECT MEASURE(`net_revenue`) AS `net_revenue` FROM `main`.`demo`.`mv_revenue`",
+  "SELECT `region`, MEASURE(`order_count`) AS `order_count` FROM `main`.`demo`.`mv_revenue` GROUP BY `region`",
+  "SELECT `region`, MEASURE(`net_revenue`) AS `net_revenue` FROM `main`.`demo`.`mv_revenue` GROUP BY `region`",
+  "SELECT DATE_TRUNC('MONTH', `order_month`) AS `order_month`, MEASURE(`order_count`) AS `order_count` FROM `main`.`demo`.`mv_revenue` GROUP BY DATE_TRUNC('MONTH', `order_month`)",
+  "SELECT DATE_TRUNC('MONTH', `order_date`) AS `order_date`, MEASURE(`net_revenue`) AS `net_revenue` FROM `main`.`demo`.`mv_revenue` GROUP BY DATE_TRUNC('MONTH', `order_date`)",
+  "SELECT region, MEASURE(net_revenue) AS net_revenue FROM main.demo.mv_revenue GROUP BY region",
+  "SELECT region, MEASURE(net_revenue) AS net_revenue FROM main.demo.mv_revenue GROUP BY region",
+  "SELECT region, MEASURE(net_revenue) AS net_revenue FROM main.demo.mv_revenue GROUP BY region",
+  "SELECT region, MEASURE(net_revenue) AS net_revenue FROM main.demo.mv_revenue GROUP BY region",
+  "SELECT region, MEASURE(net_revenue) AS net_revenue FROM main.demo.mv_revenue GROUP BY region",
+  "SELECT region, MEASURE(net_revenue) AS net_revenue FROM main.demo.mv_revenue GROUP BY region"
+ ]
+}

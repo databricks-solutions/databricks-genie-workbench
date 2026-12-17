@@ -1,0 +1,180 @@
+{
+  "about": "qa's AC-WI-M2-13.1 parity fixture (slice 003). Synthetic: no question text, catalog main, fake ids. One finished run, 10 questions, one case each. scores rows are [question_id, repeat, check_id, outcome, reason, grader_kind]; repeat 0 is the combined verdict, and the repeat 1 and 2 rows count in no measure. recommendation_id is computed by the test (SHA-256 of run_id|lever|target_ref|category). A recommendation's question_ids is its expected_effect.question_ids; evidence_question_ids, when present, is its evidence list (else the same). diagnosis.yaml 1.3 (architect 972113d9): a miss is a question with a diagnoses row, and a Likely recommendation names its misses in expected_effect.question_ids, never evidence.question_ids. q-10 and the Benchmark-fix recommendation are those two cases.",
+  "run_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+  "cases": {
+    "q-01": "rows_match, citation_match, defined_term_cited and consistency pass; a repeat-1 rows_match fail doesn't count",
+    "q-02": "rows_match fails (repeat 1 pass, repeat 2 fail): Answer accuracy fails; a miss with a Likely recommendation; agent layer",
+    "q-03": "case B: rows_match not evaluable, facts_match fails expected_value_missing: in no Answer accuracy count; a miss (unsupported_claim, page) with a Possible recommendation",
+    "q-04": "case C: rows_match not evaluable, facts_match not evaluable values_found, correctness and groundedness uncalibrated: in no measure, counts in uncalibrated_questions; citation_match not evaluable",
+    "q-05": "citation_match fails, freshness passes: Source quality fails; a miss (missing_context, metric_view) with a Likely recommendation",
+    "q-06": "consistency fails on repeat 0: Consistency fails; a miss (hidden_from_identity, table ref, access layer, sublayer null) with a Possible recommendation; a Likely recommendation lists it in evidence only, which doesn't count",
+    "q-07": "rows_match fails: a Benchmark fix miss, no layer; a Likely recommendation names it in expected_effect only (its evidence lists q-06)",
+    "q-08": "every measure check not evaluable; a source_exists pass: Context readiness stays not_run",
+    "q-09": "case A: rows_match passes, facts_match fails expected_value_missing: passed for Answer accuracy, still a miss (unsupported_claim, table ref, context comments), no recommendation",
+    "q-10": "rows_match fails and no rule places it: no diagnoses row, so not a miss (diagnosis 1.3); Answer accuracy still fails it"
+  },
+  "scores": [
+    ["q-01", 0, "rows_match", "pass", null, "exact"],
+    ["q-01", 1, "rows_match", "fail", "rows_differ", "exact"],
+    ["q-01", 2, "rows_match", "pass", null, "exact"],
+    ["q-01", 0, "citation_match", "pass", null, "exact"],
+    ["q-01", 0, "defined_term_cited", "pass", null, "exact"],
+    ["q-01", 0, "consistency", "pass", null, "exact"],
+    ["q-02", 0, "rows_match", "fail", "rows_differ", "exact"],
+    ["q-02", 1, "rows_match", "pass", null, "exact"],
+    ["q-02", 2, "rows_match", "fail", "rows_differ", "exact"],
+    ["q-02", 0, "citation_match", "pass", null, "exact"],
+    ["q-02", 0, "consistency", "pass", null, "exact"],
+    ["q-03", 0, "rows_match", "not_evaluable", "reference_failed", "exact"],
+    ["q-03", 0, "facts_match", "fail", "expected_value_missing", "exact"],
+    ["q-03", 0, "citation_match", "pass", null, "exact"],
+    ["q-03", 0, "consistency", "pass", null, "exact"],
+    ["q-04", 0, "rows_match", "not_evaluable", "reference_failed", "exact"],
+    ["q-04", 0, "facts_match", "not_evaluable", "values_found", "exact"],
+    ["q-04", 0, "correctness", "uncalibrated", null, "ai"],
+    ["q-04", 0, "groundedness", "uncalibrated", null, "ai"],
+    ["q-04", 0, "citation_match", "not_evaluable", "no_citations", "exact"],
+    ["q-04", 0, "consistency", "pass", null, "exact"],
+    ["q-05", 0, "rows_match", "pass", null, "exact"],
+    ["q-05", 0, "citation_match", "fail", "expected_source_not_cited", "exact"],
+    ["q-05", 0, "freshness", "pass", null, "exact"],
+    ["q-05", 0, "consistency", "pass", null, "exact"],
+    ["q-06", 0, "rows_match", "pass", null, "exact"],
+    ["q-06", 0, "citation_match", "pass", null, "exact"],
+    ["q-06", 0, "consistency", "fail", "inconsistent", "exact"],
+    ["q-07", 0, "rows_match", "fail", "rows_differ", "exact"],
+    ["q-07", 0, "citation_match", "pass", null, "exact"],
+    ["q-07", 0, "consistency", "pass", null, "exact"],
+    ["q-08", 0, "rows_match", "not_evaluable", "repeat_error", "exact"],
+    ["q-08", 0, "citation_match", "not_evaluable", "repeat_error", "exact"],
+    ["q-08", 0, "consistency", "not_evaluable", "repeat_error", "exact"],
+    ["q-08", 0, "source_exists", "pass", null, "exact"],
+    ["q-09", 0, "rows_match", "pass", null, "exact"],
+    ["q-09", 0, "facts_match", "fail", "expected_value_missing", "exact"],
+    ["q-09", 0, "citation_match", "pass", null, "exact"],
+    ["q-09", 0, "consistency", "pass", null, "exact"],
+    ["q-10", 0, "rows_match", "fail", "rows_differ", "exact"],
+    ["q-10", 0, "citation_match", "pass", null, "exact"],
+    ["q-10", 0, "consistency", "pass", null, "exact"]
+  ],
+  "diagnoses": [
+    {
+      "question_id": "q-02",
+      "step": 4,
+      "category": "wrong_query_in_agent",
+      "owner_role": "agent_author",
+      "asset_ref": "agent:sales-agent",
+      "confidence": "exact"
+    },
+    {
+      "question_id": "q-03",
+      "step": 5,
+      "category": "unsupported_claim",
+      "owner_role": "source_owner",
+      "asset_ref": "page:00000000-0000-4000-8000-000000000301",
+      "confidence": "exact"
+    },
+    {
+      "question_id": "q-05",
+      "step": 2,
+      "category": "missing_context",
+      "owner_role": "metric_view_author",
+      "asset_ref": "metric_view:main.finance.mv_net_revenue",
+      "confidence": "exact"
+    },
+    {
+      "question_id": "q-06",
+      "step": 2,
+      "category": "hidden_from_identity",
+      "owner_role": "platform_admin",
+      "asset_ref": "table:main.finance.orders",
+      "confidence": "exact"
+    },
+    {
+      "question_id": "q-07",
+      "step": 4,
+      "category": "benchmark_fix",
+      "owner_role": "question_set_author",
+      "asset_ref": "question:q-07",
+      "confidence": "exact"
+    },
+    {
+      "question_id": "q-09",
+      "step": 5,
+      "category": "unsupported_claim",
+      "owner_role": "source_owner",
+      "asset_ref": "table:main.finance.orders",
+      "confidence": "exact"
+    }
+  ],
+  "recommendations": [
+    {
+      "lever": "auto_optimize_seeds",
+      "action": "seed_benchmark",
+      "target_ref": "agent:sales-agent",
+      "category": "wrong_query_in_agent",
+      "step": 4,
+      "owner_role": "agent_author",
+      "owner_ref": "sales-agent-authors",
+      "question_ids": [
+        "q-02"
+      ],
+      "confidence": "Likely"
+    },
+    {
+      "lever": "page",
+      "action": "update_page",
+      "target_ref": "page:00000000-0000-4000-8000-000000000301",
+      "category": "unsupported_claim",
+      "step": 5,
+      "owner_role": "curator",
+      "owner_ref": "finance-curators",
+      "question_ids": [
+        "q-03"
+      ],
+      "confidence": "Possible"
+    },
+    {
+      "lever": "comment",
+      "action": "add_comment",
+      "target_ref": "metric_view:main.finance.mv_net_revenue",
+      "category": "missing_context",
+      "step": 2,
+      "owner_role": "source_owner",
+      "owner_ref": "finance-owners",
+      "question_ids": [
+        "q-05"
+      ],
+      "confidence": "Likely"
+    },
+    {
+      "lever": "access",
+      "action": "confirm_intent",
+      "target_ref": "table:main.finance.orders",
+      "category": "hidden_from_identity",
+      "step": 2,
+      "owner_role": "platform_admin",
+      "owner_ref": "admins",
+      "question_ids": [
+        "q-06"
+      ],
+      "confidence": "Possible"
+    },
+    {
+      "lever": "benchmark_fix",
+      "action": "fix_reference",
+      "target_ref": "question:q-07",
+      "category": "benchmark_fix",
+      "step": 4,
+      "owner_role": "question_set_author",
+      "owner_ref": "finance-question-set-authors",
+      "question_ids": [
+        "q-07"
+      ],
+      "evidence_question_ids": [
+        "q-06"
+      ],
+      "confidence": "Likely"
+    }
+  ]
+}

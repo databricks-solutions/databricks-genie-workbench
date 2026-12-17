@@ -21,7 +21,8 @@ uv pip install -e .                      # Fallback: install without lock enforc
 
 # Frontend (from frontend/)
 cd frontend && npm ci && npm run build   # Build for production (strict lockfile; runs tsc -b first)
-cd frontend && npm run lint              # ESLint
+cd frontend && npm --prefix lint ci     # first time: the lint tools, kept in frontend/lint, out of the app's install
+cd frontend && npm run lint              # ESLint (from frontend/lint)
 cd frontend && npm test                  # Vitest (offline; CI runs this on every PR)
 cd frontend && npx vitest run src/pages/SpaceList.test.tsx   # Single test file
 # CI runs Node 20. On newer Node (seen on v25) the built-in localStorage shadows jsdom's and
@@ -92,8 +93,9 @@ backend/
     auth.py                # OBO auth (ContextVar), SP fallback, WorkspaceClient mgmt
     genie_client.py        # Databricks Genie API (fetch space, list spaces, query for SQL)
     scanner.py             # Rule-based IQ scoring engine (0-12, 12 checks, 3-tier maturity, UC-enriched)
-    create_agent.py        # Multi-turn LLM agent for creating new Genie Agents
-    create_agent_session.py # Session persistence for create agent (Lakebase)
+    agent_runtime/         # The shared agent runtime: one LLM round plus one tool batch per request (continuation), the LLM client, message builder, owner-checked sessions (Lakebase, by kind) and the SSE pump; Create Agent and the Genie One Eval chat run on it
+    create_agent.py        # Multi-turn LLM agent for creating new Genie Agents (Create's AgentSpec on agent_runtime)
+    create_agent_session.py # Create's sessions (kind create) in agent_runtime's session store
     create_agent_tools.py  # Tool definitions for create agent (UC discovery, SQL, etc.)
     plan_builder.py        # Parallel plan generation — builds Genie Agent plans via concurrent LLM calls
     gso_lakebase.py        # GSO synced table reads from Lakebase PostgreSQL
@@ -152,7 +154,7 @@ packages/
 On Databricks Apps, user identity flows via `x-forwarded-access-token` header. `OBOAuthMiddleware` in `main.py` stores the token in a `ContextVar`. All services call `get_workspace_client()` which returns the OBO client if set, otherwise the SP singleton. When an operation must run as the user and never as the SP (user-scoped reads, and OBO writes such as metric-view creation), use `require_obo_workspace_client()` instead: it raises `RuntimeError` rather than falling back. Some Genie API calls require SP auth (missing `genie` OAuth scope) — see `_is_scope_error()` fallback in `genie_client.py`.
 
 ### SSE Streaming
-`/api/create/agent/chat` uses `StreamingResponse` with `text/event-stream` — a multi-turn agent with typed events (session, step, thinking, tool_call, tool_result, message_delta, message, created, updated, heartbeat, error, done) and 15s keepalive.
+`/api/create/agent/chat` (and the Genie One Eval chat) stream through `services/agent_runtime/sse.py`'s `sse_response`, with `text/event-stream` — a multi-turn agent with typed events (session, step, thinking, tool_call, tool_result, message_delta, message, heartbeat, error, done; an agent adds its own, Create's `created` and `updated`) and 15s keepalive. Each request is one LLM round plus one tool batch (`agent_runtime/loop.py` `run_round`); `done` carries `needs_continuation`, and the client reopens the stream. Sessions are owner-checked: anyone but the session's owner gets 404.
 
 The frontend consumes it via manual `fetch` + `ReadableStream` in `lib/api.ts` (not EventSource). Buffer splitting on `\n\n`.
 
@@ -186,6 +188,9 @@ GSO job invariants (enforced by tests such as `test_phase7_job_dag.py` — don't
 ### Version Control
 `backend/services/version_control/` (contract `VC/1.0`) snapshots Genie Agents for history/restore and cross-workspace promotion; DDL lives in `backend/version_control_ddl/`. It is **feature-gated**: `main.py` builds `app.state.vc_observe` from the `VC_OBSERVE_*` env vars and mounts the `/api/version-control/*` routers (`routers/vc_*.py`, via `platform/app_observe.mount_observe_routers`) only when that runtime resolves. `app.yaml` also declares `VC_PROMOTION_ENABLED` / `VC_OPTIMIZER_APPLY_ENABLED` / `VC_RECONCILE_ENABLED` (all `false`), but no code reads them today, so flipping them changes nothing. The current direction is observe-only: VC snapshots around optimizer runs and must not modify optimizer internals (see `version_control/OBSERVE_ONLY_PIVOT_PLAN.md`).
 
+### Genie One Eval: MLflow first
+Genie One Eval (`packages/genie-one-eval/`) is a convenience layer for evaluating Genie One with MLflow. Any new evaluation capability (a judge, scorer, dataset, trace, review, or simulation feature) uses MLflow, or a thin wrapper over it. Building our own needs a documented reason: either the logic is Genie One-specific with no MLflow equivalent, or a named rule blocks MLflow's version (cite the rule and the MLflow source line). One example: MLflow's built-in judges take no `base_url`, so they can't call the gateway route. Build such a judge with `make_judge` on the route, using the built-in's own instruction text re-templated to `make_judge`'s variables. See `docs/docs/platform/genie-one-eval/architecture.md` and `module-map.md` for the component layout and which modules call MLflow directly.
+
 ## Environment Variables
 
 Defined in `app.yaml`. Many values there are `__PLACEHOLDER__` tokens (e.g. `__LLM_MODEL__`, `__GSO_JOB_ID__`) that `deploy.sh` / the notebook installer substitute at deploy time, so leave the tokens alone in the repo copy. Key ones:
@@ -202,6 +207,38 @@ Defined in `app.yaml`. Many values there are `__PLACEHOLDER__` tokens (e.g. `__L
 - `GSO_WAREHOUSE_ID` — SQL warehouse for GSO queries (from app resource)
 
 Local terminal deploy config uses `.env.deploy` (created by `scripts/install.sh` from `.env.deploy.template`). The Databricks notebook installer uses widgets in `notebooks/install.py` and writes a patched `app.yaml` only into the generated workspace source folder.
+
+## Genie One Eval: upkeep and installation
+
+For installation and operation, see `docs/docs/platform/genie-one-eval/guide/` (getting started, permissions, journeys, scoring) and `docs/docs/platform/genie-one-eval/runbook.md` (how to start a run, read results, re-run tasks, turn off). This section covers what changes the install and its code-level config. For architecture and design, see `docs/docs/platform/genie-one-eval/architecture.md` and `module-map.md`.
+
+**Settings.** Set at install, on the terminal in `.env.deploy` and on the notebook as widgets. The installers render each into `app.yaml`:
+- `GENIE_ONE_EVAL_ENABLED` / `GENIE_ONE_EVAL_GROUP`: the feature flag (on by default; `false` turns it off) and an optional access group (empty means admins only). On `--update` an unset flag keeps the deployed value, and an app installed before Genie One Eval stays off until a full install.
+- `GENIE_G1E_DEFAULT_ASK_GROUP` → `G1E_DEFAULT_ASK_GROUP`: the default asking group, "Genie One Eval tester" by default. The installer asks before it creates the group and before it adds you as a member; both answers default to yes (the terminal's `[Y/n]`, the notebook's two `g1e_confirm_*` widgets).
+- `GENIE_G1E_ACCOUNT_ID` → `DATABRICKS_ACCOUNT_ID`: the account UUID the installer uses to grant the app's service principal Act-as on the default group. A person starts a run only as a group they're a member of; the app never reads rule sets.
+- `GENIE_G1E_TRACE_TABLE` → `G1E_TRACE_TABLE`: the trace table, or a view over it. This is the starting value. A full install saves it to the engine's `app_settings` table, and from then on the saved setting wins. The job reads the setting at each run, and an admin changes it in the app (Setup and access, Trace table). For a new table the installer creates `<catalog>.genie_one_eval.g1e_genie_one_trace`.
+- `GENIE_G1E_EXPERIMENT_FOLDER` → `G1E_EXPERIMENT_FOLDER`: never under `/Shared` (private paths only).
+- `G1E_LLM_ENDPOINT` (empty falls back to `LLM_MODEL`) and `G1E_ROUND_TRIP_ENDPOINT` (set in `scripts/deploy_lib/config.py`).
+- `G1E_JOB_ID` and `G1E_GENERATE_JOB_ID`: patched by both installers.
+- `G1E_SCHEMA` is fixed at `genie_one_eval`.
+- Retired settings: `GENIE_G1E_EVAL_SECRET_SCOPE` and `G1E_EVAL_SECRET_SCOPE` (before Asking groups). Don't reintroduce them. `backend/tests/_g1e_scopes_rig.py` still sets the old name in a test rig.
+
+**Jobs.** Two serverless jobs, whose notebook tasks are in `packages/genie-one-eval/src/genie_one_eval/jobs/`:
+- `genie-one-eval-runner`: tasks `prepare → ask → grade → publish`. Parameters declared in `contracts/package/job_params.yaml`. The router sends only declared keys; `run_now` fails on undeclared keys, so the job is deployed before the app sends new keys.
+- `genie-one-eval-generate`: one `generate` task, which builds a benchmark from a scope.
+- The terminal deploys both as bundle resources in `databricks.yml`. The notebook creates them via the Jobs API. Both install paths must declare the same parameters. A job-parameter change needs a reviewer's sign-off, because a deployed app and job must agree on it.
+
+**Installer access steps.** `scripts/deploy_lib/g1e_access.py` runs them on a full install, from both installers, never on `--update`. They are: the default group (after confirmation), the installer as its member (after confirmation), the app's Act-as grant, `CAN_READ` on the code folder (workspace folders have no `CAN_VIEW`), the engine-schema setup, the trace view, and the saved setting. Each is idempotent, prints what it did, and never revokes. A step that can't run prints "left for" its owner. Change a step and in both installers together (the terminal deploy script and the notebook).
+
+**Contracts.** `contracts/` at the repo root is the only place two builders meet (the engine and the app). Every file has a version. Any content change bumps it and requires a CHANGELOG.md entry naming the file. A removed or renamed field, or a new required field, is a major bump. See `docs/docs/platform/genie-one-eval/contracts.md` for versioning rules, parity tests, and how to change an API safely.
+
+**Tests.** `./scripts/test.sh` runs six suites: `backend/tests`, `packages/genie-space-optimizer/tests`, `packages/genie-one-eval/tests` (unit, contract, fixtures), `tests/contract/g1e`, `scripts/tests` (installers and guards), and `tests/journeys`. Run a subset with `./scripts/test.sh -k <name>` or by path. Parallel by default (`-n 6 --dist loadfile`); `G1E_TEST_WORKERS=<n>` sets workers, and `G1E_TEST_SERIAL=1` runs serially. See `docs/docs/platform/genie-one-eval/contributing-and-testing.md` for the full test pipeline and how to write tests.
+
+**Gotchas.**
+- The docs build is MDX. A bare `<name>` in prose breaks it; put placeholders in backticks. Never link into internal/process directories.
+- `eval_sp` and `eval_identity` remain in the engine as labels for runs asked before the Asking Groups model. They are historical labels, not identities to use.
+- `--update` renders new `app.yaml` values but runs no installer steps and saves no trace setting. The app reads the saved setting, so a changed `GENIE_G1E_TRACE_TABLE` takes effect only on a full install or when an admin sets it in the app. `--update` can't distinguish a view from a table without a workspace call, so the value it renders is the filtered view's name; that matters only before the setting is saved.
+- Chat's drafts need Lakebase; runs and their results don't.
 
 ## Dev/Test Workflow
 
@@ -225,7 +262,7 @@ transitive dependencies through lockfiles with integrity hashes.
 - The Python and frontend lockfiles below must validate (`uv lock --check`,
   `npm ci --dry-run --ignore-scripts`) before any deploy.
 - `mlflow` (and `mlflow-skinny` / `mlflow-tracing`) MUST resolve to the same
-  version across the workspace (today: `3.11.1`).
+  version across the workspace (today: `3.17.2`).
 - `npm` install paths must succeed without `--legacy-peer-deps`. If a peer
   conflict appears, fix the manifest (bump the offending pin to a version
   inside the peer-dep range) instead of reaching for the escape-hatch flag.
@@ -246,17 +283,20 @@ workspace-member invocation. There is intentionally no per-package `uv.lock`.
 `uv.lock` must keep public PyPI URLs: the Apps platform, CI's GitHub-hosted runners, and external users can't reach the internal registry proxies. A user-level proxy index (`~/.config/uv/uv.toml` with `default = true`, the setup the internal registry-proxy docs give for laptops) makes `uv lock` rewrite *every* source URL to the proxy, and preflight/the notebook installer then reject the lock (`PRIVATE_REGISTRY_URL_PATTERN`). On such a machine, pass `--default-index https://pypi.org/simple` to step 2 from a network that reaches pypi.org, or leave the bump to Dependabot; never commit a proxy-resolved `uv.lock`.
 
 ```bash
-# 1. Edit the exact version in pyproject.toml (root or GSO).
+# 1. Edit the exact version in pyproject.toml (root, GSO or Genie One Eval).
 # 2. Refresh the lock.
 uv lock --upgrade-package <package-name>
 # 3. Regenerate requirements.txt (pip-compatible reference).
 uv export --frozen --no-dev --no-hashes --format requirements-txt \
   | grep -v "^-e " > requirements.txt
 echo "-e ./packages/genie-space-optimizer" >> requirements.txt
-# 4. Regenerate the GSO job's locked transitive pins.
-python scripts/export_gso_job_requirements.py
-git add pyproject.toml packages/genie-space-optimizer/pyproject.toml uv.lock requirements.txt \
-  packages/genie-space-optimizer/requirements-job.txt
+echo "-e ./packages/genie-one-eval" >> requirements.txt
+# 4. Regenerate each job's locked transitive pins.
+python scripts/export_gso_job_requirements.py --package genie-space-optimizer
+python scripts/export_gso_job_requirements.py --package genie-one-eval
+git add pyproject.toml packages/genie-space-optimizer/pyproject.toml packages/genie-one-eval/pyproject.toml \
+  uv.lock requirements.txt packages/genie-space-optimizer/requirements-job.txt \
+  packages/genie-one-eval/requirements-job.txt
 ```
 
 **GSO job pins (`packages/genie-space-optimizer/requirements-job.txt`):** the GSO

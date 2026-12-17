@@ -1,0 +1,84 @@
+{
+  "cases": [
+    {
+      "kind": "agent",
+      "names_a_source": true
+    },
+    {
+      "kind": "table_or_metric_view",
+      "names_a_source": true
+    },
+    {
+      "kind": "page",
+      "names_a_source": true
+    },
+    {
+      "kind": "query_result",
+      "names_a_source": false
+    },
+    {
+      "kind": "conversation",
+      "names_a_source": false
+    },
+    {
+      "kind": "snippet",
+      "names_a_source": true
+    },
+    {
+      "kind": "unknown",
+      "names_a_source": false
+    },
+    {
+      "kind": "web",
+      "names_a_source": true
+    },
+    {
+      "kind": "dashboard",
+      "names_a_source": true
+    },
+    {
+      "kind": "tool_call",
+      "names_a_source": false
+    }
+  ],
+  "answers": [
+    {
+      "name": "snippet_without_type_line",
+      "host": "workspace.example.com",
+      "text": "Alaska's 2023 on-time arrival rate was **78.1%** [Airline Flight Operations](#source-6f1c2d3e-0000-4000-8000-00000000a001-0-2).\nA flight is on time when it arrives less than 15 minutes late; cancelled and diverted flights are excluded from the denominator. [Knowledge snippet](#source-6f1c2d3e-0000-4000-8000-00000000a001-0-3)\nIt matches the earlier answer [Alaska 2023 on-time arrival rate](https://workspace.example.com/one/chat/threads/01f0c0ffee0000000000000000000005).\n\n<a id=\"source-6f1c2d3e-0000-4000-8000-00000000a001-0-2\"></a>\nSource 2: Airline Flight Operations\nGENIE_SPACE: 0123456789abcdef0123456789abcdef\n\n<a id=\"source-6f1c2d3e-0000-4000-8000-00000000a001-0-3\"></a>\nSource 3: Knowledge snippet\nThe DOT on-time definition is `arr_del15 = 0`, meaning the flight arrived less than 15 minutes after its scheduled time. Note: cancelled and diverted flights are excluded from the denominator.\n\n<a id=\"source-6f1c2d3e-0000-4000-8000-00000000a001-0-5\"></a>\nSource 5: Alaska 2023 on-time arrival rate\nThis source is unavailable in this response.",
+      "citations": [
+        {
+          "kind": "agent",
+          "ref": "0123456789abcdef0123456789abcdef",
+          "label": "Airline Flight Operations",
+          "url": "#source-6f1c2d3e-0000-4000-8000-00000000a001-0-2"
+        },
+        {
+          "kind": "snippet",
+          "ref": "6f1c2d3e-0000-4000-8000-00000000a001-0-3",
+          "label": "Knowledge snippet",
+          "url": "#source-6f1c2d3e-0000-4000-8000-00000000a001-0-3"
+        },
+        {
+          "kind": "conversation",
+          "ref": "01f0c0ffee0000000000000000000005",
+          "label": "Alaska 2023 on-time arrival rate",
+          "url": "https://workspace.example.com/one/chat/threads/01f0c0ffee0000000000000000000005"
+        }
+      ]
+    },
+    {
+      "name": "bracketed_agent_name",
+      "host": "workspace.example.com",
+      "text": "Revenue rose [[dev team] Commercial Revenue](#source-6f1c2d3e-0000-4000-8000-00000000a001-0-7).\n\n<a id=\"source-6f1c2d3e-0000-4000-8000-00000000a001-0-7\"></a> **Source 7: [dev team] Commercial Revenue**\nGENIE_SPACE: 0123456789abcdef0123456789abcdef",
+      "citations": [
+        {
+          "kind": "agent",
+          "ref": "0123456789abcdef0123456789abcdef",
+          "label": "[dev team] Commercial Revenue",
+          "url": "#source-6f1c2d3e-0000-4000-8000-00000000a001-0-7"
+        }
+      ]
+    }
+  ]
+}

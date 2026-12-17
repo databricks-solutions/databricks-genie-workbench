@@ -221,7 +221,7 @@ describe("create-and-attach panel — USER_CREATED (bring-your-own, MV-D24 invar
   const userCreated: MvCreatedObject = {
     ...detached,
     provenance: "USER_CREATED",
-    created_by: "prashanth@example.com",
+    created_by: "demo.user@example.com",
   }
   const html = render(<MvCreateAttachPanel obj={userCreated} ddl={ddl} catalogUrl={null} />)
   it("renders the USER_CREATED badge and copy true for a teammate's view", () => {

@@ -1268,7 +1268,7 @@ def _attach_metric_view_to_space(obo_ws, *, space_id: str, full_name: str) -> bo
     because Genie's serialized_space (v2) collapses ``metric_views[]`` into
     ``tables[]`` on write: a PATCH under ``metric_views`` is accepted but the
     server relocates the entry to ``tables`` and never emits a ``metric_views``
-    key. Confirmed by a controlled round-trip on fevm-serverless (2026-08-26): a
+    key. Confirmed by a controlled round-trip on <dev-profile>: a
     real ``METRIC_VIEW`` sent under ``metric_views`` came back under ``tables``
     (see docs/design/mv-advisor-playbook.md, round 10). Writing straight to
     ``tables`` makes the sent payload match what Genie persists and returns. UC

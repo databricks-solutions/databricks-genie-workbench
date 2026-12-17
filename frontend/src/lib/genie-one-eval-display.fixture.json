@@ -1,0 +1,263 @@
+{
+  "rules": [
+    {
+      "name": "a UUID",
+      "pattern": "\\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\b",
+      "flags": "i"
+    },
+    {
+      "name": "a UUID prefix",
+      "pattern": "\\b[0-9a-f]{8}-[0-9a-f]{4}(?![0-9a-f-])",
+      "flags": "i"
+    },
+    {
+      "name": "a hex ID",
+      "pattern": "(?<![0-9]\\.)\\b[0-9a-f]{16,}\\b",
+      "flags": "i"
+    },
+    {
+      "name": "a Genie space ID",
+      "pattern": "(?<![0-9]\\.)\\b[0-9a-f]{32}\\b",
+      "flags": "i"
+    },
+    {
+      "name": "a long number",
+      "pattern": "(?<![0-9])(?<![0-9]\\.)[0-9]{10,}(?![0-9])",
+      "flags": ""
+    },
+    {
+      "name": "a three-part path",
+      "pattern": "\\b[A-Za-z_][\\w-]*\\.[A-Za-z_][\\w-]*\\.[A-Za-z_][\\w-]*\\b",
+      "flags": ""
+    },
+    {
+      "name": "a three-part path",
+      "pattern": "`[^`\\s]+`\\.`[^`\\s]+`\\.`[^`\\s]+`",
+      "flags": ""
+    },
+    {
+      "name": "markup",
+      "pattern": "<!--|-->|<\\/?[a-zA-Z][^<>]*>",
+      "flags": ""
+    },
+    {
+      "name": "raw SQL",
+      "pattern": "\\bSELECT\\b[^\\n]{0,300}?\\bFROM\\b",
+      "flags": ""
+    },
+    {
+      "name": "raw SQL",
+      "pattern": "\\bselect\\s+(\\*|[\\w.`]+\\s*,)[^\\n]{0,300}?\\bfrom\\b",
+      "flags": "i"
+    },
+    {
+      "name": "a Genie step type",
+      "pattern": "\\b(query result|knowledge snippet)\\b",
+      "flags": "i"
+    }
+  ],
+  "pairs": [
+    [
+      "Setup needed",
+      "Everything a run needs is in place"
+    ],
+    [
+      "Domains come later",
+      "Finance"
+    ]
+  ],
+  "cases": [
+    {
+      "text": "Run 00000000-0000-4000-8000-000000000009",
+      "rules": [
+        "a UUID",
+        "a long number"
+      ]
+    },
+    {
+      "text": "Space feedface-cafe on the card",
+      "rules": [
+        "a UUID prefix"
+      ]
+    },
+    {
+      "text": "c-feedfacecafe00a1",
+      "rules": [
+        "a hex ID"
+      ]
+    },
+    {
+      "text": "Genie space 0123456789abcdef0123456789abcdef",
+      "rules": [
+        "a hex ID",
+        "a Genie space ID",
+        "a long number"
+      ]
+    },
+    {
+      "text": "Rows 1234567890",
+      "rules": [
+        "a long number"
+      ]
+    },
+    {
+      "text": "https://workspace.example/?o=1234567890123456",
+      "rules": [
+        "a hex ID",
+        "a long number"
+      ]
+    },
+    {
+      "text": "Total 12345678901.5",
+      "rules": [
+        "a long number"
+      ]
+    },
+    {
+      "text": "Version v.0123456789abcdef01",
+      "rules": [
+        "a hex ID",
+        "a long number"
+      ]
+    },
+    {
+      "text": "Coverage of main.finance.mv_revenue",
+      "rules": [
+        "a three-part path"
+      ]
+    },
+    {
+      "text": "Table `main`.`demo`.`orders` has 3 rows",
+      "rules": [
+        "a three-part path"
+      ]
+    },
+    {
+      "text": "<b>bold</b> answer",
+      "rules": [
+        "markup"
+      ]
+    },
+    {
+      "text": "<!-- Genie thinking --> answer",
+      "rules": [
+        "markup"
+      ]
+    },
+    {
+      "text": "SELECT id, total FROM main.demo.orders",
+      "rules": [
+        "a three-part path",
+        "raw SQL"
+      ]
+    },
+    {
+      "text": "select * from orders",
+      "rules": [
+        "raw SQL"
+      ]
+    },
+    {
+      "text": "Cited: Query Result",
+      "rules": [
+        "a Genie step type"
+      ]
+    },
+    {
+      "text": "Knowledge snippet, 2 steps",
+      "rules": [
+        "a Genie step type"
+      ]
+    },
+    {
+      "text": "knowledge Snippet",
+      "rules": [
+        "a Genie step type"
+      ]
+    },
+    {
+      "text": "Run 2026-11-19",
+      "rules": []
+    },
+    {
+      "text": "Rows 123456789",
+      "rules": []
+    },
+    {
+      "text": "Margin 0.7575757575757576",
+      "rules": []
+    },
+    {
+      "text": "Revenue 1234.5678901234",
+      "rules": []
+    },
+    {
+      "text": "Ratio 3.14159265358979323846264338327950288",
+      "rules": []
+    },
+    {
+      "text": "Share of 70% answers",
+      "rules": []
+    },
+    {
+      "text": "Canvas 1440 × 900",
+      "rules": []
+    },
+    {
+      "text": "deadbeef and facade and decade",
+      "rules": []
+    },
+    {
+      "text": "c-feedface",
+      "rules": []
+    },
+    {
+      "text": "Select the scope from the list",
+      "rules": []
+    },
+    {
+      "text": "Query results are summarised below",
+      "rules": []
+    },
+    {
+      "text": "Ask dana.okafor@corp.example for access",
+      "rules": []
+    },
+    {
+      "text": "Node.js and v1.2.3",
+      "rules": []
+    },
+    {
+      "text": "Settings → Overview",
+      "rules": []
+    },
+    {
+      "text": "A domain of two parts: main.demo",
+      "rules": []
+    },
+    {
+      "text": "Answer keys: Certified, Defined, Inferred",
+      "rules": []
+    },
+    {
+      "text": "",
+      "rules": []
+    },
+    {
+      "text": "Setup needed\nEverything a run needs is in place",
+      "rules": [
+        "contradictory copy"
+      ]
+    },
+    {
+      "text": "Domains come later\nFinance",
+      "rules": [
+        "contradictory copy"
+      ]
+    },
+    {
+      "text": "Setup needed",
+      "rules": []
+    }
+  ]
+}

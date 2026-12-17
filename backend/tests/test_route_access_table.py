@@ -37,6 +37,11 @@ class Exempt:
 
 
 AO = "/api/auto-optimize"
+_G1E = "require_eval_access (WI-M1-13); names no space"
+_G1E_M2 = "require_eval_access (WI-M2-13, stubbed in WI-M2-28); names no space"
+_G1E_M3 = "require_eval_access (stubbed in WI-M3G-01, WI-M3-20); names no space"
+_G1E_UX2 = "require_eval_access (WI-UX2-18; the WI-UX2-19 routes stubbed); names no space"
+_G1E_SCOPES = "/api/genie-one-eval/scopes"
 
 TABLE: dict[tuple[str, str], Gated | Exempt] = {
     # ── /api/auto-optimize ──
@@ -144,6 +149,106 @@ TABLE: dict[tuple[str, str], Gated | Exempt] = {
     ("POST", "/api/watch/admin/refresh-rollup"): Exempt("GenieWatch; out of M1 (M1c-D1)"),
     ("POST", "/api/watch/settings/cache/refresh"): Exempt("GenieWatch; out of M1 (M1c-D1)"),
     ("POST", "/api/watch/spaces/refresh"): Exempt("GenieWatch; out of M1 (M1c-D1)"),
+    # ── /api/genie-one-eval: names no space; gated by require_eval_access instead
+    # (admins and GENIE_ONE_EVAL_GROUP), proven in test_wi_m1_13_genie_one_eval_router.py ──
+    ("GET", "/api/genie-one-eval/availability"): Exempt(_G1E),  # api 1.62
+    ("GET", "/api/genie-one-eval/config"): Exempt(_G1E),
+    # the asking group as the person; reads no space and no run.
+    ("GET", "/api/genie-one-eval/asking-group"): Exempt(_G1E),
+    ("GET", "/api/genie-one-eval/groups/check"): Exempt(_G1E),  # The router's eval gate; a person's own check
+    ("GET", "/api/genie-one-eval/question-sets"): Exempt(_G1E),
+    # api 1.86: the draft question-set routes, gated like every eval route (the owner rule is in the service).
+    ("POST", "/api/genie-one-eval/chat/turn"): Exempt(_G1E),  # api 1.86, the Chat face
+    ("GET", "/api/genie-one-eval/chat/sessions/{session_id}"): Exempt(_G1E),  # api 1.86; the owner only
+    ("DELETE", "/api/genie-one-eval/chat/sessions/{session_id}"): Exempt(_G1E),  # api 1.86; the owner only
+    # api 1.221: Eval Advisor review chat routes, OBO-only and owner-checked in the service.
+    ("POST", "/api/genie-one-eval/chat/review/turn"): Exempt(_G1E),
+    ("GET", "/api/genie-one-eval/chat/review/sessions/{session_id}"): Exempt(_G1E),
+    ("POST", "/api/genie-one-eval/chat/review/sessions/{session_id}/turns/{turn_id}/cancel"): Exempt(_G1E),
+    ("GET", "/api/genie-one-eval/question-sets/drafts"): Exempt(_G1E),  # api 1.89: the caller's own drafts
+    ("GET", "/api/genie-one-eval/tools-seen"): Exempt(_G1E),  # api 1.116: the caller's own runs' tools
+    ("POST", "/api/genie-one-eval/question-sets/drafts"): Exempt(_G1E),
+    ("GET", "/api/genie-one-eval/question-sets/drafts/{draft_id}"): Exempt(_G1E),
+    ("POST", "/api/genie-one-eval/question-sets/drafts/{draft_id}/edits"): Exempt(_G1E),
+    ("POST", "/api/genie-one-eval/question-sets/drafts/{draft_id}/save"): Exempt(_G1E),
+    ("POST", "/api/genie-one-eval/question-sets/drafts/{draft_id}/target"): Exempt(_G1E),  # owner-only, names no space
+("POST", "/api/genie-one-eval/question-sets/drafts/{draft_id}/csv"): Exempt(_G1E), # Owner-only, names no space
+    # The top-level benchmark's registry, behind the eval gate; names no space
+    ("GET", "/api/genie-one-eval/benchmarks"): Exempt(_G1E),
+    ("POST", "/api/genie-one-eval/benchmarks"): Exempt(_G1E),
+    ("GET", "/api/genie-one-eval/benchmarks/{benchmark_id}/versions"): Exempt(_G1E),
+    ("GET", "/api/genie-one-eval/benchmarks/{benchmark_id}/versions/{n}/items"): Exempt(_G1E),
+    ("POST", "/api/genie-one-eval/ask/live"): Exempt(_G1E),  # api 1.90, Chat 3: the gate before the body; the caller's token
+    ("POST", "/api/genie-one-eval/ask/{ref}/verdict"): Exempt(_G1E),  # api 1.90: the gate before the body; asker only (a run's answer: 1.92, the viewer rule)
+    ("GET", "/api/genie-one-eval/ask/{ref}/verdict"): Exempt(_G1E),  # api 1.92: the caller's own verdict; the same access rule
+    ("GET", "/api/genie-one-eval/ask/{ref}"): Exempt(_G1E),  # api 1.122: the asker's own answer; the verdict route's access rule
+    ("GET", "/api/genie-one-eval/runs/{run_id}/verdicts"): Exempt(_G1E),  # api 1.98: the caller's verdicts on a run; getVerdict's rule
+    ("GET", "/api/genie-one-eval/runs"): Exempt(_G1E),
+    ("POST", "/api/genie-one-eval/runs"): Exempt(_G1E),
+    ("GET", "/api/genie-one-eval/runs/{run_id}"): Exempt(_G1E),
+    ("GET", "/api/genie-one-eval/runs/{run_id}/progress"): Exempt(_G1E),
+    # routes behind the same check, proven in test_wi_m2_28_*.py and wi_m2_13
+    ("GET", "/api/genie-one-eval/runs/{run_id}/questions/{question_id}"): Exempt(_G1E_M2),
+    ("GET", "/api/genie-one-eval/runs/{run_id}/scorecard"): Exempt(_G1E_M2),
+    ("GET", "/api/genie-one-eval/runs/{run_id}/recommendations"): Exempt(_G1E_M2),
+    ("GET", "/api/genie-one-eval/runs/{run_id}/report"): Exempt(_G1E_M2),
+    ("GET", "/api/genie-one-eval/runs/{run_id}/compare"): Exempt(_G1E_M2),
+    ("GET", "/api/genie-one-eval/recommendations/{recommendation_id}/artifact"): Exempt(_G1E_M2),
+    # UX v2's routes behind the same check (api 1.21), proven in test_wi_ux2_18_api.py
+    ("GET", "/api/genie-one-eval/runs/{run_id}/changes"): Exempt(_G1E_UX2),
+    ("POST", "/api/genie-one-eval/runs/{run_id}/baseline"): Exempt(_G1E_UX2),
+    ("POST", "/api/genie-one-eval/runs/{run_id}/cancel"): Exempt(_G1E_UX2),
+    ("POST", "/api/genie-one-eval/recommendations/{recommendation_id}/applied"): Exempt(_G1E_UX2),
+    ("POST", "/api/genie-one-eval/recommendations/{recommendation_id}/retest"): Exempt(_G1E_UX2),
+    ("POST", "/api/genie-one-eval/recommendations/retest"): Exempt(_G1E_UX2),
+    ("POST", "/api/genie-one-eval/recommendations/retest/plan"): Exempt(_G1E_UX2),  # (review 1.1)
+    # and stubs behind the same check (api 1.15), proven in test_wi_m3g_01_* and
+    # test_wi_m3_20_*; the persona PUT is admins only.
+    ("GET", _G1E_SCOPES): Exempt(_G1E_M3),
+    ("POST", _G1E_SCOPES): Exempt(_G1E_M3),
+    ("GET", f"{_G1E_SCOPES}/assets"): Exempt(_G1E_M3),
+    ("GET", f"{_G1E_SCOPES}/{{scope_id}}"): Exempt(_G1E_M3),
+    ("PUT", f"{_G1E_SCOPES}/{{scope_id}}"): Exempt(_G1E_M3),
+    ("POST", f"{_G1E_SCOPES}/{{scope_id}}/resolve"): Exempt(_G1E_M3),
+    ("GET", f"{_G1E_SCOPES}/{{scope_id}}/access"): Exempt(_G1E_M3),
+    # the run as the person; the router's gate, then the caller's own token for the warehouse.
+    ("POST", f"{_G1E_SCOPES}/{{scope_id}}/access/grants/run"): Exempt(
+        "require_eval_access (ADR-119, lane H1d); the run's warehouse calls use the caller's own token; names no space"),
+    ("GET", f"{_G1E_SCOPES}/{{scope_id}}/plan"): Exempt(_G1E_M3),
+    ("PUT", f"{_G1E_SCOPES}/{{scope_id}}/plan"): Exempt(_G1E_M3),
+    # api 1.194: the trace table setting; the router's gate, admins for the save and the run
+    ("GET", "/api/genie-one-eval/settings/trace-table"): Exempt(_G1E),
+    ("PUT", "/api/genie-one-eval/settings/trace-table"): Exempt(
+        "require_eval_access, then admins only (TS-1); the app's own setting; names no space"),
+    ("POST", "/api/genie-one-eval/settings/trace-table/grants/run"): Exempt(
+        "require_eval_access, then admins only (TS-1, ADR-119); the warehouse calls use the caller's own token; names no space"),
+    # api 1.206): the default asking group; the save is admins only, the read is any eval user
+    ("GET", "/api/genie-one-eval/settings/default-asking-group"): Exempt(_G1E),
+    ("PUT", "/api/genie-one-eval/settings/default-asking-group"): Exempt(
+        "require_eval_access, then admins only (SU-1 (b)); the app's own setting; names no space"),
+    ("POST", f"{_G1E_SCOPES}/{{scope_id}}/plan/brief"): Exempt(_G1E_M3),
+    # api 1.212: the brief proposed in the background; the router's gate, then the caller's own proposal
+    ("POST", f"{_G1E_SCOPES}/{{scope_id}}/plan/brief/proposals"): Exempt(_G1E_M3),
+    ("GET", f"{_G1E_SCOPES}/{{scope_id}}/plan/brief/proposals/{{proposal_id}}"): Exempt(_G1E_M3),
+    ("GET", f"{_G1E_SCOPES}/{{scope_id}}/estimate"): Exempt(_G1E_M3),
+    ("POST", f"{_G1E_SCOPES}/{{scope_id}}/generate"): Exempt(_G1E_M3),
+    ("GET", f"{_G1E_SCOPES}/{{scope_id}}/generate/latest"): Exempt(_G1E_M3),
+    ("GET", f"{_G1E_SCOPES}/{{scope_id}}/generate/{{generate_run_id}}"): Exempt(_G1E_M3),
+    ("GET", f"{_G1E_SCOPES}/{{scope_id}}/benchmarks"): Exempt(_G1E_M3),
+    ("GET", f"{_G1E_SCOPES}/{{scope_id}}/benchmarks/{{benchmark_version}}/items"): Exempt(_G1E_M3),
+    ("GET", f"{_G1E_SCOPES}/{{scope_id}}/benchmarks/{{benchmark_version}}/imported-questions"): Exempt(_G1E_M3),
+    ("GET", f"{_G1E_SCOPES}/{{scope_id}}/patterns"): Exempt(_G1E_M3),
+    ("PUT", f"{_G1E_SCOPES}/{{scope_id}}/patterns/{{pattern_id}}/decision"): Exempt(_G1E_M3),
+    ("GET", "/api/genie-one-eval/runs/{run_id}/scorecard/by-level"): Exempt(_G1E_M3),
+    ("GET", f"{_G1E_SCOPES}/{{scope_id}}/personas"): Exempt(_G1E_M3),
+    ("PUT", f"{_G1E_SCOPES}/{{scope_id}}/personas/{{persona_id}}"): Exempt(_G1E_M3),
+    ("GET", f"{_G1E_SCOPES}/{{scope_id}}/persona-suggestions"): Exempt(_G1E_M3),
+    ("GET", "/api/genie-one-eval/runs/{run_id}/map"): Exempt(_G1E_M3),  # api 1.77: 501 until built
+    ("GET", "/api/genie-one-eval/owners"): Exempt(_G1E_M3),  # api 1.70; 1.156: add and end retired
+    ("GET", "/api/genie-one-eval/runs/{run_id}/matrix"): Exempt(_G1E_M2),  # Built, read as the scorecard
+    ("GET", "/api/genie-one-eval/runs/{run_id}/memory"): Exempt(_G1E_M2),  # Built, read as the scorecard
+    # api 1.77: under getRunQuestion's rule, proven in test_wi_m3b_06_run_map_route.py
+    ("GET", "/api/genie-one-eval/runs/{run_id}/map"): Exempt(_G1E_M2),
 }
 
 _PARAMS = {"space_id": SPACE, "run_id": RUN, "suggestion_id": SUGGESTION}

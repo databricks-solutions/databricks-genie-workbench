@@ -1,0 +1,471 @@
+version: "1.35"   # 1.35 (lane CV3, numbered by the lead at merge): error.code gains conversation_not_continued: a conversation's follow-up turn (turn 2 on, asked with its conversation's conversation_id) whose ask result named a different conversation, or none it could be told by. The follow-up landed outside the conversation, so it is not a follow-up: status error, retryable false, error.message fixed words (never an ID or the server's text), the answer it got kept as evidence (completed_at, final_answer, results), and conversation_id the one the ask returned. Its session ends there. Grading reads it not_evaluable, reason conversation_not_continued (contracts/observation errored_reason), never repeat_error; the conversation verdict reads it as a turn that errored (turn_errored). The repeat still counts as asked when an earlier turn answered (rules/asks). Schema unchanged. 1.34 (lane WC, HO-1 (the human, 2026-12-11), numbered by the lead at merge): additive path reason handoff_no_step: a cited Genie Agent whose Genie One path has no hand-off step, with no conversation of that agent in the ask's window, is recorded so, once, and never re-read (grade's reread waits skip it); grading reads the answer's own SQL (scope of handoff_unread is unchanged: a hand-off in progress). Schema unchanged. 1.33 (lane L3, numbered by the lead at merge): the engine's own calls to the Genie One MCP server (the gateway MCP spans whose tool is one of targets/genie_one_mcp.py GENIE_ONE_TOOLS: genie_ask, genie_poll_response, genie_get_query_result, genie_cancel_response) are not Genie One's tool calls. They never establish genie_one_tool_calls and never make a trace join joined; they prove only that the engine's asks reached the table (the filtered view's arrival read). With no turn span for the conversation the join stays pending inside the delivery grace, then not_evaluable (trace_turn_not_in_table), as before. 1.32 (lane TT1, numbered by the lead at merge; the human's TT-1 of 2026-12-09): the trace table is the primary source of Genie One's tool calls. When the observation's trace join is joined, the trace's calls establish genie_one_tool_calls (source trace), an audit call corroborates one it matches, and an audit call no span shows is kept (source audit) with its disagreement recorded; else 1.9's audit rule stands. ToolCall.service may be null (a turn's own tool span names no server). 1.31 (lane FD-17, the human's FD-17 of 2026-12-08):additive. error.code gains guardrail_refused (the Unity Gateway MCP policy refused the ask, serving/genie_one_mcp -32003; error.message is the fixed words of contracts/observation GUARDRAIL_WORDS, never the policy's text; grading reads it as not_evaluable, reason guardrail_refused, instead of repeat_error). target is new, optional and nullable: mcp | api, the Genie One target that asked the repeat (null on a repeat no target asked, and on every observation from before 1.31). Schema_version stays 1. 1.30 (lane UT-1,WI-M3-26, the unified trace table, numbered by the lead at merge): the trace field (the turn record, the trace's tool calls, SQL attempts, hand-off spans, disagreements, payload truncation), genie_one_tool_calls' order and trace (optional, nullable, additive), trace_turn_ambiguous, trace_span_unrecognised, trace_payload_truncated, genie_one_tool_call_trace_only, trace_audit_disagree, trace_turn_not_in_table path reasons; the trace tool call's at (amended in the same lane, for the path's time order). 1.29 (lane Q27i, walk 3 L3-36, request ac, numbered by the lead at merge): link text may hold balanced brackets one level deep. 1.28 (lane Q27h, walk 3 L3-54, numbered by the lead at merge): labels read with character references decoded. 1.27 (lane B28, UT-1a, numbered by the lead at merge): trace_id may be a UC trace ID (trace:/<location>/<hex>). 1.26 (lane B27, the lead's walk W1 a and W2, numbered by the lead at merge): a snippet block with no type line is a snippet; path_reasons trace_store_unreachable. 1.25 (lane B26, the human's yes on snippets, numbered by the lead at merge): CD2a amended: a cited knowledge snippet names a source; still unstable for repeat consistency. 1.24 (lane B25, the walk's C1, numbered by the lead at merge): Pages and snippets read from source blocks and the citation directive. 1.23 (lane Q11, numbered by the lead at merge): a real answer's source blocks: escapes undone, the type line anywhere in the block, the :citation[<kind>.<id>] directive (knowledge_page is page). 1.22 (numbered by the lead at merge; see the CHANGELOG). 1.21 (the human's walk note CW9, 2026-12-04): additive: Genie One cites a governed table or metric view as an in-page anchor, [<catalog>.<schema>.<name>](#source-<id>): no host, the asset's three-part name as the label. It is table_or_metric_view with ref = the label; a #source- anchor with any other label stays unknown. Before 1.21 every such citation read as unknown and named no source, so an expected table never matched. Stored citations keep their kinds; only new observations classify it. Also: every target records its answer's citations (the API target's run ask recorded none before; a code fix, no schema change). 1.20 (lane P7, numbered by the lead at merge; 5.2 role probe, AC-WI-M3-05.6, the human's L15.2, 2026-12-04): additive: persona_unavailable's message (error.message) may be one of three reasons: probe_unavailable (the role's probe, a LIMIT 0 read of one in-scope table as the role, was refused for the whole five-minute window; nothing was asked), and role_access_refused (a persona's ask answered 401 or 403; recorded persona_unavailable, never retried as base; in code since L15, listed here from 1.19). Schema unchanged. 1.18 (lane L3, the Chat 3 live ask, 2026-12-03): comments only: a live ask's observation is run_as "user" (the caller's own Genie One identity, api 1.90), persona "base", and its trace_id is the trace built after the ask; the run is mode interactive (uc 1.43). Schema unchanged. 1.17 (lane P6, 5.2 step 1): additive: persona_unavailable's message may be the reason scoring_pending (a persona's ask is recorded, never sent, until scores and diagnoses key by persona); 1.19 (lane N, the Chat MVP's sources, 2026-12-03; the lead's CD2b: the URL form /sql/dashboardsv3/<id> is the repo's documented form and is NOT yet proven against a live Genie One dashboard citation, to be checked at the first live run): additive: the citation kind dashboard (last in the kinds), a Lakeview dashboard link (/sql/dashboardsv3/<32 hex>, optionally /published) cited as dashboard with ref = the dashboard ID. Before 1.18 such a link was unknown and named no source, so a dashboard expected source could never match. dashboard names a source (rules/citations.py). Stored citations keep their kinds; only new observations classify a dashboard link. 1.17 (lane P6, 5.2 step 1): additive: persona_unavailable's message may be the reason scoring_pending (a persona's ask is recorded, never sent, until scores and diagnoses key by persona); 1.16 (lane P5, increment 5.2, ADR-038, AC-WI-M3-05.2, AC-WI-M3-21.6): additive: error.code gains persona_unavailable (a persona's role token could not be minted; the ask never ran as the evaluation identity), and persona is base for the evaluation identity's own asks, with run_as null. An observation's logical key is (run_id, question_id, repeat, persona) (uc 1.39). 1.15: handoff_waits_s, optional and nullable: the bounded waits grade made before re-reading an unread hand-off (F-143, AC-WI-M2-02.6, HANDOFF-REREAD); 1.14: settled_at, settle_expired_at and asked_alone, optional and nullable: when a stopped ask's response was shown final, or the bounded wait for it ended, and whether the repeat was asked alone (F-145, AC-WI-M2-02.3 and -02.7, the human 2026-11-12); 1.13: comments and descriptions only: a claim by answer table is a one-to-one account, and path_reasons may get handoff_other_run_open (ADR-011 amendment 2026-11-10, third); 1.12: handoff.claimed_by, optional and nullable: what proved the conversation the ask's, time or the answer's table; where time can't tell, the answer's table can (ADR-011 amendment 2026-11-10); 1.11: comments and descriptions only: a conversation created while another run of the evaluation identity was going is ambiguous too (ADR-011 amendment 2026-11-10); 1.10: comments and descriptions only: a hand-off is claimed only when time proves whose it is, else ambiguous (ADR-011 amendment 2026-11-10); 1.9: comments and descriptions only: only an audit row establishes a tool call; a gateway row adds latency and status and never establishes one (F-101 review r2, fail closed); 1.8: comments and descriptions only: genie_one_tool_calls' matching rules, its allow-listed values and two path-reason codes (F-101, WI-M3-08); 1.7: the M3-A fields, all optional and nullable (slice 007, WI-M3-20): persona, run_as, turn, session_id, genie_one_tool_calls, and path kind tool_call; schema_version stays 1 1.18 (lane L3, the Chat 3 live ask, 2026-12-03): comments only: a live ask's observation is run_as "user" (the caller's own Genie One identity, api 1.90), persona "base", and its trace_id is the trace built after the ask; the run is mode interactive (uc 1.43). Schema unchanged. 1.17 (lane P6, 5.2 step 1): additive: persona_unavailable's message may be the reason scoring_pending (a persona's ask is recorded, never sent, until scores and diagnoses key by persona); 1.16 (lane P5, increment 5.2, ADR-038, AC-WI-M3-05.2, AC-WI-M3-21.6): additive: error.code gains persona_unavailable (a persona's role token could not be minted; the ask never ran as the evaluation identity), and persona is base for the evaluation identity's own asks, with run_as null. An observation's logical key is (run_id, question_id, repeat, persona) (uc 1.39). 1.15: handoff_waits_s, optional and nullable: the bounded waits grade made before re-reading an unread hand-off (F-143, AC-WI-M2-02.6, HANDOFF-REREAD); 1.14: settled_at, settle_expired_at and asked_alone, optional and nullable: when a stopped ask's response was shown final, or the bounded wait for it ended, and whether the repeat was asked alone (F-145, AC-WI-M2-02.3 and -02.7, the human 2026-11-12); 1.13: comments and descriptions only: a claim by answer table is a one-to-one account, and path_reasons may get handoff_other_run_open (ADR-011 amendment 2026-11-10, third); 1.12: handoff.claimed_by, optional and nullable: what proved the conversation the ask's, time or the answer's table; where time can't tell, the answer's table can (ADR-011 amendment 2026-11-10); 1.11: comments and descriptions only: a conversation created while another run of the evaluation identity was going is ambiguous too (ADR-011 amendment 2026-11-10); 1.10: comments and descriptions only: a hand-off is claimed only when time proves whose it is, else ambiguous (ADR-011 amendment 2026-11-10); 1.9: comments and descriptions only: only an audit row establishes a tool call; a gateway row adds latency and status and never establishes one (F-101 review r2, fail closed); 1.8: comments and descriptions only: genie_one_tool_calls' matching rules, its allow-listed values and two path-reason codes (F-101, WI-M3-08); 1.7: the M3-A fields, all optional and nullable (slice 007, WI-M3-20): persona, run_as, turn, session_id, genie_one_tool_calls, and path kind tool_call; schema_version stays 1
+# 1.22: additive: a #source-<id> citation resolves through the answer's own
+#   "Source N" block (its <TYPE>: <ref> line): GENIE_SPACE an agent, TABLE, METRIC_VIEW or VIEW a table_or_metric_view,
+#   DASHBOARD a dashboard, WEB a web citation; an unavailable source or another type stays unknown. 1.21's three-part
+#   label rule is the fallback when the answer has no block for the id. Stored citations keep their kinds.
+# 1.23 (the human's live answer on dev): additive, no schema change:
+#   a source block's type line is the first "<TYPE>: <ref>" line anywhere in the block before the next source anchor
+#   (other lines and blank lines may come first); the heading's name and the ref are read with markdown backslash
+#   escapes undone ("\(twin\)" is "(twin)"); and the inline directive :citation[<kind>.<id>] is a citation:
+#   knowledge_page.<uuid> -> page, ref = the uuid lower-cased; any other kind or shape -> unknown. Stored citations
+#   keep their kinds.
+# 1.28: additive, no schema change: a link's label and a
+#   source block's name and ref are read with markdown character references decoded too (CommonMark 6.2: decimal and
+#   hex, and the named amp, lt, gt, quot, apos and nbsp; any other name stays as written; "&amp;" is "&"), in the same
+#   one pass as the backslash escapes, so a backslash-escaped "&" stays
+#   literal ("\&amp;" is "&amp;"). A label is stored as plain text; a screen escapes it once. Stored citations keep
+#   their labels; only new observations read them decoded.
+# 1.29 (request ac): additive, no schema change: a markdown
+#   link's text may hold balanced brackets, one level deep, as CommonMark allows ("[[dev team] Revenue](#source-…)"),
+#   so a source whose name holds a bracketed tag is cited, its label the whole name. Before, such a link was no
+#   citation at all. Stored citations keep their kinds and labels; only new observations read them.
+owner: ai-engineer           # packages/genie-one-eval/src/genie_one_eval/contracts/observation.py
+consumers: {ai-engineer: 1, app-backend: 1, qa: 1}   # app-backend reads citations, deep_link, status and error for GET /runs/{run_id}
+# Not read by contract_check.py: bump `version` and add a CHANGELOG line by hand.
+# Source: design §4.2 and §6.2, AC-WI-M1-04.1/.3, AC-WI-M1-05.*. Stored as JSON in
+# observations.observation (uc/genie_one_eval.yaml). One per (run, question, repeat).
+# 1.2: may fill handoff, gateway, path, missing, path_reasons, trace_id and
+# trace_status. Every field is optional and nullable, and schema_version stays 1: an document
+# parses with the fields null, and an reader, which ignores unknown keys,
+# still reads an document. Any schema_version other than 1 is an error naming it.
+# From M3: genie_one_tool_calls and path kind tool_call, defined in 1.7 with persona, run_as, turn and session_id.
+# Who fills what: ask writes the fields, handoff and trace_id/trace_status (trace builder,
+# after the observation is written); grade fills gateway, path and missing, and
+# re-runs fill gateway when join_status was pending.
+# path_reasons (1.3, comment only): ask writes it first (result_set_incomplete when it leaves an
+# incomplete Genie One result out), the hand-off read adds its no-access code,
+# and grade adds the path's reasons. Every later writer appends to the list, skipping a code
+# already there, and never replaces or drops one. The codes are an open list, not an
+# enum: a reader shows a code it doesn't know as itself. 1.13 names one more, from the hand-off read:
+# handoff_other_run_open, beside an ambiguous hand-off kept so by another run of the evaluation
+# identity with no start, no finish, or a start after its finish: without that run, it would have
+# been decided otherwise. 1.34 names one more: handoff_no_step, from the hand-off claim, when the
+# path has no hand-off step and the ask's window holds no conversation of the cited agent. 1.5 names one more, from the path builder
+# (map/path.py): lineage_unread, when the lineage of a statement the answer ran isn't read
+# completely and the read wasn't refused (a refusal is no_access:app_sp.system_table_lineage.select).
+# genie_one_tool_calls (1.8, comments only; grade fills it with gateway, tracing/gateway_join.py).
+# 1.9 (F-101 review r2, fail closed): only an audit row establishes a call. A gateway row adds
+# latency and status to a call an audit row established, and never establishes one on its own.
+# - Audit rows establish calls: genieChat mcpToolInvocation carrying the ask's conversation_id and
+#   the run's User-Agent marker, both matched exactly. One entry per such row, source audit.
+# - Gateway rows only add to them: system.ai_gateway.usage with invocation_metadata.source
+#   GENIE_ONE and tools/call. They carry no run marker, so a row can belong to an ask only when its
+#   requester is the evaluation identity (case-insensitive), its service isn't our own Genie One
+#   MCP service, and its time is within WI-M2-01's fallback window around [asked_at, completed_at]
+#   (30 s). Such a row adds to an established call when they have the same service and
+#   tool, both names recognised and both times known, and are at most 5 s apart (Proposed: qa
+#   measures the gaps on the first dev run where Genie One calls a tool; until then it gates
+#   nothing). The nearest row wins and gives the entry its latency_ms and status. A gateway row
+#   that matches no established call is dropped: it is never an entry.
+# - A gateway row that fits two asks' windows adds to neither; their audit entries stand without
+#   it, and path_reasons gets genie_one_tool_calls_ambiguous.
+# - An entry with no matching gateway row keeps latency_ms null and the audit row's status.
+# - Values: service and tool only when a plain identifier (letters, digits, _ . -), else
+#   unrecognised, which never matches another call; status ok | error | denied | unknown (gateway
+#   2xx ok, other codes error; audit OK ok, ERROR error, DENIED_* denied). Nothing else from a row
+#   is kept or logged: no arguments, URLs, tags or bodies.
+# - Null with no reason while the join is pending; null with no_access:app_sp.system_ai_gateway_usage.select
+#   when usage is refused. An unreadable audit means nothing can establish a call,
+#   so the field is null with audit's own no_access code (1.9; before it, gateway entries were kept).
+#   genie_one_tool_calls_unread when a tool read fails without a refusal (the entries an earlier
+#   grade wrote are kept), or a row lacks the time, requester, service or tool, or an audit row has
+#   no conversation_id.
+# - source keeps both values for rows written before 1.9; from 1.9 every new entry is audit.
+# 1.32 ("primary path should be trace table always"): amends 1.9.
+# One rule (tracing/unified_trace.py tool_call_source) decides who establishes an observation's calls:
+# - trace, when the observation's trace join is joined (G1E_TRACE_TABLE set and readable, the turn found): each of
+#   the trace's tool calls (a turn's execute_tool span other than SQL attempts and hand-offs, kind tool; a gateway MCP
+#   span, kind mcp_server) is one entry, source trace, with the span's order, status, duration as latency_ms and
+#   start as at; service is the gateway span's server, null for a turn's own span (the trace names no server). An
+#   audit call matched to a span (same tool, within 5 s) corroborates it: one entry, never two, and a status they
+#   disagree on keeps the trace's (status_differs). An audit call no span shows is kept, source audit (the default
+#   filtered view leaves the gateway's spans out, so an MCP server's call may be the audit's only), and counted as
+#   audit_only. While the audit side is pending or unread, the trace's calls stand alone. The list is never null.
+#   It is partial only when the trace's payload is truncated (trace_payload_truncated); the fallback's open-read
+#   reasons (genie_one_tool_calls_ingesting, _unread) don't make a joined trace's calls partial.
+# - audit and gateway (1.9 as written), when the trace is off, pending or not evaluable.
+# - A pending join is completed by a later grade: a run's grade also joins the still-pending observations of the same
+#   asking group's earlier runs (pipeline._joined; the bound is in its docstring). Only the observations change
+#  ; their run's scores keep what that run's grade decided (right_tool's
+#   tool_calls_unobserved says the calls weren't observed when it graded).
+# Citation kinds, in this order (query strings ignored). A link with no host first:
+#   #snippet-<id> (no host, no path, id not empty) -> snippet, ref = <id> as written
+#   #source-<id> (no host, no path, id not empty), 1.22 (the human's live answer): resolved through the
+#     answer's own source block for that id: the anchor <a id="source-<id>"></a>, then its heading
+#     "Source <N>: <name>" (bold or not), then the first non-empty line after it, "<TYPE>: <ref>" (1.23, lane Q11:
+#     the first such line anywhere in the block before the next source anchor; markdown backslash escapes in the name
+#     and the ref undone). By TYPE (the
+#     Genie One API's citation asset types; case ignored):
+#       GENIE_SPACE: <32 hex>                    -> agent, ref = the ID lower-cased
+#       TABLE | METRIC_VIEW | VIEW: <catalog>.<schema>.<name>
+#                                                -> table_or_metric_view, ref = the three-part name as written
+#       DASHBOARD: <32 hex>                      -> dashboard, ref = the ID lower-cased
+#       WEB: <http(s) URL>                       -> web, ref = the URL
+#       1.24 (the walk's C1; the kinds are unchanged): KNOWLEDGE_PAGE | PAGE: <uuid>
+#                                                -> page, ref = the uuid lower-cased
+#       1.24: KNOWLEDGE_SNIPPET | SNIPPET: <id>
+#                                                -> snippet, ref = <id> as written
+#       1.26 (the lead's walk W2; no schema change, the kinds unchanged): Genie One's real block for a
+#       knowledge snippet has no type line: its heading is "Source <N>: Knowledge snippet" (case ignored, escapes
+#       undone) and the snippet's own text follows. Such a block, whose first "<TYPE>: <ref>" line is absent or
+#       names none of the types above (a line of the snippet's text can look like one), is a snippet:
+#                                                -> snippet, ref = the anchor's <id> (after "source-") as written
+#       A snippet's ID is unstable and an expected snippet is never counted missing, so this ref
+#       only ties the citation to its block within the one answer.
+# 1.25 (the human's ruling 2026-12-05; amends the lead's CD2a; no schema change, the kinds unchanged): a
+#   snippet names a source (rules/citations.py names_a_source): it is listed with the answer's sources ("Sources:",
+#   the view's Cited, found_sources) and an answer's cited snippet can be kept as an expected source. A snippet stays
+#   unstable for consistency: repeats citing different snippet IDs still agree. Before 1.25 a snippet
+#   named no source. Stored citations keep their kinds; only what reads them changes.
+#       any other TYPE (NOTEBOOK among them), a ref off its type's shape, or a block whose line is no
+#       "<TYPE>: <ref>" (Genie One writes "This source is unavailable in this response.")
+#                                                -> unknown, ref = URL
+#     The citation's label is the heading's <name> when the block is found, else the link's own label. With no block
+#     for the id, 1.21's rule stands: a label that is a three-part name <catalog>.<schema>.<name>
+#                                                -> table_or_metric_view, ref = the label as written;
+#     any other label -> unknown, ref = URL.
+#   any other link with no host                  -> unknown, ref = URL
+# Not a link (1.23, the human's live answer): Genie One's inline directive :citation[<kind>.<id>], url =
+#   the directive as written, label = the name of the answer's source block whose ref is the id, else the id:
+#   knowledge_page.<uuid>                        -> page, ref = the uuid lower-cased
+#   1.24 (the walk's C1): knowledge_snippet.<id> | snippet.<id>
+#                                                -> snippet, ref = <id> as written
+#   any other kind, or an id off its kind's shape -> unknown, ref = the directive as written
+# A link with a host, by URL path:
+#   /genie/rooms/<32 hex>                        -> agent, ref = agent ID
+#   /explore/data/<catalog>/<schema>/<name>      -> table_or_metric_view, ref = catalog.schema.name
+#   /one/discover/pages/<uuid>                   -> page, ref = Page ID
+#   /sql/dashboardsv3/<32 hex>[/published]       -> dashboard, ref = dashboard ID (1.18, lowercase)
+#   /one/chat/threads/<id>#embed-query_<id>      -> query_result, ref = query item ID
+#   /one/chat/threads/<id> (no #embed-query_, id not empty) -> conversation, ref = <id>:
+#                                                   an earlier Genie One conversation of the asking identity
+#   /one/chat/threads/<id>#embed-query_ (no item)  -> unknown, ref = URL: a query-result link
+#                                                   with no item ID, never a conversation
+#   any other workspace path                     -> unknown, ref = URL
+#   a non-workspace host                         -> web, ref = URL
+schema:
+  type: object
+  required: [schema_version, run_id, question_id, repeat, identity, status, asked_at, polls, citations, progress_steps, query_items, result]
+  properties:
+    schema_version: {type: integer, enum: [1], description: "1 in M1 and M2; the M2 fields are additive."}
+    run_id: {type: string}
+    question_id: {type: string}
+    repeat: {type: integer, minimum: 1}
+    identity: {type: string, description: "'app' when the app service principal asks (M1, or M2 with no dedicated identity); else the evaluation service principal's application ID."}
+    conversation_id: {type: [string, "null"]}
+    response_id: {type: [string, "null"]}
+    status: {type: string, enum: [completed, incomplete, failed, error]}
+    error:
+      type: [object, "null"]
+      required: [code, message, retryable]
+      properties:
+        code: {type: string, description: "timeout | http_<status> | tool_error | transport | guardrail_refused (1.31, FD-17: the Unity Gateway MCP policy refused the ask, JSON-RPC -32003 only; the message is the fixed words, never the policy's text; no other code is guardrail_refused; grading reads it as not_evaluable, reason guardrail_refused, and the run may switch to the Genie One API, uc runs.config_json.target) | conversation_not_continued (1.35, CV3: a follow-up turn whose ask result named another conversation, or none; it is not a follow-up; the answer is kept; grading reads it as not_evaluable, reason conversation_not_continued) | persona_unavailable (1.16:the persona's role token could not be minted, so the ask was not sent; grading reads it as not_evaluable, reason persona unavailable; the reasons in error.message, at the end of this list: shared_role_unconfirmed (1.16 L12), scoring_pending (1.17: the ask was not sent while scores and diagnoses don't key by persona; grading reads it as not_evaluable, reason persona unavailable), probe_unavailable and role_access_refused (1.20, the same reading: not sent, or refused on access, and grading reads each as not_evaluable, reason persona unavailable); no_probe_table is never an error: a scope with no in-scope table or view skips the probe and the persona asks as usual, recorded in uc role_probe))"}
+        message: {type: string}
+        retryable: {type: boolean}
+    asked_at: {type: string, format: date-time}
+    completed_at: {type: [string, "null"], format: date-time}
+    error_at: {type: [string, "null"], format: date-time, description: "1.6, optional: for status error, the UTC time ask recorded the error (for a timeout, when the last poll returned). Null for every other status, and absent on observations written before 1.6. The trace builder ends an errored repeat's trace here when completed_at is null (AC-WI-M2-23.6)."}
+    settled_at: {type: [string, "null"], format: date-time, description: "1.14, optional: for an ask stopped before Genie One's final answer (status error, completed_at null), the UTC time a poll after the stop first showed its response final (serving genie_one_mcp 1.3's settle wait). The ask is in flight for every hand-off claim until then; with neither completed_at nor settled_at it is in flight with no end (AC-WI-M2-02.3). Null otherwise, and absent before 1.14."}
+    settle_expired_at: {type: [string, "null"], format: date-time, description: "1.14, optional: for a stopped ask whose response no poll showed final, when the bounded wait ended (at once when the ask has no response to poll). settled_at stays null, so the ask stays in flight with no end and every claim its window touches is ambiguous (AC-WI-M2-02.7). Null otherwise, and absent before 1.14."}
+    latency_ms: {type: [integer, "null"]}
+    polls: {type: integer}
+    final_answer: {type: [string, "null"]}
+    citations:
+      type: array
+      items:
+        type: object
+        required: [kind, ref, label, url]
+        properties:
+          kind: {type: string, enum: [agent, table_or_metric_view, page, query_result, conversation, snippet, unknown, web, dashboard]}
+          ref: {type: string}
+          label: {type: string}
+          url: {type: string}
+    progress_steps:
+      type: array
+      items:
+        type: object
+        required: [poll_index, text]
+        properties:
+          poll_index: {type: integer}
+          text: {type: string}
+    query_items:
+      type: array
+      items:
+        type: object
+        required: [item_id, sql, source]
+        properties:
+          item_id: {type: string}
+          sql: {type: string}
+          source: {type: string, enum: [mcp, handoff]}
+          statement_id: {type: [string, "null"]}
+    result:
+      type: array
+      items:
+        type: object
+        required: [item_id, columns, row_count, rows_sample, rows_hash]
+        properties:
+          item_id: {type: string}
+          columns: {type: array, items: {type: object, properties: {name: {type: string}, type_text: {type: string}}}}
+          row_count: {type: integer}
+          rows_sample: {type: array, items: {type: array}, description: "First 200 rows."}
+          rows_hash: {type: string, description: "SHA-256 over all normalized rows, sorted unless order-sensitive (design §6.3)."}
+    deep_link: {type: [string, "null"]}
+    raw_ref: {type: [string, "null"], description: "Volume path of the raw final poll (uc/genie_one_eval.yaml volume raw)."}
+    handoff:
+      type: [object, "null"]
+      description: "The Genie Agent hand-off (ADR-011, AC-WI-M2-02.*). Null when no agent is cited, or the conversations can't be read (the reason is on the hand-off checks)."
+      required: [status, agent_id, agent_conversation_id, message_id, question_as_handed_off, sql, statement_id]
+      properties:
+        status: {type: string, enum: [matched, ambiguous], description: "ambiguous: neither time nor the answer's table proves whose the conversation is (time: two unclaimed conversations created while the ask was in flight, or another ask of the run in flight or another run of the evaluation identity going when it was created; the table: see claimed_by; ADR-011 amendment 2026-11-10); no SQL attached."}
+        agent_id: {type: string}
+        agent_conversation_id: {type: [string, "null"]}
+        message_id: {type: [string, "null"]}
+        question_as_handed_off: {type: [string, "null"]}
+        sql: {type: [string, "null"]}
+        statement_id: {type: [string, "null"]}
+        claimed_by: {type: [string, "null"], enum: [time, answer_table, null], description: "1.12, optional. time: the one unclaimed conversation created while the ask was in flight, with no other ask of the run in flight and no other run of the evaluation identity going then. answer_table: where time can't tell, a one-to-one account (1.13): the answer's tables (two cells or more, none from its own queries, none at all unless each of its own queries kept its one result) show exactly one unclaimed conversation of its window, in order, and no other one even re-sorted, each read; no other run going when it was created; every other unclaimed conversation in the window shown so by another ask in flight then; and every other ask in flight when it was created owning a different conversation, each its own, claimed or shown by its own answer and no other. An ask whose answer shows no table is never ruled out. Null when ambiguous, or stored before 1.12 (time)."}
+    gateway:
+      type: [object, "null"]
+      description: "System-table joins, filled in grade (design §6.6, AC-WI-M2-01.*)."
+      required: [join_status, reason, ambiguous, usage_rows, audit_turn, query_history]
+      properties:
+        join_status: {type: string, enum: [pending, joined, not_evaluable]}
+        reason: {type: [string, "null"], description: "For not_evaluable, for example no_access:app_sp.system_ai_gateway_usage.select."}
+        ambiguous: {type: boolean, description: "More than one usage row fits one call."}
+        usage_rows: {type: array, items: {type: object}, description: "system.ai_gateway.usage rows as {column: value}, matched by the User-Agent marker or the window."}
+        audit_turn: {type: [object, "null"], description: "The genieChat createGenieChatResponse audit row with this conversation_id."}
+        query_history: {type: array, items: {type: object}, description: "system.query.history rows matching a hand-off statement_id; empty when there is none."}
+    path:
+      type: [array, "null"]
+      description: "The observed path in time order, built in grade by map/path.py (design §6.11, AC-WI-M2-21.*). An errored repeat has the events before the error, then one error event."
+      items:
+        type: object
+        required: [seq, kind, ref, label, at]
+        properties:
+          seq: {type: integer, minimum: 1}
+          kind: {type: string, enum: [step, citation, handoff, sql_table, tool_call, answer, error], description: "1.7: tool_call (M3-A, WI-M3-08), from genie_one_tool_calls, labelled observed; an event with no time sits after the last timed event. A reader that doesn't know a kind shows it as itself."}
+          ref: {type: [string, "null"], description: "Node ref (<kind>:<ref> as in package/diagnosis.yaml ref_kinds); null for progress steps and errors."}
+          label: {type: string}
+          at: {type: [string, "null"], format: date-time}
+    missing:
+      type: [array, "null"]
+      description: "Expected sources that weren't cited, and missing definitions (AC-WI-M2-21.2)."
+      items:
+        type: object
+        required: [ref, label, reason, domain_ref]
+        properties:
+          ref: {type: string}
+          label: {type: string}
+          reason: {type: string, enum: [uncited, missing_definition]}
+          domain_ref: {type: [string, "null"], description: "domain:<name> the definition belongs under; null when unknown (ungrouped)."}
+    path_reasons:
+      type: [array, "null"]
+      items: {type: string}
+      description: "Not-evaluable reason codes for evidence that is absent: parts of the path (for example no_access:app_sp.system_table_lineage.select), a hand-off that can't be read, or a result the ask left out (result_set_incomplete). Append only (see Who fills what). 1.26 (lane B27, the lead's walk W1 a; no schema change): trace_store_unreachable, written by the live ask's trace build beside trace_status failed when the trace's export failed because the workspace's trace storage host was unreachable from the app. The trace's data never landed, so a verdict on the answer says so at once (api: 409 answer_has_no_trace: trace_store_unreachable) and doesn't read the experiment again."
+    # 1.7, M3-A: optional and nullable; an or document parses with each null
+    #, and schema_version stays 1.
+    persona: {type: [string, "null"], description: "1.7 (M3-A): the persona_id that asked (uc personas), or base for the evaluation identity's own role (AC-WI-M3-21.6). Null on M1 and M2 observations."}
+    run_as: {type: [string, "null"], description: "1.7 (M3-A, ADR-038): the authorization identity the audit join reads (identity_metadata.run_as), the persona's role group. identity stays the evaluation identity (AC-WI-M3-05.3)."}
+    turn: {type: [integer, "null"], minimum: 1, description: "1.7 (M3-A, WI-M3-06): the turn in a scripted conversation, from 1; every turn of a session shares conversation_id. Null for a single ask."}
+    session_id: {type: [string, "null"], description: "1.7 (M3-A, WI-M3-06): the simulator's session ID (mlflow_session_id), one per Genie One conversation; null for a single ask."}
+    genie_one_tool_calls:
+      type: [array, "null"]
+      description: "1.7 (M3-A, WI-M3-08, PRD-F1.3): the MCP tools Genie One called on its own, one entry per call. Null while the gateway join is pending or when system.ai_gateway.usage is unreadable (the reason goes to path_reasons); no score depends on it. 1.8: the matching rules, values and reason codes are in the header comment. 1.9: a call is established only by an audit row carrying the ask's conversation_id and the run's User-Agent marker; a gateway usage row with source GENIE_ONE adds latency_ms and status to an established call and never establishes one (F-101 review r2). 1.32 (TT-1): when trace.join_status is joined the trace's calls establish the list (source trace; the header comment), an audit call corroborates one or is kept as audit_only, and the list is never null; else 1.9 stands."
+      items:
+        type: object
+        required: [service, tool, latency_ms, status]
+        properties:
+          service: {type: [string, "null"], description: "1.32 (TT-1): null for a trace-established call from a turn's own tool span, whose server the trace doesn't name; a string otherwise."}
+          tool: {type: string}
+          latency_ms: {type: [integer, "null"]}
+          status: {type: string}
+          at: {type: [string, "null"], format: date-time}
+          source: {type: string, enum: [gateway, audit, trace], description: "1.32 (TT-1): trace when the trace table established the call."}
+          order: {type: [integer, "null"], minimum: 1, description: "1.30 (WI-M3-26): the call's order in its turn, from the trace span that matched it; null when no trace span matched (the audit's time order then stands)."}
+          trace: {type: [boolean, "null"], description: "1.30 (WI-M3-26): true when a trace span matched this established call and gave its order, status and latency (trace wins where they disagree, and the disagreement is recorded in trace.disagreements). Null or false otherwise. Only audit rows establish the entry (1.9); a trace span never adds an entry here. 1.32 (TT-1): with the trace joined, a trace span establishes its entry (source trace, trace true); 1.9's sentence holds only while the trace is off, pending or not evaluable."}
+    trace:
+      type: [object, "null"]
+      description: "1.30 (WI-M3-26, UT-1, the unified trace table; tracing/unified_trace.py): the trace-sourced record for this ask, filled in grade. Null when G1E_TRACE_TABLE is empty (off): the audit and gateway joins stand alone. Every value is allow-listed (a plain identifier or an enum value, else unrecognised; counts; durations; booleans; the opaque response ID the observation already keeps). No prompt, response, result row, argument or SQL text is stored, and the requester is corroboration only (ADR-118: the asking run is as the group). Each entry names its source, here always trace; the audit and gateway sources are the entries of genie_one_tool_calls and gateway."
+      required: [join_status, reason, turn, tool_calls, sql_attempts, handoffs, disagreements, payload_truncated]
+      properties:
+        join_status: {type: string, enum: [pending, joined, not_evaluable], description: "pending: the turn's root span hasn't landed (best-effort delivery, up to an hour on a new table), or the table has no rows yet for the conversation; never read as no tool calls. joined: the root span was found. not_evaluable: the table refused the read (reason)."}
+        reason: {type: [string, "null"], description: "For not_evaluable: no_access:app_sp.trace_table.select (refused), trace_turn_not_in_table (absent past the hour the docs allow for delivery: the table has no managed retention, so an old turn may have been expired by its owner's TTL, or never delivered; never a miss), trace_turn_ambiguous, or no_conversation_id. Null otherwise."}
+        turn:
+          type: [object, "null"]
+          description: "The turn's root span (invoke_agent GenieOne, under data-rooms or Genie One), matched by the observation's response_id; with no response_id, the conversation's only turn, else trace_turn_ambiguous. Null while pending."
+          required: [status, channel, response_id, response_id_matches, requester_corroborates, error_code, citations, duration_ms, source]
+          properties:
+            status: {type: [string, "null"], enum: [completed, incomplete, pending_approval, unrecognised, null], description: "databricks.genie.status; any other value is unrecognised."}
+            channel: {type: [string, "null"], description: "databricks.genie.channel (for example managed_mcp_server), a plain identifier, else unrecognised."}
+            response_id: {type: [string, "null"], description: "databricks.genie.response_id: opaque, as the observation keeps its response_id."}
+            response_id_matches: {type: [boolean, "null"], description: "Whether the root's response ID equals the observation's. Null when either is unknown."}
+            requester_corroborates: {type: [boolean, "null"], description: "Corroboration only, never a join key (ADR-118): enduser.id equals the evaluation identity (case-folded). Null when the identity or the span's requester is unknown."}
+            error_code: {type: [string, "null"], description: "databricks.genie.error_code, a plain identifier, else unrecognised."}
+            citations: {type: [integer, "null"], description: "The count of databricks.genie.citations; the citations themselves are not read here (the answer keeps them)."}
+            duration_ms: {type: [integer, "null"]}
+            source: {type: string, enum: [trace]}
+        tool_calls:
+          type: array
+          description: "The turn's Genie One tool calls as the trace shows them, in order: the turn's execute_tool spans other than execute_sql_query and ask_genie_space (see sql_attempts, handoffs), and the gateway's MCP call spans (SERVER kind) keyed by the conversation ID in their arguments. 1.33 (lane L3): a gateway span counts as one of this turn's tool calls only when its tool is not one of GENIE_ONE_TOOLS (the engine's own calls, excluded) and its requester is not the evaluation identity; it is matched by the conversation ID in its arguments or its result's structuredContent. The default filtered view keeps the engine's own gateway spans for delivery evidence only (uc 1.76). A call only the trace sees is established: false, shown and never scored (1.9). Matched calls (trace: true in genie_one_tool_calls) appear here too, with agrees_with_audit true."
+          items:
+            type: object
+            required: [order, service, tool, kind, status, duration_ms, established, agrees_with_audit, source]
+            properties:
+              order: {type: integer, minimum: 1}
+              at: {type: [string, "null"], format: date-time, description: "The span's start. Optional in 1.30 as amended in the same lane: the path (map/path.py) shows a trace-only call at this time, labelled observed (trace)."}
+              service: {type: [string, "null"], description: "The MCP server's identity from the gateway span's allow-listed attribute (tool_source, databricks.uc_service_type or databricks.tool.connection_type), a plain identifier, else unrecognised; null for a turn span, whose server the trace doesn't name."}
+              tool: {type: string, description: "The tool name (gen_ai.tool.name), a plain identifier, else unrecognised."}
+              kind: {type: string, enum: [mcp_server, tool, skill], description: "mcp_server: a gateway call; tool: a turn's tool span. skill: none observed in SPK-36, so the reader never writes it until a trace shows one (ADR-116 section 5.3)."}
+              status: {type: string, enum: [ok, error, unknown]}
+              duration_ms: {type: [integer, "null"]}
+              established: {type: boolean, description: "false while the audit does not establish the call (1.9); a trace-only call is shown, never scored. true when an audit row established it (agrees_with_audit true). 1.32 (TT-1): with the trace joined every call here is established (an entry of genie_one_tool_calls, source trace); agrees_with_audit says whether the audit shows it too."}
+              agrees_with_audit: {type: [boolean, "null"], description: "true when an audit-established call matched this span; false for a trace-only call; null when the audit side is unread."}
+              source: {type: string, enum: [trace]}
+        sql_attempts:
+          type: array
+          description: "The turn's execute_sql_query spans in order, failed attempts included. The SQL text is read to match a query item (query_item_id) and never stored."
+          items:
+            type: object
+            required: [order, status, duration_ms, query_item_id, source]
+            properties:
+              order: {type: integer, minimum: 1}
+              status: {type: string, enum: [ok, error, unknown]}
+              duration_ms: {type: [integer, "null"]}
+              query_item_id: {type: [string, "null"], description: "The observation's query item whose SQL equals this attempt's (whitespace and case folded); null when none does."}
+              source: {type: string, enum: [trace]}
+        handoffs:
+          type: array
+          description: "The turn's ask_genie_space spans in order: hand-off facts. agent_matches and question_matches compare the span's space and question with the observation's hand-off (the question and agent are read to compare, never stored). A missing span never reads as no hand-off. The claim by span text is HANDOFF-EVALUABILITY's, not 1.30's."
+          items:
+            type: object
+            required: [order, status, duration_ms, agent_matches, question_matches, source]
+            properties:
+              order: {type: integer, minimum: 1}
+              status: {type: string, enum: [ok, error, unknown]}
+              duration_ms: {type: [integer, "null"]}
+              agent_matches: {type: [boolean, "null"]}
+              question_matches: {type: [boolean, "null"]}
+              source: {type: string, enum: [trace]}
+        disagreements:
+          type: object
+          required: [audit_only, status_differs, trace_only]
+          description: "Where the trace and the audit disagree for this turn, by kind: audit_only (the audit established a call no trace span shows), status_differs (both show a call, with different statuses; the trace's status is kept), trace_only (a trace span the audit doesn't establish). Any audit_only or status_differs adds path reason trace_audit_disagree; a trace_only call adds genie_one_tool_call_trace_only."
+          properties:
+            audit_only: {type: integer, minimum: 0}
+            status_differs: {type: integer, minimum: 0}
+            trace_only: {type: integer, minimum: 0}
+        payload_truncated: {type: boolean, description: "True when databricks.trace.payload_truncated is set on the turn's spans (180 KiB per Genie One attribute), or the turn has 128 tool spans, the cap per turn (the trace may have dropped spans at the cap). The record is then partial, with path reason trace_payload_truncated."}
+    handoff_waits_s:
+      type: [array, "null"]
+      items: {type: integer, minimum: 1}
+      description: "1.15, optional: each wait, in seconds and in order, that grade made before reading this observation's hand-off again because it was still unread (handoff_unread, or claimed with SQL whose result wasn't read complete; AC-WI-M2-02.6). A later grade appends. The waits change no read rule (ADR-011). Null when grade never waited for it, and absent before 1.15."
+    target: {type: [string, "null"], enum: [mcp, api, null], description: "1.31 (FD-17): the Genie One target that asked the repeat. mcp: the Genie One MCP route; api: the Genie One API (a run switched to it after the MCP route's guardrail refused). Null when no target asked it, and on every observation from before 1.31."}
+    asked_alone: {type: [boolean, "null"], description: "1.14, optional: true when the repeat was asked in ask's one-at-a-time phase (a hand-off-prone question, AC-WI-M2-02.7), false in its concurrent phase. A concurrent-phase repeat that cited a Genie Agent is asked again alone, and its observation replaced. Null before 1.14."}
+    trace_id: {type: [string, "null"], description: "The MLflow trace built from this observation (M2). 1.27 (lane B28, UT-1a, ADR-114): MLflow's ID, opaque, in either form: tr-<32 hex> (default storage) or trace:/<catalog>.<schema>.<prefix>/<32 hex> (a Unity Catalog trace location, mlflow_conventions trace.id)."}
+    trace_status: {type: [string, "null"], enum: [ok, failed, null], description: "failed never fails the repeat; grade retries the build (AC-WI-M2-23.4). 1.6: a repeat with neither completed_at nor error_at (an errored repeat written before 1.6) can't be built: its failed is final, grade doesn't retry it, and its rows still count in grade.feedback_missing (AC-WI-M2-23.6)."}
+examples:
+  - schema_version: 1
+    run_id: 3f2b8c1e-0a4d-4e8f-9b6a-1c2d3e4f5a6b
+    question_id: q13
+    repeat: 1
+    identity: app
+    conversation_id: "00000000000000000000000000000025"
+    response_id: "00000000000000000000000000000026"
+    status: completed
+    error: null
+    asked_at: "2026-10-29T10:00:00Z"
+    completed_at: "2026-10-29T10:00:41Z"
+    latency_ms: 41000
+    polls: 9
+    final_answer: "SNA to SFO had the highest load factor in 2025, at 90.6% [Knowledge snippet](#snippet-00000000-0000-4000-8000-000000000003). [Query Result](https://workspace.example.com/one/chat/threads/00000000000000000000000000000025?o=1234567890123456#embed-query_918374)"
+    citations:
+      - {kind: snippet, ref: 00000000-0000-4000-8000-000000000003, label: Knowledge snippet, url: "#snippet-00000000-0000-4000-8000-000000000003"}
+      - {kind: query_result, ref: "918374", label: Query Result, url: "https://workspace.example.com/one/chat/threads/00000000000000000000000000000025?o=1234567890123456#embed-query_918374"}
+    progress_steps:
+      - {poll_index: 3, text: "Thinking: Reusing the earlier approach on the single t100_segment table."}
+    query_items:
+      - {item_id: pub_toolu_bdrk_01GgdEFRcvkKJzyf7uS1GZzD_output, sql: "SELECT origin, destination, load_factor_pct FROM demo_catalog.demo_commercial_gold.t100_segment", source: mcp, statement_id: null}
+    result:
+      - item_id: pub_toolu_bdrk_01GgdEFRcvkKJzyf7uS1GZzD_output
+        columns: [{name: origin, type_text: STRING}, {name: destination, type_text: STRING}, {name: load_factor_pct, type_text: DOUBLE}]
+        row_count: 2
+        rows_sample: [[SNA, SFO, "90.6"], [SEA, BOS, "90.3"]]
+        rows_hash: "9f2c0e4b7a1d3c5e8f6a2b4d0c1e3f5a7b9d2c4e6f8a0b1c3d5e7f9a2b4c6d8e"
+    deep_link: "https://workspace.example.com/one/chat/threads/00000000000000000000000000000025?o=1234567890123456&utm_source=genie_chat_mcp"
+    raw_ref: /Volumes/main/genie_one_eval/raw/3f2b8c1e-0a4d-4e8f-9b6a-1c2d3e4f5a6b/q13/1.json
+  - schema_version: 1
+    run_id: 3f2b8c1e-0a4d-4e8f-9b6a-1c2d3e4f5a6b
+    question_id: q05
+    repeat: 2
+    identity: app
+    conversation_id: "00000000000000000000000000000031"
+    response_id: "00000000000000000000000000000032"
+    status: error
+    error: {code: timeout, message: "No final status after 60 polls", retryable: true}
+    asked_at: "2026-10-29T10:01:00Z"
+    completed_at: null
+    error_at: "2026-10-29T10:06:02Z"
+    latency_ms: null
+    polls: 60
+    final_answer: null
+    citations: []
+    progress_steps: []
+    query_items: []
+    result: []
+    deep_link: null
+    raw_ref: null
+  - schema_version: 1
+    run_id: 7c9e6679-7425-40de-944b-e07fc1f90ae7
+    question_id: q-net-revenue-last-q
+    repeat: 1
+    identity: 6f1d2c3b-4a5e-4f60-8b7a-9c0d1e2f3a4b
+    conversation_id: "00000000000000000000000000000041"
+    response_id: "00000000000000000000000000000042"
+    status: completed
+    error: null
+    asked_at: "2026-11-05T10:00:00Z"
+    completed_at: "2026-11-05T10:00:38Z"
+    latency_ms: 38000
+    polls: 8
+    final_answer: "Net revenue last quarter was **$3.9M** [Revenue](https://workspace.example.com/one/discover/pages/00000000-0000-4000-8000-000000000101). [Sales agent](https://workspace.example.com/genie/rooms/0123456789abcdef0123456789abcdef)"
+    citations:
+      - {kind: page, ref: 00000000-0000-4000-8000-000000000101, label: Revenue, url: "https://workspace.example.com/one/discover/pages/00000000-0000-4000-8000-000000000101"}
+      - {kind: agent, ref: 0123456789abcdef0123456789abcdef, label: Sales agent, url: "https://workspace.example.com/genie/rooms/0123456789abcdef0123456789abcdef"}
+    progress_steps:
+      - {poll_index: 2, text: "Understanding the question"}
+    query_items:
+      - {item_id: handoff-1, sql: "SELECT sum(net_amount) FROM main.finance.orders WHERE quarter = '2026-Q3'", source: handoff, statement_id: 01ef0000-0000-0000-0000-000000000001}
+    result:
+      - item_id: handoff-1
+        columns: [{name: net_revenue, type_text: "DECIMAL(18,2)"}]
+        row_count: 1
+        rows_sample: [["3900000.00"]]
+        rows_hash: "1b4f0e9851971998e732078544c96b36c3d01cedf7caa332359d6f1d83567014"
+    deep_link: "https://workspace.example.com/one/chat/threads/00000000000000000000000000000041?o=1234567890123456&utm_source=genie_chat_mcp"
+    raw_ref: /Volumes/main/genie_one_eval/raw/7c9e6679-7425-40de-944b-e07fc1f90ae7/q-net-revenue-last-q/1.json
+    handoff:
+      status: matched
+      agent_id: 0123456789abcdef0123456789abcdef
+      agent_conversation_id: "01ef0000000000000000000000000051"
+      message_id: "01ef0000000000000000000000000052"
+      question_as_handed_off: "Net revenue for 2026-Q3"
+      sql: "SELECT sum(net_amount) FROM main.finance.orders WHERE quarter = '2026-Q3'"
+      statement_id: 01ef0000-0000-0000-0000-000000000001
+    gateway:
+      join_status: pending
+      reason: null
+      ambiguous: false
+      usage_rows: []
+      audit_turn: null
+      query_history: []
+    path:
+      - {seq: 1, kind: step, ref: null, label: "Understanding the question", at: "2026-11-05T10:00:06Z"}
+      - {seq: 2, kind: handoff, ref: "agent:0123456789abcdef0123456789abcdef", label: Sales agent, at: "2026-11-05T10:00:20Z"}
+      - {seq: 3, kind: sql_table, ref: "table:main.finance.orders", label: main.finance.orders, at: "2026-11-05T10:00:25Z"}
+      - {seq: 4, kind: citation, ref: "page:00000000-0000-4000-8000-000000000101", label: Revenue, at: "2026-11-05T10:00:38Z"}
+      - {seq: 5, kind: answer, ref: null, label: "Net revenue last quarter was $3.9M", at: "2026-11-05T10:00:38Z"}
+    missing:
+      - {ref: "metric_view:main.finance.mv_revenue", label: mv_revenue, reason: uncited, domain_ref: "domain:Finance"}
+    path_reasons: []
+    trace_id: tr-0123456789abcdef0123456789abcdef
+    trace_status: ok

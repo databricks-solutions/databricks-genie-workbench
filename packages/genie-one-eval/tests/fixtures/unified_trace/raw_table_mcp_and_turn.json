@@ -1,0 +1,150 @@
+{
+  "note": "Sanitized rows in the raw trace table's shape (the columns as the table holds them: _is_root and the nanosecond times as the warehouse returns them, a string; status as a struct; attributes as the VARIANT's JSON object). Shapes come from the sandbox's trace table (column names, attribute keys, nesting, value types, span names, kinds and the gateway's argument and result layouts). Every ID, name, question, query, row, citation, time and text is invented (F-006): no workspace, host, user or real span text. The two conversations are synthetic: a Genie One turn (turn) and a gateway MCP ask with no turn span (mcp).",
+  "asked_at": "2026-12-06T10:00:00Z",
+  "turn": {"conversation_id": "00000000000000000000000000000201", "response_id": "00000000000000000000000000000202"},
+  "mcp": {"conversation_id": "00000000000000000000000000000301", "response_id": "00000000000000000000000000000302"},
+  "other": {"conversation_id": "00000000000000000000000000000401", "response_id": "00000000000000000000000000000402"},
+  "spans": [
+    {
+      "service_name": "Genie One", "trace_id": "00000000000000000000000000000501", "span_id": "b000000000000601",
+      "parent_span_id": null, "_is_root": "1", "name": "invoke_agent GenieOne", "kind": "SPAN_KIND_INTERNAL",
+      "status": {"code": "STATUS_CODE_OK", "message": ""},
+      "start_time_unix_nano": "1796100000000000000", "end_time_unix_nano": "1796100003000000000",
+      "attributes": {
+        "gen_ai.conversation.id": "00000000000000000000000000000201",
+        "databricks.genie.response_id": "00000000000000000000000000000202",
+        "databricks.genie.status": "completed", "databricks.genie.channel": "managed_mcp_server",
+        "databricks.genie.citations": ["synthetic-citation"], "databricks.genie.surface": "synthetic",
+        "enduser.id": "synthetic-group", "gen_ai.agent.name": "GenieOne", "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.output.messages": "[{\"role\": \"assistant\", \"parts\": [{\"content\": \"synthetic answer\"}]}]",
+        "workspace_id": "1234567890123456"
+      }
+    },
+    {
+      "service_name": "Genie One", "trace_id": "00000000000000000000000000000501", "span_id": "b000000000000602",
+      "parent_span_id": "b000000000000601", "_is_root": "0", "name": "execute_tool execute_sql_query",
+      "kind": "SPAN_KIND_INTERNAL", "status": {"code": "STATUS_CODE_ERROR", "message": "synthetic failure"},
+      "start_time_unix_nano": "1796100000500000000", "end_time_unix_nano": "1796100000900000000",
+      "attributes": {
+        "gen_ai.conversation.id": "00000000000000000000000000000201",
+        "databricks.genie.response_id": "00000000000000000000000000000202",
+        "enduser.id": "synthetic-group", "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "execute_sql_query",
+        "gen_ai.tool.call.arguments": "{\"query\": \"select 1 as synthetic_value from synthetic_table\"}",
+        "gen_ai.tool.call.result": "{\"synthetic\": true}"
+      }
+    },
+    {
+      "service_name": "Genie One", "trace_id": "00000000000000000000000000000501", "span_id": "b000000000000603",
+      "parent_span_id": "b000000000000601", "_is_root": "0", "name": "execute_tool ask_genie_space",
+      "kind": "SPAN_KIND_INTERNAL", "status": {"code": "STATUS_CODE_UNSET", "message": ""},
+      "start_time_unix_nano": "1796100001000000000", "end_time_unix_nano": "1796100001500000000",
+      "attributes": {
+        "gen_ai.conversation.id": "00000000000000000000000000000201",
+        "databricks.genie.response_id": "00000000000000000000000000000202",
+        "enduser.id": "synthetic-group", "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "ask_genie_space",
+        "gen_ai.tool.call.arguments": "{\"question\": \"Synthetic question one?\", \"space_id\": \"00000000000000000000000000000a05\"}",
+        "gen_ai.tool.call.result": "{\"synthetic\": true}"
+      }
+    },
+    {
+      "service_name": "Genie One", "trace_id": "00000000000000000000000000000501", "span_id": "b000000000000604",
+      "parent_span_id": "b000000000000601", "_is_root": "0", "name": "execute_tool execute_sql_query",
+      "kind": "SPAN_KIND_INTERNAL", "status": {"code": "STATUS_CODE_UNSET", "message": ""},
+      "start_time_unix_nano": "1796100001600000000", "end_time_unix_nano": "1796100002400000000",
+      "attributes": {
+        "gen_ai.conversation.id": "00000000000000000000000000000201",
+        "databricks.genie.response_id": "00000000000000000000000000000202",
+        "enduser.id": "synthetic-group", "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "execute_sql_query",
+        "gen_ai.tool.call.arguments": "{\"query\": \"SELECT synthetic_value FROM synthetic_table\"}",
+        "gen_ai.tool.call.result": "{\"synthetic\": true}"
+      }
+    },
+    {
+      "service_name": "system.ai.genie_one_mcp", "trace_id": "00000000000000000000000000000611", "span_id": "b000000000000611",
+      "parent_span_id": null, "_is_root": "1", "name": "genie_one_mcp", "kind": "SPAN_KIND_CLIENT",
+      "status": {"code": "STATUS_CODE_OK", "message": ""},
+      "start_time_unix_nano": "1796100000100000000", "end_time_unix_nano": "1796100000600000000",
+      "attributes": {
+        "enduser.id": "synthetic-group", "databricks.tool.connection_type": "managed_mcp",
+        "gen_ai.tool.name": "genie_ask", "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.call.arguments": "{\"question\": \"Synthetic MCP question?\"}",
+        "gen_ai.tool.call.result": "{\"content\": [{\"type\": \"text\", \"text\": \"synthetic\"}], \"isError\": false, \"structuredContent\": {\"conversation_id\": \"00000000000000000000000000000301\", \"response_id\": \"00000000000000000000000000000302\", \"status\": \"EXECUTING_QUERY\"}}",
+        "http.response.status_code": 200, "mcp.method.name": "tools/call", "tool_source": "managed_mcp",
+        "tool_type": "synthetic"
+      }
+    },
+    {
+      "service_name": "system.ai.genie_one_mcp", "trace_id": "00000000000000000000000000000612", "span_id": "b000000000000612",
+      "parent_span_id": null, "_is_root": "1", "name": "execute_tool genie_ask", "kind": "SPAN_KIND_SERVER",
+      "status": {"code": "STATUS_CODE_OK", "message": ""},
+      "start_time_unix_nano": "1796100000200000000", "end_time_unix_nano": "1796100000500000000",
+      "attributes": {
+        "enduser.id": "synthetic-group", "databricks.requester_type": "USER_GROUP",
+        "databricks.tool.connection_type": "managed_mcp", "databricks.uc_service_type": "managed_mcp",
+        "gen_ai.tool.name": "genie_ask", "gen_ai.operation.name": "execute_tool", "mcp.method.name": "tools/call",
+        "gen_ai.tool.call.arguments": "{\"question\": \"Synthetic MCP question?\"}",
+        "gen_ai.tool.call.result": "{\"content\": [{\"type\": \"text\", \"text\": \"synthetic\"}], \"isError\": false, \"structuredContent\": {\"conversation_id\": \"00000000000000000000000000000301\", \"response_id\": \"00000000000000000000000000000302\", \"status\": \"EXECUTING_QUERY\"}}",
+        "http.response.status_code": 200, "workspace_id": "1234567890123456"
+      }
+    },
+    {
+      "service_name": "system.ai.genie_one_mcp", "trace_id": "00000000000000000000000000000613", "span_id": "b000000000000613",
+      "parent_span_id": null, "_is_root": "1", "name": "execute_tool genie_poll_response", "kind": "SPAN_KIND_SERVER",
+      "status": {"code": "STATUS_CODE_OK", "message": ""},
+      "start_time_unix_nano": "1796100000700000000", "end_time_unix_nano": "1796100000800000000",
+      "attributes": {
+        "enduser.id": "synthetic-group", "databricks.requester_type": "USER_GROUP",
+        "databricks.tool.connection_type": "managed_mcp", "databricks.uc_service_type": "managed_mcp",
+        "gen_ai.tool.name": "genie_poll_response", "gen_ai.operation.name": "execute_tool", "mcp.method.name": "tools/call",
+        "gen_ai.tool.call.arguments": "{\"conversation_id\": \"00000000000000000000000000000301\", \"response_id\": \"00000000000000000000000000000302\"}",
+        "gen_ai.tool.call.result": "{\"content\": [], \"isError\": false, \"structuredContent\": {\"conversation_id\": \"00000000000000000000000000000301\", \"response_id\": \"00000000000000000000000000000302\", \"status\": \"COMPLETED\", \"query_items\": [], \"final_answer\": \"synthetic answer\"}}",
+        "http.response.status_code": 200, "workspace_id": "1234567890123456"
+      }
+    },
+    {
+      "service_name": "system.ai.genie_one_mcp", "trace_id": "00000000000000000000000000000614", "span_id": "b000000000000614",
+      "parent_span_id": null, "_is_root": "1", "name": "execute_tool genie_get_query_result", "kind": "SPAN_KIND_SERVER",
+      "status": {"code": "STATUS_CODE_OK", "message": ""},
+      "start_time_unix_nano": "1796100000900000000", "end_time_unix_nano": "1796100001000000000",
+      "attributes": {
+        "enduser.id": "synthetic-group", "databricks.requester_type": "USER_GROUP",
+        "databricks.tool.connection_type": "managed_mcp", "databricks.uc_service_type": "managed_mcp",
+        "gen_ai.tool.name": "genie_get_query_result", "gen_ai.operation.name": "execute_tool", "mcp.method.name": "tools/call",
+        "gen_ai.tool.call.arguments": "{\"conversation_id\": \"00000000000000000000000000000301\", \"item_id\": \"synthetic-item\", \"response_id\": \"00000000000000000000000000000302\"}",
+        "gen_ai.tool.call.result": "{\"content\": [], \"isError\": false, \"structuredContent\": {\"conversation_id\": \"00000000000000000000000000000301\", \"response_id\": \"00000000000000000000000000000302\", \"item_id\": \"synthetic-item\", \"rows\": [[\"synthetic-row\"]], \"truncated\": false}}",
+        "http.response.status_code": 200, "workspace_id": "1234567890123456"
+      }
+    },
+    {
+      "service_name": "system.ai.genie_one_mcp", "trace_id": "00000000000000000000000000000615", "span_id": "b000000000000615",
+      "parent_span_id": null, "_is_root": "1", "name": "execute_tool genie_ask", "kind": "SPAN_KIND_SERVER",
+      "status": {"code": "STATUS_CODE_OK", "message": ""},
+      "start_time_unix_nano": "1796100000300000000", "end_time_unix_nano": "1796100000400000000",
+      "attributes": {
+        "enduser.id": "synthetic-group", "databricks.requester_type": "USER_GROUP",
+        "databricks.tool.connection_type": "managed_mcp", "databricks.uc_service_type": "managed_mcp",
+        "gen_ai.tool.name": "genie_ask", "gen_ai.operation.name": "execute_tool", "mcp.method.name": "tools/call",
+        "gen_ai.tool.call.arguments": "{\"question\": \"A synthetic question that quotes 00000000000000000000000000000301 in its text\"}",
+        "gen_ai.tool.call.result": "{\"content\": [], \"isError\": false, \"structuredContent\": {\"conversation_id\": \"00000000000000000000000000000401\", \"response_id\": \"00000000000000000000000000000402\", \"status\": \"EXECUTING_QUERY\"}}",
+        "http.response.status_code": 200, "workspace_id": "1234567890123456"
+      }
+    },
+    {
+      "service_name": "system.ai.genie_one_mcp", "trace_id": "00000000000000000000000000000616", "span_id": "b000000000000616",
+      "parent_span_id": null, "_is_root": "1", "name": "execute_tool genie_ask", "kind": "SPAN_KIND_SERVER",
+      "status": {"code": "STATUS_CODE_OK", "message": ""},
+      "start_time_unix_nano": "1796100000400000000", "end_time_unix_nano": "1796100000450000000",
+      "attributes": {
+        "enduser.id": "synthetic-group", "databricks.requester_type": "USER_GROUP",
+        "databricks.tool.connection_type": "managed_mcp", "databricks.uc_service_type": "managed_mcp",
+        "gen_ai.tool.name": "genie_ask", "gen_ai.operation.name": "execute_tool", "mcp.method.name": "tools/call",
+        "gen_ai.tool.call.arguments": "{\"question\": \"Synthetic question with no conversation in its result\"}",
+        "gen_ai.tool.call.result": "{\"content\": [], \"isError\": true, \"structuredContent\": {\"error\": \"synthetic refusal\"}}",
+        "http.response.status_code": 403, "workspace_id": "1234567890123456"
+      }
+    }
+  ]
+}

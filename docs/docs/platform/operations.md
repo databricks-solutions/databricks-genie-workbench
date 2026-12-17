@@ -19,7 +19,7 @@ The app creates the `genie` schema and all tables on first startup (the SP owns 
 | `starred_spaces` | User-starred agents for quick access |
 | `seen_spaces` | Tracks which agents the user has visited |
 | `optimization_runs` | Legacy optimization accuracy records (used by scanner checks 11–12) |
-| `agent_sessions` | Create agent session persistence (message history, step state) |
+| `agent_sessions` | Agent session persistence for every agent on the shared runtime, by `kind` (`create`, `g1e_chat`), with each session's `owner` and `state` (message history, step state) |
 
 ### Credential Refresh
 

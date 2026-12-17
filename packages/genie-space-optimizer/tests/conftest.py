@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from datetime import datetime, timezone
 from unittest.mock import MagicMock, PropertyMock, patch
 
@@ -9,6 +10,20 @@ import pandas as pd
 import pytest
 
 from genie_space_optimizer.common.config import MAX_ITERATIONS
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _mlflow_store_in_tmp(tmp_path_factory):
+    """With no tracking URI, MLflow 3 writes mlflow.db into the working directory. The repo root's
+    conftest.py sets a temp store for full runs; this covers a run of this package on its own."""
+    if os.environ.get("MLFLOW_TRACKING_URI"):
+        yield
+        return
+    os.environ["MLFLOW_TRACKING_URI"] = f"sqlite:///{tmp_path_factory.mktemp('mlflow')}/mlflow.db"
+    try:
+        yield
+    finally:
+        os.environ.pop("MLFLOW_TRACKING_URI", None)
 
 
 @pytest.fixture

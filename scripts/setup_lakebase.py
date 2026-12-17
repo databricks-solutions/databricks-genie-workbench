@@ -152,11 +152,11 @@ def _grant_permissions(w, project_name: str, sp_client_id: str, endpoint_name: s
 
     Belt-and-braces: deploy.sh attaches this database to the app as a
     ``postgres`` resource with CAN_CONNECT_AND_CREATE, which grants the app
-    service principal CONNECT and CREATE on its own. These explicit GRANTs need
-    psycopg, which the project venv does not declare, so a missing psycopg is a
-    skip, not a failure.
+    service principal CONNECT and CREATE on its own. These explicit GRANTs run
+    through asyncpg, the app's own Postgres driver, connecting as the deployer;
+    if asyncpg can't be imported the step is a skip, not a failure.
 
-    Returns GRANTS_APPLIED, GRANTS_SKIPPED (psycopg not installed), or
+    Returns GRANTS_APPLIED, GRANTS_SKIPPED (asyncpg not importable), or
     GRANTS_FAILED.
     """
     endpoint_path = f"projects/{project_name}/branches/production/endpoints/{endpoint_name}"
@@ -189,38 +189,39 @@ def _grant_permissions(w, project_name: str, sp_client_id: str, endpoint_name: s
         print(f"  ⚠ Could not determine deployer username — grants will need manual setup.")
         return GRANTS_FAILED
 
+    import asyncio
+
     try:
-        import psycopg
+        import asyncpg
     except ImportError:
-        print("  ℹ psycopg not installed; skipping the explicit database GRANTs.")
+        print("  ℹ asyncpg not importable; skipping the explicit database GRANTs.")
         print("    The app's postgres resource (CAN_CONNECT_AND_CREATE), attached later in")
         print("    this deploy, grants the app service principal CONNECT and CREATE.")
         return GRANTS_SKIPPED
 
+    # Only database-level grants. The app creates the genie schema and tables at startup via _ensure_schema(); since
+    # the SP executes those DDL statements, it owns everything it creates.
+    grants = [
+        f'GRANT CONNECT ON DATABASE databricks_postgres TO "{sp_client_id}"',
+        f'GRANT CREATE ON DATABASE databricks_postgres TO "{sp_client_id}"',
+    ]
+
+    async def _run() -> None:
+        conn = await asyncpg.connect(host=host, port=5432, database="databricks_postgres",
+                                     user=deployer_user, password=token, ssl="require")
+        try:
+            for grant in grants:
+                try:
+                    await conn.execute(grant)
+                except Exception as e:  # noqa: BLE001 - one refused grant is reported; the other still runs
+                    if "already" not in str(e).lower():
+                        print(f"    ⚠ {grant}: {e}")
+        finally:
+            await conn.close()
+
     print(f"  Connecting to Lakebase as {deployer_user[:12]}... to run GRANTs...")
     try:
-        conn = psycopg.connect(
-            host=host, port=5432, dbname="databricks_postgres",
-            user=deployer_user, password=token, sslmode="require",
-        )
-        conn.autocommit = True
-
-        # Only database-level grants. The app creates the genie schema and
-        # tables at startup via _ensure_schema() — since the SP executes
-        # those DDL statements, it owns everything it creates.
-        grants = [
-            f'GRANT CONNECT ON DATABASE databricks_postgres TO "{sp_client_id}"',
-            f'GRANT CREATE ON DATABASE databricks_postgres TO "{sp_client_id}"',
-        ]
-        for grant in grants:
-            try:
-                conn.execute(grant)
-            except Exception as e:
-                if "already" in str(e).lower():
-                    pass
-                else:
-                    print(f"    ⚠ {grant}: {e}")
-        conn.close()
+        asyncio.run(_run())
         print(f"  ✓ Database permissions granted to SP")
         return GRANTS_APPLIED
     except Exception as e:

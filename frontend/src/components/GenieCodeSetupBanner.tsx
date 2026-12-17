@@ -91,6 +91,7 @@ export function GenieCodeSetupBannerView({ workspaceHost, compact = false }: Gen
 
 /** Banner wrapper that looks up the workspace host for the Genie Agents link. */
 export function GenieCodeSetupBanner({ compact = false }: { compact?: boolean }) {
-  const workspaceHost = useWorkspaceHost()
-  return <GenieCodeSetupBannerView workspaceHost={workspaceHost} compact={compact} />
+  // The shared hook gives the workspace's bare host name; the view builds links from its https URL.
+  const host = useWorkspaceHost()
+  return <GenieCodeSetupBannerView workspaceHost={host ? `https://${host}` : null} compact={compact} />
 }

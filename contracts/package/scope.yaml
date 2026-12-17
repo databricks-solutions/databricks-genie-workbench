@@ -1,0 +1,869 @@
+version: "1.60"   # 1.60 (lane GR3, numbered by the lead at merge): a request_access action's grant names the app's service principal by its application ID when the app passes it (scope_check's app_id); without one it keeps <app-sp-application-id>, its first line the comment "-- Replace <app-sp-application-id> with the app's service principal application ID (Setup and access shows it)". 1.59 (lane BR2, the lead's dev re-walk 2026-12-12, numbered by the lead at merge): a brief edits the plan the person sees. plan_brief@2 gives the model the current plan's cells by cell_id and asks for {targets: {cell_id: count}, cells: [new cells], rubric_items}; an answer with no targets is a whole grid, as before. The answer's harmless variants are read (a code fence or prose around the object, a key outside its fields, a missing empty group_by, filters or grain, an asset by its ref in any case or the last part of one ref, a measure in another case, a number as a filter value); at most one repair call carries the rule and part that failed; brief_invalid and asset_outside_scope from a brief carry a rule (brief_rules). 1.58 (lane SC1, the lead's dev walk W23, 2026-12-12, numbered by the lead at merge; additive): readiness.scope_check gains optional planner_version, the planner that built the default plan the check forecast from, so the app can say a check is from an earlier plan. 1.57 (lane JL3, the human's JL-3, 2026-12-11, numbered by the lead at merge): a scalar aggregate (an aggregation cell with no group_by and no time_grain) is planned with a period, since a question with no period is ambiguous: the latest complete period a values-read STRING dimension holds (years or quarters, an eq filter), else the latest complete calendar year before the plan's day on the asset's one date column (a range filter); an asset with no date column, or two, and no period values keeps the cell as before. A count of everything stays unplanned. Planner output changes (PLANNER_VERSION 9). 1.56 (lane JL2, the human's JL-2, 2026-12-11: structure to the planner; numbered by the lead at merge): the quality judge's structural rules are planner rules, so such a cell is never planned: (1) count per identifier: an identifier-like dimension (table_semantics.identifier_like, G4's one rule) of a metric view is never a group_by, a comparison's or top_n's dimension, a filter, a follow_up drill-down or a ratio's shared dimension (a table's identifiers were never dimensions); (2) a ratio of two counts of the same thing: two parts that both count every row (question_rules.counts_every_row) of one source table (join_evidence same_source) make no ratio cell; (3) G9's degenerate count stays as count_of_everything (1.46), and counts_every_row also reads a table measure an owner defines whose expression is a bare COUNT (benchmark 1.73); a defined non-count total keeps its ungrouped cell. A table's raw row count (COUNT(*), no group, filter or grain) was already never planned by a default plan (1.46, G4, 1.51). Planner output changes: PLANNER_VERSION's bump is the lead's at merge. 1.55 (lane DB3, numbered by the lead at merge; above the merged 1.54): curated.statements of a dashboard dataset carry its bare table names completed by the dataset's own catalog and schema (benchmark 1.69), the rule the dashboard's table list uses (dashboard_read); a statement a dataset can't complete (no catalog or schema stated) is kept as written and refused by the route. Additive wording only: no field changes. 1.54 (lane DB2, numbered by the lead at merge): identity: dashboards are read as the app service principal (app_sp), explicit, domain and reverse-reach alike; the caller's token reads Genie Agents only (user_token). A route row's read_as is app_sp for a dashboard, user for a Genie Agent. 1.53 (lane DB1, PROPOSED, the lead numbers at merge): the reverse reach's dashboards come from the app service principal's identity snapshot (uc 1.79), read as app_sp; agents stay on the caller's token. 1.52 (lane L5, the human's persona model, 2026-12-10; numbered by the lead at merge; the lead's note put L5 above 1.51): the planner's persona cell is retired: no planned persona cell in a default plan, and the estimate counts the personas as the asks' factor beside the base (asks = questions x repeats x (1 + personas), personas 0 when none; the base is always asked). A persona is asked per question as its asking group and its expectation is its group's access (benchmark 1.68, api 1.200). A plan saved under planner 6 may hold a persona cell (read as legacy): planner 7 reads it stale. 1.51 (lane WC, fix 3: the yield investigation's cause 3; numbered by the lead at merge): a count-only table's row count (its only measure, COUNT(*)) is an aggregation by a plain dimension, and nothing else (no filtered or time_filter count). 1.50 (lane WC, fix 2: the yield investigation's cause 1; numbered by the lead at merge): a pool holds no pattern key a live carried item holds (see 1.27b's last sentence). 1.49 (lane W81, numbered by the lead at merge): a scope's personas are the personas table's rows for its scope_id, the one source. The planner (the default plan's persona cell and the estimate's persona count) reads those rows; the definition's personas list is not read for planning (kept so stored definitions validate). 1.48 (lane F082, the human's FL-1, numbered by the lead at merge): out_of_scope and ambiguous cells are built (benchmark 1.61 §5b), so the scope check no longer counts them not built; the follow_up cell sits on the highest-weighted data asset with a measure that isn't a count of everything (1.46) and two plain dimensions that vary (1.46 single_valued_dimension, no personal name, no time dimension); its measure is that measure and its group_by names its two drill-down dimensions in order (turn 2 adds the first, turn 3 the second). A follow_up cell with no group_by drills down by the semantics' order, as before. 1.47 1.47 (the lead; the human's GQ-5 D4, 2026-12-09): the default plan plans no lookup of a data asset (a table, view or metric view): its candidates are aggregations, comparisons, top_n, filtered aggregations and time_filters. A Genie Agent's hand-off cell and the out_of_scope item keep the lookup shape (they ask no "distinct values of X"); a person may still add a lookup cell to an edited plan. 1.46 1.46 (lane GQ5, the human's GQ-5, numbered by the lead at merge): the default plan never plans a cell qualify would always set aside, by one rule each that the planner and qualify share: a count of everything (a measure that counts every row, with no group, filter or grain) and a lookup, group or filter by a single-valued dimension (exactly one value read); and a plan records the planner_version that built it, so a plan an older planner built is never generated from unseen (needs_recheck, recheck_reason planner_changed). 1.45 (lane G1, G13, numbered by the lead at merge): one identity decides unread. An ok data asset (table, view, metric view) is unread, listed no_metadata_access and counted under assets_unread, when the app service principal's route read is refused for a permission: resolve runs a LIMIT 0 read of each as the route runs it (the app SP's statement executor), beside the metadata read that the planner uses. The assets_unread row's grant is what the route needs: USE CATALOG on the catalog, USE SCHEMA on the schema, SELECT on the asset. A cell is never planned on an unread asset. 1.44 (lane FX-16, W46: the run estimate counts the asking run's start-up once, then questions × repeats at the run's own seconds per ask; personas are no longer counted twice). 1.43 (lane G1, G9, numbered by the lead at merge): the personal-name rule. A column whose name says a person (a name with a person word: first, last, full, given, family, middle, surname, passenger, customer, employee, contact, traveler, traveller, person, owner; or the words email, phone, mobile, ssn, dob, birthdate) is never a lookup, a grouping, a comparison, a top, a filter value or a grouped_by attribute in the default plan. A personal-name column is no dimension to the plan (never a question about a person's names or contacts). 1.42 (lane G1, G5, numbered by the lead at merge): a numeric time part (year, quarter, month, ...) is skipped with time_part (it is a dimension, never a measure); the cross object's kind is ratio or grouped_by (a dimension table's attribute; second_measure null). 1.41 (lane G1, G4, numbered by the lead at merge): see the CHANGELOG. 1.40 (lane G1, FD-13, numbered by the lead at merge): text only: built is a kind generate routes (benchmark 1.50's not_built: metric_view, table_sql, agent_handoff, cross_asset, follow_up), so a cross or follow-up cell is built. 1.39 (lane G1, FD-10 follow-up, numbered by the lead at merge): text only: a cross part on a table with no owner's definition takes the key two models agree on (inferred). 1.38 (lane G1, FD-10, numbered by the lead at merge): text only: a cross cell's second view may be a table, and either part's view may be a table (its own measure, table_sql's). 1.37 (ADR-117: resolution.domain_owners, recorded at resolve as the resolving person sees them, numbered by the lead at merge). 1.36 (lane M24j, Q25: the plan's needs_recheck, numbered by the lead at merge). 1.35 (lane M24h, walk 3 L3-28, numbered by the lead at merge): text only: the default plan asks an asset's measures before its lookups. 1.34 (lane M24b, F-150, the human's CS-1 option A and CS-2 option (a), numbered by the lead at merge): text only: a weak asset lists every action that raises it, add_curated_sql among them; add_comment is never produced. 1.33 (S8; numbered 1.31 on its branch, renumbered at integration after lane X2, the human's D1 shaped and D5, 2026-12-01; .harness/requests/human/2026-12-01-lead-human-slice-1-walk-picker.md): the reverse reach (found_from_table: a Genie Agent or dashboard that reads a resolved table, view or metric view is found from it, a route and a definition source, never a boundary and never counted toward asset_cap); a new definition names only domains and Unity Catalog securables (kind_not_pickable refuses a genie_agent or dashboard); a stored definition that names one stays readable and resolvable; the cost rule. 1.30 (D3, the human, 2026-12-01; .harness/requests/human/2026-12-01-lead-human-slice-1-walk-picker.md): a system-managed table whose name starts __materialization_ (a materialized view's backing table) is never listed, searched, counted or resolved (materialization_tables below); a definition that names one explicitly is reported in resolution.excluded with reason system_table, never dropped (the human's choice, 2026-12-01, D3's open question); 1.29 (the lead, 2026-11-23; the human's choice 2026-11-23 (one bounded read per table), after resolve timed out on dev at c1ed2c3a2 (one values read per dimension, serially, in the request)): the default plan's values input is read one statement per asset over its candidate dimensions (plain dimensions of type STRING; date, timestamp and other columns are never read), assets in parallel, within values_read_budget_s (5, Proposed), cached per scope version; an asset not read in time or whose read fails gets no filtered cells and is named in the API plan's values_unread with its reason, never guessed; generate reads through the same reader; 1.28 (the lead, 2026-11-23; F-129, AC-WI-M3G-22.2, 22.4, 22.7 and 22.10 (the slice 3 charter C2), lane L3's stop): additive: an included_because entry that came by a domain gains optional level, where the domain's tag was found (catalog or schema, inherited down; table or view on the asset itself; entity on a Genie Agent or dashboard); 1.27 (the lead, 2026-11-23; F-136, AC-WI-M3G-29.1 to 29.5 (the human's ruling 2026-11-09; the slice 4 charter Q1, 2026-11-23), lane S4b's survey): the default plan's inputs and grid restated: candidates span every plain dimension, filtered cells from the low-cardinality values qualify reads, and every grain the time dimension allows; a later benchmark version's default plan is seeded by its benchmark_version and prefers concepts no earlier version holds; a default cell's target_count is at most one (what the phraser writes); 1.26 (the lead, 2026-11-22; the human's S2 decisions, 2026-11-22, .harness/reports/2026-11-22-spike-cross-asset-questions.md): additive: plan_cell gains optional cross (the second metric view, its measure, the shared dimension), required with route_type cross_asset; forecast_reason gains join_backed (Defined: a UC key or an owner's join edge backs the join, both parts at least defined) and join_name_match (Inferred: the join rests on the shared name); a cross cell's other reasons are its weakest part's; 1.25 (the lead, 2026-11-22; F-139, SPK-39, the human's slice 3 charter C1): the dashboard semantics record (dashboard_semantics, beside agent_semantics): each widget field that is one aggregate over one column of a dataset reading one table, as a measure definition with source dashboard_field and id <dashboard_id>/<dataset name>/<field name>; each one-table dataset's query filters as filter candidates; every field or dataset not used with its reason, and a body outside SPK-39's shape as dashboard_unreadable; additive, not stored; 1.24 (the lead, 2026-11-21; the human's walk notes W5 and W6 and the approved Plan mock): a table with no owner's definition of its measures gets one action, add_measure_definition, whose ways are a metric view or a Genie Agent measure (create_metric_view is no longer emitted beside it; kept in the enum for stored rows); each action gains optional questions and raises_to, the default plan's target_count on its asset and the level those questions would reach, so the check groups actions by what they change; plan_cell gains optional forecast_reason, why its forecast is what it is, computed with forecast_strength by the same function; 1.23 (the lead, 2026-11-21; F-150; the human's decision 6, option A, 2026-11-21-lead-human-slice-1-walk-notes.md): additive: resolution gains optional curated, the owners' curated statements (Genie Agents' benchmark SQL, dashboards' datasets) read at resolve with the resolving user's token (AC-WI-M3G-02.6), each as curated_sql.py accepts it, with the refused items and the sources that couldn't be read; generate routes with these and reads no agent or dashboard itself; absent on a resolution stored before 1.23, which routes with none until it is resolved again; 1.22 (the lead, 2026-11-20; the human's walk): wording, and the default plan's allocation rule restated: the top 10 assets by score share two thirds of the total, every other asset one question in score order from the rest (Plan.source default); no field changes; 1.21: semantics_missing and cost_estimate.corroboration: at resolve, an ok asset other than a genie_agent whose semantics read nothing is listed no_metadata_access in the resolution it stores, counted under assets_unread, and the rest plans (AC-WI-M3G-26.7); every other planner (the plan read, a brief) refuses semantics_missing naming such an asset, never planning without it, and a saved plan, its estimate and its start read the semantics live and refuse it for a cell on one; corroboration is recomputed from the cell's route, its asset's certification and the live semantics, never the saved forecast_strength (review A P2-1, P2-2; review C P2-4); 1.20: resolution.excluded's reason gains no_visible_tagged_assets, a domain whose complete tag read shows no asset tagged with its key; information_schema shows only the tags on assets the reader can see, so it may still have hidden assets (A-04): read as none visible, never as none, and the scope check counts it under assets_unread (the human's option A, 2026-11-16, the scope lead's item 42); tags_unreadable is only a read that failed or was incomplete; additive; 1.19: the scope check's forecast text restated to what it reads (the scope lead, review C P1-2 and P1-3, item 33): questions and kinds_not_built count a hand-off cell as built; the level shares are by target_count over the cells questions counts, readiness.forecast_certified_or_defined_share's base, so certified plus defined is strong; defined is forecast (26.2); assets_unread counts the picks the resolver couldn't expand; text only; 1.18: the scope check's Ready and Thin thresholds restated against the one forecast share (the human, 2026-11-16, 09:38, item 33): thresholds.strong_share and verdict read readiness.forecast_certified_or_defined_share; values unchanged, Proposed; text only; 1.17: a table cell whose measure has an owner's definition forecasts defined, as routing builds it (benchmark 1.22, the human's item 39, AC-WI-M3G-26.2), and the estimate's corroboration counts cells forecast inferred alone; text only; 1.16: one forecast share, computed once (the human, 2026-11-16, 06:40, item 33; slice 1 review C P1-1): forecast_certified_or_defined_share is the share of target_count, over the cells whose items a run can ask (the headline's base: metric_view, table_sql and agent_handoff cells), in cells that read as Certified or Defined; computed in readiness, and scope_check.forecast.strong is that same figure, with the thresholds read against it. 1.14 described both a share of every cell and the check's own count, and the Benchmark read 20% beside a check of 6%. Stored rows keep their stored values; text only, no shape change; 1.15: estimated_minutes' pace is the median run's seconds per unit, not total over total: run 3's repair moved its finish 17 h past its asking and alone made a 60-ask plan read about 135 min; 1.14: readiness gains forecast_certified_or_defined_share, the share the Benchmark headline counts (Certified or Defined); the corroboration line also counts every table_sql cell, since generate builds no curated route yet (F-077: the cap holds); 1.13: cost_estimate.model_calls gains repair, an upper bound on the repair pass's calls (F-077: the cap must hold with repairs counted); 1.12: a finished generate run, for estimated_minutes.generate, is status succeeded or partial (a partial run ran every phase and lost a cell, so its pace is a whole run's; a failed run stops early and is never history); a finished evaluation run stays succeeded. Text only, no shape changes; 1.11: the estimate's time and a hand-off cell's calls (AC-WI-M3G-04.4; the human, 1681c4988): cost_estimate gains optional estimated_minutes {generate, run}, the seconds per planned question of the newest finished generate runs across scopes, and per ask of the newest finished runs, scaled to this plan, each null with no history; absent where no history was read (generate's own check). A hand-off cell counts the calls 1.6b makes: one phrasing call at most (the handoff_question fallback), whatever its target or seeds, and no round trip or quality judge (a routing item's are not_run). Additive; the estimate stays computed and never stored; 1.10: imported sets on the plan (AC-WI-UX2-13.5, 1.7i part 2; the human, 1681c4988): plan gains optional imported_sets, benchmark.yaml 1.17's ImportedSets, at most one set per kind, picked on the Plan step from listQuestionSets; generate copies them, as stored, into the version's GenerateSummary.imported_sets (benchmark §10). Additive: absent or null is none, and a plan without them is stored and read as before; 1.9: exclusions (AC-WI-UX2-11.3, 1.7f; the human's Option A, frontend-seeded, the scope lead's daily item 18): scope_definition gains optional excludes, resolved assets the user left out by (kind, ref); the resolver drops each one it would otherwise include, before the asset cap, and lists it in resolution.excluded with reason excluded_by_user, whose kind enum gains the data kinds; an excluded Genie Agent's curated SQL isn't counted. Additive: a definition without excludes resolves as before. Excluding changes only what's resolved, so what's planned; never routing, keys or qualification for what stays. The engine knows nothing of "deprecated": the wizard seeds those refs; 1.8: the merge (WI-M3G-33, F-140): table_semantics measures gain more_sources (one definition from several sources) and the record gains conflicts (conflicting_definitions, both sources and owner roles, no expression); both optional, absent when empty; 1.7: the agent semantics record (agent_semantics, WI-M3G-31, F-138): a Genie Agent's measure, filter and expression snippets on one table each, its join edges, its described columns (names only) and every skip with its reason; additive, not stored; 1.6: readiness gains scope_check, the scope check (WI-M3G-25, F-132, ADR-056): a verdict (adequate, thin, not_plannable), the forecast, each thin reason with its number and curation actions, and the Proposed thresholds; additive and nullable, null on a row resolved before 1.6; 1.5: a comment describes and never defines a measure (the human, 2026-11-12): column_comment_definition removed, with its two skip reasons; a measure is an owner's definition, its expression checked by table_lint, its type nullable; the record lists its columns; 1.4: the table semantics record (table_semantics, semantic_source) and the column comment definition marker, additive, not stored (ADR-057, AC-WI-M3G-26.1); 1.3: cell_id_invalid, a saved plan whose cell_id is stale or repeated, refused by the plan validator (the resolve lane's request; brief_invalid stays for a brief's answer only); 1.2: three plan refusal codes the planner emits, contracted: brief_invalid, brief_call_failed, semantics_missing, with the list declared exhaustive and each code's consumer handling (the resolve lane's review, P0); 1.1: a scope domain's domain_id may be null, and is null while the Domains API can't be read; tag_key alone matches (app-frontend Q-01); 1.0: new with the M3-G contract set (F-074, slice 007): scope definition, resolution, readiness, plan cell, plan, cost estimate; 1.32 (the lead, 2026-12-01; the human's Scope check decisions D4, .harness/requests/human/2026-12-01-lead-human-slice-1-walk-picker.md, "The Scope check mock approved", decisions 1 to 4): additive, all optional: scope_check.forecast gains inferred_questions (the questions forecast Inferred, for "N of M answer keys would be Inferred") and not_built (the questions a kind not built yet would ask, for "Not asked yet N questions"); each curation action gains strong_share_after, the Certified-or-Defined share once that code's assets are raised, computed by generate/scope.py forecast_share over the same cells (never a second formula); kinds_not_built's number counts questions, one per planned cell with a target (benchmark 1.5), never cells; text otherwise; 1.30 (D3, the human, 2026-12-01; .harness/requests/human/2026-12-01-lead-human-slice-1-walk-picker.md): a system-managed table whose name starts __materialization_ (a materialized view's backing table) is never listed, searched, counted or resolved (materialization_tables below); a definition that names one explicitly is reported in resolution.excluded with reason system_table, never dropped (the human's choice, 2026-12-01, D3's open question); 1.29 (the lead, 2026-11-23; the human's choice 2026-11-23 (one bounded read per table), after resolve timed out on dev at c1ed2c3a2 (one values read per dimension, serially, in the request)): the default plan's values input is read one statement per asset over its candidate dimensions (plain dimensions of type STRING; date, timestamp and other columns are never read), assets in parallel, within values_read_budget_s (5, Proposed), cached per scope version; an asset not read in time or whose read fails gets no filtered cells and is named in the API plan's values_unread with its reason, never guessed; generate reads through the same reader; 1.28 (the lead, 2026-11-23; F-129, AC-WI-M3G-22.2, 22.4, 22.7 and 22.10 (the slice 3 charter C2), lane L3's stop): additive: an included_because entry that came by a domain gains optional level, where the domain's tag was found (catalog or schema, inherited down; table or view on the asset itself; entity on a Genie Agent or dashboard); 1.27 (the lead, 2026-11-23; F-136, AC-WI-M3G-29.1 to 29.5 (the human's ruling 2026-11-09; the slice 4 charter Q1, 2026-11-23), lane S4b's survey): the default plan's inputs and grid restated: candidates span every plain dimension, filtered cells from the low-cardinality values qualify reads, and every grain the time dimension allows; a later benchmark version's default plan is seeded by its benchmark_version and prefers concepts no earlier version holds; a default cell's target_count is at most one (what the phraser writes); 1.26 (the lead, 2026-11-22; the human's S2 decisions, 2026-11-22, .harness/reports/2026-11-22-spike-cross-asset-questions.md): additive: plan_cell gains optional cross (the second metric view, its measure, the shared dimension), required with route_type cross_asset; forecast_reason gains join_backed (Defined: a UC key or an owner's join edge backs the join, both parts at least defined) and join_name_match (Inferred: the join rests on the shared name); a cross cell's other reasons are its weakest part's; 1.25 (the lead, 2026-11-22; F-139, SPK-39, the human's slice 3 charter C1): the dashboard semantics record (dashboard_semantics, beside agent_semantics): each widget field that is one aggregate over one column of a dataset reading one table, as a measure definition with source dashboard_field and id <dashboard_id>/<dataset name>/<field name>; each one-table dataset's query filters as filter candidates; every field or dataset not used with its reason, and a body outside SPK-39's shape as dashboard_unreadable; additive, not stored; 1.24 (the lead, 2026-11-21; the human's walk notes W5 and W6 and the approved Plan mock): a table with no owner's definition of its measures gets one action, add_measure_definition, whose ways are a metric view or a Genie Agent measure (create_metric_view is no longer emitted beside it; kept in the enum for stored rows); each action gains optional questions and raises_to, the default plan's target_count on its asset and the level those questions would reach, so the check groups actions by what they change; plan_cell gains optional forecast_reason, why its forecast is what it is, computed with forecast_strength by the same function; 1.23 (the lead, 2026-11-21; F-150; the human's decision 6, option A, 2026-11-21-lead-human-slice-1-walk-notes.md): additive: resolution gains optional curated, the owners' curated statements (Genie Agents' benchmark SQL, dashboards' datasets) read at resolve with the resolving user's token (AC-WI-M3G-02.6), each as curated_sql.py accepts it, with the refused items and the sources that couldn't be read; generate routes with these and reads no agent or dashboard itself; absent on a resolution stored before 1.23, which routes with none until it is resolved again; 1.22 (the lead, 2026-11-20; the human's walk): wording, and the default plan's allocation rule restated: the top 10 assets by score share two thirds of the total, every other asset one question in score order from the rest (Plan.source default); no field changes; 1.21: semantics_missing and cost_estimate.corroboration: at resolve, an ok asset other than a genie_agent whose semantics read nothing is listed no_metadata_access in the resolution it stores, counted under assets_unread, and the rest plans (AC-WI-M3G-26.7); every other planner (the plan read, a brief) refuses semantics_missing naming such an asset, never planning without it, and a saved plan, its estimate and its start read the semantics live and refuse it for a cell on one; corroboration is recomputed from the cell's route, its asset's certification and the live semantics, never the saved forecast_strength (review A P2-1, P2-2; review C P2-4); 1.20: resolution.excluded's reason gains no_visible_tagged_assets, a domain whose complete tag read shows no asset tagged with its key; information_schema shows only the tags on assets the reader can see, so it may still have hidden assets (A-04): read as none visible, never as none, and the scope check counts it under assets_unread (the human's option A, 2026-11-16, the scope lead's item 42); tags_unreadable is only a read that failed or was incomplete; additive; 1.19: the scope check's forecast text restated to what it reads (the scope lead, review C P1-2 and P1-3, item 33): questions and kinds_not_built count a hand-off cell as built; the level shares are by target_count over the cells questions counts, readiness.forecast_certified_or_defined_share's base, so certified plus defined is strong; defined is forecast (26.2); assets_unread counts the picks the resolver couldn't expand; text only; 1.18: the scope check's Ready and Thin thresholds restated against the one forecast share (the human, 2026-11-16, 09:38, item 33): thresholds.strong_share and verdict read readiness.forecast_certified_or_defined_share; values unchanged, Proposed; text only; 1.17: a table cell whose measure has an owner's definition forecasts defined, as routing builds it (benchmark 1.22, the human's item 39, AC-WI-M3G-26.2), and the estimate's corroboration counts cells forecast inferred alone; text only; 1.16: one forecast share, computed once (the human, 2026-11-16, 06:40, item 33; slice 1 review C P1-1): forecast_certified_or_defined_share is the share of target_count, over the cells whose items a run can ask (the headline's base: metric_view, table_sql and agent_handoff cells), in cells that read as Certified or Defined; computed in readiness, and scope_check.forecast.strong is that same figure, with the thresholds read against it. 1.14 described both a share of every cell and the check's own count, and the Benchmark read 20% beside a check of 6%. Stored rows keep their stored values; text only, no shape change; 1.15: estimated_minutes' pace is the median run's seconds per unit, not total over total: run 3's repair moved its finish 17 h past its asking and alone made a 60-ask plan read about 135 min; 1.14: readiness gains forecast_certified_or_defined_share, the share the Benchmark headline counts (Certified or Defined); the corroboration line also counts every table_sql cell, since generate builds no curated route yet (F-077: the cap holds); 1.13: cost_estimate.model_calls gains repair, an upper bound on the repair pass's calls (F-077: the cap must hold with repairs counted); 1.12: a finished generate run, for estimated_minutes.generate, is status succeeded or partial (a partial run ran every phase and lost a cell, so its pace is a whole run's; a failed run stops early and is never history); a finished evaluation run stays succeeded. Text only, no shape changes; 1.11: the estimate's time and a hand-off cell's calls (AC-WI-M3G-04.4; the human, 1681c4988): cost_estimate gains optional estimated_minutes {generate, run}, the seconds per planned question of the newest finished generate runs across scopes, and per ask of the newest finished runs, scaled to this plan, each null with no history; absent where no history was read (generate's own check). A hand-off cell counts the calls 1.6b makes: one phrasing call at most (the handoff_question fallback), whatever its target or seeds, and no round trip or quality judge (a routing item's are not_run). Additive; the estimate stays computed and never stored; 1.10: imported sets on the plan (AC-WI-UX2-13.5, 1.7i part 2; the human, 1681c4988): plan gains optional imported_sets, benchmark.yaml 1.17's ImportedSets, at most one set per kind, picked on the Plan step from listQuestionSets; generate copies them, as stored, into the version's GenerateSummary.imported_sets (benchmark §10). Additive: absent or null is none, and a plan without them is stored and read as before; 1.9: exclusions (AC-WI-UX2-11.3, 1.7f; the human's Option A, frontend-seeded, the scope lead's daily item 18): scope_definition gains optional excludes, resolved assets the user left out by (kind, ref); the resolver drops each one it would otherwise include, before the asset cap, and lists it in resolution.excluded with reason excluded_by_user, whose kind enum gains the data kinds; an excluded Genie Agent's curated SQL isn't counted. Additive: a definition without excludes resolves as before. Excluding changes only what's resolved, so what's planned; never routing, keys or qualification for what stays. The engine knows nothing of "deprecated": the wizard seeds those refs; 1.8: the merge (WI-M3G-33, F-140): table_semantics measures gain more_sources (one definition from several sources) and the record gains conflicts (conflicting_definitions, both sources and owner roles, no expression); both optional, absent when empty; 1.7: the agent semantics record (agent_semantics, WI-M3G-31, F-138): a Genie Agent's measure, filter and expression snippets on one table each, its join edges, its described columns (names only) and every skip with its reason; additive, not stored; 1.6: readiness gains scope_check, the scope check (WI-M3G-25, F-132, ADR-056): a verdict (adequate, thin, not_plannable), the forecast, each thin reason with its number and curation actions, and the Proposed thresholds; additive and nullable, null on a row resolved before 1.6; 1.5: a comment describes and never defines a measure (the human, 2026-11-12): column_comment_definition removed, with its two skip reasons; a measure is an owner's definition, its expression checked by table_lint, its type nullable; the record lists its columns; 1.4: the table semantics record (table_semantics, semantic_source) and the column comment definition marker, additive, not stored (ADR-057, AC-WI-M3G-26.1); 1.3: cell_id_invalid, a saved plan whose cell_id is stale or repeated, refused by the plan validator (the resolve lane's request; brief_invalid stays for a brief's answer only); 1.2: three plan refusal codes the planner emits, contracted: brief_invalid, brief_call_failed, semantics_missing, with the list declared exhaustive and each code's consumer handling (the resolve lane's review, P0); 1.1: a scope domain's domain_id may be null, and is null while the Domains API can't be read; tag_key alone matches (app-frontend Q-01); 1.0: new with the M3-G contract set (F-074, slice 007): scope definition, resolution, readiness, plan cell, plan, cost estimate
+owner: ai-engineer          # packages/genie-one-eval/src/genie_one_eval/generate/scope.py, generate/plan.py (WI-M3G-02, WI-M3G-04)
+consumers: {ai-engineer: 1, app-backend: 1, app-frontend: 1, qa: 1}   # app-backend serves the scope, plan and estimate routes; app-frontend draws the scope picker and plan grid (WI-M3G-16)
+# Not read by contract_check.py: bump `version` and add a CHANGELOG line by hand.
+# Source: design §6.18 steps 1 and 2, ADR-048;
+# AC-WI-M3G-02.*, SPK-32.
+# Each shape is defined once here. package/benchmark.yaml owns the key strength list and every
+# shape after the plan (golden route, qualification, benchmark item).
+#
+# Stored in uc/genie_one_eval.yaml `scopes` (see `tables:`). Every stored JSON carries
+# schema_version 1; a reader raises on any other value, naming it.
+# Errors: validation fails on the first invalid entry with a message naming the field path, as
+# question_set.yaml does ("domains[0].tag_key: required"). Unknown keys are errors.
+
+# Value lists this file owns (shapes.md). benchmark.yaml and api/openapi.yaml use them by reference.
+shapes: [aggregation, lookup, comparison, time_filter, top_n]
+route_types: [metric_view, table_sql, agent_handoff, cross_asset, follow_up, persona, out_of_scope, ambiguous]   # 1.52: persona is legacy only (a plan saved under planner 6 or before may hold one: read, counted not_built, never planned)
+asset_kinds: [genie_agent, metric_view, table, view, dashboard, catalog, schema]
+# 1.33 (D1 shaped): a new definition names domains and Unity Catalog securables only. A Genie
+# Agent or dashboard is never picked: it is found from the scope's data assets (found_from_table, below) and used as a
+# route and a definition source. The create and update of a definition that names kind genie_agent or dashboard in
+# assets is refused, with code kind_not_pickable, naming the entry. A stored definition that already names one is read,
+# resolved and planned as before (its reach is unchanged), and is never rewritten on read.
+# 1.33 (the lead's gap 1): a found dashboard is one row, the representation going forward: kind dashboard, ref the
+# dashboard's ID, status ok, included_because via found_from_table with ref the table it reads. It is a route and a
+# definition source only: never a boundary, never counted toward asset_cap, never planned as an asset of its own.
+# Its curated statements and dashboard semantics are read as they are for any dashboard (dashboard_refs reads every
+# dashboard row and every via dashboard reason). An explicit or domain-brought dashboard keeps its path as today:
+# its tables are reached via dashboard or domain and it has no row. Lead's decision: the two meet in dashboard_refs,
+# so one list of definition sources is read whichever way a dashboard was reached.
+# Kinds a resolved asset can have. Dashboards, catalogs and schemas only expand; they show up
+# as an included_because entry, never as a resolved asset.
+resolved_kinds: [genie_agent, metric_view, table, view, dashboard]  # 1.33: dashboard (a found dashboard's row)
+# 1.30: the rule.
+# A data asset (table, view or metric view) whose name starts with this prefix is the backing table of a materialized
+# view, system-managed, and is never an asset: not in the asset list, the search, the child counts, a domain's members, or a
+# tag, catalog or schema resolution, where it's left out silently. An explicit ref to one (a scope_definition asset entry)
+# is never dropped: resolution.excluded lists it with reason system_table, uncounted.
+# One predicate in the backend (genie_one_eval_scopes: not_materialization) and one in the engine (is_materialization).
+materialization_tables:
+  name_prefix: "__materialization_"
+  applies_to: [table, view, metric_view]   # by name; a catalog, schema or agent is never matched by it
+key_strengths_from: package/benchmark.yaml   # governed | trusted | corroborated | routing | draft (ADR-044)
+
+# Identity. Shape 7.
+identity:
+  user_token: [genie_agent]   # read with the defining user's own token (x-forwarded-access-token); the app SP's client is never asked for them
+  app_sp: [dashboard, metric_view, table, view, catalog, schema]   # 1.54: a dashboard's definition too (the explicit, domain and reverse-reach reads); tags, comments, use and listings read as the app service principal
+  why: "SPK-30: the app SP holds BROWSE, READ METADATA, USE CATALOG and SELECT on the demo's gold schemas, and no permission on its Genie Agents. A user can only pick what they can see. 1.54 (the access design, 2026-11-13: Can view on a dashboard reads its body): a dashboard is read as the app SP, since the user API scopes (app.yaml user_api_scopes) carry no AI/BI (Lakeview) dashboard scope, so the caller's token is refused for every dashboard."
+  domains: "Membership is read as the app SP from system.information_schema.table_tags (SPK-07). The Domains API refused the SP, so a domain's name may be null."
+
+# 1. ScopeDefinition -> scopes.definition_json. Versioned: version 1 on create, +1 on each
+# save; a row is never updated (shapes.md).
+scope_definition:
+  type: object
+  required: [schema_version, scope_id, version, name, domains, assets, personas, owners, rubric_items, user_timezone, asset_cap, cost_cap, created_by, created_at]
+  additionalProperties: false
+  properties:
+    schema_version: {type: integer, enum: [1]}
+    scope_id: {type: string, pattern: "^[a-z0-9][a-z0-9_-]{0,63}$", not: {pattern: "[_-]{2}(v[0-9a-f]{8}|b[0-9]+$)"}, description: "Stable slug (ADR-043), the same namespace and pattern as question_set.yaml's scope. The not rule keeps a dataset's version suffix (question_set 1.3) and a benchmark dataset's __b<N> suffix (mlflow_conventions 1.7) out. `assets` is reserved (GET /scopes/assets, api 1.15): creating it fails with scope_id_reserved."}
+    version: {type: integer, minimum: 1, description: "1 on create, +1 on each save. Runs record the version they used (ADR-043)."}
+    name: {type: string, minLength: 1, maxLength: 200, description: "Display name."}
+    domains:
+      type: array
+      description: "Matched by tag_key, never by name (SPK-07). A sub-domain's tag_key is Parent/Child."
+      items:
+        type: object
+        required: [domain_id, tag_key, name]
+        additionalProperties: false
+        properties:
+          domain_id: {type: [string, "null"], minLength: 1, description: "1.1: the Domains API's ID of the domain, or null when it isn't known. The key is always sent. Today it's always null: the picker lists domains from governed tag keys (GET /scopes/assets?kind=domain), because the Domains API refuses both the app service principal and the viewer's token (SPK-33 run 1). It is never a tag key. Nothing matches on it: a domain matches assets by tag_key only (ADR-039, SPK-07). It's filled once the Domains API can be read (the domains scope, WI-M3-22)."}
+          tag_key: {type: string, minLength: 1, description: "The governed tag key the domain's assets carry. Membership comes from this."}
+          name: {type: [string, "null"], description: "Display only. Null when unread (SPK-07)."}
+    assets:
+      type: array
+      items:
+        type: object
+        required: [kind, ref]
+        additionalProperties: false
+        properties:
+          kind: {type: string, enum: [genie_agent, metric_view, table, view, dashboard, catalog, schema]}
+          ref: {type: string, minLength: 1, description: "catalog.schema.name for metric_view, table and view; catalog for catalog; catalog.schema for schema; the Genie Agent's ID; the dashboard's ID."}
+    excludes:
+      type: array
+      description: "1.9 (AC-WI-UX2-11.3): resolved assets the user left out. The resolver drops each one it would otherwise include, before asset_cap, and lists it in resolution.excluded with reason excluded_by_user; one it wouldn't reach is ignored. Matched by ref (a data asset's catalog.schema.name compared canonically, as resolved). Optional: absent or empty means none, so a definition saved before 1.9 resolves as before."
+      items:
+        type: object
+        required: [kind, ref]
+        additionalProperties: false
+        properties:
+          kind: {type: string, enum: [genie_agent, metric_view, table, view]}
+          ref: {type: string, minLength: 1, description: "catalog.schema.name for metric_view, table and view; the Genie Agent's ID."}
+    personas: {type: array, items: {type: string, minLength: 1}, description: "1.49: not read for planning. The personas table's rows for this scope_id are the one source of a scope's personas (persona_ids; none: the default persona only). Kept so stored definitions still validate."}
+    owners: {type: array, items: {type: string, minLength: 1}, description: "Source 1 of ADR-047: user or group names. The creator is always an owner (source 4), listed or not."}
+    rubric_items: {type: array, items: {type: string, minLength: 1}, description: "Plain-language items (\"must state the fiscal period\"); each becomes a judge (PRD-F4.9, AC-WI-M3G-13.1)."}
+    user_timezone: {type: [string, "null"], description: "IANA zone name; pins relative dates when phrasing (design §6.18 step 4). Not an IANA name: fails naming the field (as AC-WI-M3-20.6)."}
+    asset_cap: {type: integer, minimum: 1, default: 500, description: "Proposed. Resolution over the cap fails with scope_too_large (design §6.18 step 1, SPK-32)."}
+    cost_cap:
+      type: object
+      description: "Proposed. A plan whose estimate is over either limit is refused with over_cost_cap before generation (AC-WI-M3G-04.4). Null means that limit isn't set."
+      required: [asks, model_calls]
+      additionalProperties: false
+      properties:
+        asks: {type: [integer, "null"], minimum: 1, description: "Limit on CostEstimate.asks."}
+        model_calls: {type: [integer, "null"], minimum: 1, description: "Limit on the sum of CostEstimate.model_calls."}
+    created_by: {type: string, minLength: 1, description: "The user who saved this version. The scope's creator (version 1) is ADR-047 owner source 4."}
+    created_at: {type: string, format: date-time}
+  rules:
+    - "scope_empty: domains and assets both empty fails, naming both fields: \"domains, assets: scope_empty: a scope needs at least one domain or asset\"."
+    - "A domain tag_key or an asset (kind, ref) listed twice fails, naming the second entry."
+    - "1.9: an excludes (kind, ref) listed twice fails, naming the second entry."
+    - "1.33 kind_not_pickable: a new definition (create or update) whose assets entry has kind genie_agent or dashboard is refused, naming the entry: \"assets[2]: kind_not_pickable: a Genie Agent or dashboard is found from the scope's tables, never picked\". A stored definition that names one is not refused on read; its entry resolves as before."
+    - "1.33 reverse reach (AC-WI-M3G-22.11): for each resolved data asset (table, view or metric view, from any entry: a domain, a catalog or schema, or explicit), resolution finds each Genie Agent the caller can see whose serialized space reads that asset, and each dashboard in the app service principal's identity snapshot (uc 1.79, the same listing the picker reads) whose datasets read it. Each is added as a route and a definition source with included_because via found_from_table and ref the data asset's ref. An agent is read with the caller's token (identity: user_token); a dashboard from that snapshot, its definitions read as the app service principal (read_as app_sp), so a dashboard the app can't open is never found. A found agent or dashboard is never a boundary: it is never listed in excluded for being outside a boundary, and it never counts toward asset_cap. It is never pickable (kind_not_pickable above)."
+    - "1.33 reverse reach cost: one serialized-space read per candidate Genie Agent per resolve, cached with the scope version (scope_id, version, agent ID). A candidate whose read fails is excluded with reason no_metadata_access, never read as reaching nothing." 
+
+# 2. ResolvedAsset and Resolution -> scopes.resolved_assets_json.
+# The list is closed: anything not in it is out of scope.
+resolved_asset:
+  type: object
+  required: [ref, kind, included_because, certification, has_comment, use_30d, status, read_as]
+  additionalProperties: false
+  properties:
+    ref: {type: string, description: "catalog.schema.name, or the Genie Agent's ID. Unique in a resolution: an asset reached twice is listed once (AC-WI-M3G-02.1)."}
+    kind: {type: string, enum: [genie_agent, metric_view, table, view, dashboard]}  # 1.33: a found dashboard
+    included_because:
+      type: array
+      minItems: 1
+      description: "Every scope entry that reached this asset (AC-WI-M3G-02.1)."
+      items:
+        type: object
+        required: [via, ref]
+        additionalProperties: false
+        properties:
+          via: {type: string, enum: [domain, genie_agent, dashboard, catalog, schema, explicit, found_from_table], description: "explicit: the definition names the asset itself. 1.33 found_from_table: a Genie Agent or dashboard found from a resolved data asset that it reads; ref is that data asset's catalog.schema.name (the table, view or metric view). Never a boundary, never counted toward asset_cap, never pickable."}
+          ref: {type: string, description: "The scope entry: a domain's tag_key, an agent or dashboard ID, a catalog or schema, or the asset's own ref for explicit."}
+          level: {type: [string, "null"], enum: [catalog, schema, table, entity, null], description: "1.28, optional, via domain only: where the domain's tag was found: catalog or schema (inherited down to its tables and metric views, AC-WI-M3G-22.2), table on the asset itself, entity on a Genie Agent or dashboard (workspace entity tags, .harness/reports/spk-domains-tag-shapes.md). Absent on a row resolved before 1.28 and for any other via."}
+    certification:
+      type: object
+      required: [status, source]
+      additionalProperties: false
+      description: "ADR-044, AC-WI-M3G-02.2. deprecated on either source wins."
+      properties:
+        status: {type: string, enum: [certified, deprecated, none, unknown], description: "unknown: the tags couldn't be read (tags_unreadable), so the asset is never treated as certified or as not certified; its cells forecast at most corroborated, and source_certified is not evaluable for it."}
+        source: {type: [string, "null"], enum: [system.certification_status, certified_tag, null], description: "Where the status came from; null when status is none or unknown. SPK-30: the demo uses a boolean certified tag."}
+    has_comment: {type: [boolean, "null"], description: "The asset has a non-empty comment. Null for a genie_agent, or when status is no_metadata_access."}
+    use_30d: {type: [integer, "null"], minimum: 0, description: "Queries over the last 30 days from system.query.history, normalised by the ported usage module (ADR-048). Null when unread."}
+    status: {type: string, enum: [ok, no_metadata_access], description: "no_metadata_access: listed, never dropped, and never planned (AC-WI-M3G-02.5)."}
+    read_as: {type: string, enum: [app_sp, user], description: "The identity that read it (see identity:)."}
+
+resolution:
+  type: object
+  required: [schema_version, scope_id, scope_version, resolved_at, assets, excluded, error]
+  additionalProperties: false
+  properties:
+    schema_version: {type: integer, enum: [1]}
+    scope_id: {type: string}
+    scope_version: {type: integer, minimum: 1}
+    resolved_at: {type: string, format: date-time}
+    assets: {type: array, items: {$ref: "#/resolved_asset"}, description: "Empty when error is set."}
+    excluded:
+      type: array
+      description: "Scope entries that couldn't be expanded, with the reason; never dropped silently. Empty when error is set."
+      items:
+        type: object
+        required: [kind, ref, reason]
+        additionalProperties: false
+        properties:
+          kind: {type: string, enum: [domain, genie_agent, dashboard, catalog, schema, metric_view, table, view], description: "1.9: metric_view, table and view only with excluded_by_user, and excluded_by_user only with a resolved kind (genie_agent, metric_view, table, view)."}
+          ref: {type: string}
+          reason: {type: string, enum: [no_metadata_access, tags_unreadable, excluded_by_user, no_visible_tagged_assets, system_table], description: "1.30 system_table: an explicit asset entry naming a materialization table (materialization_tables): a system-managed table, left out with its ref as named (kind table, view or metric_view). tags_unreadable: a domain whose tag rows can't be read (SPK-07): the read failed or was incomplete. 1.20 no_visible_tagged_assets: a domain whose complete tag read has no row for its tag_key; the reader sees only the tags on assets it can read, so the domain may hold assets hidden from it (A-04), never read as having none. no_metadata_access: an agent, dashboard, catalog or schema the reading identity can't read. 1.9 excluded_by_user: a resolved asset the definition's excludes names, with the exclude's kind and the ref as resolved; listed once, in ref order, after the entries that couldn't be expanded."}
+    domain_owners:
+      type: array
+      description: >-
+        1.37, optional (lane Q26k, ADR-117 Accepted Q1, the human's PP-1): each scope domain's own owner fields, read
+        at resolve from the Domains list (GET /api/2.0/domains, the Beta Domains API) with the resolving person's own
+        token, matched by tag_key: as that person saw the domain. Stored with the resolution (a derived column, so uc
+        1.59's update in place holds and the definition never changes); never served by the API, as curated isn't.
+        Absent when resolve couldn't read that person's Domains list, or the version was resolved before; a domain the
+        list doesn't name has no entry. The grade job's fix recipient reads it (recommendation 1.10); a person's
+        screen reads the current owners live instead.
+      items:
+        type: object
+        required: [tag_key, business_owner_ids, technical_owner_ids]
+        additionalProperties: false
+        properties:
+          tag_key: {type: string, minLength: 1}
+          business_owner_ids: {type: array, items: {type: string}}
+          technical_owner_ids: {type: array, items: {type: string}}
+    curated:
+      type: [object, "null"]
+      description: >-
+        1.23, optional; absent or null is none read (F-150; the human's decision 6, option A, 2026-11-21): the owners' curated statements for the
+        resolved assets, read here with the resolving user's token, never the app service principal's (AC-WI-M3G-02.6):
+        every resolved genie_agent's benchmark SQL (its serialized space's benchmarks.questions) and every resolved
+        dashboard's datasets, each checked as generate/curated_sql.py does (one read-only SELECT or WITH, no
+        parameter), a dashboard dataset's bare names completed by its catalog and schema (1.55; benchmark 1.69). Generate's route step reads statements from here only, so what it routes with is what the
+        resolving user could see at this scope version. Absent on a resolution stored before 1.23 (generate routes
+        with none; resolving again reads them) and when error is set. The SQL names workspace assets, as the rest of
+        the row does: never exported to git (PRD-NFR-6). An excluded asset's statements are never read (1.9).
+      required: [statements, refused, unread]
+      additionalProperties: false
+      properties:
+        statements:
+          type: array
+          description: "Accepted statements, sorted by (source, ref)."
+          items:
+            type: object
+            required: [source, ref, sql]
+            additionalProperties: false
+            properties:
+              source: {type: string, enum: [agent_benchmark, dashboard_dataset], description: "benchmark.yaml curated_sources."}
+              ref: {type: string, description: "<agent or dashboard ID>/<benchmark question or dataset ID>; its Provenance.source is <source>:<ref>."}
+              sql: {type: string, description: "As written."}
+        refused:
+          type: array
+          description: "Items curated_sql.py refused, each with its code (curated_sql.py CODES), never its SQL."
+          items:
+            type: object
+            required: [source, ref, code]
+            additionalProperties: false
+            properties:
+              source: {type: string, enum: [agent_benchmark, dashboard_dataset]}
+              ref: {type: [string, "null"], description: "Null when the item has no usable ID."}
+              code: {type: string}
+        unread:
+          type: array
+          description: "A resolved genie_agent or dashboard whose curated statements couldn't be read (the read failed, or the whole input was refused: CuratedSqlError's code): never read as having none."
+          items:
+            type: object
+            required: [kind, ref, reason]
+            additionalProperties: false
+            properties:
+              kind: {type: string, enum: [genie_agent, dashboard]}
+              ref: {type: string}
+              reason: {type: string, description: "A CuratedSqlError code, or read_error:<ErrorClass> (the class only, never the upstream message)."}
+    error:
+      type: [object, "null"]
+      description: "Set: nothing is planned or generated (AC-WI-M3G-02.3)."
+      required: [code, count, cap]
+      additionalProperties: false
+      properties:
+        code: {type: string, enum: [scope_too_large]}
+        count: {type: integer, minimum: 0, description: "Distinct assets the scope resolves to (SPK-32 counted a 905-object catalog in 0.8 s)."}
+        cap: {type: integer, minimum: 1, description: "The definition's asset_cap."}
+
+# 3. Readiness -> scopes.readiness_json (ADR-044 consequences). Counts are over
+# assets with status ok.
+readiness:
+  type: object
+  required: [schema_version, scope_id, scope_version, assets, no_metadata_access, certified_metric_views, tables_with_comments, pages, agents, curated_sql, forecast_governed_or_trusted_share]
+  additionalProperties: false
+  properties:
+    schema_version: {type: integer, enum: [1]}
+    scope_id: {type: string}
+    scope_version: {type: integer, minimum: 1}
+    assets: {type: integer, minimum: 0, description: "Resolved assets, every status (the picker's asset count)."}
+    no_metadata_access: {type: integer, minimum: 0}
+    certified_metric_views: {type: integer, minimum: 0}
+    tables_with_comments: {type: integer, minimum: 0, description: "Tables and views with has_comment true."}
+    pages: {type: [integer, "null"], minimum: 0, description: "Pages about the resolved assets. Null when no Page source was read."}
+    agents: {type: integer, minimum: 0}
+    curated_sql: {type: integer, minimum: 0, description: "Curated statements found: agents' benchmark SQL and dashboard datasets' queries (WI-M3G-03)."}
+    forecast_governed_or_trusted_share:
+      type: object
+      required: [value, label]
+      additionalProperties: false
+      description: "Share of the default plan's target_count in cells whose forecast_strength is governed or trusted: from benchmark.yaml 1.20, one that reads as certified (§1b). Kept with this meaning for stored rows; the Benchmark headline's share is forecast_certified_or_defined_share."
+      properties:
+        value: {type: [number, "null"], minimum: 0, maximum: 1, description: "Null when the default plan has no cells."}
+        label: {type: string, enum: [Proposed]}
+    forecast_certified_or_defined_share:
+      description: "1.14, optional; 1.16, the one forecast share (the human, 2026-11-16, item 33): the default plan's target_count in cells whose items a run can ask (route_type metric_view, table_sql or agent_handoff: the headline's base, every live item) and whose forecast_strength reads as certified or defined (benchmark.yaml §1b), over the target_count of all those cells. What the Benchmark headline counts (AC-WI-M3G-34.8), computed here once; scope_check.forecast.strong is this figure. Null when the plan has no such cell with a target. Always written from 1.14; a row keeps its stored value (one resolved on 1.14 or 1.15 holds that version's share); absent on a row resolved before 1.14, never derived from the older share."
+      oneOf:
+        - type: object
+          required: [value, label]
+          additionalProperties: false
+          properties:
+            value: {type: [number, "null"], minimum: 0, maximum: 1, description: "Null when the default plan has no cells."}
+            label: {type: string, enum: [Proposed]}
+        - type: "null"
+    scope_check:
+      type: [object, "null"]
+      required: [verdict, refusal, forecast, reasons, thresholds]
+      additionalProperties: false
+      description: "1.6 (WI-M3G-25, ADR-056): computed from the resolution and its default plan before anything is generated (generate/scope_check.py). thin warns and never blocks Generate; not_plannable is a refusal and Generate stays closed. Null on a row resolved before 1.6. The app runs none of the actions (ADR-052)."
+      properties:
+        verdict: {type: string, enum: [adequate, thin, not_plannable], description: "Shown as Ready, Thin, Can't plan (ADR-058). thin when any reason is listed, else adequate. 1.18: the share reasons read readiness.forecast_certified_or_defined_share against thresholds.strong_share, so Ready and Thin turn on the number the Benchmark headline shows."}
+        refusal: {type: [string, "null"], enum: [scope_empty, scope_too_large, semantics_missing, null], description: "The planner's refusal on not_plannable; null otherwise. Any other refusal is forecast_unknown."}
+        forecast:
+          type: object
+          required: [questions, held_out, certified, defined, inferred, strong]
+          additionalProperties: false
+          description: "Each number is null when it can't be computed (no plan, or no built question for a share): unknown, never 0. Null throughout on not_plannable."
+          properties:
+            questions: {type: [integer, "null"], minimum: 0, description: "One per planned cell with a target whose route_type the engine builds (generate/route.py ROUTE_TYPES), or a hand-off cell (agent_handoff, built as a hand-off item since 1.6b): the phraser writes one question per routed cell (benchmark 1.5 phrase:one_per_cell)."}
+            held_out: {type: [integer, "null"], minimum: 0, description: "questions times the store's holdout share (0.2), rounded down: the holdout is drawn per item_id, which doesn't exist before generation."}
+            certified: {type: [number, "null"], minimum: 0, maximum: 1, description: "Share of the target_count of the cells questions counts, in cells that forecast Certified (governed or trusted; ADR-058). 1.19: by target, readiness.forecast_certified_or_defined_share's base, so certified plus defined is strong. A hand-off cell is in the base and in no level."}
+            defined: {type: [number, "null"], minimum: 0, maximum: 1, description: "The same share in cells that forecast Defined (ADR-058): a table cell whose measure has an owner's definition, as routing builds it (1.17, benchmark 1.22)."}
+            inferred: {type: [number, "null"], minimum: 0, maximum: 1, description: "The same share in cells that forecast Inferred (corroborated)."}
+            inferred_questions: {type: [integer, "null"], minimum: 0, description: "1.32, optional (D4 decision 3): the questions among forecast.questions that forecast Inferred (a built cell whose level is inferred, one per cell). Null when no plan, and on a row checked before 1.32."}
+            not_built: {type: [integer, "null"], minimum: 0, description: "1.32, optional (D4 decision 4): the questions a kind not built yet would ask, the same count as reasons[code=kinds_not_built].number (one per planned cell with a target, never per cell's target_count sum). 1.40 (FD-13): a built cell is one generate routes (benchmark 1.50: metric_view, table_sql, agent_handoff, cross_asset, follow_up). Null when no plan, and on a row checked before 1.32; 0 when the reason is absent."}
+            strong: {type: [number, "null"], minimum: 0, maximum: 1, description: "certified plus defined: the M3-G exit bar's share. 1.16: readiness.forecast_certified_or_defined_share, the one forecast share, read rather than computed here (the human, 2026-11-16, item 33), so a reason never quotes a number the screen doesn't; no_strong_keys and low_strong_share, and thresholds.strong_share (Proposed), are read against it."}
+        reasons:
+          type: array
+          description: "In the order of code's enum; empty on adequate and on not_plannable."
+          items:
+            type: object
+            required: [code, number, actions]
+            additionalProperties: false
+            properties:
+              code: {type: string, enum: [few_questions, small_holdout, no_strong_keys, low_strong_share, kinds_not_built, assets_unread, forecast_unknown], description: "few_questions: questions under thresholds.questions; small_holdout: held_out under thresholds.held_out; no_strong_keys: strong 0; low_strong_share: strong above 0 and under thresholds.strong_share; kinds_not_built: planned cells with a target of a route_type the engine doesn't build (a hand-off cell is built); assets_unread: assets listed no_metadata_access (AC-WI-M3G-26.7), and each pick in resolution.excluded the resolver couldn't expand (no_metadata_access, tags_unreadable, no_visible_tagged_assets), never one the user left out; forecast_unknown: a forecast number is null."}
+              number: {type: [number, "null"], minimum: 0, description: "The forecast number the reason is about (a count, or the strong share); null for forecast_unknown."}
+              actions:
+                type: array
+                description: "The curation actions that would clear the reason; none for kinds_not_built (engine work) or forecast_unknown."
+                items:
+                  type: object
+                  required: [action, owner_role, asset_ref, grant]
+                  additionalProperties: false
+                  properties:
+                    action: {type: string, enum: [certify_metric_view, create_metric_view, add_measure_definition, add_comment, add_curated_sql, widen_scope, request_access], description: "A table whose measures have no definition beyond COUNT(*) gets add_measure_definition (a Genie space SQL expression or a metric view); an uncertified metric view certify_metric_view; few questions or a small holdout widen_scope. 1.24 (W5): one action per asset: add_measure_definition alone, its ways (a metric view, a Genie Agent measure) the screen's words; create_metric_view is no longer emitted with it and stays for stored rows. 1.34 (lane M24b; F-150, AC-WI-M3G-25.4b; the human's CS-1 option A and CS-2 option (a), 2026-12-05, amending W5 and D4): a weak asset lists every action that raises it, one row per action code: beside its own action (add_measure_definition, create_metric_view or certify_metric_view), a table, view or metric view that no statement in resolution.curated reads also gets add_curated_sql (owner_role agent_author: an owner's query over it, as a Genie Agent's benchmark SQL or a dashboard dataset, which generate routes with, AC-WI-M3G-36.1), raises_to defined, its questions the same target_count. The screen's cap of two actions per check is unchanged: the two ranked highest show, the rest fold. add_comment is never produced: a comment describes and never defines (AC-WI-M3G-26.1); it stays in the enum."}
+                    questions: {type: [integer, "null"], minimum: 0, description: "1.24, optional: the default plan's target_count in cells on asset_ref whose level the action would raise; null for widen_scope and request_access, and on a row checked before 1.24."}
+                    raises_to: {type: [string, "null"], enum: [certified, defined, null], description: "1.24, optional: the level those questions would reach (add_measure_definition: defined; certify_metric_view: certified); null for widen_scope and request_access."}
+                    strong_share_after: {type: [number, "null"], minimum: 0, maximum: 1, description: "1.32, optional (D4 decision 1): the Certified-or-Defined share (readiness.forecast_certified_or_defined_share's figure) once every asset named by this reason's actions of this code is raised to raises_to: generate/scope.py forecast_share over the same cells, each such cell's forecast_strength set to raises_to, so the screen's after-value is the forecast's own figure, never a second formula. Null for widen_scope and request_access, and on a row checked before 1.32."}
+                    owner_role: {type: string, enum: [curator, metric_view_author, domain_curator, source_owner, platform_admin, agent_author, question_set_author, admin], description: "package/diagnosis.yaml owner_roles."}
+                    asset_ref: {type: [string, "null"], description: "The asset it names; null for widen_scope. Never asset text."}
+                    grant: {type: [string, "null"], description: "request_access on a catalog.schema.name ref: the metadata reader's GRANT BROWSE ON CATALOG for the app service principal (permissions.md app_sp.scope_catalog.browse); 1.59: by its application ID when the app knows it, else the placeholder after a comment line saying what to replace. Null otherwise, and for a Genie Agent, whose access is a sharing grant."}
+        thresholds:
+          type: object
+          required: [questions, held_out, strong_share, label]
+          additionalProperties: false
+          properties:
+            questions: {type: integer, enum: [25]}
+            held_out: {type: integer, enum: [5]}
+            strong_share: {type: number, enum: [0.6], description: "1.18: against readiness.forecast_certified_or_defined_share, the one forecast share (target_count over the cells a run can ask): low_strong_share when it is above 0 and under 0.6, no_strong_keys at 0. Proposed, as label."}
+            label: {type: string, enum: [Proposed], description: "The human's starting values (2026-11-09), recalibrated after the M3-G exit runs."}
+        planner_version: {type: [integer, "null"], minimum: 1, description: "1.58 (lane SC1, the lead's dev walk W23, 2026-12-12), optional: the planner (generate.plan.PLANNER_VERSION) that built the default plan the check forecast from, the same stamp plan.planner_version carries. Absent on a check stored before 1.58. The app reads a check whose planner_version is absent, or below the shown plan's planner_version, as one from an earlier plan, to re-check."}
+
+# 1.27 (AC-WI-M3G-29.1 to 29.3): the default plan.
+# - Inputs, besides the definition, resolution and semantics: benchmark_version (the version it plans; 1 when none is
+#   stored yet), used_pattern_ids (the pattern keys, benchmark 1.21, every earlier version of the scope holds), and
+#   values (per asset and dimension, the low-cardinality values qualify's literal_values read returns, at most 50).
+# - Candidates per asset: 1.47 (GQ-5 D4) no lookup of a data asset (the shape stays for a Genie Agent's hand-off cell, the
+#   out_of_scope item and a person's edited cell); an aggregation by each plain dimension; a filtered cell for each dimension with
+#   values (eq on one value, chosen by benchmark_version's seed; never grouped by the dimension it filters);
+#   a time_filter cell for every grain the time dimension allows (time_grains); a comparison and a top_n over the
+#   first two plain dimensions; and the cross cells.
+# - Picking: the allocation (1.22's head and tail) gives each asset its question count; within an asset, candidates
+#   whose pattern key is not in used_pattern_ids come first, then the rest (1.50: a candidate whose key a live carried item
+#   holds is never in the pool at all), each group ordered by
+#   SHA-256("<scope_id>:<benchmark_version>:<cell_id>"), so one scope version and benchmark version always pick the
+#   same cells. 1.35: within each of those two groups, an asset that has measures
+#   puts its lookups (shape lookup, no measure) after its measure cells, so an asset given one or a few questions asks
+#   about its measures and the business questions over them first, never "list the distinct X" ahead of them. A default cell's target_count is at most 1 (the phraser writes one question per cell, benchmark 1.5
+#   phrase:one_per_cell), so a total spreads over more cells; an edited plan's counts are the user's.
+# - 1.51 (fix 3; G7 decision 1 read as written, "its aggregation cell alone"): a table whose only measure is its
+#   row count (COUNT(*)) plans its aggregations by a plain dimension and no other cell: no filtered cell on the row count
+#   and no time_filter on it. A count of a subset of rows or of a time bucket is a count of records, which qualify sets
+#   aside as ambiguous or unrealistic. A table with a real measure keeps every cell above.
+# - 1.56 (one owner for each judgment; structure belongs to the planner, wording to the quality
+#   judge): the judge's structural rules are the planner's, so a question breaking one is never planned:
+#   - a count of records or rows: a table's raw row count is never planned ungrouped and unfiltered (1.46
+#     count_of_everything), a table with an amount drops its row count, a count-only table plans grouped counts
+#     alone;
+#   - a count per identifier: an identifier-like dimension (table_semantics.identifier_like: an id, a code, a number, a
+#     ticket, a reference) is never grouped, compared, ranked, filtered on, drilled down by (follow_up) or a ratio's
+#     shared dimension, on a metric view as on a table (whose identifiers are never dimensions);
+#   - a ratio of two counts of the same thing, or a ratio a business user can't read: never the same measure, two
+#     COUNTs or an average, two parts that both count every row of one source table (same_source), or two facts
+#     nothing relates;
+# - 1.57 (a question with no period is ambiguous): a scalar aggregate, an aggregation cell
+#   with no group_by and no time_grain (the measure's total or average, and a value-filtered one), is planned with a
+#   period, so its question names one (the phraser reads it from the route's filters). The period is, in order:
+#   - a STRING dimension the values read holds whose every value is a year or a quarter (2025-Q3, 2025 Q3,
+#     Q3 2025): its latest value whose period ended before the plan's day (created_at), as an eq filter;
+#   - else the asset's only time dimension (a date column): the calendar year before the plan's day, as a range
+#     filter (a DATE ends on 12-31, a timestamp at 12-31 23:59:59.999999).
+#   A cell already filtered on its period dimension gets no second filter. An asset with no date column, or with two
+#   (which date a period means would be the question's own ambiguity), and no period values keeps the cell as before.
+#   A count of everything stays unplanned: the period doesn't make it a business quantity.
+#   - G9's degenerate count, a count of everything with no filter and no breakdown: count_of_everything, whose
+#     counts_every_row reads a table measure an owner defines as a bare COUNT too (benchmark 1.73). A count of some rows
+#     (FILTER, CASE, DISTINCT) and a defined non-count total (a revenue SUM) are business quantities and stay.
+# - 1.27a (wording; 1.52: no persona cell): scope-wide cells (out_of_scope, ambiguous, follow_up) and the cross cells are
+#   always planned, outside the per-asset pick, so the head and tail allocation holds for the asset cells alone.
+# - 1.27b (wording, questions): the total is the plan's: the always-planned cells (scope-wide, cross, and a
+#   cell with seeds, which carry the user's intent) take their targets first, and the rest is allocated by 1.22's
+#   head and tail over the picked asset cells; a candidate past its asset's count isn't planned (never a target-0
+#   cell). A version plans at most one cell per pattern key (benchmark 1.21's: concept and shape), since the gate's
+#   duplicate check keeps one item per pattern_id; a time_filter's grain is picked by benchmark_version's seed, so the
+#   grain changes from version to version.
+#   1.50 (fix 2): the pools exclude every pattern key a live carried item holds, the scope's runnable and
+#   unretired items (the store's runnable rule), so a version never plans a route a carried item already holds: the
+#   duplicate check set those candidates aside. The used keys no longer only sort the pool. A pool that runs dry plans
+#   fewer cells for that asset; no cell is planned to fill it.
+# 1.46 (numbered by the lead at merge): two candidate cells are never planned, each by one rule the planner and
+#   qualify share (generate/question_rules.py), since qualify would always set them aside:
+# - count_of_everything: a cell whose measure counts every row (its expression is a bare COUNT(*), COUNT or
+#   COUNT(<column>), with no DISTINCT, FILTER or CASE; a table's COUNT(*)) and that has no group_by, no filter and no
+#   time_grain. A measure that counts some rows (FILTER, CASE, DISTINCT) is a business quantity, and an ungrouped SUM
+#   keeps its total. Qualify sets such a candidate aside as degenerate_key count_of_everything, a rule, before the
+#   quality judge decides it (benchmark 1.60).
+# - single_valued_dimension: a dimension with exactly one distinct value read (the values read below) is never a
+#   lookup's answer, a group_by, a comparison's or top_n's dimension, or a filter: the question would ask nothing the
+#   data varies on (qualify's single_value, the same rule over the key's rows). A dimension the read gives no values
+#   for (not STRING, over LOW_CARDINALITY, an unread asset) is no such evidence and is planned as before.
+# 1.29 (29.7; the human's choice 2026-11-23): the values read (one reader, generate/values.py, for the
+#   backend's default plan and for generate, so the plan's filtered cells and the questions read the same values).
+# - Candidate dimensions: an asset's plain dimensions whose type is STRING. Date, timestamp, numeric and other columns
+#   are never read (a non-string value never became a filter value, so the result is the same, without the reads).
+# - One statement per asset: for each candidate dimension, its distinct non-null values, at most LOW_CARDINALITY + 1
+#  , as rows (dimension, value), the per-dimension reads joined by UNION ALL. A dimension with more than
+#   LOW_CARDINALITY values has none; a read that fails or comes back partial makes the whole asset unread.
+# - The backend runs the assets' statements in parallel, at most values_read_parallel (8, Proposed) at a time, within
+#   values_read_budget_s (5 s, Proposed) for the whole read. An asset not read when the budget ends (timed_out), or
+#   whose statement fails (read_failed), gets no filtered cells; the API plan names it in values_unread with that
+#   reason. Nothing is guessed. Reads are cached per (scope_id, scope_version); an unread asset is never cached, so
+#   the next plan read reads it again.
+# - generate (qualify's literal values) reads through the same reader with no budget beyond the warehouse's
+#   statement timeout; an unread asset is benchmark.yaml §4's undecidable read, as before.
+values_read_budget_s: 5      # 1.29 (Proposed): the backend's whole values read, wall clock
+values_read_parallel: 8      # 1.29 (Proposed): the backend's statements at a time
+# 4. PlanCell.
+plan_cell:
+  type: object
+  required: [cell_id, asset_ref, shape, route_type, measure, group_by, filters, time_grain, target_count, forecast_strength, weight, seeds]
+  additionalProperties: false
+  properties:
+    cell_id: {type: string, pattern: "^c-[0-9a-f]{16}$", description: "c- plus the first 16 hex of SHA-256 over the canonical JSON (sorted keys, no spaces) of asset_ref, shape, route_type, measure, group_by sorted, filters sorted by dimension, and time_grain, and 1.26a (wording, before any cross cell is stored) cross when set, so two cross cells over one first view differ. The same cell always gets the same ID, across plans and edits."}
+    asset_ref: {type: string, description: "A resolved asset's ref with status ok. For cross_asset, the first (numerator's) metric view or table (1.38, FD-10); 1.26: the second is in cross, never in group_by or filters as a qualified name."}
+    cross: {type: [object, "null"], description: "1.26, optional: required with route_type cross_asset and absent otherwise (benchmark 1.31 family 1): the denominator's metric view or table and measure and the shared dimension; measure is the numerator's. 1.38 (FD-10): a table part's measure is one its owner defines (table_sql) or, with no owner's definition, the key two models agree on for its statement (inferred; 1.39, FD-10 follow-up), and the two parts may sit in different schemas.", required: [second, shared], additionalProperties: false, properties: {kind: {type: string, enum: [ratio, grouped_by], description: "1.42 (G5): ratio, two facts (the first measure per the second's, at six decimals); or grouped_by, a fact's measure grouped by an attribute of the second view, a dimension table (the cell's group_by names that attribute, and second_measure is null). Absent means ratio."}, second: {type: string, description: "A resolved metric view's or table's ref with status ok, not asset_ref."}, second_measure: {type: [string, "null"]}, shared: {type: string, description: "A dimension both views carry; never in filters."}}}
+    shape: {type: string, enum: [aggregation, lookup, comparison, time_filter, top_n]}
+    route_type: {type: string, enum: [metric_view, table_sql, agent_handoff, cross_asset, follow_up, persona, out_of_scope, ambiguous]}   # 1.52: persona is legacy only, never planned
+    measure: {type: [string, "null"], description: "A metric view measure name or a column. Null for lookup, out_of_scope and ambiguous cells."}
+    group_by: {type: array, items: {type: string}, description: "Dimension or column names."}
+    filters:
+      type: array
+      items:
+        type: object
+        required: [dimension, op, values]
+        additionalProperties: false
+        properties:
+          dimension: {type: string}
+          op: {type: string, enum: [eq, in, range]}
+          values: {type: array, minItems: 1, items: {type: string}, description: "Literal values, checked to exist in the data at qualification (design §6.18 step 5). range takes two."}
+    time_grain: {type: [string, "null"], enum: [day, week, month, quarter, year, null]}
+    target_count: {type: integer, minimum: 0}
+    forecast_reason: {type: [string, "null"], enum: [certified_metric_view, uncertified_metric_view, owner_definition, no_owner_definition, certification_unknown, deprecated_asset, handoff, join_backed, join_name_match, null], description: "1.24, optional (W6): why forecast_strength is what it is, from the same function and the same inputs (generate/plan.py): certified_metric_view (Certified), uncertified_metric_view and owner_definition (Defined), no_owner_definition, certification_unknown and deprecated_asset (Inferred; the screen says what raises it), handoff (a Hand-off check). An asset's certification in Unity Catalog never raises it on its own (benchmark 1.28, decision 3). Absent or null on a cell planned before 1.24; the plan read recomputes it live, as forecast_strength (1.21)."}
+    forecast_strength: {type: string, x-values-from: "package/benchmark.yaml key strengths", description: "The strongest key the cell's assets allow (ADR-044). 1.17: a table cell's is defined when routing builds it table_sql (benchmark.yaml 1.22 §2's rule: the table's certification certified or none, and the cell's measure defined by a Genie snippet, a metric view or a dashboard field), the level generate writes; a cell planned before 1.17 keeps its stored word."}
+    weight:
+      type: object
+      required: [use, centrality, centrality_source]
+      additionalProperties: false
+      properties:
+        use: {type: number, minimum: 0, description: "Normalised 30-day use (ported usage module)."}
+        centrality: {type: number, minimum: 0}
+        centrality_source: {type: string, enum: [pagerank, degree], description: "PageRank on the lineage graph, degrading to lineage degree (ADR-048)."}
+    seeds:
+      type: array
+      description: "Real questions that fill the cell before any generated one (AC-WI-M3G-04.3)."
+      items:
+        type: object
+        required: [question, provenance, source_ref]
+        additionalProperties: false
+        properties:
+          question: {type: string, minLength: 1}
+          provenance: {type: string, enum: [history, agent_benchmark, feedback]}
+          source_ref: {type: [string, "null"], description: "Where it came from (a Genie One message ID, an agent benchmark ID, a feedback ID). Null when the source has no ID."}
+  rules:
+    - "filtered_dimension_grouped: no dimension is in both group_by and filters. The planner never emits such a cell (SPK-29: 4 of its 5 round-trip failures). The plan validator refuses a saved plan that holds one, naming the cell_id."
+
+# 5. Plan -> scopes.plan_json.
+plan:
+  type: object
+  required: [schema_version, scope_id, scope_version, plan_version, source, brief, cells, rubric_items, created_by, created_at]
+  additionalProperties: false
+  properties:
+    schema_version: {type: integer, enum: [1]}
+    scope_id: {type: string}
+    scope_version: {type: integer, minimum: 1}
+    plan_version: {type: integer, minimum: 1, description: "1 for the first plan of a scope_version, +1 on each save."}
+    source: {type: string, enum: [default, brief, edited], description: "default: from the resolution alone; brief: one structured gateway call turned the brief into the grid; edited: a user changed cells. 1.22, the default's allocation (the human, 2026-11-20: 'top 10 most used with some smattering of other assets'): each asset with cells is scored 1 + use + centrality; the HEAD, the 10 highest-scored assets (ties by ref), shares round(2/3 of the total) by score, largest remainder; the TAIL, every other asset in score order, gets one question each from the rest until it runs out; a remainder no tail asset takes goes back to the head by score. Within an asset its count splits evenly over its cells, largest remainder, ties by cell order. The scope-wide cells (follow_up, persona, out_of_scope, ambiguous) sit on the highest-scored data asset, as before, and count in its share."}
+    brief: {type: [string, "null"], description: "The plain-language brief. Null for a default plan."}
+    cells: {type: array, items: {$ref: "#/plan_cell"}, description: "cell_id unique."}
+    rubric_items: {type: array, items: {type: string, minLength: 1}, description: "The definition's items plus any the plan adds."}
+    imported_sets: {oneOf: [{$ref: "benchmark.yaml#/schemas/ImportedSets"}, {type: "null"}], description: "1.10, optional: the imported question sets the plan's version will hold beside its generated items, at most one per kind, each as listQuestionSets read it when picked. Absent or null is none; a plan without them is stored without the field. Counted apart: no cell, target_count or CostEstimate figure counts them."}
+    needs_recheck: {type: boolean, default: false, description: "1.36 (lane M24j follow-up), optional: true when a resolve after the save changed the resolution the plan was checked against (an asset added or removed, or one's kind, status, read_as or included_because changed). Absent means false; a plan saved or checked against its resolution is stored without the field, byte for byte as before. Only a resolve sets it; only a plan save, which validates the plan against the stored resolution, clears it. 1.46 (lane GQ5): planner_changed also reads it true at each read and start, never stored."}
+    recheck_reason: {type: [string, "null"], enum: [resolution_changed, planner_changed, null], description: "1.46 (lane GQ5), optional, API-only, never stored: why needs_recheck is true; absent when it is false. resolution_changed: a resolve changed what the plan was checked against (1.36). planner_changed: an older planner built the plan (planner_version absent or below the engine's PLANNER_VERSION), so its cells may miss what today's planner plans (the human's GQ-5: a stale plan qualified 3 of 41). When both hold, resolution_changed."}
+    planner_version: {type: [integer, "null"], minimum: 1, description: "1.46 (lane GQ5), optional: the planner (generate.plan.PLANNER_VERSION) the plan was built or saved under; the default plan and every save stamp it (saving is the person's recheck). Absent: stored before 1.46, read as an older planner's."}
+    created_by: {type: string, minLength: 1}
+    created_at: {type: string, format: date-time}
+  rules:
+    - "plan_needs_recheck (1.36, lane M24j follow-up): a plan with needs_recheck true is never generated from: the start is refused, nothing written, until the plan is saved again. A resolve that changes nothing the plan was checked against leaves the plan as stored and valid."
+    - "planner_changed (1.46, lane GQ5): a stored plan whose planner_version is absent or below PLANNER_VERSION reads needs_recheck true with recheck_reason planner_changed, and generate refuses it (plan_needs_recheck) until it is saved again. A stored default plan (source default, which no person shaped) isn't kept: the plan read gives today's default plan in its place, unsaved."
+    - "imported_sets_copied (1.10): generate copies the plan's imported_sets, as stored, into GenerateSummary.imported_sets (benchmark.yaml §10); a plan with neither set, or without the field, gives a version with none. Never re-read or re-counted at generate."
+    - "asset_outside_scope: a brief, or an edited cell, naming an asset that isn't a resolved asset with status ok is refused, naming it (AC-WI-M3G-04.2). No plan is saved."
+    - "cell_id_invalid (1.3): a saved plan is refused when a cell's cell_id isn't the ID its own fields give (stale: a field changed and the ID wasn't recomputed) or appears twice (repeated). The whole save is refused, never repaired, because a review decision or a seed may point at the old ID. No plan is saved."
+
+# 6. CostEstimate. Computed from a plan by the estimate route and again by generate before any
+# model call; not stored.
+cost_estimate:
+  type: object
+  required: [scope_id, scope_version, plan_version, questions, repeats, personas, asks, model_calls, estimated_cost, over_cap]
+  additionalProperties: false
+  properties:
+    scope_id: {type: string}
+    scope_version: {type: integer, minimum: 1}
+    plan_version: {type: integer, minimum: 1}
+    questions: {type: integer, minimum: 0, description: "Sum of the plan's target_count."}
+    repeats: {type: integer, minimum: 1}
+    personas: {type: integer, minimum: 0, description: "1.52: the persona_ids of the scope's personas table rows, counted; 0 when none. The base is asked too."}
+    asks: {type: integer, minimum: 0, description: "1.52: questions x repeats x (1 + personas): each question is asked as base and once per persona."}
+    model_calls:
+      type: object
+      required: [planning, phrasing, corroboration, round_trip, quality, repair, rubric]
+      additionalProperties: false
+      properties:
+        planning: {type: integer, minimum: 0, description: "The brief call; 0 for a default plan."}
+        phrasing: {type: integer, minimum: 0, description: "One per item a seed doesn't cover; 1.11: one per agent_handoff cell with a target (the handoff_question fallback, at most one per cell; its own questions and seeds cost none)."}
+        corroboration: {type: integer, minimum: 0, description: "Two per corroborated cell's item (design §6.18 step 3): each item of a cell whose forecast_strength reads as inferred (benchmark.yaml §1b), and (1.14) of every table_sql cell whatever its forecast, since generate builds no curated route yet and each table cell corroborates. 1.17: each item of a cell whose forecast_strength reads as inferred, alone: a table cell forecast defined is built by the table builder (benchmark.yaml 1.22, AC-WI-M3G-26.2), with no model call. An upper bound once curated routes are built. 1.21: the forecast is recomputed from the cell's route, its asset's certification and the semantics read live, never the saved forecast_strength, which a saved plan's body can write; a cell whose asset's semantics read nothing is unknown, and the estimate is refused semantics_missing naming it, never 0."}
+        round_trip: {type: integer, minimum: 0, description: "One per keyed item; 1.11: none for an agent_handoff cell (a routing item's round_trip is not_run)."}
+        quality: {type: integer, minimum: 0, description: "One per item; 1.11: none for an agent_handoff cell (a routing item's quality is not_run)."}
+        repair: {type: integer, minimum: 0, description: "1.13: an upper bound, so the cap holds whatever qualify finds. Qualify repairs an item at most once (MAX_REPAIRS 1): one repair_question call, then the item's quality and, when it has one, its round trip again. So 2 per item plus 1 per keyed item: quality x 2 + round_trip. None for an agent_handoff cell, whose routing item is never repaired."}
+        rubric: {type: integer, minimum: 0, description: "Rubric judges over the asks."}
+    estimated_cost:
+      type: object
+      required: [amount, unit, label]
+      additionalProperties: false
+      description: "At the gateway's prices; an estimate, never shown as billed."
+      properties:
+        amount: {type: [number, "null"], minimum: 0, description: "Null when a model's price is unknown."}
+        unit: {type: [string, "null"], description: "The unit the gateway's price list uses."}
+        label: {type: string, enum: [Proposed]}
+    over_cap: {type: boolean, description: "asks over cost_cap.asks, or the sum of model_calls over cost_cap.model_calls."}
+    estimated_minutes:
+      description: >-
+        1.11, optional: about how long this plan takes, from history, never a promise. generate: questions times
+        the seconds per planned question (GenerateSummary.planned) of the newest 20 finished generate runs across
+        scopes; run (1.44, FX-16, W46): the start-up (a run's started_at to its cost_json.asking_window started_at)
+        once, then each ask (questions times repeats, cost_json.genie_calls) at the run's own seconds per ask (its asking
+        window over genie_calls), of the newest 20 finished runs with a readable window; the start-up and the per-ask
+        pace are each the median of those runs' own values (1.15: never total over total, so one run whose finished_at a
+        repair moved hours later doesn't set it), rounded up to a whole minute; 0 for none to make. No persona factor:
+        the window holds every persona's asks (1.52: each question's base ask and one per persona). A
+        finished generate run is status succeeded or partial (1.12: a partial run ran every phase), a finished run
+        status succeeded; a row with no units or no duration is skipped. Each is null with no such
+        run. The whole is absent or null where no history was read (generate's own check before its model calls).
+      oneOf:
+        - type: object
+          required: [generate, run]
+          additionalProperties: false
+          properties:
+            generate: {type: [integer, "null"], minimum: 0}
+            run: {type: [integer, "null"], minimum: 0}
+        - {type: "null"}
+  rules:
+    - "over_cost_cap: generate with over_cap true is refused before any generation, with asks, model_calls and the cap (AC-WI-M3G-04.4). The screen can't start it (AC-WI-M3G-16.3)."
+
+# 7. TableSemantics (1.4, 1.5, AC-WI-M3G-26.1 amended 2026-11-12). A table's or view's semantics record, read from
+# tables.get as the app service principal (generate/table_semantics.py, generate/semantics_read.py).
+# Built by the engine for the planner and the table builder; not stored. Names and expressions only,
+# never values, and no comment: a comment describes and never defines. A metric view keeps its own record (generate/semantics.py)
+# until the merge puts every source in one.
+semantic_source:
+  type: object
+  required: [kind, id]
+  additionalProperties: false
+  properties:
+    kind: {type: string, enum: [metric_view, table_columns, genie_snippet, dashboard_field, comment], description: "ADR-057's source list. 1.5 emits table_columns (COUNT(*)); metric_view, genie_snippet and dashboard_field arrive with WI-M3G-31 to 33. comment adds descriptions only, never a measure."}
+    id: {type: string, description: "The source's ID: for table_columns and comment, the table's ref (the entry's name is the column); for genie_snippet <agent_id>/<snippet id>; 1.25 for dashboard_field <dashboard_id>/<dataset name>/<field name> (a widget has no stable ID of its own, SPK-39; the dataset and field names are the dashboard's own keys)."}
+table_semantics:
+  type: object
+  required: [asset_ref, columns, measures, dimensions, time_dimensions, join_keys, skipped]
+  additionalProperties: false
+  properties:
+    asset_ref: {type: string, description: "A resolved asset of kind table or view, status ok."}
+    columns: {type: array, items: {type: string}, description: "1.5: every column whose name can be written, in order, of any type: the names table_lint lets a statement over this table read."}
+    measures:
+      type: array
+      minItems: 1
+      description: "COUNT(*) first (source table_columns), then each measure an owner's definition names (a metric view, a Genie space SQL expression or a dashboard field, through WI-M3G-33's merge). Never empty: a table with a readable column always has COUNT(*), so it never reaches the planner as semantics_missing."
+      items:
+        type: object
+        required: [name, type, expr, source]
+        additionalProperties: false
+        properties:
+          name: {type: string, description: "COUNT(*) for the row count; else the definition's name."}
+          type: {type: [string, "null"], description: "BIGINT for COUNT(*); else the type the definition gives, null when it gives none."}
+          expr: {type: string, description: "The definition's expression over this table's columns, e.g. SUM(`amount`) - SUM(`refund`). The table builder writes it into one SELECT, and table_lint refuses the statement before it runs if the expression names anything but this table's columns and allow-listed functions."}
+          source: {$ref: "#/semantic_source"}
+          more_sources: {type: array, items: {$ref: "#/semantic_source"}, description: "1.8: every further source that gives the same definition (AC-WI-M3G-33.3), in merge order; absent when source is the only one."}
+    conflicts:
+      type: array
+      description: "1.8: each measure two owners define differently (AC-WI-M3G-33.2). The measure gets no definition, so its cells go to the two writers (Inferred). No expression text. Absent when there are none."
+      items:
+        type: object
+        required: [code, name, sources, owner_roles]
+        additionalProperties: false
+        properties:
+          code: {type: string, enum: [conflicting_definitions]}
+          name: {type: string, description: "The measure's name."}
+          sources: {type: array, minItems: 2, items: {$ref: "#/semantic_source"}}
+          owner_roles: {type: array, minItems: 2, items: {type: string, enum: [curator, metric_view_author, domain_curator, source_owner, platform_admin, agent_author, question_set_author, admin]}, description: "Each source's owner role, by position (diagnosis.yaml owner_roles): metric_view metric_view_author, genie_snippet agent_author, dashboard_field source_owner."}
+    dimensions:
+      type: array
+      description: "String, char, varchar and boolean columns, then date and timestamp columns, in column order."
+      items:
+        type: object
+        required: [name, type, source]
+        additionalProperties: false
+        properties:
+          name: {type: string}
+          type: {type: string}
+          source: {$ref: "#/semantic_source"}
+    time_dimensions: {type: array, items: {type: string}, description: "The dimensions whose type is DATE, TIMESTAMP or TIMESTAMP_NTZ, by name."}
+    join_keys:
+      type: array
+      description: "The table's key constraints, as declared. No M3-G cell uses them (ADR-057: across assets is not in M3-G)."
+      items:
+        type: object
+        required: [kind, columns, parent_table, parent_columns, source]
+        additionalProperties: false
+        properties:
+          kind: {type: string, enum: [primary, foreign]}
+          columns: {type: array, minItems: 1, items: {type: string}}
+          parent_table: {type: [string, "null"], description: "A foreign key's parent table ref; null for a primary key."}
+          parent_columns: {type: array, items: {type: string}, description: "Empty for a primary key."}
+          source: {$ref: "#/semantic_source"}
+    skipped:
+      type: array
+      description: "Every column or constraint not used, with its reason, so a table whose measures have no definition can be named (AC-WI-M3G-25.4). Never silently dropped."
+      items:
+        type: object
+        required: [name, reason]
+        additionalProperties: false
+        properties:
+          name: {type: string, description: "The column's name, or the constraint's (empty when it has none). A name that can't be written is replaced by its position, col<n>."}
+          reason: {type: string, enum: [no_definition, unsupported_type, no_type, bad_name, name_reserved, bad_constraint, identifier, time_part]}
+  rules:
+    - "A numeric column (TINYINT, SMALLINT, INT, BIGINT, FLOAT, DOUBLE, DECIMAL and their synonyms) is a measure only where an owner's definition names it; otherwise it is skipped with no_definition, and its cells go to the two writers (Inferred, AC-WI-M3G-26.3). It is never a dimension. A comment never defines one. 1.41 (G4, the lead's walk): a numeric column whose name is not identifier-like (no id, key, code, number, no, nbr, sku, uuid, guid, ref, hash, token, serial, zip, postal, phone, ticket or pnr token) is a candidate measure, Inferred: its aggregate is AVG when a name token is a rate word (rate, pct, percent, ratio, share, factor, avg, average, mean, score, index, margin, price), else SUM; its cells go to the two writers, which are sent the aggregate, and the key is the agreed one. An identifier-like column is skipped with identifier and is never a measure or a dimension. COUNT(*) stays first, and a table with a candidate measure is planned on it, not on COUNT(*). A string column whose name is identifier-like is skipped with identifier, never a dimension."
+    - "A column whose name fails is_field_name is skipped (bad_name), never written. A column named COUNT(*) (any case) is skipped (name_reserved)."
+    - "A table whose columns can't be read (tables.get fails, or columns is absent or empty) gives no record; the resolution lists it no_metadata_access as today (AC-WI-M3G-26.7)."
+
+# 7b. AgentSemantics. A Genie Agent's owner definitions, read from its serialized space as
+# a plain mapping (generate/agent_semantics.py); built for WI-M3G-33's merge, not stored. Each snippet's SQL is kept
+# as written and must read one table of the space, qualified by the table's own name or not at all, under table_lint.
+# No display name, synonym, instruction, comment or description text is in the record.
+agent_semantics:
+  type: object
+  required: [agent_id, measures, filters, dimensions, join_edges, commented_columns, skipped]
+  additionalProperties: false
+  properties:
+    agent_id: {type: string, minLength: 1}
+    measures:
+      type: array
+      description: "Each measure snippet that reads one table and passes table_lint as SELECT <sql> FROM <table>, with an aggregate."
+      items:
+        type: object
+        required: [asset_ref, name, expr, source]
+        additionalProperties: false
+        properties:
+          asset_ref: {type: string, description: "The table the snippet reads."}
+          name: {type: string, description: "The snippet's alias when it is a field name; else its id."}
+          expr: {type: string, description: "The snippet's SQL, its lines joined as written."}
+          source: {$ref: "#/semantic_source", description: "kind genie_snippet, id <agent_id>/<snippet id>."}
+    filters:
+      type: array
+      description: "Each filter snippet that reads one table and passes table_lint as its WHERE clause, with no aggregate: a filter candidate."
+      items:
+        type: object
+        required: [asset_ref, expr, source]
+        additionalProperties: false
+        properties:
+          asset_ref: {type: string}
+          expr: {type: string}
+          source: {$ref: "#/semantic_source"}
+    dimensions:
+      type: array
+      description: "Each expression snippet that reads one table and passes table_lint, with no aggregate: a dimension candidate."
+      items:
+        type: object
+        required: [asset_ref, name, expr, source]
+        additionalProperties: false
+        properties:
+          asset_ref: {type: string}
+          name: {type: string}
+          expr: {type: string}
+          source: {$ref: "#/semantic_source"}
+    join_edges:
+      type: array
+      description: "Each join spec whose condition is column = column pairs, one side each table, joined by AND. No M3-G cell uses one (ADR-057)."
+      items:
+        type: object
+        required: [left_table, right_table, left_columns, right_columns, source]
+        additionalProperties: false
+        properties:
+          left_table: {type: string}
+          right_table: {type: string}
+          left_columns: {type: array, minItems: 1, items: {type: string}}
+          right_columns: {type: array, minItems: 1, items: {type: string}, description: "Paired with left_columns by position."}
+          source: {$ref: "#/semantic_source"}
+    commented_columns:
+      type: array
+      description: "Per table, the columns the space describes: comments for the scope check, never definitions. Names only."
+      items:
+        type: object
+        required: [asset_ref, columns]
+        additionalProperties: false
+        properties:
+          asset_ref: {type: string}
+          columns: {type: array, minItems: 1, items: {type: string}}
+    skipped:
+      type: array
+      description: "Every snippet or join spec not used, with its reason; a space that doesn't parse as expected is one entry, kind space, reason space_unreadable, and nothing else is read from it."
+      items:
+        type: object
+        required: [kind, id, reason]
+        additionalProperties: false
+        properties:
+          kind: {type: string, enum: [space, measure, filter, expression, join]}
+          id: {type: string, description: "The snippet's or join spec's id; empty when it has none, or for the space."}
+          reason: {type: string, enum: [space_unreadable, bad_entry, duplicate_id, not_one_table, table_unread, alias_qualified, unknown_name, function_not_allowed, not_an_expression, wrong_kind, bad_join]}
+  rules:
+    - "not_one_table: the snippet names no table and the space has several, names one outside the space, or names more than one. table_unread: its table's columns weren't read. alias_qualified: a qualifier that is a join alias, not the table's name. unknown_name and function_not_allowed: table_lint's codes. not_an_expression: table_lint's unreadable, subquery, set_operation, select_star or not_one_table. wrong_kind: a measure with no aggregate, or a filter or expression with one."
+    - "A skipped snippet never becomes a definition. A space whose serialized form isn't a JSON object, or whose data_sources, instructions, sql_snippets, join_specs or column_configs are outside the shape, is space_unreadable: none of its parts is read as empty. Its routes and benchmark SQL are read as today (scope.py agent_read)."
+
+
+# 7c. The dashboard semantics record (1.25; SPK-39's shape,
+# .harness/reports/spk-39-dashboard-shape.md). Additive, not stored: the merge reads it beside the others.
+dashboard_semantics:
+  type: object
+  required: [dashboard_id, measures, filters, skipped]
+  additionalProperties: false
+  properties:
+    dashboard_id: {type: string, minLength: 1}
+    measures:
+      type: array
+      description: "Each widget field (pages[].layout[].widget.queries[].query.fields[]) whose expression is one aggregate (SUM, COUNT, COUNT(DISTINCT), COUNT_IF, AVG, MIN, MAX) over one column, on a dataset that reads one table (bound by asset_name, or SQL whose sqlcheck read set is one table), passing table_lint as SELECT <expression> FROM <table>. A MEASURE() field is the metric view's own and never a definition here. One field used by several widgets is one entry."
+      items:
+        type: object
+        required: [asset_ref, name, expr, source]
+        additionalProperties: false
+        properties:
+          asset_ref: {type: string, description: "The table the dataset reads."}
+          name: {type: string, description: "The field's name, as the query names it."}
+          expr: {type: string, description: "The field's expression as written."}
+          source: {$ref: "#/semantic_source", description: "kind dashboard_field."}
+    filters:
+      type: array
+      description: "Each query filter (query.filters[].expression) on a one-table dataset that passes table_lint as its WHERE clause, with no aggregate: a filter candidate."
+      items:
+        type: object
+        required: [asset_ref, expr, source]
+        additionalProperties: false
+        properties:
+          asset_ref: {type: string}
+          expr: {type: string}
+          source: {$ref: "#/semantic_source"}
+    skipped:
+      type: array
+      description: "Every field or dataset not used, with its reason; a body outside SPK-39's shape is one entry, kind dashboard, reason dashboard_unreadable, and nothing else is read from it as definitions (its tables and scope 1.23's curated statements are read as before)."
+      items:
+        type: object
+        required: [kind, id, reason]
+        additionalProperties: false
+        properties:
+          kind: {type: string, enum: [dashboard, dataset, field, filter]}
+          id: {type: string, description: "<dataset name> for a dataset, <dataset name>/<field name> for a field, <dataset name>/filter-<n> for a filter (n its 0-based index in the query's filters, which have no name); empty for the dashboard."}
+          reason: {type: string, enum: [dashboard_unreadable, joined_dataset, computed_column, parameterized, unparseable_sql, not_one_table, table_unread, not_one_aggregate, function_not_allowed, unknown_name, duplicate_field]}
+  rules:
+    - "joined_dataset: the dataset's SQL reads more than one table. computed_column: the field reads a column the dataset computes (columns[].expression). parameterized: the dataset takes parameters. unparseable_sql: its queryLines don't parse as one read-only SELECT or WITH. not_one_table: a bound dataset with no asset_name, or SQL that reads no table. table_unread: the table's columns weren't read. not_one_aggregate: the field is arithmetic over several aggregates, or an aggregate over an expression rather than one column. function_not_allowed and unknown_name: table_lint's. duplicate_field: a second field of one dataset with one name and another expression."
+    - "A skipped field never becomes a definition. A dashboard's title, page and widget display names are never kept (PRD-NFR-6): only dataset and field names, as ids."
+    - "1.25a (wording): the record is read as the app's service principal, as an agent's serialized space is (the access design, 2026-11-13: Can view on a dashboard reads its body), at plan time; scope 1.23's curated statements are the resolving user's read, a different purpose. A filter candidate's source id is <dashboard_id>/<dataset name>/filter-<n>."
+
+# 1.59 (the lead's dev re-walk 2026-12-12): a brief edits the plan the person sees (generate/plan.py
+# plan_from_brief, prompt plan_brief@2). The brief "Focus more on work orders and defects; fewer questions on
+# reliability." failed brief_invalid on a 20-metric-view scope: plan_brief@1 asked for the whole grid from nothing, and
+# the answer was read as an exact allow-list with no second try.
+brief_answer:
+  input: "brief; current_plan.cells, the plan the person sees (the saved plan, else the default), each cell's cell_id, asset_ref, shape, route_type, measure, group_by, filters, time_grain and target_count; assets (ref, kind, measures, dimensions, time_dimensions); shapes, route_types, time_grains and filter_ops."
+  output: "one JSON object {targets: {<cell_id>: <count>}, cells: [<cell>], rubric_items: [<text>]}. targets sets a current cell's target_count (a whole number 0 or more; a list of {cell_id, target_count} is the same); a cell it doesn't name keeps its count. cells are new cells; one equal to a current cell (the same cell_id) sets that cell's count. An answer with no targets (or a scope with no current cell) is the whole grid: its cells alone, as plan_brief@1's answer was."
+  read: "The object is the whole text, the inside of a code fence, or the text from its first { to its last }. A key outside the object's or a cell's fields is not read. A cell needs asset_ref, shape, route_type and target_count; a missing or null measure, group_by, filters or time_grain is none. An asset is named by its ref (any case, back-quoted or not) or by the last part of exactly one ok ref; a measure by its name in any case when one measure has it; a filter's number value is read as its text, = and between as eq and range, and a single value as a list of one. Shapes, route types and grains are read in any case."
+  refused: "Still refused, each naming its rule (brief_rules): an asset outside the ok assets (asset_outside_scope, naming it as written), a cross cell (route_type cross_asset or a cross object: only the planner proposes one), a measure or dimension the asset doesn't hold, an op outside filter_ops or a value count it doesn't take, a target naming a cell_id the current plan doesn't hold, a count that isn't a whole number 0 or more, and a plan that asks no question (no cell, or every count 0)."
+  repair: "A refused answer (brief_invalid, or asset_outside_scope from the answer) gets at most one repair call: the same input with problem {rule, part} (the refusal's rule and detail) and previous_answer (the refused text, cut to 20000 characters). A call that raises is tried once within the same two; so a brief makes at most two model calls, and a repair call that raises keeps the refusal it was repairing. The app's completer makes one request per call (no inner retry)."
+brief_rules: [brief_empty, brief_names_outside_asset, answer_not_json, answer_shape, no_cells, unknown_cell, cell_fields, answer_names_outside_asset, shape_or_route_type, cross_asset, time_grain, target_count, measure, group_by, filter, rubric_items, no_questions]
+
+# Every code this file emits, lower snake case (shapes.md). Shape 8. The list is exhaustive: a
+# refusal the engine raises (generate/plan.py PlanRefused, generate/scope.py) carries one of these
+# codes and nothing else, and a test on the engine side checks every code it emits is listed here
+#. Each refusal's detail never carries source, model or gateway text.
+# Consumer handling (api 1.17 ScopeErrorResponse): validation and plan_refusal codes are 422, except
+# semantics_missing (409, a precondition); generate_refusal is 409; brief_call_failed is an upstream
+# failure, 502 with no code. A screen tells them apart by code.
+codes:
+  - {code: scope_empty, kind: validation, line: "A definition with no domain and no asset; names domains and assets."}
+  - {code: scope_id_reserved, kind: validation, line: "scope_id assets is reserved for the asset picker route (api 1.15); names scope_id."}
+  - {code: scope_too_large, kind: resolution_error, line: "Resolution over asset_cap; carries count and cap; nothing is generated."}
+  - {code: no_metadata_access, kind: asset_status, line: "An asset or scope entry the reading identity can't read; listed, never planned, never dropped."}
+  - {code: tags_unreadable, kind: excluded_reason, line: "A domain whose governed tag rows can't be read; the domain is excluded with this reason."}
+  - {code: asset_outside_scope, kind: plan_refusal, line: "A brief or edit names an asset outside the resolved scope; names it."}
+  - {code: over_cost_cap, kind: generate_refusal, line: "The estimate is over the scope's cost cap; refused before any generation."}
+  - {code: filtered_dimension_grouped, kind: cell_rule, line: "A cell groups by a dimension it filters on; never emitted."}
+  - {code: brief_invalid, kind: plan_refusal, since: "1.2", line: "The brief is empty, or the model's answer to it isn't a usable plan: not one JSON object with cells, a cell outside the allowed shapes, route types, time grains or the asset's measures and dimensions, or no cell left once the plan rules run. The detail names the part (for example time_grain, or measure <name> on <asset>), never the model's text. No plan is returned or stored. api 1.17: 422. 1.59 (lane BR2): the answer read is brief_answer's; the refusal carries its rule, one of brief_rules, and a refused answer gets the one repair call first."}
+  - {code: brief_call_failed, kind: plan_refusal, since: "1.2", line: "The brief's one gateway call raised (an error or a timeout). No detail and no gateway text is kept; no plan is returned or stored. api 1.17: 502 Upstream, no code; the user can retry or edit the default plan."}
+  - {code: semantics_missing, kind: plan_refusal, since: "1.2", line: "A resolved asset with status ok, other than a genie_agent, reached the planner with no measures and no dimensions read. The detail is its ref. api 1.17: 409 with asset set; resolving again re-reads the semantics. 1.21: resolve lists such an asset no_metadata_access in the resolution it stores (AC-WI-M3G-26.7), so the scope check counts it under assets_unread and the rest plans. Every later read refuses instead, never planning without it unseen: the plan read and a brief for an ok asset whose semantics now read nothing, and a saved plan, its estimate and its start for a cell on one (api 1.55)."}
+  - {code: cell_id_invalid, kind: plan_refusal, since: "1.3", line: "A saved plan's cell has a stale or repeated cell_id (the plan rule above). The detail is '<cell_id> stale' or '<cell_id> repeated'. Only a saved plan gets it; a brief's answer that fails is brief_invalid. api 1.17: 422 with cell_id set; the screen recomputes the IDs from the cells and saves again."}
+  - {code: excluded_by_user, kind: excluded_reason, since: "1.9", line: "A resolved asset the definition's excludes names; dropped before asset_cap and listed in resolution.excluded, never silently, and never planned."}
+  - {code: no_visible_tagged_assets, kind: excluded_reason, since: "1.20", line: "A domain whose complete tag read shows no asset the reader can see tagged with its key; excluded with this reason, and never read as having no assets."}
+  - {code: system_table, kind: excluded_reason, since: "1.30", line: "An explicit asset entry names a materialization table (__materialization_*); listed in resolution.excluded with this reason, never dropped, never counted, never planned (materialization_tables)."}
+
+# Where the shapes are stored (uc/genie_one_eval.yaml 1.16, table scopes, key scope_id, version).
+tables:
+  scopes:
+    contract: uc/genie_one_eval.yaml
+    columns: {definition_json: scope_definition, resolved_assets_json: resolution, readiness_json: readiness, plan_json: plan}
+    note: "plan_json holds the latest plan for that scope version, cells included. cost_estimate isn't stored."
+
+examples:
+  scope_definition:
+    schema_version: 1
+    scope_id: demo-finance
+    version: 1
+    name: Demo finance
+    domains:
+      - {domain_id: null, tag_key: finance, name: Finance}   # 1.1: as picked today, from governed tag keys
+    assets:
+      - {kind: genie_agent, ref: "0123456789abcdef0123456789abcdef"}
+      - {kind: metric_view, ref: main.demo.mv_revenue}
+      - {kind: schema, ref: main.demo}
+    personas: [analyst]
+    owners: [demo-finance-owners]
+    rubric_items: ["must state the fiscal period"]
+    user_timezone: America/New_York
+    asset_cap: 500
+    cost_cap: {asks: 2000, model_calls: 5000}
+    created_by: demo-user
+    created_at: "2026-11-04T10:00:00Z"
+  resolved_asset:
+    ref: main.demo.mv_revenue
+    kind: metric_view
+    included_because:
+      - {via: explicit, ref: main.demo.mv_revenue}
+      - {via: schema, ref: main.demo}
+    certification: {status: certified, source: certified_tag}
+    has_comment: true
+    use_30d: 140
+    status: ok
+    read_as: app_sp
+  resolution_too_large:
+    {schema_version: 1, scope_id: demo-finance, scope_version: 2, resolved_at: "2026-11-04T10:05:00Z", assets: [], excluded: [], error: {code: scope_too_large, count: 905, cap: 500}}
+  plan_cell:
+    cell_id: c-0123456789abcdef
+    asset_ref: main.demo.mv_revenue
+    shape: comparison
+    route_type: metric_view
+    measure: net_revenue
+    group_by: [region]
+    filters:
+      - {dimension: fiscal_quarter, op: in, values: ["2026-Q2", "2026-Q3"]}
+    time_grain: quarter
+    target_count: 3
+    forecast_strength: governed
+    weight: {use: 0.42, centrality: 0.18, centrality_source: pagerank}
+    seeds:
+      - {question: "How did net revenue by region change from Q2 to Q3?", provenance: history, source_ref: null}
+  invalid:
+    - {shape: scope_definition, change: "domains: [], assets: []", error: "domains, assets: scope_empty: a scope needs at least one domain or asset"}
+    - {shape: plan_cell, change: "group_by: [region], filters: [{dimension: region, op: eq, values: [West]}]", error: "filtered_dimension_grouped (never emitted)"}
+    - {shape: plan, change: "brief names main.demo.other_table, not in the resolution", error: "asset_outside_scope: main.demo.other_table"}

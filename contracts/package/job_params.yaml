@@ -1,0 +1,132 @@
+version: "1.7"   # 1.7 (lane B28t, ADR-118, AU-4 decision 4; numbered by the lead at merge): generate_job loses eval_secret_scope, and eval_secret_keys with it (generate's hand-off asks are asked as the generate run's asking group, generate_runs.config_json; no job parameter names a secret scope). 1.6 (lane B28p, ADR-118, ID-4 and ID-5; contract-first, numbered by the lead at merge):the runner's job parameters lose eval_identity and eval_secret_scope. A run asks as its asking groups (runs.config_json.asking_groups, written by the app at start), so no job parameter names an identity, and the runner holds no secret. The generate job's keys stay until 1.7. 1.5: question_set_ref may name a benchmark version's dataset; generate_job, the second job genie-one-eval-generate (M3-G, WI-M3G-10), found by G1E_GENERATE_JOB_ID; 1.4: wording only: the keys are read only by the tasks that use the evaluation identity's client, and eval_identity app with a scope set stops prepare (F-072, ai-engineer Q-04, Q-05); 1.3: clear_history (F-065, WI-M2-29, ADR-037); question_set_ref names a must_never_break dataset; 1.2: eval_secret_keys (platform Q-01, slice 003)
+owner: ai-engineer          # read by packages/genie-one-eval/src/genie_one_eval/jobs/run_*.py
+consumers: {ai-engineer: 1, app-backend: 1, platform: 1, qa: 1}   # app-backend sends them; platform describes the bundle and installer change (WI-M1-10/11, WI-M2-15)
+# Not read by contract_check.py: bump `version` and add a CHANGELOG line by hand.
+# Source: design §5.2 and §2, WI-M2-15.
+# Job genie-one-eval-runner: 4 notebook tasks prepare -> ask -> grade -> publish (task keys
+# exactly these), serverless environment 4, tags component=genie-one-eval,
+# pattern=g1e-linear-dag. Parameters are declared at job level and passed to every task. The
+# router sends exactly these keys to jobs.run_now(job_parameters=...); every key it sends must be
+# declared. Values are strings, as Jobs job parameters are.
+#
+# 1.1 is additive: three optional keys with defaults, so the key set is still valid. The
+# router sends them from WI-M2-13, and only once the job declares them (applied by the
+# human): sending a key the job doesn't declare fails run_now, so that is a deploy-order rule, not
+# a schema break. The router fills them from app settings:
+#   llm_endpoint      <- G1E_LLM_ENDPOINT, else the app's LLM_MODEL; "" (the default) means no AI
+#                        graders (their checks are not_evaluable with the reason)
+#   experiment_folder <- G1E_EXPERIMENT_FOLDER; "" (the default) means no MLflow; never under
+#                        /Shared (prepare refuses, naming the parameter)
+#   eval_secret_scope <- G1E_EVAL_SECRET_SCOPE; "" (the default) means no dedicated identity, and
+#                        then eval_identity is app
+# eval_identity: app (the app service principal asks, as) or eval_sp (the dedicated
+# evaluation service principal whose OAuth client ID and secret are in eval_secret_scope).
+# question_set_ref: a volume YAML path, or an evaluation dataset name.
+# examples[0] is the key set; examples[1] and [2] add the keys.
+#
+# eval_secret_keys: the two secret names inside eval_secret_scope. A person stores the
+# evaluation service principal's OAuth application (client) ID under client-id and its OAuth
+# secret under client-secret. When eval_secret_scope is set, each task that uses the evaluation
+# identity's client (prepare, ask and grade: the asks, the probe, history clearing, hand-off reads)
+# reads both where it builds that client, keeps them only in it, and authenticates as that principal
+# with machine-to-machine OAuth. publish reads neither (1.4: "read only at use"). A
+# missing or empty key fails prepare before any list, delete, probe or ask, naming the key and never
+# its value (prepare: eval_identity key_missing <key name>). The names are fixed, not
+# parameters.
+# 1.4: eval_identity app with eval_secret_scope set is refused. prepare stops before any list, delete,
+# probe or ask with prepare: eval_identity scope_set_for_app, because once a scope is set the app
+# service principal's client never asks or clears. The app sends eval_sp
+# whenever a scope is set.
+#
+# clear_history (1.3, optional, default "true"): "true" makes
+# prepare clear the evaluation identity's own Genie One conversations before any ask, and any
+# failure to clear fails the run before any ask. "false" is the per-run opt-out: prepare clears
+# nothing and records preflight.genie_one_history {status: skipped, reason: opted_out}
+# (uc/genie_one_eval.yaml 1.6). The same deploy-order rule as 1.1: the router sends the key only
+# once the job declares it (the window, with F-044). Until then a run clears by the default,
+# and the app answers an opt-out with 409 rather than clear a history the admin asked to keep
+#. Absent means "true".
+#
+# 1.5, additive: the runner's key set is unchanged (the personas key, design §5.2,
+# lands with F-099 in its own minor, because qa's and the engine's key-set tests pin the set exactly); and
+# question_set_ref may name a generated benchmark version's dataset, <catalog>.<schema>.benchmark_<s>__b<N>
+# (M3-G, package/mlflow_conventions.yaml 1.7), which prepare reads like a dataset set and whose golden
+# routes it re-executes. The same deploy-order rule as 1.1: the router sends personas only
+# once the job declares it. A second job, genie-one-eval-generate (generate_job below), runs generation
+# apart from any run; both install paths deploy it the same way as the runner,
+# and the app finds it by G1E_GENERATE_JOB_ID, as it finds the runner by G1E_JOB_ID.
+job_name: genie-one-eval-runner
+tasks: [prepare, ask, grade, publish]
+generate_job:
+  job_name: genie-one-eval-generate
+  tasks: [generate]   # one notebook task, jobs/run_generate.py; serverless environment 4; tags component=genie-one-eval, pattern=g1e-generate
+  app_setting: G1E_GENERATE_JOB_ID
+  schema:
+    type: object
+    required: [generate_run_id, catalog, schema, scope_id, scope_version, plan_version, warehouse_id]
+    additionalProperties: false
+    properties:
+      generate_run_id: {type: string, description: "uuid4 written to generate_runs by the router before run_now (uc 1.16)."}
+      catalog: {type: string}
+      schema: {type: string, default: genie_one_eval}
+      scope_id: {type: string, pattern: "^[a-z0-9][a-z0-9_-]{0,63}$", description: "The scope (package/scope.yaml)."}
+      scope_version: {type: string, pattern: "^[1-9][0-9]*$"}
+      plan_version: {type: string, pattern: "^[1-9][0-9]*$"}
+      warehouse_id: {type: string, description: "Golden routes run here as the app service principal (design §6.18 step 3)."}
+      llm_endpoint: {type: string, default: "", description: "Gateway route for planning, phrasing, corroboration and quality calls (ADR-020); empty means no model call, so only governed and trusted routes and no phrasing: generation fails in phrase with no_llm_endpoint."}
+      round_trip_endpoint: {type: string, default: "", description: "Gateway route for the round-trip model, a different family than llm_endpoint (ADR-045); empty or the same family fails qualify with round_trip_model_missing, and no item qualifies."}
+      experiment_folder: {type: string, default: "", pattern: "^($|/(?!Shared(/|$)).+)", description: "As the runner's; the benchmark version's dataset is written in the scope's experiment."}
+      holdout_seed: {type: string, pattern: "^[0-9]+$", default: "0", description: "Seed of the held-out slice (WI-M3G-09)."}
+      holdout_share: {type: string, pattern: "^0(\\.[0-9]+)?$", default: "0.2", description: "Held-out share, 0 to under 1 (PRD-F2.11)."}
+  examples:
+    - generate_run_id: 0e7c1f5a-2b3d-4c6e-8f90-a1b2c3d4e5f6
+      catalog: main
+      schema: genie_one_eval
+      scope_id: finance-revenue
+      scope_version: "3"
+      plan_version: "2"
+      warehouse_id: abcdef1234567890
+      llm_endpoint: databricks-claude-sonnet-4-5
+      round_trip_endpoint: databricks-gpt-oss-120b
+      experiment_folder: /Users/6f1d2c3b-4a5e-4f60-8b7a-9c0d1e2f3a4b/genie-one-eval
+schema:
+  type: object
+  required: [run_id, catalog, schema, question_set_ref, repeats, concurrency, warehouse_id]
+  additionalProperties: false
+  properties:
+    run_id: {type: string, description: "uuid4 written to runs by the router before run_now."}
+    catalog: {type: string}
+    schema: {type: string, default: genie_one_eval}
+    question_set_ref: {type: string, pattern: "^(/Volumes/.+\\.yaml|[A-Za-z0-9_]+\\.[A-Za-z0-9_]+\\.dataset_[a-z0-9_]+|[A-Za-z0-9_]+\\.[A-Za-z0-9_]+\\.benchmark_[a-z0-9_]+__b[1-9][0-9]*)$", description: "1.5: or a generated benchmark version's dataset, <catalog>.<schema>.benchmark_<s>__b<N> (M3-G)./Volumes/<catalog>/<schema>/question_sets/<name>.yaml, or <catalog>.<schema>.dataset_<scope> (M2), with - in the scope written as _ so the name needs no quoting; a must_never_break set is <catalog>.<schema>.dataset_<scope>__must_never_break (question_set 1.2)."}
+    repeats: {type: string, pattern: "^[1-9][0-9]*$", default: "2"}
+    concurrency: {type: string, pattern: "^[1-9][0-9]*$", default: "4"}
+    warehouse_id: {type: string}
+    llm_endpoint: {type: string, default: "", description: "Serving endpoint or gateway route for AI graders; empty means none."}
+    experiment_folder: {type: string, default: "", pattern: "^($|/(?!Shared(/|$)).+)", description: "Workspace folder for one experiment per scope, for example /Users/<app-sp-application-id>/genie-one-eval; empty means none."}
+    clear_history: {type: string, enum: ["true", "false"], default: "true", description: "1.3: clear the evaluation identity's Genie One history in prepare before any ask; \"false\" opts this run out (ADR-037)."}
+examples:
+  - run_id: 3f2b8c1e-0a4d-4e8f-9b6a-1c2d3e4f5a6b
+    catalog: main
+    schema: genie_one_eval
+    question_set_ref: /Volumes/main/genie_one_eval/question_sets/finance.yaml
+    repeats: "2"
+    concurrency: "4"
+    warehouse_id: abcdef1234567890
+  - run_id: 2b1a0f9e-8d7c-4b6a-9e5d-4c3b2a1f0e9d
+    catalog: main
+    schema: genie_one_eval
+    question_set_ref: /Volumes/main/genie_one_eval/question_sets/finance.yaml
+    repeats: "2"
+    concurrency: "4"
+    warehouse_id: abcdef1234567890
+    llm_endpoint: databricks-claude-sonnet-4-5
+    experiment_folder: /Users/6f1d2c3b-4a5e-4f60-8b7a-9c0d1e2f3a4b/genie-one-eval
+  - run_id: 7c9e6679-7425-40de-944b-e07fc1f90ae7
+    catalog: main
+    schema: genie_one_eval
+    question_set_ref: main.genie_one_eval.dataset_finance_revenue
+    repeats: "2"
+    concurrency: "4"
+    warehouse_id: abcdef1234567890
+    llm_endpoint: ""
+    experiment_folder: /Users/6f1d2c3b-4a5e-4f60-8b7a-9c0d1e2f3a4b/genie-one-eval

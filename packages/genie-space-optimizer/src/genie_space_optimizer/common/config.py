@@ -241,7 +241,7 @@ def apply_quality_instructions_is_on() -> bool:
 
 # ── 4. LLM Configuration ──────────────────────────────────────────────
 
-DEFAULT_LLM_ENDPOINT = "databricks-claude-sonnet-4-6"
+DEFAULT_LLM_ENDPOINT = "databricks-claude-opus-5-5"  # the workbench's default (backend llm_utils.DEFAULT_LLM_MODEL); this package can't import the backend
 
 
 def get_llm_endpoint() -> str:

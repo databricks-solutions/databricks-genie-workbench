@@ -1,0 +1,509 @@
+{
+ "question": "Which route has the highest load factor?",
+ "conversation_id": "00000000000000000000000000000025",
+ "response_id": "00000000000000000000000000000026",
+ "status": "completed",
+ "polls": 5,
+ "secs": 42.7,
+ "exchanges": [
+  {
+   "at": 0.0,
+   "method": "initialize",
+   "params": {
+    "protocolVersion": "2025-06-18",
+    "capabilities": {},
+    "clientInfo": {
+     "name": "g1e-spike-recorder",
+     "version": "0.1"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 271,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+     "protocolVersion": "2025-06-18",
+     "capabilities": {
+      "tools": {
+       "listChanged": true
+      }
+     },
+     "serverInfo": {
+      "name": "genie_chat",
+      "version": "1.0.0"
+     },
+     "instructions": "Answer natural-language data questions over the user's Databricks workspace. Use `genie_ask` to start a question and `genie_poll_response` to retrieve the answer. Best for any question about enterprise data, tables, SQL, or dashboards."
+    }
+   }
+  },
+  {
+   "at": 0.271,
+   "method": "notifications/initialized",
+   "params": null,
+   "http_status": 204,
+   "content_type": "",
+   "ms": 259,
+   "response": null
+  },
+  {
+   "at": 0.53,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_ask",
+    "arguments": {
+     "question": "Which route has the highest load factor?"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 1597,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "{\"response_id\":\"00000000000000000000000000000026\",\"conversation_id\":\"00000000000000000000000000000025\",\"status\":\"in_progress\"}"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000026",
+      "conversation_id": "00000000000000000000000000000025",
+      "status": "in_progress"
+     }
+    }
+   }
+  },
+  {
+   "at": 6.193,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000025",
+     "response_id": "00000000000000000000000000000026"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3436,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running — no progress steps yet. Call `genie_poll_response` again silently; no need to narrate yet.\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000025?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000026",
+      "conversation_id": "00000000000000000000000000000025",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000025?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": null,
+      "narration_instruction": null,
+      "query_items": null
+     }
+    }
+   }
+  },
+  {
+   "at": 13.704,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000025",
+     "response_id": "00000000000000000000000000000026"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3496,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 4,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running — no progress steps yet. Call `genie_poll_response` again silently; no need to narrate yet.\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000025?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000026",
+      "conversation_id": "00000000000000000000000000000025",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000025?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": null,
+      "narration_instruction": null,
+      "query_items": null
+     }
+    }
+   }
+  },
+  {
+   "at": 21.261,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000025",
+     "response_id": "00000000000000000000000000000026"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 4381,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 5,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running. 1 progress step so far:\n\n  • Thinking: Reusing the earlier approach on the single t100_segment table. I'll inspect the table and re-run the query.\n\nBriefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.\n\n<details><summary>Genie's reasoning</summary>\n\nReusing the earlier approach on the single t100_segment table. I'll inspect the table and re-run the query.\n\n</details>\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000025?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000026",
+      "conversation_id": "00000000000000000000000000000025",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000025?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": [
+       "Thinking: Reusing the earlier approach on the single t100_segment table. I'll inspect the table and re-run the query."
+      ],
+      "narration_instruction": "Briefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.",
+      "query_items": null
+     }
+    }
+   }
+  },
+  {
+   "at": 29.717,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000025",
+     "response_id": "00000000000000000000000000000026"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3587,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 6,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running. 5 progress steps so far:\n\n  • Thinking: Reusing the earlier approach on the single t100_segment table. I'll inspect the table and re-run the query.\n  • Running SQL: SELECT `origin`, `destination`, ROUND(SUM(`revenue_passenger_miles`)/NULLIF(SUM(`available_seat_miles`),0)*100, 1) AS load_factor_pct, CAST(SUM(`departures_performed`) AS BIGINT) AS departures, CAST(SUM(`passengers`) AS BIGINT) AS passengers, CAST(SUM(`seats`) AS BIGINT) AS seats FROM `demo_catalog`.`demo_commercial_gold`.`t100_segment` WHERE `year` = 2025 GROUP BY 1,2 HAVING SUM(`departures_performed`) >= 365 ORDER BY load_factor_pct DESC LIMIT 10\n  • Running SQL: SELECT `year`, COUNT(DISTINCT `month`) AS months, ROUND(SUM(`revenue_passenger_miles`)/NULLIF(SUM(`available_seat_miles`),0)*100,1) AS lf_pct FROM `demo_catalog`.`demo_commercial_gold`.`t100_segment` GROUP BY 1 ORDER BY 1 DESC LIMIT 3\n  • Query result: Query returned 10 rows: <!-- begin:query_918374 -- > | origin | destination | load_factor_pct | departures | passengers | seats | | --- | --- | --- | --- | --- | --- | | SNA | SFO | 90.6 | 501 | 51053 | 56367 | | SEA | BOS | 90.3 | 1161 | 184923 | 204778 | | BOS | SEA | 90.3 | 1151 | 183838 | 203525 | | SEA | DFW | 89.9 | 1736 | 271887 | 302584 | | SEA | PHL | 89.9 | 646 | 103038 | 114551 | | SEA | EWR | 89.9 | 1066 | 169726 | 188866 | | PDX | BOS | 89.8 | 491 | 78195 | 87083 | | MCO | SEA | 89.6 | 1135 | 180260 | 201231 | | BOS | PDX | 89.6 | 488 | 77415 | 86443 | | PDX | MCO | 89.5 | 383 | 60526 | 67644 | <!-- end:query_918374 -- >\n  • Query result: Query returned 3 rows: <!-- begin:query_1f09f2 -- > | year | months | lf_pct | | --- | --- | --- | | 2025 | 12 | 83.1 | | 2024 | 12 | 84.0 | | 2023 | 12 | 83.4 | <!-- end:query_1f09f2 -- >\n\nBriefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.\n\n<details><summary>Genie's reasoning</summary>\n\nReusing the earlier approach on the single t100_segment table. I'll inspect the table and re-run the query.\n\n</details>\n\n```sql\nSELECT `origin`, `destination`,\n ROUND(SUM(`revenue_passenger_miles`)/NULLIF(SUM(`available_seat_miles`),0)*100, 1) AS load_factor_pct,\n CAST(SUM(`departures_performed`) AS BIGINT) AS departures,\n CAST(SUM(`passengers`) AS BIGINT) AS passengers,\n CAST(SUM(`seats`) AS BIGINT) AS seats\nFROM `demo_catalog`.`demo_commercial_gold`.`t100_segment`\nWHERE `year` = 2025\nGROUP BY 1,2\nHAVING SUM(`departures_performed`) >= 365\nORDER BY load_factor_pct DESC\nLIMIT 10\n```\n\n```sql\nSELECT `year`, COUNT(DISTINCT `month`) AS months, ROUND(SUM(`revenue_passenger_miles`)/NULLIF(SUM(`available_seat_miles`),0)*100,1) AS lf_pct\nFROM `demo_catalog`.`demo_commercial_gold`.`t100_segment`\nGROUP BY 1 ORDER BY 1 DESC LIMIT 3\n```\n\nQuery returned 10 rows:\n\n<!-- begin:query_918374 -->\n| origin | destination | load_factor_pct | departures | passengers | seats |\n| --- | --- | --- | --- | --- | --- |\n| SNA | SFO | 90.6 | 501 | 51053 | 56367 |\n| SEA | BOS | 90.3 | 1161 | 184923 | 204778 |\n| BOS | SEA | 90.3 | 1151 | 183838 | 203525 |\n| SEA | DFW | 89.9 | 1736 | 271887 | 302584 |\n| SEA | PHL | 89.9 | 646 | 103038 | 114551 |\n| SEA | EWR | 89.9 | 1066 | 169726 | 188866 |\n| PDX | BOS | 89.8 | 491 | 78195 | 87083 |\n| MCO | SEA | 89.6 | 1135 | 180260 | 201231 |\n| BOS | PDX | 89.6 | 488 | 77415 | 86443 |\n| PDX | MCO | 89.5 | 383 | 60526 | 67644 |\n<!-- end:query_918374 -->\n\nQuery returned 3 rows:\n\n<!-- begin:query_1f09f2 -->\n| year | months | lf_pct |\n| --- | --- | --- |\n| 2025 | 12 | 83.1 |\n| 2024 | 12 | 84.0 |\n| 2023 | 12 | 83.4 |\n<!-- end:query_1f09f2 -->\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000025?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000026",
+      "conversation_id": "00000000000000000000000000000025",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000025?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": [
+       "Thinking: Reusing the earlier approach on the single t100_segment table. I'll inspect the table and re-run the query.",
+       "Running SQL: SELECT `origin`, `destination`, ROUND(SUM(`revenue_passenger_miles`)/NULLIF(SUM(`available_seat_miles`),0)*100, 1) AS load_factor_pct, CAST(SUM(`departures_performed`) AS BIGINT) AS departures, CAST(SUM(`passengers`) AS BIGINT) AS passengers, CAST(SUM(`seats`) AS BIGINT) AS seats FROM `demo_catalog`.`demo_commercial_gold`.`t100_segment` WHERE `year` = 2025 GROUP BY 1,2 HAVING SUM(`departures_performed`) >= 365 ORDER BY load_factor_pct DESC LIMIT 10",
+       "Running SQL: SELECT `year`, COUNT(DISTINCT `month`) AS months, ROUND(SUM(`revenue_passenger_miles`)/NULLIF(SUM(`available_seat_miles`),0)*100,1) AS lf_pct FROM `demo_catalog`.`demo_commercial_gold`.`t100_segment` GROUP BY 1 ORDER BY 1 DESC LIMIT 3",
+       "Query result: Query returned 10 rows: <!-- begin:query_918374 -- > | origin | destination | load_factor_pct | departures | passengers | seats | | --- | --- | --- | --- | --- | --- | | SNA | SFO | 90.6 | 501 | 51053 | 56367 | | SEA | BOS | 90.3 | 1161 | 184923 | 204778 | | BOS | SEA | 90.3 | 1151 | 183838 | 203525 | | SEA | DFW | 89.9 | 1736 | 271887 | 302584 | | SEA | PHL | 89.9 | 646 | 103038 | 114551 | | SEA | EWR | 89.9 | 1066 | 169726 | 188866 | | PDX | BOS | 89.8 | 491 | 78195 | 87083 | | MCO | SEA | 89.6 | 1135 | 180260 | 201231 | | BOS | PDX | 89.6 | 488 | 77415 | 86443 | | PDX | MCO | 89.5 | 383 | 60526 | 67644 | <!-- end:query_918374 -- >",
+       "Query result: Query returned 3 rows: <!-- begin:query_1f09f2 -- > | year | months | lf_pct | | --- | --- | --- | | 2025 | 12 | 83.1 | | 2024 | 12 | 84.0 | | 2023 | 12 | 83.4 | <!-- end:query_1f09f2 -- >"
+      ],
+      "narration_instruction": "Briefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.",
+      "query_items": [
+       {
+        "item_id": "pub_toolu_bdrk_01GgdEFRcvkKJzyf7uS1GZzD_output",
+        "sql": "SELECT `origin`, `destination`,\n ROUND(SUM(`revenue_passenger_miles`)/NULLIF(SUM(`available_seat_miles`),0)*100, 1) AS load_factor_pct,\n CAST(SUM(`departures_performed`) AS BIGINT) AS departures,\n CAST(SUM(`passengers`) AS BIGINT) AS passengers,\n CAST(SUM(`seats`) AS BIGINT) AS seats\nFROM `demo_catalog`.`demo_commercial_gold`.`t100_segment`\nWHERE `year` = 2025\nGROUP BY 1,2\nHAVING SUM(`departures_performed`) >= 365\nORDER BY load_factor_pct DESC\nLIMIT 10"
+       },
+       {
+        "item_id": "pub_toolu_bdrk_01Pg2k3Poscd2CDUYRwReWjD_output",
+        "sql": "SELECT `year`, COUNT(DISTINCT `month`) AS months, ROUND(SUM(`revenue_passenger_miles`)/NULLIF(SUM(`available_seat_miles`),0)*100,1) AS lf_pct\nFROM `demo_catalog`.`demo_commercial_gold`.`t100_segment`\nGROUP BY 1 ORDER BY 1 DESC LIMIT 3"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "at": 37.362,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000025",
+     "response_id": "00000000000000000000000000000026"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 4189,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 7,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "<!-- agent: Genie has finished. Your reply MUST include the [Explore in Databricks](url) link rendered verbatim as a markdown link — do not paraphrase it. Also include any other cited artifact links from the body, and bold the key numbers. -->\n\n**Status:** completed\n\n<details><summary>Genie's reasoning</summary>\n\nReusing the earlier approach on the single t100_segment table. I'll inspect the table and re-run the query.\n\n</details>\n\n```sql\nSELECT `origin`, `destination`,\n ROUND(SUM(`revenue_passenger_miles`)/NULLIF(SUM(`available_seat_miles`),0)*100, 1) AS load_factor_pct,\n CAST(SUM(`departures_performed`) AS BIGINT) AS departures,\n CAST(SUM(`passengers`) AS BIGINT) AS passengers,\n CAST(SUM(`seats`) AS BIGINT) AS seats\nFROM `demo_catalog`.`demo_commercial_gold`.`t100_segment`\nWHERE `year` = 2025\nGROUP BY 1,2\nHAVING SUM(`departures_performed`) >= 365\nORDER BY load_factor_pct DESC\nLIMIT 10\n```\n\n```sql\nSELECT `year`, COUNT(DISTINCT `month`) AS months, ROUND(SUM(`revenue_passenger_miles`)/NULLIF(SUM(`available_seat_miles`),0)*100,1) AS lf_pct\nFROM `demo_catalog`.`demo_commercial_gold`.`t100_segment`\nGROUP BY 1 ORDER BY 1 DESC LIMIT 3\n```\n\nQuery returned 10 rows:\n\n<!-- begin:query_918374 -->\n| origin | destination | load_factor_pct | departures | passengers | seats |\n| --- | --- | --- | --- | --- | --- |\n| SNA | SFO | 90.6 | 501 | 51053 | 56367 |\n| SEA | BOS | 90.3 | 1161 | 184923 | 204778 |\n| BOS | SEA | 90.3 | 1151 | 183838 | 203525 |\n| SEA | DFW | 89.9 | 1736 | 271887 | 302584 |\n| SEA | PHL | 89.9 | 646 | 103038 | 114551 |\n| SEA | EWR | 89.9 | 1066 | 169726 | 188866 |\n| PDX | BOS | 89.8 | 491 | 78195 | 87083 |\n| MCO | SEA | 89.6 | 1135 | 180260 | 201231 |\n| BOS | PDX | 89.6 | 488 | 77415 | 86443 |\n| PDX | MCO | 89.5 | 383 | 60526 | 67644 |\n<!-- end:query_918374 -->\n\nQuery returned 3 rows:\n\n<!-- begin:query_1f09f2 -->\n| year | months | lf_pct |\n| --- | --- | --- |\n| 2025 | 12 | 83.1 |\n| 2024 | 12 | 84.0 |\n| 2023 | 12 | 83.4 |\n<!-- end:query_1f09f2 -->\n\n# Orange County → San Francisco (SNA → SFO) had the highest load factor in 2025, at 90.6%\n\nIn 2025, the latest full year of data, SNA → SFO had the highest load factor of any route flown about once a day or more. It ran 501 departures and carried about 51K passengers on 56K seats. [Query Result](https://workspace.example.com/one/chat/threads/00000000000000000000000000000025?o=1234567890123456#embed-query_918374) Seattle–Boston came a close second at 90.3% in both directions, and it's a much bigger market, with about 1,150 departures each way.\n\n| origin | destination | load_factor_pct | departures | passengers | seats |\n| --- | --- | --- | --- | --- | --- |\n| SNA | SFO | 90.6 | 501 | 51053 | 56367 |\n| SEA | BOS | 90.3 | 1161 | 184923 | 204778 |\n| BOS | SEA | 90.3 | 1151 | 183838 | 203525 |\n| SEA | DFW | 89.9 | 1736 | 271887 | 302584 |\n| SEA | PHL | 89.9 | 646 | 103038 | 114551 |\n| SEA | EWR | 89.9 | 1066 | 169726 | 188866 |\n| PDX | BOS | 89.8 | 491 | 78195 | 87083 |\n| MCO | SEA | 89.6 | 1135 | 180260 | 201231 |\n| BOS | PDX | 89.6 | 488 | 77415 | 86443 |\n| PDX | MCO | 89.5 | 383 | 60526 | 67644 |\n\n- **Long routes from Seattle and Portland are the fullest.** SEA–DFW, SEA–PHL, SEA–EWR, PDX–BOS and MCO–SEA all ran between 89.6% and 89.9%. SNA–SFO is the only short route near the top.\n- **The top routes run well above the network as a whole.** Across all routes, the load factor was 83.1% in 2025, down from 84.0% in 2024. [Query Result](https://workspace.example.com/one/chat/threads/00000000000000000000000000000025?o=1234567890123456#embed-query_1f09f2)\n\n**How this was measured**\n- **Data:** the certified BTS T-100 domestic segment table. [demo_catalog.demo_commercial_gold.t100_segment](https://workspace.example.com/explore/data/demo_catalog/demo_commercial_gold/t100_segment?isDbOne=true&utm_source=one-chat&o=1234567890123456)\n- **Formula:** for each route, total revenue passenger miles divided by total available seat miles. This is the standard definition; it doesn't average the load factors of individual flights. [Knowledge snippet](#snippet-00000000-0000-4000-8000-00000000000e)\n- **What counts as a route:** each direction is ranked on its own. Only routes with at least 365 departures in the year are included, so rarely flown routes don't crowd the top.\n- **Same as before:** this matches the answer from when you asked this question earlier today. [Earlier load factor by route analysis](https://workspace.example.com/one/chat/threads/00000000000000000000000000000027?o=1234567890123456)\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000025?o=1234567890123456&utm_source=genie_chat_mcp)\n\n<!-- agent: Tool-call IDs for your follow-up Genie tool calls; not user-facing — do not repeat them in your reply.\n- `conversation_id`: `00000000000000000000000000000025`\n- `response_id`: `00000000000000000000000000000026`\n- To fetch the full rows for a query above, call `genie_get_query_result` with the ids above plus one `item_id` from this list (never use a `query_*` embed id as `item_id`):\n  - `item_id`: `pub_toolu_bdrk_01GgdEFRcvkKJzyf7uS1GZzD_output` — runs: SELECT `origin`, `destination`, ROUND(SUM(`revenue_passenger_miles`)/NULLIF(SUM(`available_seat_miles`),0)*100, 1) AS load_factor_pct, CAST(SUM(`departures_performed`) AS BIGINT) AS departures, CAST(SUM(`passengers`) AS BIGINT) AS passengers, CAST(SUM(`seats`) AS BIGINT) AS seats FROM `demo_catalog`.`demo_commercial_gold`.`t100_segment` WHERE `year` = 2025 GROUP BY 1,2 HAVING SUM(`departures_performed`) >= 365 ORDER BY load_factor_pct DESC LIMIT 10\n  - `item_id`: `pub_toolu_bdrk_01Pg2k3Poscd2CDUYRwReWjD_output` — runs: SELECT `year`, COUNT(DISTINCT `month`) AS months, ROUND(SUM(`revenue_passenger_miles`)/NULLIF(SUM(`available_seat_miles`),0)*100,1) AS lf_pct FROM `demo_catalog`.`demo_commercial_gold`.`t100_segment` GROUP BY 1 ORDER BY 1 DESC LIMIT 3\n-->"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000026",
+      "conversation_id": "00000000000000000000000000000025",
+      "status": "completed",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000025?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": "# Orange County → San Francisco (SNA → SFO) had the highest load factor in 2025, at 90.6%\n\nIn 2025, the latest full year of data, SNA → SFO had the highest load factor of any route flown about once a day or more. It ran 501 departures and carried about 51K passengers on 56K seats. [Query Result](https://workspace.example.com/one/chat/threads/00000000000000000000000000000025?o=1234567890123456#embed-query_918374) Seattle–Boston came a close second at 90.3% in both directions, and it's a much bigger market, with about 1,150 departures each way.\n\n| origin | destination | load_factor_pct | departures | passengers | seats |\n| --- | --- | --- | --- | --- | --- |\n| SNA | SFO | 90.6 | 501 | 51053 | 56367 |\n| SEA | BOS | 90.3 | 1161 | 184923 | 204778 |\n| BOS | SEA | 90.3 | 1151 | 183838 | 203525 |\n| SEA | DFW | 89.9 | 1736 | 271887 | 302584 |\n| SEA | PHL | 89.9 | 646 | 103038 | 114551 |\n| SEA | EWR | 89.9 | 1066 | 169726 | 188866 |\n| PDX | BOS | 89.8 | 491 | 78195 | 87083 |\n| MCO | SEA | 89.6 | 1135 | 180260 | 201231 |\n| BOS | PDX | 89.6 | 488 | 77415 | 86443 |\n| PDX | MCO | 89.5 | 383 | 60526 | 67644 |\n\n- **Long routes from Seattle and Portland are the fullest.** SEA–DFW, SEA–PHL, SEA–EWR, PDX–BOS and MCO–SEA all ran between 89.6% and 89.9%. SNA–SFO is the only short route near the top.\n- **The top routes run well above the network as a whole.** Across all routes, the load factor was 83.1% in 2025, down from 84.0% in 2024. [Query Result](https://workspace.example.com/one/chat/threads/00000000000000000000000000000025?o=1234567890123456#embed-query_1f09f2)\n\n**How this was measured**\n- **Data:** the certified BTS T-100 domestic segment table. [demo_catalog.demo_commercial_gold.t100_segment](https://workspace.example.com/explore/data/demo_catalog/demo_commercial_gold/t100_segment?isDbOne=true&utm_source=one-chat&o=1234567890123456)\n- **Formula:** for each route, total revenue passenger miles divided by total available seat miles. This is the standard definition; it doesn't average the load factors of individual flights. [Knowledge snippet](#snippet-00000000-0000-4000-8000-00000000000e)\n- **What counts as a route:** each direction is ranked on its own. Only routes with at least 365 departures in the year are included, so rarely flown routes don't crowd the top.\n- **Same as before:** this matches the answer from when you asked this question earlier today. [Earlier load factor by route analysis](https://workspace.example.com/one/chat/threads/00000000000000000000000000000027?o=1234567890123456)",
+      "progress_steps": null,
+      "narration_instruction": null,
+      "query_items": [
+       {
+        "item_id": "pub_toolu_bdrk_01GgdEFRcvkKJzyf7uS1GZzD_output",
+        "sql": "SELECT `origin`, `destination`,\n ROUND(SUM(`revenue_passenger_miles`)/NULLIF(SUM(`available_seat_miles`),0)*100, 1) AS load_factor_pct,\n CAST(SUM(`departures_performed`) AS BIGINT) AS departures,\n CAST(SUM(`passengers`) AS BIGINT) AS passengers,\n CAST(SUM(`seats`) AS BIGINT) AS seats\nFROM `demo_catalog`.`demo_commercial_gold`.`t100_segment`\nWHERE `year` = 2025\nGROUP BY 1,2\nHAVING SUM(`departures_performed`) >= 365\nORDER BY load_factor_pct DESC\nLIMIT 10"
+       },
+       {
+        "item_id": "pub_toolu_bdrk_01Pg2k3Poscd2CDUYRwReWjD_output",
+        "sql": "SELECT `year`, COUNT(DISTINCT `month`) AS months, ROUND(SUM(`revenue_passenger_miles`)/NULLIF(SUM(`available_seat_miles`),0)*100,1) AS lf_pct\nFROM `demo_catalog`.`demo_commercial_gold`.`t100_segment`\nGROUP BY 1 ORDER BY 1 DESC LIMIT 3"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "at": 41.551,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_get_query_result",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000025",
+     "response_id": "00000000000000000000000000000026",
+     "item_id": "pub_toolu_bdrk_01GgdEFRcvkKJzyf7uS1GZzD_output"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 521,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 8,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "{\"conversation_id\":\"00000000000000000000000000000025\",\"response_id\":\"00000000000000000000000000000026\",\"item_id\":\"pub_toolu_bdrk_01GgdEFRcvkKJzyf7uS1GZzD_output\",\"statement_state\":\"SUCCEEDED\",\"ready\":true,\"columns\":[{\"name\":\"origin\",\"type_text\":\"STRING\"},{\"name\":\"destination\",\"type_text\":\"STRING\"},{\"name\":\"load_factor_pct\",\"type_text\":\"DOUBLE\"},{\"name\":\"departures\",\"type_text\":\"BIGINT\"},{\"name\":\"passengers\",\"type_text\":\"BIGINT\"},{\"name\":\"seats\",\"type_text\":\"BIGINT\"}],\"rows\":[[\"SNA\",\"SFO\",\"90.6\",\"501\",\"51053\",\"56367\"],[\"SEA\",\"BOS\",\"90.3\",\"1161\",\"184923\",\"204778\"],[\"BOS\",\"SEA\",\"90.3\",\"1151\",\"183838\",\"203525\"],[\"SEA\",\"DFW\",\"89.9\",\"1736\",\"271887\",\"302584\"],[\"SEA\",\"PHL\",\"89.9\",\"646\",\"103038\",\"114551\"],[\"SEA\",\"EWR\",\"89.9\",\"1066\",\"169726\",\"188866\"],[\"PDX\",\"BOS\",\"89.8\",\"491\",\"78195\",\"87083\"],[\"MCO\",\"SEA\",\"89.6\",\"1135\",\"180260\",\"201231\"],[\"BOS\",\"PDX\",\"89.6\",\"488\",\"77415\",\"86443\"],[\"PDX\",\"MCO\",\"89.5\",\"383\",\"60526\",\"67644\"]],\"total_row_count\":10,\"truncated\":false}"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "conversation_id": "00000000000000000000000000000025",
+      "response_id": "00000000000000000000000000000026",
+      "item_id": "pub_toolu_bdrk_01GgdEFRcvkKJzyf7uS1GZzD_output",
+      "statement_state": "SUCCEEDED",
+      "ready": true,
+      "columns": [
+       {
+        "name": "origin",
+        "type_text": "STRING"
+       },
+       {
+        "name": "destination",
+        "type_text": "STRING"
+       },
+       {
+        "name": "load_factor_pct",
+        "type_text": "DOUBLE"
+       },
+       {
+        "name": "departures",
+        "type_text": "BIGINT"
+       },
+       {
+        "name": "passengers",
+        "type_text": "BIGINT"
+       },
+       {
+        "name": "seats",
+        "type_text": "BIGINT"
+       }
+      ],
+      "rows": [
+       [
+        "SNA",
+        "SFO",
+        "90.6",
+        "501",
+        "51053",
+        "56367"
+       ],
+       [
+        "SEA",
+        "BOS",
+        "90.3",
+        "1161",
+        "184923",
+        "204778"
+       ],
+       [
+        "BOS",
+        "SEA",
+        "90.3",
+        "1151",
+        "183838",
+        "203525"
+       ],
+       [
+        "SEA",
+        "DFW",
+        "89.9",
+        "1736",
+        "271887",
+        "302584"
+       ],
+       [
+        "SEA",
+        "PHL",
+        "89.9",
+        "646",
+        "103038",
+        "114551"
+       ],
+       [
+        "SEA",
+        "EWR",
+        "89.9",
+        "1066",
+        "169726",
+        "188866"
+       ],
+       [
+        "PDX",
+        "BOS",
+        "89.8",
+        "491",
+        "78195",
+        "87083"
+       ],
+       [
+        "MCO",
+        "SEA",
+        "89.6",
+        "1135",
+        "180260",
+        "201231"
+       ],
+       [
+        "BOS",
+        "PDX",
+        "89.6",
+        "488",
+        "77415",
+        "86443"
+       ],
+       [
+        "PDX",
+        "MCO",
+        "89.5",
+        "383",
+        "60526",
+        "67644"
+       ]
+      ],
+      "total_row_count": 10,
+      "truncated": false
+     }
+    }
+   }
+  },
+  {
+   "at": 42.073,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_get_query_result",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000025",
+     "response_id": "00000000000000000000000000000026",
+     "item_id": "pub_toolu_bdrk_01Pg2k3Poscd2CDUYRwReWjD_output"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 635,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 9,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "{\"conversation_id\":\"00000000000000000000000000000025\",\"response_id\":\"00000000000000000000000000000026\",\"item_id\":\"pub_toolu_bdrk_01Pg2k3Poscd2CDUYRwReWjD_output\",\"statement_state\":\"SUCCEEDED\",\"ready\":true,\"columns\":[{\"name\":\"year\",\"type_text\":\"INT\"},{\"name\":\"months\",\"type_text\":\"BIGINT\"},{\"name\":\"lf_pct\",\"type_text\":\"DOUBLE\"}],\"rows\":[[\"2025\",\"12\",\"83.1\"],[\"2024\",\"12\",\"84.0\"],[\"2023\",\"12\",\"83.4\"]],\"total_row_count\":3,\"truncated\":false}"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "conversation_id": "00000000000000000000000000000025",
+      "response_id": "00000000000000000000000000000026",
+      "item_id": "pub_toolu_bdrk_01Pg2k3Poscd2CDUYRwReWjD_output",
+      "statement_state": "SUCCEEDED",
+      "ready": true,
+      "columns": [
+       {
+        "name": "year",
+        "type_text": "INT"
+       },
+       {
+        "name": "months",
+        "type_text": "BIGINT"
+       },
+       {
+        "name": "lf_pct",
+        "type_text": "DOUBLE"
+       }
+      ],
+      "rows": [
+       [
+        "2025",
+        "12",
+        "83.1"
+       ],
+       [
+        "2024",
+        "12",
+        "84.0"
+       ],
+       [
+        "2023",
+        "12",
+        "83.4"
+       ]
+      ],
+      "total_row_count": 3,
+      "truncated": false
+     }
+    }
+   }
+  }
+ ],
+ "qid": "q13",
+ "schema_version": 1,
+ "recorded_on": "demo data (SPK-06)"
+}

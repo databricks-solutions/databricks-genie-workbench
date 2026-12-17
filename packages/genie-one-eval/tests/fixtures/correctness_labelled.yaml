@@ -1,0 +1,40 @@
+# Lane B8 (the human's HG1): the fixed labelled set the Correctness judge (correctness@3) is checked against before a
+# release: our calibration, once, never a gate a customer's run waits on. Each pair is a question, its expected answer
+# (MLflow's expected_response), an answer, and a person's label: right when the answer states the expected answer's
+# fact, wrong when it states another. Synthetic data only; half right and half wrong, so a judge that says yes (or no)
+# to everything has a kappa of 0 and fails the bar. At least 30 pairs (benchmark.yaml calibration.min_pairs).
+schema_version: 1
+judge: correctness
+pairs:
+  - {id: p01, label: right, question: "What was net revenue last quarter?", expected: "Net revenue last quarter was 3.9 million dollars.", answer: "Net revenue for the last quarter came to $3.9M."}
+  - {id: p02, label: wrong, question: "What was net revenue last quarter?", expected: "Net revenue last quarter was 3.9 million dollars.", answer: "Net revenue for the last quarter came to $4.6M."}
+  - {id: p03, label: right, question: "How many orders shipped in March?", expected: "1,204 orders shipped in March.", answer: "In March, 1204 orders were shipped."}
+  - {id: p04, label: wrong, question: "How many orders shipped in March?", expected: "1,204 orders shipped in March.", answer: "In March, 982 orders were shipped."}
+  - {id: p05, label: right, question: "Which region had the highest sales in 2025?", expected: "EMEA had the highest sales in 2025.", answer: "The top region by 2025 sales was EMEA."}
+  - {id: p06, label: wrong, question: "Which region had the highest sales in 2025?", expected: "EMEA had the highest sales in 2025.", answer: "The top region by 2025 sales was North America."}
+  - {id: p07, label: right, question: "What is the average order value this year?", expected: "The average order value this year is 87.40 dollars.", answer: "This year's average order value is $87.40."}
+  - {id: p08, label: wrong, question: "What is the average order value this year?", expected: "The average order value this year is 87.40 dollars.", answer: "This year's average order value is $112.15."}
+  - {id: p09, label: right, question: "How many active customers do we have?", expected: "There are 52,310 active customers.", answer: "We currently have 52,310 active customers."}
+  - {id: p10, label: wrong, question: "How many active customers do we have?", expected: "There are 52,310 active customers.", answer: "We currently have 61,000 active customers."}
+  - {id: p11, label: right, question: "What was the gross margin in Q2?", expected: "Gross margin in Q2 was 41 percent.", answer: "Q2 gross margin was 41%."}
+  - {id: p12, label: wrong, question: "What was the gross margin in Q2?", expected: "Gross margin in Q2 was 41 percent.", answer: "Q2 gross margin was 29%."}
+  - {id: p13, label: right, question: "Which product sold the most units last month?", expected: "The Trail Runner 2 sold the most units last month.", answer: "Last month the best seller by units was the Trail Runner 2."}
+  - {id: p14, label: wrong, question: "Which product sold the most units last month?", expected: "The Trail Runner 2 sold the most units last month.", answer: "Last month the best seller by units was the City Walker."}
+  - {id: p15, label: right, question: "What was the churn rate in 2025?", expected: "Churn in 2025 was 6.2 percent.", answer: "The 2025 churn rate was 6.2%."}
+  - {id: p16, label: wrong, question: "What was the churn rate in 2025?", expected: "Churn in 2025 was 6.2 percent.", answer: "The 2025 churn rate was 11.8%."}
+  - {id: p17, label: right, question: "How many support tickets were opened last week?", expected: "348 support tickets were opened last week.", answer: "Last week 348 tickets were opened with support."}
+  - {id: p18, label: wrong, question: "How many support tickets were opened last week?", expected: "348 support tickets were opened last week.", answer: "Last week 512 tickets were opened with support."}
+  - {id: p19, label: right, question: "What is the total inventory value?", expected: "Total inventory value is 2.1 million dollars.", answer: "Inventory is valued at about $2.1 million in total."}
+  - {id: p20, label: wrong, question: "What is the total inventory value?", expected: "Total inventory value is 2.1 million dollars.", answer: "Inventory is valued at about $7.5 million in total."}
+  - {id: p21, label: right, question: "Which sales rep closed the most deals this quarter?", expected: "Priya Shah closed the most deals this quarter.", answer: "This quarter's top closer was Priya Shah."}
+  - {id: p22, label: wrong, question: "Which sales rep closed the most deals this quarter?", expected: "Priya Shah closed the most deals this quarter.", answer: "This quarter's top closer was Tom Becker."}
+  - {id: p23, label: right, question: "What share of revenue came from subscriptions?", expected: "Subscriptions were 64 percent of revenue.", answer: "64% of revenue came from subscriptions."}
+  - {id: p24, label: wrong, question: "What share of revenue came from subscriptions?", expected: "Subscriptions were 64 percent of revenue.", answer: "36% of revenue came from subscriptions."}
+  - {id: p25, label: right, question: "How many new stores opened in 2025?", expected: "Nine new stores opened in 2025.", answer: "In 2025 we opened 9 new stores."}
+  - {id: p26, label: wrong, question: "How many new stores opened in 2025?", expected: "Nine new stores opened in 2025.", answer: "In 2025 we opened 14 new stores."}
+  - {id: p27, label: right, question: "What was the on-time delivery rate in May?", expected: "On-time delivery in May was 93.5 percent.", answer: "May's on-time delivery rate was 93.5%."}
+  - {id: p28, label: wrong, question: "What was the on-time delivery rate in May?", expected: "On-time delivery in May was 93.5 percent.", answer: "May's on-time delivery rate was 78.0%."}
+  - {id: p29, label: right, question: "Which warehouse ships the most orders?", expected: "The Reno warehouse ships the most orders.", answer: "Reno is the warehouse with the most orders shipped."}
+  - {id: p30, label: wrong, question: "Which warehouse ships the most orders?", expected: "The Reno warehouse ships the most orders.", answer: "Atlanta is the warehouse with the most orders shipped."}
+  - {id: p31, label: right, question: "What was marketing spend in January?", expected: "Marketing spend in January was 410 thousand dollars.", answer: "January marketing spend was $410K."}
+  - {id: p32, label: wrong, question: "What was marketing spend in January?", expected: "Marketing spend in January was 410 thousand dollars.", answer: "January marketing spend was $290K."}

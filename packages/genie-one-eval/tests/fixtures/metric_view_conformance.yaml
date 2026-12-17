@@ -1,0 +1,59 @@
+# Metric view query conformance: how Databricks SQL answers each query shape over a metric view, and what
+# generate/mv_lint.py says about it. One corpus calibrates both: tests/unit/test_mv_lint.py holds the lint to `lint`,
+# and tests/e2e/g1e/mv_conformance.py runs every case on a real metric view (read-only, as the caller) and holds the
+# warehouse to `warehouse`. Rerun the live probe when the runtime changes; a case whose warehouse answer moved is a
+# rule to revisit, never a test to loosen.
+#
+# Placeholders: {V} the view's full name, {M} and {M2} two measures, {D} a dimension that isn't a time dimension,
+# {T} a time dimension. Every name is written back-quoted, as the engine writes them.
+# warehouse: ok, or the error class the statement fails with.
+# lint: the violation codes generate/mv_lint.py reports, in its order; [] for a clean statement.
+version: 1
+cases:
+  # --- reads the engine builds (generate/measure_sql.py) ---------------------------------------------------------
+  - {id: measure_by_dimension, sql: "SELECT `{D}`, MEASURE(`{M}`) AS `{M}` FROM {V} GROUP BY `{D}`", warehouse: ok, lint: []}
+  - {id: measure_only, sql: "SELECT MEASURE(`{M}`) AS `{M}` FROM {V}", warehouse: ok, lint: []}
+  - {id: measure_per_month, sql: "SELECT DATE_TRUNC('MONTH', `{T}`) AS `{T}`, MEASURE(`{M}`) AS `{M}` FROM {V} GROUP BY DATE_TRUNC('MONTH', `{T}`)", warehouse: ok, lint: []}
+  - {id: lookup, sql: "SELECT `{D}` FROM {V} GROUP BY `{D}`", warehouse: ok, lint: []}
+  - {id: lookup_filtered, sql: "SELECT `{D}` FROM {V} WHERE `{D}` IN ('a', 'b') GROUP BY `{D}`", warehouse: ok, lint: []}
+  # --- other valid shapes a model may write ------------------------------------------------------------------------
+  - {id: group_by_all, sql: "SELECT `{D}`, MEASURE(`{M}`) FROM {V} GROUP BY ALL", warehouse: ok, lint: []}
+  - {id: lookup_distinct, sql: "SELECT DISTINCT `{D}` FROM {V}", warehouse: ok, lint: []}
+  - {id: dimension_ungrouped_no_measure, sql: "SELECT `{D}` FROM {V} LIMIT 5", warehouse: ok, lint: []}
+  - {id: where_on_dimension, sql: "SELECT `{D}`, MEASURE(`{M}`) FROM {V} WHERE `{D}` IS NOT NULL GROUP BY ALL", warehouse: ok, lint: []}
+  - {id: having_on_alias, sql: "SELECT `{D}`, MEASURE(`{M}`) AS x FROM {V} GROUP BY `{D}` HAVING x IS NOT NULL", warehouse: ok, lint: []}
+  - {id: having_on_measure, sql: "SELECT `{D}`, MEASURE(`{M}`) AS x FROM {V} GROUP BY `{D}` HAVING MEASURE(`{M}`) IS NOT NULL", warehouse: ok, lint: []}
+  - {id: order_by_alias, sql: "SELECT `{D}`, MEASURE(`{M}`) AS x FROM {V} GROUP BY `{D}` ORDER BY x DESC LIMIT 5", warehouse: ok, lint: []}
+  - {id: order_by_measure, sql: "SELECT `{D}`, MEASURE(`{M}`) AS x FROM {V} GROUP BY `{D}` ORDER BY MEASURE(`{M}`) DESC LIMIT 5", warehouse: ok, lint: []}
+  - {id: alias_named_as_the_measure, sql: "SELECT `{D}`, MEASURE(`{M}`) AS `{M}` FROM {V} GROUP BY `{D}` ORDER BY `{M}` DESC", warehouse: ok, lint: []}
+  - {id: rank_over_measure, sql: "SELECT `{D}`, MEASURE(`{M}`) AS x, RANK() OVER (ORDER BY MEASURE(`{M}`) DESC) AS r FROM {V} GROUP BY `{D}`", warehouse: ok, lint: []}
+  - {id: cte_then_outer_query, sql: "WITH a AS (SELECT `{D}`, MEASURE(`{M}`) AS `{M}` FROM {V} GROUP BY ALL) SELECT `{D}`, `{M}` FROM a ORDER BY `{M}` DESC", warehouse: ok, lint: []}
+  - {id: cast_of_measure, sql: "SELECT CAST(MEASURE(`{M}`) AS DOUBLE) AS x FROM {V}", warehouse: ok, lint: []}
+  - {id: ratio_of_measures, sql: "SELECT MEASURE(`{M}`) / MEASURE(`{M2}`) AS x FROM {V}", warehouse: ok, lint: []}
+  - {id: qualified_by_alias, sql: "SELECT t.`{D}`, MEASURE(t.`{M}`) AS x FROM {V} t GROUP BY ALL", warehouse: ok, lint: []}
+  - {id: agg_synonym, sql: "SELECT AGG(`{M}`) AS x FROM {V}", warehouse: ok, lint: []}
+  - {id: measure_filter_clause, sql: "SELECT MEASURE(`{M}`) FILTER (WHERE `{D}` IS NOT NULL) AS x FROM {V}", warehouse: ok, lint: []}
+  - {id: count_of_rows, sql: "SELECT COUNT(*) AS n FROM {V}", warehouse: ok, lint: []}
+  - {id: outer_where_on_cte_column, sql: "WITH a AS (SELECT `{D}`, MEASURE(`{M}`) AS `{M}` FROM {V} GROUP BY ALL) SELECT `{D}` FROM a WHERE `{M}` IS NOT NULL", warehouse: ok, lint: []}
+  - {id: time_lookup, sql: "SELECT DATE_TRUNC('MONTH', `{T}`) AS m FROM {V} GROUP BY ALL", warehouse: ok, lint: []}
+  - {id: subquery_source, sql: "SELECT x FROM (SELECT MEASURE(`{M}`) AS x FROM {V}) s", warehouse: ok, lint: []}
+  - {id: alias_without_as, sql: "SELECT `{D}` d, MEASURE(`{M}`) x FROM {V} GROUP BY `{D}` ORDER BY x DESC", warehouse: ok, lint: []}
+  - {id: alias_without_as_named_as_the_measure, sql: "SELECT `{D}`, MEASURE(`{M}`) `{M}` FROM {V} GROUP BY `{D}` HAVING `{M}` IS NOT NULL ORDER BY `{M}` DESC", warehouse: ok, lint: []}
+  - {id: share_of_total, sql: "SELECT `{D}`, MEASURE(`{M}`) / SUM(MEASURE(`{M}`)) OVER () AS share FROM {V} GROUP BY `{D}`", warehouse: ok, lint: []}
+  # Not a metric view rule: any GROUP BY that leaves a selected column out. The lint doesn't read it; the warehouse refuses it.
+  - {id: partial_group_by, sql: "SELECT `{D}`, `{T}`, MEASURE(`{M}`) AS x FROM {V} GROUP BY `{D}`", warehouse: MISSING_AGGREGATION, lint: []}
+  - {id: having_reaggregates_the_alias, sql: "SELECT `{D}`, MEASURE(`{M}`) AS `{M}` FROM {V} GROUP BY `{D}` HAVING SUM(`{M}`) > 0", warehouse: METRIC_VIEW_MISSING_MEASURE_FUNCTION, lint: [measure_reaggregated]}
+  # --- misuse ------------------------------------------------------------------------------------------------------
+  - {id: bare_measure, sql: "SELECT `{D}`, `{M}` FROM {V} GROUP BY ALL", warehouse: METRIC_VIEW_MISSING_MEASURE_FUNCTION, lint: [measure_unwrapped]}
+  - {id: bare_measure_alone, sql: "SELECT `{M}` FROM {V}", warehouse: METRIC_VIEW_MISSING_MEASURE_FUNCTION, lint: [measure_unwrapped]}
+  - {id: bare_measure_qualified, sql: "SELECT t.`{M}` FROM {V} t", warehouse: METRIC_VIEW_MISSING_MEASURE_FUNCTION, lint: [measure_unwrapped]}
+  - {id: measure_reaggregated, sql: "SELECT SUM(`{M}`) AS x FROM {V}", warehouse: METRIC_VIEW_MISSING_MEASURE_FUNCTION, lint: [measure_reaggregated]}
+  - {id: measure_call_reaggregated, sql: "SELECT SUM(MEASURE(`{M}`)) AS x FROM {V}", warehouse: NESTED_AGGREGATE_FUNCTION, lint: [measure_reaggregated]}
+  - {id: measure_in_where, sql: "SELECT `{D}` FROM {V} WHERE MEASURE(`{M}`) IS NOT NULL GROUP BY ALL", warehouse: MISSING_ATTRIBUTES, lint: [measure_in_where]}
+  - {id: bare_measure_in_where, sql: "SELECT `{D}` FROM {V} WHERE `{M}` IS NOT NULL GROUP BY ALL", warehouse: METRIC_VIEW_MISSING_MEASURE_FUNCTION, lint: [measure_in_where]}
+  - {id: measure_in_group_by, sql: "SELECT MEASURE(`{M}`) AS x FROM {V} GROUP BY MEASURE(`{M}`)", warehouse: GROUP_BY_AGGREGATE, lint: [measure_in_group_by]}
+  - {id: select_star, sql: "SELECT * FROM {V}", warehouse: METRIC_VIEW_MISSING_MEASURE_FUNCTION, lint: [select_star]}
+  - {id: select_alias_star, sql: "SELECT t.* FROM {V} t", warehouse: METRIC_VIEW_MISSING_MEASURE_FUNCTION, lint: [select_star]}
+  - {id: join_at_query_time, sql: "SELECT a.`{D}`, MEASURE(a.`{M}`) AS x FROM {V} a JOIN {V} b ON a.`{D}` = b.`{D}` GROUP BY ALL", warehouse: METRIC_VIEW_JOIN_NOT_SUPPORTED, lint: [join_at_query_time]}
+  - {id: measure_as_window, sql: "SELECT MEASURE(`{M}`) OVER () AS x FROM {V}", warehouse: METRIC_VIEW_MISSING_MEASURE_FUNCTION, lint: [measure_as_window]}
+  - {id: dimension_ungrouped, sql: "SELECT `{D}`, MEASURE(`{M}`) AS x FROM {V}", warehouse: MISSING_GROUP_BY, lint: [dimension_ungrouped]}

@@ -155,7 +155,7 @@ $$;`,
 }
 
 export const consentGranted: MvConsentFixture = {
-  granted_by: "prashanth@example.com",
+  granted_by: "demo.user@example.com",
   granted_at: "2026-08-23T09:14:22Z",
   probe_id: "probe_7f21",
   target: "finance.sales",
@@ -165,7 +165,7 @@ export const createdAttached: MvCreatedObjectFixture = {
   run_id: "run_5c1e",
   suggestion_id: "sug_9f2a1c7d4e0b",
   full_name: "finance.sales.order_revenue",
-  created_by: "prashanth@example.com",
+  created_by: "demo.user@example.com",
   status: "ATTACHED",
   baseline_eval_run_id: "eval_a1",
   post_attach_eval_run_id: "eval_b2",
@@ -191,7 +191,7 @@ export interface MvByoRegistrationFixture {
 
 export const byoVerified: MvByoRegistrationFixture = {
   identifier: "finance.sales.net_revenue",
-  verified_by: "prashanth@example.com",
+  verified_by: "demo.user@example.com",
   provenance: "USER_CREATED",
   type_confirmed: true,
   validation_passed: true,

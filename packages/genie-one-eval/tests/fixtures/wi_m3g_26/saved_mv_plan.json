@@ -1,0 +1,215 @@
+{
+ "brief": null,
+ "cells": [
+  {
+   "asset_ref": "main.demo.mv_revenue",
+   "cell_id": "c-91c2cb2d8169bdf0",
+   "filters": [],
+   "forecast_reason": "certified_metric_view",
+   "forecast_strength": "certified",
+   "group_by": [
+    "region"
+   ],
+   "measure": null,
+   "route_type": "metric_view",
+   "seeds": [],
+   "shape": "lookup",
+   "target_count": 3,
+   "time_grain": null,
+   "weight": {
+    "centrality": 1.0,
+    "centrality_source": "pagerank",
+    "use": 1.0
+   }
+  },
+  {
+   "asset_ref": "main.demo.mv_revenue",
+   "cell_id": "c-b180e78a2d873b1c",
+   "filters": [],
+   "forecast_reason": "certified_metric_view",
+   "forecast_strength": "certified",
+   "group_by": [],
+   "measure": "net_revenue",
+   "route_type": "metric_view",
+   "seeds": [],
+   "shape": "aggregation",
+   "target_count": 3,
+   "time_grain": null,
+   "weight": {
+    "centrality": 1.0,
+    "centrality_source": "pagerank",
+    "use": 1.0
+   }
+  },
+  {
+   "asset_ref": "main.demo.mv_revenue",
+   "cell_id": "c-d33c93b8f4e29671",
+   "filters": [],
+   "forecast_reason": "certified_metric_view",
+   "forecast_strength": "certified",
+   "group_by": [
+    "region"
+   ],
+   "measure": "order_count",
+   "route_type": "metric_view",
+   "seeds": [],
+   "shape": "comparison",
+   "target_count": 3,
+   "time_grain": null,
+   "weight": {
+    "centrality": 1.0,
+    "centrality_source": "pagerank",
+    "use": 1.0
+   }
+  },
+  {
+   "asset_ref": "main.demo.mv_revenue",
+   "cell_id": "c-6bc4b1456534193b",
+   "filters": [],
+   "forecast_reason": "certified_metric_view",
+   "forecast_strength": "certified",
+   "group_by": [
+    "region"
+   ],
+   "measure": "net_revenue",
+   "route_type": "metric_view",
+   "seeds": [],
+   "shape": "top_n",
+   "target_count": 3,
+   "time_grain": null,
+   "weight": {
+    "centrality": 1.0,
+    "centrality_source": "pagerank",
+    "use": 1.0
+   }
+  },
+  {
+   "asset_ref": "main.demo.mv_revenue",
+   "cell_id": "c-474094635a05b3d6",
+   "filters": [],
+   "forecast_reason": "certified_metric_view",
+   "forecast_strength": "certified",
+   "group_by": [
+    "order_month"
+   ],
+   "measure": "order_count",
+   "route_type": "metric_view",
+   "seeds": [],
+   "shape": "time_filter",
+   "target_count": 3,
+   "time_grain": "month",
+   "weight": {
+    "centrality": 1.0,
+    "centrality_source": "pagerank",
+    "use": 1.0
+   }
+  },
+  {
+   "asset_ref": "main.demo.mv_revenue",
+   "cell_id": "c-8011a0e3854dfd14",
+   "filters": [],
+   "forecast_reason": "certified_metric_view",
+   "forecast_strength": "certified",
+   "group_by": [
+    "order_date"
+   ],
+   "measure": "net_revenue",
+   "route_type": "metric_view",
+   "seeds": [],
+   "shape": "time_filter",
+   "target_count": 3,
+   "time_grain": "month",
+   "weight": {
+    "centrality": 1.0,
+    "centrality_source": "pagerank",
+    "use": 1.0
+   }
+  },
+  {
+   "asset_ref": "main.demo.mv_revenue",
+   "cell_id": "c-5ad73120cbdc6176",
+   "filters": [],
+   "forecast_reason": "certified_metric_view",
+   "forecast_strength": "certified",
+   "group_by": [],
+   "measure": "net_revenue",
+   "route_type": "follow_up",
+   "seeds": [],
+   "shape": "aggregation",
+   "target_count": 3,
+   "time_grain": null,
+   "weight": {
+    "centrality": 1.0,
+    "centrality_source": "pagerank",
+    "use": 1.0
+   }
+  },
+  {
+   "asset_ref": "main.demo.mv_revenue",
+   "cell_id": "c-dbfc9c6a069c51eb",
+   "filters": [],
+   "forecast_reason": "certified_metric_view",
+   "forecast_strength": "certified",
+   "group_by": [],
+   "measure": "net_revenue",
+   "route_type": "persona",
+   "seeds": [],
+   "shape": "aggregation",
+   "target_count": 3,
+   "time_grain": null,
+   "weight": {
+    "centrality": 1.0,
+    "centrality_source": "pagerank",
+    "use": 1.0
+   }
+  },
+  {
+   "asset_ref": "main.demo.mv_revenue",
+   "cell_id": "c-cd84c5596e856358",
+   "filters": [],
+   "forecast_reason": null,
+   "forecast_strength": "draft",
+   "group_by": [],
+   "measure": null,
+   "route_type": "out_of_scope",
+   "seeds": [],
+   "shape": "lookup",
+   "target_count": 3,
+   "time_grain": null,
+   "weight": {
+    "centrality": 1.0,
+    "centrality_source": "pagerank",
+    "use": 1.0
+   }
+  },
+  {
+   "asset_ref": "main.demo.mv_revenue",
+   "cell_id": "c-98979374438923f6",
+   "filters": [],
+   "forecast_reason": null,
+   "forecast_strength": "draft",
+   "group_by": [],
+   "measure": null,
+   "route_type": "ambiguous",
+   "seeds": [],
+   "shape": "aggregation",
+   "target_count": 3,
+   "time_grain": null,
+   "weight": {
+    "centrality": 1.0,
+    "centrality_source": "pagerank",
+    "use": 1.0
+   }
+  }
+ ],
+ "created_at": "2026-11-04T10:00:00Z",
+ "created_by": "demo-user",
+ "plan_version": 2,
+ "rubric_items": [
+  "must state the fiscal period"
+ ],
+ "schema_version": 1,
+ "scope_id": "finance-revenue",
+ "scope_version": 3,
+ "source": "default"
+}

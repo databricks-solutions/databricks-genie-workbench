@@ -1,19 +1,13 @@
 import { useState, useRef, useEffect, useCallback } from "react"
 import {
-  Send,
-  Bot,
-  User,
   Loader2,
-  Wrench,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Check,
   ExternalLink,
-  AlertCircle,
   AlertTriangle,
   Info,
-  Sparkles,
   Copy,
   CheckCheck,
   Database,
@@ -37,8 +31,7 @@ import {
   GitBranch,
   ShieldCheck,
 } from "lucide-react"
-import ReactMarkdown from "react-markdown"
-import remarkGfm from "remark-gfm"
+import { AssistantMessage, ChatComposer, ChatEmpty, ChatPane, ErrorMessage, ToolJson, ToolStep, UserMessage } from "@/components/agent-runtime/chat-ui"
 import { streamAgentChat, fetchCreatePreflight } from "@/lib/api"
 import { MAX_AUTO_RECONNECTS, decideReconnect } from "@/lib/reconnect-policy"
 import { EMPTY_DESCRIPTION, descriptionEdit, descriptionSelections, generatedDescription, restoreDescription } from "@/lib/create-description"
@@ -58,6 +51,13 @@ interface QueuedChatMessage {
 
 let msgCounter = 0
 const nextId = () => `msg-${++msgCounter}-${Date.now()}`
+
+/** The empty chat's suggestions, each sent as the first message. */
+const CREATE_SUGGESTIONS = [
+  "Build an agent for NYC taxi trip analysis using samples.nyctaxi",
+  "Create a sales analytics agent from samples.tpch",
+  "Explore retail data with samples.tpcds",
+]
 
 const TOOL_LABELS: Record<string, string> = {
   discover_catalogs: "Browsing catalogs",
@@ -414,7 +414,6 @@ export function CreateAgentChat({ onCreated }: CreateAgentChatProps) {
   const [preflight, setPreflight] = useState<{ warehouses_available: boolean; obo_enabled: boolean; app_name: string } | null>(null)
   const [selectedModel, setSelectedModel] = useState<string | null>(restored?.selectedModel ?? null)
 
-  const messagesEndRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const stopRef = useRef<(() => void) | null>(null)
   const sessionIdRef = useRef<string | null>(sessionId)
@@ -457,10 +456,6 @@ export function CreateAgentChat({ onCreated }: CreateAgentChatProps) {
       selectedModel,
     })
   }, [messages, sessionId, progress, usedElements, panelOpen, editedPlan, selectedModel])
-
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
-  }, [messages, agentStatus])
 
   useEffect(() => {
     if (!isStreaming) inputRef.current?.focus()
@@ -968,18 +963,6 @@ export function CreateAgentChat({ onCreated }: CreateAgentChatProps) {
   useEffect(() => {
     sendMessageRef.current = sendMessage
   }, [sendMessage])
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    sendMessage(input)
-  }
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault()
-      sendMessage(input)
-    }
-  }
 
   const handleStop = () => {
     stopRef.current?.()
@@ -2223,28 +2206,13 @@ export function CreateAgentChat({ onCreated }: CreateAgentChatProps) {
     const rich = hasRichCard(msg)
     const summary = !isExpanded && isDone ? getToolSummary(msg) : null
 
+    // The row is the shared chat-ui's ToolStep, which the Genie One Eval chat's steps use too.
     return (
       <div key={msg.id} className="mx-12 my-1">
-        <button
-          onClick={() => toggleTool(msg.id)}
-          className="flex items-center gap-2 text-xs text-muted hover:text-secondary transition-colors group w-full"
-        >
-          {isExpanded ? (
-            <ChevronDown className="w-3 h-3" />
-          ) : (
-            <ChevronRight className="w-3 h-3" />
-          )}
-          <Wrench className="w-3 h-3" />
-          <span className="font-medium">{msg.content}</span>
-          {summary && <span className="text-secondary/60">· {summary}</span>}
-          {!isDone && <Loader2 className="w-3 h-3 animate-spin ml-1" />}
-          {isDone && !hasError && <Check className="w-3 h-3 text-emerald-500 ml-1" />}
-          {hasError && <AlertCircle className="w-3 h-3 text-red-400 ml-1" />}
-          {rich && !isExpanded && isDone && !summary && (
-            <span className="ml-1 text-accent text-[10px]">click to view</span>
-          )}
-        </button>
-        {isExpanded && msg.tool_result && (
+        <ToolStep label={msg.content} summary={summary} state={!isDone ? "running" : hasError ? "error" : "done"}
+          expanded={isExpanded} onToggle={() => toggleTool(msg.id)}
+          hint={rich && !isExpanded && isDone && !summary ? "click to view" : null}>
+        {msg.tool_result && (
           rich ? (
             msg.tool_name === "describe_table"
               ? renderDescribeCard(msg.tool_result)
@@ -2258,13 +2226,10 @@ export function CreateAgentChat({ onCreated }: CreateAgentChatProps) {
                       ? renderUsageCard(msg.tool_result)
                       : renderProfileCard(msg.tool_result)
           ) : (
-            <div className="ml-5 mt-1 text-xs bg-surface-secondary rounded-lg p-3 max-h-48 overflow-auto">
-              <pre className="font-mono text-secondary whitespace-pre-wrap break-words">
-                {JSON.stringify(msg.tool_result, null, 2)}
-              </pre>
-            </div>
+            <ToolJson value={msg.tool_result} />
           )
         )}
+        </ToolStep>
       </div>
     )
   }
@@ -2312,23 +2277,12 @@ export function CreateAgentChat({ onCreated }: CreateAgentChatProps) {
 
     return (
       <div key={group.id} className="mx-12 my-1">
-        <button
-          onClick={() => toggleTool(group.id)}
-          className="flex items-center gap-2 text-xs text-muted hover:text-secondary transition-colors group w-full"
-        >
-          {isExpanded ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
-          <Search className="w-3 h-3" />
-          <span className="font-medium">Data inspection</span>
-          <span className="text-secondary/60">· {summary}</span>
-          {!allDone && <Loader2 className="w-3 h-3 animate-spin ml-1" />}
-          {allDone && !anyError && <Check className="w-3 h-3 text-emerald-500 ml-1" />}
-          {anyError && <AlertCircle className="w-3 h-3 text-red-400 ml-1" />}
-        </button>
-        {isExpanded && (
+        <ToolStep icon="search" label="Data inspection" summary={summary} state={!allDone ? "running" : anyError ? "error" : "done"}
+          expanded={isExpanded} onToggle={() => toggleTool(group.id)}>
           <div className="ml-2 mt-1 border-l border-default pl-2 space-y-0.5">
             {group.msgs.map((m) => renderToolCall(m))}
           </div>
-        )}
+        </ToolStep>
       </div>
     )
   }
@@ -2741,44 +2695,20 @@ export function CreateAgentChat({ onCreated }: CreateAgentChatProps) {
     if (msg.role === "tool") return renderToolCall(msg)
     if (msg.created_space) return renderCreatedBanner(msg.created_space)
     if (msg.updated_space) return renderUpdatedBanner(msg.updated_space)
+    // The shared chat interface's messages (agent-runtime/chat-ui); Create's interactive elements under the reply.
     if (msg.role === "user") {
-      return (
-        <div key={msg.id} className="flex items-start gap-3 mx-4 my-3 justify-end">
-          <div className="max-w-[80%] bg-accent/10 rounded-xl rounded-tr-sm px-4 py-2.5">
-            <p className="text-sm text-primary whitespace-pre-wrap">{msg.content}</p>
-          </div>
-          <div className="w-7 h-7 rounded-lg bg-surface-secondary flex items-center justify-center flex-shrink-0 mt-0.5">
-            <User className="w-4 h-4 text-muted" />
-          </div>
-        </div>
-      )
+      return <div key={msg.id} className="mx-4 my-3"><UserMessage text={msg.content} /></div>
     }
 
     if (msg.is_error) {
-      return (
-        <div key={msg.id} className="mx-4 my-3">
-          <div className="flex items-start gap-2.5 px-3.5 py-2.5 bg-red-500/10 border border-red-500/25 rounded-xl">
-            <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
-            <div className="min-w-0">
-              <p className="text-xs font-medium text-red-400 mb-0.5">Something went wrong</p>
-              <p className="text-xs text-red-300/80 break-words">{msg.content}</p>
-            </div>
-          </div>
-        </div>
-      )
+      return <div key={msg.id} className="mx-4 my-3"><ErrorMessage text={msg.content} /></div>
     }
 
     return (
-      <div key={msg.id} className="flex items-start gap-3 mx-4 my-3">
-        <div className="w-7 h-7 rounded-lg bg-accent/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-          <Bot className="w-4 h-4 text-accent" />
-        </div>
-        <div className="max-w-[85%] min-w-0">
-          <div className="prose prose-chat max-w-none">
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content}</ReactMarkdown>
-          </div>
+      <div key={msg.id} className="mx-4 my-3">
+        <AssistantMessage text={msg.content} streaming={isStreaming && messages.at(-1)?.id === msg.id}>
           {msg.ui_elements && msg.ui_elements.length > 0 && renderUIElements(msg.id, msg.ui_elements)}
-        </div>
+        </AssistantMessage>
       </div>
     )
   }
@@ -3129,36 +3059,15 @@ export function CreateAgentChat({ onCreated }: CreateAgentChatProps) {
           </div>
         )}
 
-        {/* Chat area */}
-        <div className="flex-1 min-h-0 overflow-y-auto border border-default rounded-xl bg-surface">
+        {/* Chat area: the shared pane (CW1, CW5) follows the newest message unless the reader scrolled up. */}
+        <ChatPane content={messages} jumpText="Jump to latest" className="flex flex-col border border-default rounded-xl bg-surface">
           {messages.length === 0 ? (
-            <div className="flex flex-col items-center justify-center min-h-full py-6 text-center px-8">
-              <div className="w-12 h-12 rounded-2xl bg-accent/10 flex items-center justify-center mb-4">
-                <Sparkles className="w-6 h-6 text-accent" />
-              </div>
-              <h3 className="text-lg font-semibold text-primary mb-2">
-                Create a Genie Agent
-              </h3>
-              <p className="text-sm text-muted max-w-md mb-6">
-                Describe what you want to build and the AI agent will guide you through — or
-                use the progress panel to fill in details directly.
-              </p>
-              <div className="flex flex-wrap gap-2 justify-center">
-                {[
-                  "Build an agent for NYC taxi trip analysis using samples.nyctaxi",
-                  "Create a sales analytics agent from samples.tpch",
-                  "Explore retail data with samples.tpcds",
-                ].map((q) => (
-                  <button
-                    key={q}
-                    onClick={() => sendMessage(q)}
-                    className="px-3 py-1.5 text-xs text-muted bg-surface-secondary hover:bg-elevated rounded-full border border-default transition-colors"
-                  >
-                    {q}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <ChatEmpty
+              title="Create a Genie Agent"
+              text="Describe what you want to build and the AI agent will guide you through — or use the progress panel to fill in details directly."
+              suggestions={CREATE_SUGGESTIONS}
+              onPick={(q) => sendMessage(q)}
+            />
           ) : (
             <div className="py-4">
               {groupMessages(messages).map((item) =>
@@ -3167,15 +3076,14 @@ export function CreateAgentChat({ onCreated }: CreateAgentChatProps) {
                   : renderMessage(item.msg),
               )}
               {agentStatus && (
-                <div className="mx-4 my-2 flex items-center gap-2">
+                <div className="mx-4 my-2 flex items-center gap-2" role="status">
                   <Loader2 className="w-3.5 h-3.5 text-accent animate-spin flex-shrink-0" />
                   <span className="text-xs text-muted">{agentStatus}</span>
                 </div>
               )}
-              <div ref={messagesEndRef} />
             </div>
           )}
-        </div>
+        </ChatPane>
 
         {/* Queued message indicator */}
         {queuedMessage && (
@@ -3193,58 +3101,23 @@ export function CreateAgentChat({ onCreated }: CreateAgentChatProps) {
           </div>
         )}
 
-        <form
-          onSubmit={handleSubmit}
-          className="rounded-xl border border-default bg-surface shadow-sm transition-all focus-within:border-accent/50 focus-within:ring-2 focus-within:ring-accent/20"
-        >
-          <textarea
-            ref={inputRef}
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder={
-              isStreaming
-                ? queuedMessage
-                  ? "Edit your queued message or type a new one..."
-                  : "Type to queue a message for when the agent finishes..."
-                : "Describe your Genie Agent or answer a question..."
-            }
-            rows={1}
-            className="block w-full resize-none rounded-t-xl bg-transparent px-4 pb-2 pt-3 text-sm text-primary placeholder:text-muted focus:outline-none"
-            style={{ minHeight: "40px", maxHeight: "120px" }}
-            onInput={(e) => {
-              const target = e.target as HTMLTextAreaElement
-              target.style.height = "auto"
-              target.style.height = Math.min(target.scrollHeight, 120) + "px"
-            }}
-          />
-          <div className="flex items-center justify-end gap-2 px-2.5 pb-2">
-            <ChatModelMenu
-              value={selectedModel}
-              onChange={setSelectedModel}
-              disabled={isStreaming}
-            />
-            {isStreaming ? (
-              <button
-                type="button"
-                onClick={handleStop}
-                className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-red-500/30 text-red-400 transition-colors hover:bg-red-500/10"
-                aria-label="Stop streaming"
-              >
-                <div className="h-2.5 w-2.5 rounded-sm bg-red-400" />
-              </button>
-            ) : (
-              <button
-                type="submit"
-                disabled={!input.trim()}
-                className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-accent text-white transition-colors hover:bg-accent/90 disabled:opacity-30"
-                aria-label="Send message"
-              >
-                <Send className="h-3.5 w-3.5" />
-              </button>
-            )}
-          </div>
-        </form>
+        {/* The shared composer (CW5): Enter sends (while the agent works, it queues), Shift+Enter is a new line. */}
+        <ChatComposer
+          inputRef={inputRef}
+          value={input}
+          onChange={setInput}
+          onSend={(text) => sendMessage(text)}
+          onStop={handleStop}
+          streaming={isStreaming}
+          placeholder={
+            isStreaming
+              ? queuedMessage
+                ? "Edit your queued message or type a new one..."
+                : "Type to queue a message for when the agent finishes..."
+              : "Describe your Genie Agent or answer a question..."
+          }
+          extra={<ChatModelMenu value={selectedModel} onChange={setSelectedModel} disabled={isStreaming} />}
+        />
       </div>
 
       {/* Table browser drawer */}

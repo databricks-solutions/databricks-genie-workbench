@@ -1,0 +1,122 @@
+# Consumers pin a version of each contract file: the major by default, or the minor when the
+# consumer's own code pins it (qa's tests/contract/g1e/_contracts.py PINS). Architect maintains this.
+# package/*.yaml carry their consumers inline, because contract_check.py rejects names it
+# doesn't validate: question_set, observation, job_params, diagnosis, recommendation.
+# Current (slice 005 after round 9, trunk 121550ee): api/openapi.yaml 1.11 (1.9-1.11
+# are F-068's), uc/genie_one_eval.yaml 1.10, serving/genie_one_mcp.yaml 1.2, serving/genie_one_api.yaml 1.1,
+# package/observation.yaml 1.6, job_params.yaml 1.3, diagnosis.yaml 1.6, question_set.yaml 1.2,
+# recommendation.yaml 1.3, mlflow_conventions.yaml 1.2. Every slice-005 bump is a minor, so every pin
+# below and inline stays at major 1. Answered and on the trunk:
+# - ai-engineer: mlflow_conventions 1.2 and uc 1.10 (0fa11c8d, 6754c195; requests/done/
+#   2026-11-01-architect-ai-engineer-conventions-1-2-uc-1-10.md); observation 1.4's conversation
+#   kind (6ac30002).
+# - app-backend: observation 1.4, diagnosis 1.5, api 1.8, job_params 1.3, uc 1.9, diagnosis 1.6 and
+#   observation 1.5/1.6 (a9d0c342; requests/done/2026-11-01-app-backend-architect-s005-notices-answered.md);
+#   api 1.9 to 1.11 (F-068 on the trunk; 1.11 answered in 9b7a7f62, pin 1 held).
+# - app-frontend: api 1.9 to 1.11 (F-068 on the trunk; 1.11 answered in 3193392e, pin 1 held).
+# - qa: job_params 1.3 and observation 1.4. qa's minor floors in
+#   tests/contract/g1e/_contracts.py PINS are qa's to raise (observation's comment there says 1.4
+#   once the history round lands). qa's slice-005 notices in requests/qa/ are still unanswered,
+#   api 1.9 to 1.11 included.
+# Slice 006 (slice-006/stack-eval-sp, architect's first commit): api 1.12, uc 1.11
+#   (verify_attempts included), mlflow_conventions 1.3, job_params 1.4. All minors; every pin stays at
+#   1. Notices: requests/{app-backend,app-frontend,qa,ai-engineer,platform}/2026-11-03-architect-*.md,
+#   unanswered until each consumer's commit lands on the stack.
+# F-073 option (c) (the same stack, on 743d4f0d): question_set 1.3, mlflow_conventions 1.4,
+#   uc 1.12, api 1.13. All minors; every pin stays at 1. Notices:
+#   requests/{ai-engineer,app-backend,app-frontend,qa}/2026-11-03-architect-*-f073-option-c.md.
+#   Then (on 4e76ed32) question_set 1.4 and mlflow_conventions 1.5, wording only: the scope key <s>
+#   names the experiment for every run of a scope. Notices: requests/{ai-engineer,qa,app-backend}/
+#   2026-11-03-architect-*-scope-key.md. Then question_set 1.5, wording only: the rule's cases (review
+#   r1 P1-2), with the same notices extended.
+# On slice-006/architect (round 2): question_set 1.6 and uc 1.13
+#   (an mlflow_errors entry may carry the MLflow ErrorCode name), both wording only. Notices:
+#   requests/{qa,ai-engineer}/2026-11-03-architect-*-f073-digest-per-pin.md and *-mlflow-error-code.md.
+# On slice-006/architect: recommendation 1.4 and uc 1.14, comments only (owner_ref with
+#   several owners; the domain curators fallback). Notices: requests/{ai-engineer,app-backend,qa}/
+#   2026-11-04-architect-*-owner-ref.md.
+# Then recommendation 1.5: the reference_sql corpus kind, fact numbers read
+#   whole, the Unicode fold named, a column's current_text. Minor; pins stay at 1. Red on ai-engineer's
+#   aed56b65 only (the corpus kinds mirror test), so it lands with ai-engineer's change. Notices:
+#   requests/{ai-engineer,qa}/2026-11-04-architect-*-gate-corpus.md.
+# Then mlflow_conventions 1.6 and recommendation 1.6. Minors; pins stay
+#   at 1. No new red. Notices: requests/{ai-engineer,qa}/2026-11-04-architect-*-f049-r1.md.
+# Then uc 1.15 and api 1.14, F-041 review r1 P1-3, on trunk 1b98ef53.
+#   Minors; pins stay at 1. No red. Notices: requests/{ai-engineer,app-backend,app-frontend,qa}/
+#   2026-11-04-architect-*-run-cost.md.
+# Then recommendation 1.7, qa's R6 request, on trunk fde96223. Minor; pins
+#   stay at 1. No red. Notices: requests/{ai-engineer,app-backend}/2026-11-05-architect-*-r6.md; qa's is
+#   the decision in requests/done/2026-11-05-qa-architect-r6-report-tab-and-draft-reason.md.
+# The set (slice-007/stack-m3-contracts): api 1.15, uc 1.16, question_set 1.7,
+#   observation 1.7, job_params 1.5, mlflow_conventions 1.7, and two new package files, scope.yaml 1.0 and
+#   benchmark.yaml 1.0. All minors; every pin
+#   stays at 1. platform reads job_params' generate_job for the job resource. Notices:
+#   requests/{ai-engineer,app-backend,app-frontend,platform,qa}/2026-11-05-architect-*-m3-contracts.md.
+# Then scope 1.2: the planner's three refusal codes. Minor; pins stay at 1.
+#   Consumers (inline in scope.yaml): ai-engineer (contracts/scope.py CODES, red until it lands, and the
+#   emitted-codes test), app-backend and app-frontend (through api 1.17, staged), qa. Notice:
+#   requests/ai-engineer/2026-11-05-architect-ai-engineer-scope-1-2-codes.md.
+# Then benchmark 1.1: the qualify lane's Q-01..Q-06 (row_cap 200, undecidable,
+#   concept_id, leaks_context, quality's completer, each completer's model and family). Minor; pins stay at 1.
+#   Re-pin: ai-engineer (contracts/benchmark.py CODES, red until it lands; the qualify lane). app-backend,
+#   app-frontend and qa: no code change. Notice:
+#   requests/ai-engineer/2026-11-05-architect-ai-engineer-qualify-checks-answer.md.
+# Then benchmark 1.2 and mlflow_conventions 1.8: a version's
+#   dataset holds only qualified and ambiguity_test items with retired_reason null (the lead's Q-W5-01).
+#   Minors; pins stay at 1; no red. Re-pin: none with a code change (ai-engineer's store lane builds it;
+#   qa's F-085 oracle reads it). Notice:
+#   requests/ai-engineer/2026-11-05-architect-ai-engineer-benchmark-dataset-items-answer.md.
+# Then scope 1.3: cell_id_invalid, a saved plan's stale or repeated cell_id. Minor;
+#   pins stay at 1. Red until each consumer lands: ai-engineer's CODES mirror (test_wi_m3g_01_scope_lists_are_
+#   the_contract_lists and test_wi_m3g_01_refusal_codes_are_read_from_the_yaml) and qa's
+#   test_scope_1_2_codes_are_appended_last_in_order. Re-pin: ai-engineer (CODES,
+#   and validate_plan emits the code), qa (its scope pins); app-backend and app-frontend through api 1.17's
+#   ScopeErrorResponse on slice-008/stack-api-1-17. Notices: requests/{ai-engineer,qa}/2026-11-05-architect-*-
+#   scope-1-3-cell-id.md.
+# Slice 009, frozen ahead: recommendation 1.8 is live here (renumbered from 1.7, which
+#   slice-006's trunk took first for qa's R6 comment, 201b1a08); diagnosis 1.7 is staged at
+#   .harness/sprints/009/architect/staged/package/diagnosis.yaml and lands on slice 009's grading stack
+#   (architect first, then ai-engineer's rules.STEPS and scorecard.CHECKS). Both minors; pins hold at 1.
+#   diagnosis 1.7 landed 2026-11-13 (chunk C06), mirrors in the next commit.
+#   Consumers inline: ai-engineer, app-backend, qa. Notices:
+#   requests/{ai-engineer,app-backend,qa}/2026-11-05-architect-*-m3g-grading.md.
+# Then observation 1.8, on
+#   slice-007/architect. Minor; pins stay at 1. No red. Notices: requests/{ai-engineer,qa,app-backend}/
+#   2026-11-05-architect-*-f101.md. api 1.17 is specified there
+#   and lands on a stack with app-backend's and app-frontend's mirrors, never alone.
+# Then benchmark 1.3 and uc 1.17: over_target, a stored version with no
+#   runnable item, a failed run's version, generate_errors, the trusted proof. Minors; pins stay at 1. Mirrored at once
+#   by ai-engineer (contracts/benchmark.py, store/ddl.py); app-backend and app-frontend through the staged api 1.17.
+# Then api 1.17 promoted on feature/genie-one-eval, with generate_running and the round-trip endpoint in
+#   generate_not_configured (batch 4 review P1-2). Minor; pins stay at 1, and qa's floor holds.
+#   Re-pin: app-backend (backend/models.py, next commit), app-frontend (its type unions).
+# Then benchmark 1.4: §5's sort keys, an eq or in filter's values sorted,
+#   the example item_id its own hash. Minor; pins stay at 1. Mirrored at once by ai-engineer (generate/identity.py);
+#   no other consumer computes item_id.
+# Then api 1.18 and benchmark 1.5: user_timezone_missing on generate's
+#   422, and the summary counted per item with phrase:one_per_cell. Minors; pins stay at 1. Mirrored in the same
+#   commit by app-backend, app-frontend and ai-engineer.
+# Then mlflow_conventions 1.9, benchmark 1.6 and api 1.19: the Prompt
+#   Registry and the judges, the metric-view round trip and quality as a judge (finding C), and the
+#   prompt registry grant row; uc 1.18, comments only: prepare.prompts in mlflow_errors. Minors; pins stay at 1.
+#   Mirrored in the same commit by ai-engineer, app-backend and app-frontend.
+# Then mlflow_conventions 1.10: the prompt version tags lose their dot (g1e_version,
+#   g1e_sha256), which Unity Catalog refuses in a tag key. Minor; pins stay at 1. Mirrored by ai-engineer.
+# Then api 1.20 and mlflow_conventions 1.11: the prompt registry grant row needs MANAGE
+#   too, which ALL PRIVILEGES doesn't cover. Minors; pins stay at 1. Mirrored by app-backend, ai-engineer (the registry's docstring) and the installers.
+# Then benchmark 1.7: a carried item is earlier than every fresh candidate, whose rebuild
+#   fails duplicate and isn't stored again. Minor; pins stay at 1. Mirrored by ai-engineer.
+# Earlier (slice 002 stage 1): api 1.2, uc 1.2, observation 1.2, job_params 1.1 (the v2
+# bumps were withdrawn the same day), new diagnosis 1 and recommendation 1, with notices
+# 2026-10-30-architect-<role>-m2-contracts-v2.md; qa's minor floors moved when qa answered
+#. History: the 1.1 notices were
+# answered by app-backend, app-frontend and ai-engineer at pin 1; qa pinned 1.1 (slice-001/qa 67e00985)
+# until its pin tests moved to majors (slice-002/qa 73c6cdbc, "pin tests hold majors"); qa now pins 1.
+# API 1.226: app-backend projects blocks-v1 only on opt-in for review SSE (including replay)
+# and session GET. app-frontend accepts legacy without resending and rechecks explicit bindings on GET.
+# No stored shape change. All major pins hold; qa's schema-test floor is 1.226.
+api/openapi.yaml: {app-backend: 1, app-frontend: 1, qa: 1}
+uc/genie_one_eval.yaml: {ai-engineer: 1, app-backend: 1, qa: 1}
+serving/genie_one_mcp.yaml: {ai-engineer: 1, qa: 1}
+serving/genie_one_api.yaml: {ai-engineer: 1, qa: 1}
+serving/eval_advisor.yaml: {ai-engineer: 2, app-backend: 2, qa: 2}

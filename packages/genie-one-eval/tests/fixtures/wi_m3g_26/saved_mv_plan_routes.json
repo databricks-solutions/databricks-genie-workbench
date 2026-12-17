@@ -1,0 +1,282 @@
+{
+ "corroborated_mv": {
+  "excluded": null,
+  "executed": [
+   "SELECT region, MEASURE(net_revenue) AS net_revenue FROM main.demo.mv_revenue GROUP BY region",
+   "SELECT region, MEASURE(net_revenue) AS net_revenue FROM main.demo.mv_revenue GROUP BY region"
+  ],
+  "key": {
+   "columns": [
+    {
+     "name": "region",
+     "type_text": "STRING"
+    },
+    {
+     "name": "net_revenue",
+     "type_text": "DECIMAL(18,2)"
+    }
+   ],
+   "executed_at": "2026-11-05T12:00:00Z",
+   "row_count": 2,
+   "rows_hash": "486e1a8525ad1f4f5ecbaf7883b9255cc4c86ca8eb4ba97f831d42754b90e984",
+   "rows_sample": [
+    [
+     "East",
+     "10.50"
+    ],
+    [
+     "West",
+     "7.25"
+    ]
+   ]
+  },
+  "key_strength": "corroborated",
+  "route": {
+   "accepted_sources": [
+    {
+     "kind": "metric_view",
+     "ref": "main.demo.mv_revenue"
+    }
+   ],
+   "agent": null,
+   "as_of": null,
+   "asset_refs": [
+    {
+     "kind": "metric_view",
+     "ref": "main.demo.mv_revenue"
+    }
+   ],
+   "corroboration": {
+    "agreed": true,
+    "models": [
+     "databricks-claude-sonnet-4-5",
+     "databricks-gpt-5"
+    ]
+   },
+   "curated": null,
+   "filters": [],
+   "group_by": [
+    "region"
+   ],
+   "kind": "corroborated_sql",
+   "measure": "net_revenue",
+   "run_as": "app_sp",
+   "schema_version": 1,
+   "sql": "SELECT region, MEASURE(net_revenue) AS net_revenue FROM main.demo.mv_revenue GROUP BY region",
+   "time_grain": null,
+   "timezone": "America/New_York"
+  },
+  "writer_calls": [
+   1,
+   1
+  ]
+ },
+ "governed": {
+  "excluded": null,
+  "executed": [
+   "SELECT `region`, MEASURE(`net_revenue`) AS `net_revenue` FROM `main`.`demo`.`mv_revenue` WHERE `fiscal_quarter` IN ('2026-Q2', '2026-Q3') GROUP BY `region`"
+  ],
+  "key": {
+   "columns": [
+    {
+     "name": "region",
+     "type_text": "STRING"
+    },
+    {
+     "name": "net_revenue",
+     "type_text": "DECIMAL(18,2)"
+    }
+   ],
+   "executed_at": "2026-11-05T12:00:00Z",
+   "row_count": 2,
+   "rows_hash": "486e1a8525ad1f4f5ecbaf7883b9255cc4c86ca8eb4ba97f831d42754b90e984",
+   "rows_sample": [
+    [
+     "East",
+     "10.50"
+    ],
+    [
+     "West",
+     "7.25"
+    ]
+   ]
+  },
+  "key_strength": "governed",
+  "route": {
+   "accepted_sources": [
+    {
+     "kind": "metric_view",
+     "ref": "main.demo.mv_revenue"
+    }
+   ],
+   "agent": null,
+   "as_of": null,
+   "asset_refs": [
+    {
+     "kind": "metric_view",
+     "ref": "main.demo.mv_revenue"
+    }
+   ],
+   "corroboration": null,
+   "curated": null,
+   "filters": [
+    {
+     "dimension": "fiscal_quarter",
+     "op": "in",
+     "values": [
+      "2026-Q2",
+      "2026-Q3"
+     ]
+    }
+   ],
+   "group_by": [
+    "region"
+   ],
+   "kind": "metric_view",
+   "measure": "net_revenue",
+   "run_as": "app_sp",
+   "schema_version": 1,
+   "sql": "SELECT `region`, MEASURE(`net_revenue`) AS `net_revenue` FROM `main`.`demo`.`mv_revenue` WHERE `fiscal_quarter` IN ('2026-Q2', '2026-Q3') GROUP BY `region`",
+   "time_grain": null,
+   "timezone": "America/New_York"
+  },
+  "writer_calls": [
+   0,
+   0
+  ]
+ },
+ "governed_lookup": {
+  "excluded": null,
+  "executed": [
+   "SELECT `region` FROM `main`.`demo`.`mv_revenue` GROUP BY `region`"
+  ],
+  "key": {
+   "columns": [
+    {
+     "name": "region",
+     "type_text": "STRING"
+    },
+    {
+     "name": "net_revenue",
+     "type_text": "DECIMAL(18,2)"
+    }
+   ],
+   "executed_at": "2026-11-05T12:00:00Z",
+   "row_count": 2,
+   "rows_hash": "486e1a8525ad1f4f5ecbaf7883b9255cc4c86ca8eb4ba97f831d42754b90e984",
+   "rows_sample": [
+    [
+     "East",
+     "10.50"
+    ],
+    [
+     "West",
+     "7.25"
+    ]
+   ]
+  },
+  "key_strength": "governed",
+  "route": {
+   "accepted_sources": [
+    {
+     "kind": "metric_view",
+     "ref": "main.demo.mv_revenue"
+    }
+   ],
+   "agent": null,
+   "as_of": null,
+   "asset_refs": [
+    {
+     "kind": "metric_view",
+     "ref": "main.demo.mv_revenue"
+    }
+   ],
+   "corroboration": null,
+   "curated": null,
+   "filters": [],
+   "group_by": [
+    "region"
+   ],
+   "kind": "metric_view",
+   "measure": null,
+   "run_as": "app_sp",
+   "schema_version": 1,
+   "sql": "SELECT `region` FROM `main`.`demo`.`mv_revenue` GROUP BY `region`",
+   "time_grain": null,
+   "timezone": "America/New_York"
+  },
+  "writer_calls": [
+   0,
+   0
+  ]
+ },
+ "trusted_mv": {
+  "excluded": null,
+  "executed": [
+   "SELECT region, MEASURE(net_revenue) AS net_revenue FROM main.demo.mv_revenue GROUP BY region",
+   "SELECT `region`, MEASURE(`net_revenue`) AS `net_revenue` FROM `main`.`demo`.`mv_revenue` GROUP BY `region`"
+  ],
+  "key": {
+   "columns": [
+    {
+     "name": "region",
+     "type_text": "STRING"
+    },
+    {
+     "name": "net_revenue",
+     "type_text": "DECIMAL(18,2)"
+    }
+   ],
+   "executed_at": "2026-11-05T12:00:00Z",
+   "row_count": 2,
+   "rows_hash": "486e1a8525ad1f4f5ecbaf7883b9255cc4c86ca8eb4ba97f831d42754b90e984",
+   "rows_sample": [
+    [
+     "East",
+     "10.50"
+    ],
+    [
+     "West",
+     "7.25"
+    ]
+   ]
+  },
+  "key_strength": "trusted",
+  "route": {
+   "accepted_sources": [
+    {
+     "kind": "metric_view",
+     "ref": "main.demo.mv_revenue"
+    }
+   ],
+   "agent": null,
+   "as_of": null,
+   "asset_refs": [
+    {
+     "kind": "metric_view",
+     "ref": "main.demo.mv_revenue"
+    }
+   ],
+   "corroboration": null,
+   "curated": {
+    "ref": "space/1",
+    "source": "agent_benchmark"
+   },
+   "filters": [],
+   "group_by": [
+    "region"
+   ],
+   "kind": "curated_sql",
+   "measure": "net_revenue",
+   "run_as": "app_sp",
+   "schema_version": 1,
+   "sql": "SELECT region, MEASURE(net_revenue) AS net_revenue FROM main.demo.mv_revenue GROUP BY region",
+   "time_grain": null,
+   "timezone": "America/New_York"
+  },
+  "writer_calls": [
+   0,
+   0
+  ]
+ }
+}

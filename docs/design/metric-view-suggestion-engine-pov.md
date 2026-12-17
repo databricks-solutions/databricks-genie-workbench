@@ -380,7 +380,7 @@ Mock copy for the expanded panel:
 >
 > **Where should metric views be created?** `[ finance ▾ ] . [ sales ▾ ]`
 >
-> ✅ You can create metric views in `finance.sales`. *(Checked as prashanth@example.com)*
+> ✅ You can create metric views in `finance.sales`. *(Checked as <the human's email>)*
 >
 > ○ **Suggest only.** Show me the DDL in the run output. Nothing is created.
 > ● **Create and attach.** Create approved metric views in `finance.sales`, add them to this Genie Agent, then optimize the space with them in place.
@@ -418,7 +418,7 @@ The probe emits a structured result the UI renders and the run records:
 ```json
 {
   "probe_id": "probe_7f21",
-  "checked_as": "prashanth@example.com",
+  "checked_as": "<the human's email>",
   "auth_identity": "OBO",
   "target": "finance.sales",
   "checked_at": "2026-08-23T09:14:00Z",
@@ -463,7 +463,7 @@ The probe emits a structured result the UI renders and the run records:
   ],
   "verdict": "INSUFFICIENT",
   "missing": ["CREATE TABLE on finance.sales"],
-  "remediation_sql": "GRANT CREATE TABLE ON SCHEMA `finance`.`sales` TO `prashanth@example.com`;",
+  "remediation_sql": "GRANT CREATE TABLE ON SCHEMA `finance`.`sales` TO `<the human's email>`;",
   "fallback_mode": "suggest_only"
 }
 ```
@@ -516,7 +516,7 @@ The fallback path is not a consolation prize, and it should not look like one. I
 |---|---|---|
 | UI | Checkbox + target picker + mode radio in the Auto-Optimize run-config panel | "Suggest metric views" / `finance.sales` / "Create and attach" |
 | Entitlement probe | OBO read of effective privileges, before submit | `verdict: SUFFICIENT \| INSUFFICIENT` |
-| App API | `POST /api/auto-optimize/runs` body | `{"enable_metric_view_suggestions": true, "mv_target_catalog": "finance", "mv_target_schema": "sales", "mv_action_mode": "create_and_attach", "mv_materialize": false, "mv_consent": {"granted_by": "prashanth@example.com", "granted_at": "2026-08-23T09:14:22Z", "probe_id": "probe_7f21"}}` |
+| App API | `POST /api/auto-optimize/runs` body | `{"enable_metric_view_suggestions": true, "mv_target_catalog": "finance", "mv_target_schema": "sales", "mv_action_mode": "create_and_attach", "mv_materialize": false, "mv_consent": {"granted_by": "<the human's email>", "granted_at": "2026-08-23T09:14:22Z", "probe_id": "probe_7f21"}}` |
 | Job trigger | `jobs.run_now(job_parameters={...})` | All of the above, serialized as strings |
 | Job | If/else condition task operands | `{{job.parameters.enable_metric_view_suggestions}} == "true"`, then `{{job.parameters.mv_action_mode}} == "create_and_attach"` |
 | Tasks | `metric_view_advisor` → `metric_view_apply` → `mv_baseline` | Gated in sequence |
@@ -705,7 +705,7 @@ This runs **before** the lever loop. Steps 1–4 happen in `metric_view_apply`; 
     "removed": ["samples.tpch.lineitem", "samples.tpch.orders", "samples.tpch.customer"]
   },
   "gate": { "mode": "create_and_attach",
-            "consent": { "granted_by": "prashanth@example.com",
+            "consent": { "granted_by": "<the human's email>",
                          "granted_at": "2026-08-23T09:14:22Z",
                          "target": "finance.sales",
                          "probe_id": "probe_7f21",

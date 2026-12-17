@@ -1,0 +1,9 @@
+{
+  "table": "system.access.audit",
+  "note": "Synthetic rows in the shape SqlSystemTables.audit_turns selects (request_params flattened to conversation_id and source). Placeholder IDs only. c1 and c2 have their turn; c4 has none yet; the getGenieChatConversation row is not a turn.",
+  "rows": [
+    {"event_time": "2026-11-05T10:00:02.000Z", "service_name": "genieChat", "action_name": "createGenieChatResponse", "request_id": "00000000-0000-4000-8000-000000000c01", "user_agent": "genie-one-eval/0.1.0 (run=00000000-0000-4000-8000-000000000a01; q=q1; r=1)", "conversation_id": "000000000000000000000000000000c1", "source": "MCP", "status_code": "200", "run_as": "00000000-0000-4000-8000-0000000000e1"},
+    {"event_time": "2026-11-05T10:10:02.000Z", "service_name": "genieChat", "action_name": "createGenieChatResponse", "request_id": "00000000-0000-4000-8000-000000000c02", "user_agent": "python-httpx/0.28.1", "conversation_id": "000000000000000000000000000000c2", "source": "MCP", "status_code": "200", "run_as": "00000000-0000-4000-8000-0000000000e1"},
+    {"event_time": "2026-11-05T10:00:30.000Z", "service_name": "genieChat", "action_name": "getGenieChatConversation", "request_id": "00000000-0000-4000-8000-000000000c03", "user_agent": "python-httpx/0.28.1", "conversation_id": "000000000000000000000000000000c1", "source": null, "status_code": "200", "run_as": "00000000-0000-4000-8000-0000000000e1"}
+  ]
+}

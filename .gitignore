@@ -34,6 +34,7 @@ __pycache__/
 # Distribution / packaging
 .Python
 build/
+!/.harness/build/
 develop-eggs/
 # frontend/dist/ is ignored in git (build artifact) but NOT in .databricksignore
 # so it still gets synced to the workspace for deployment.
@@ -286,3 +287,8 @@ scripts/ai-gateway-validation/*.md
 scripts/version_control/TDD.md
 frontend/M09_FIX_VERIFICATION.md
 tests/screenshots/
+.worktrees/
+.harness/mocks/
+# The generate job's local export folder: generated benchmarks name workspace assets and are never committed
+# (F-096, WI-M3G-20; scripts/guards/no_generated_benchmarks.py).
+generated/

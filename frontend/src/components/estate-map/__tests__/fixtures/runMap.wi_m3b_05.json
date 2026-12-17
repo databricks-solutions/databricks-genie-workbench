@@ -1,0 +1,149 @@
+{
+  "graph": {
+    "as_of": "2026-11-01T10:00:00+00:00",
+    "assets": {
+      "edges": [],
+      "nodes": [
+        {
+          "domain_id": null,
+          "id": "genie_agent:abcdefabcdefabcdefabcdefabcdef01",
+          "kind": "genie_agent",
+          "label": "Synthetic agent",
+          "parent_id": null,
+          "parent_name": null,
+          "size": 2,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "domain_id": "domain:syn_sales",
+          "id": "page:00000000-0000-4000-8000-00000000a001",
+          "kind": "page",
+          "label": "Synthetic revenue page",
+          "parent_id": "domain:syn_sales",
+          "parent_name": "syn_sales",
+          "size": 1,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "domain_id": "domain:syn_finance",
+          "id": "table:cat_syn.sch_fin.mv_ledger",
+          "kind": "metric_view",
+          "label": "mv_ledger",
+          "parent_id": "domain:syn_finance",
+          "parent_name": "syn_finance",
+          "size": 1,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "domain_id": "domain:syn_sales",
+          "id": "table:cat_syn.sch_sales.tbl_orders",
+          "kind": "table",
+          "label": "cat_syn.sch_sales.tbl_orders",
+          "parent_id": "domain:syn_sales",
+          "parent_name": "syn_sales",
+          "size": 2,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "domain_id": "domain:syn_returns",
+          "id": "table:cat_syn.sch_sales.tbl_refunds",
+          "kind": "table",
+          "label": "cat_syn.sch_sales.tbl_refunds",
+          "parent_id": "domain:syn_returns",
+          "parent_name": "syn_returns",
+          "size": 1,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "total": 5,
+      "truncated": false
+    },
+    "domains": {
+      "edges": [],
+      "nodes": [
+        {
+          "domain_id": "domain:syn_finance",
+          "id": "domain:syn_finance",
+          "kind": "domain",
+          "label": "syn_finance",
+          "member_count": 1,
+          "parent_id": null,
+          "parent_name": null,
+          "size": 1,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "domain_id": "domain:syn_sales",
+          "id": "domain:syn_returns",
+          "kind": "sub_domain",
+          "label": "syn_returns",
+          "member_count": 1,
+          "parent_id": "domain:syn_sales",
+          "parent_name": "syn_sales",
+          "size": 1,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "domain_id": "domain:syn_sales",
+          "id": "domain:syn_sales",
+          "kind": "domain",
+          "label": "syn_sales",
+          "member_count": 3,
+          "parent_id": null,
+          "parent_name": null,
+          "size": 2,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "total": 3,
+      "truncated": false
+    },
+    "edge_count": 0,
+    "layout": "tree",
+    "node_count": 8,
+    "root": null,
+    "state": "fresh"
+  },
+  "questions": [
+    {
+      "expected_ids": [
+        "table:cat_syn.sch_sales.tbl_orders",
+        "page:00000000-0000-4000-8000-00000000a001"
+      ],
+      "missing_ids": [],
+      "path_ids": [
+        "genie_agent:abcdefabcdefabcdefabcdefabcdef01",
+        "table:cat_syn.sch_sales.tbl_refunds",
+        "table:cat_syn.sch_sales.tbl_orders",
+        "page:00000000-0000-4000-8000-00000000a001"
+      ],
+      "question_id": "q-1"
+    },
+    {
+      "expected_ids": [
+        "table:cat_syn.sch_sales.tbl_orders",
+        "table:cat_syn.sch_fin.mv_ledger"
+      ],
+      "missing_ids": [
+        "table:cat_syn.sch_sales.tbl_orders"
+      ],
+      "path_ids": [
+        "genie_agent:abcdefabcdefabcdefabcdefabcdef01",
+        "table:cat_syn.sch_fin.mv_ledger"
+      ],
+      "question_id": "q-2"
+    }
+  ],
+  "reason": null,
+  "run_id": "00000000-0000-4000-8000-0000000005a1",
+  "scope": "run",
+  "status": "ready"
+}

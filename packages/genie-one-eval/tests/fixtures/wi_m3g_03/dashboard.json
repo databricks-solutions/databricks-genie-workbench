@@ -1,0 +1,11 @@
+{
+  "datasets": [
+    {"name": "d1a2b3c4", "displayName": "Revenue by region",
+     "queryLines": ["SELECT region, SUM(amount) AS revenue ", "FROM main.demo.orders ", "GROUP BY region"]},
+    {"name": "d5e6f7a8", "displayName": "Ticket count", "query": "SELECT COUNT(*) AS tickets FROM main.support.tickets"},
+    {"name": "d9b0c1d2", "displayName": "A refresh", "query": "REFRESH TABLE main.demo.orders"},
+    {"name": "d3e4f5a6", "displayName": "Both forms, differing",
+     "query": "SELECT 1", "queryLines": ["SELECT 2"]},
+    {"name": "d7b8c9d0", "displayName": "Literal rows", "query": "VALUES (1), (2)"}
+  ]
+}

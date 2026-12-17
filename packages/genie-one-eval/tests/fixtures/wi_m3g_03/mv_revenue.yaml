@@ -1,0 +1,20 @@
+# Synthetic metric view (WI-M3G-03): one time dimension by its expr, one by its column type.
+version: 1.1
+source: main.demo.orders
+filter: status <> 'test'
+dimensions:
+  - name: region
+    expr: region
+    comment: "Sales region"
+  - name: product_line
+    expr: product_line
+  - name: order_month
+    expr: DATE_TRUNC('MONTH', order_date)
+  - name: order_date
+    expr: order_date
+measures:
+  - name: net_revenue
+    expr: SUM(amount) - SUM(refund_amount)
+    comment: "Revenue net of refunds"
+  - name: order_count
+    expr: COUNT(DISTINCT order_id)

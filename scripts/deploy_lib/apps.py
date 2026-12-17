@@ -12,13 +12,13 @@ from .config import InstallConfig, LakebaseInfo
 
 APP_SCOPES = [
     "sql",
-    "dashboards.genie",
-    "serving.serving-endpoints",
+    "model-serving",
     "ai-gateway",
     "catalog.catalogs:read",
     "catalog.schemas:read",
     "catalog.tables:read",
-    "files.files",
+    "files",
+    "genie",
 ]
 
 

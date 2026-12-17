@@ -1,0 +1,262 @@
+{
+ "question": "How many customers are in the TPC-H sample data?",
+ "conversation_id": "00000000000000000000000000000001",
+ "response_id": "00000000000000000000000000000002",
+ "status": "completed",
+ "polls": 3,
+ "secs": 21.9,
+ "exchanges": [
+  {
+   "at": 0.0,
+   "method": "initialize",
+   "params": {
+    "protocolVersion": "2025-06-18",
+    "capabilities": {},
+    "clientInfo": {
+     "name": "g1e-spike-recorder",
+     "version": "0.1"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 626,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+     "protocolVersion": "2025-06-18",
+     "capabilities": {
+      "tools": {
+       "listChanged": true
+      }
+     },
+     "serverInfo": {
+      "name": "genie_chat",
+      "version": "1.0.0"
+     },
+     "instructions": "Answer natural-language data questions over the user's Databricks workspace. Use `genie_ask` to start a question and `genie_poll_response` to retrieve the answer. Best for any question about enterprise data, tables, SQL, or dashboards."
+    }
+   }
+  },
+  {
+   "at": 0.627,
+   "method": "notifications/initialized",
+   "params": null,
+   "http_status": 204,
+   "content_type": "",
+   "ms": 361,
+   "response": null
+  },
+  {
+   "at": 0.988,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_ask",
+    "arguments": {
+     "question": "How many customers are in the TPC-H sample data?"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 665,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "{\"response_id\":\"00000000000000000000000000000002\",\"conversation_id\":\"00000000000000000000000000000001\",\"status\":\"in_progress\"}"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000002",
+      "conversation_id": "00000000000000000000000000000001",
+      "status": "in_progress"
+     }
+    }
+   }
+  },
+  {
+   "at": 5.671,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000001",
+     "response_id": "00000000000000000000000000000002"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3346,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running — no progress steps yet. Call `genie_poll_response` again silently; no need to narrate yet.\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000001?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000002",
+      "conversation_id": "00000000000000000000000000000001",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000001?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": null,
+      "narration_instruction": null,
+      "query_items": null
+     }
+    }
+   }
+  },
+  {
+   "at": 13.037,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000001",
+     "response_id": "00000000000000000000000000000002"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 3558,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 4,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "Still running. 2 progress steps so far:\n\n  • Running SQL: SELECT COUNT(*) AS total_rows, COUNT(DISTINCT `c_custkey`) AS distinct_customers FROM `samples`.`tpch`.`customer`\n  • Query result: Query returned 1 rows: <!-- begin:query_061611 -- > | total_rows | distinct_customers | | --- | --- | | 750000 | 750000 | <!-- end:query_061611 -- >\n\nBriefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.\n\n```sql\nSELECT COUNT(*) AS total_rows, COUNT(DISTINCT `c_custkey`) AS distinct_customers FROM `samples`.`tpch`.`customer`\n```\n\nQuery returned 1 rows:\n\n<!-- begin:query_061611 -->\n| total_rows | distinct_customers |\n| --- | --- |\n| 750000 | 750000 |\n<!-- end:query_061611 -->\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000001?o=1234567890123456&utm_source=genie_chat_mcp)"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000002",
+      "conversation_id": "00000000000000000000000000000001",
+      "status": "in_progress",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000001?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": null,
+      "progress_steps": [
+       "Running SQL: SELECT COUNT(*) AS total_rows, COUNT(DISTINCT `c_custkey`) AS distinct_customers FROM `samples`.`tpch`.`customer`",
+       "Query result: Query returned 1 rows: <!-- begin:query_061611 -- > | total_rows | distinct_customers | | --- | --- | | 750000 | 750000 | <!-- end:query_061611 -- >"
+      ],
+      "narration_instruction": "Briefly share what Genie is doing with the user — one short sentence using the specific table, query, or result detail from the most recent progress step, then call `genie_poll_response` again to continue.",
+      "query_items": [
+       {
+        "item_id": "pub_toolu_bdrk_01TquAKDPKhj9oQcrekRZWEX_output",
+        "sql": "SELECT COUNT(*) AS total_rows, COUNT(DISTINCT `c_custkey`) AS distinct_customers FROM `samples`.`tpch`.`customer`"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "at": 20.669,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_poll_response",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000001",
+     "response_id": "00000000000000000000000000000002"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 432,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 5,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "<!-- agent: Genie has finished. Your reply MUST include the [Explore in Databricks](url) link rendered verbatim as a markdown link — do not paraphrase it. Also include any other cited artifact links from the body, and bold the key numbers. -->\n\n**Status:** completed\n\n```sql\nSELECT COUNT(*) AS total_rows, COUNT(DISTINCT `c_custkey`) AS distinct_customers FROM `samples`.`tpch`.`customer`\n```\n\nQuery returned 1 rows:\n\n<!-- begin:query_061611 -->\n| total_rows | distinct_customers |\n| --- | --- |\n| 750000 | 750000 |\n<!-- end:query_061611 -->\n\nThe TPC-H sample data has **750,000 customers**. [Query Result](https://workspace.example.com/one/chat/threads/00000000000000000000000000000001?o=1234567890123456#embed-query_061611) [samples.tpch.customer](https://workspace.example.com/explore/data/samples/tpch/customer?isDbOne=true&utm_source=one-chat&o=1234567890123456) Every row has its own customer key, so no customer is counted twice.\n\nI used the same method as your earlier conversation on this question. [TPC-H customer count](https://workspace.example.com/one/chat/threads/00000000000000000000000000000003?o=1234567890123456) This count is for the standard `samples.tpch` dataset only. The larger TPC-H versions in the `samples` catalog have different customer counts.\n\n[Explore in Databricks](https://workspace.example.com/one/chat/threads/00000000000000000000000000000001?o=1234567890123456&utm_source=genie_chat_mcp)\n\n<!-- agent: Tool-call IDs for your follow-up Genie tool calls; not user-facing — do not repeat them in your reply.\n- `conversation_id`: `00000000000000000000000000000001`\n- `response_id`: `00000000000000000000000000000002`\n- To fetch the full rows for a query above, call `genie_get_query_result` with the ids above plus one `item_id` from this list (never use a `query_*` embed id as `item_id`):\n  - `item_id`: `pub_toolu_bdrk_01TquAKDPKhj9oQcrekRZWEX_output` — runs: SELECT COUNT(*) AS total_rows, COUNT(DISTINCT `c_custkey`) AS distinct_customers FROM `samples`.`tpch`.`customer`\n-->"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "response_id": "00000000000000000000000000000002",
+      "conversation_id": "00000000000000000000000000000001",
+      "status": "completed",
+      "deep_link": "https://workspace.example.com/one/chat/threads/00000000000000000000000000000001?o=1234567890123456&utm_source=genie_chat_mcp",
+      "final_answer": "The TPC-H sample data has **750,000 customers**. [Query Result](https://workspace.example.com/one/chat/threads/00000000000000000000000000000001?o=1234567890123456#embed-query_061611) [samples.tpch.customer](https://workspace.example.com/explore/data/samples/tpch/customer?isDbOne=true&utm_source=one-chat&o=1234567890123456) Every row has its own customer key, so no customer is counted twice.\n\nI used the same method as your earlier conversation on this question. [TPC-H customer count](https://workspace.example.com/one/chat/threads/00000000000000000000000000000003?o=1234567890123456) This count is for the standard `samples.tpch` dataset only. The larger TPC-H versions in the `samples` catalog have different customer counts.",
+      "progress_steps": null,
+      "narration_instruction": null,
+      "query_items": [
+       {
+        "item_id": "pub_toolu_bdrk_01TquAKDPKhj9oQcrekRZWEX_output",
+        "sql": "SELECT COUNT(*) AS total_rows, COUNT(DISTINCT `c_custkey`) AS distinct_customers FROM `samples`.`tpch`.`customer`"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "at": 21.102,
+   "method": "tools/call",
+   "params": {
+    "name": "genie_get_query_result",
+    "arguments": {
+     "conversation_id": "00000000000000000000000000000001",
+     "response_id": "00000000000000000000000000000002",
+     "item_id": "pub_toolu_bdrk_01TquAKDPKhj9oQcrekRZWEX_output"
+    }
+   },
+   "http_status": 200,
+   "content_type": "application/json",
+   "ms": 647,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 6,
+    "result": {
+     "content": [
+      {
+       "type": "text",
+       "text": "{\"conversation_id\":\"00000000000000000000000000000001\",\"response_id\":\"00000000000000000000000000000002\",\"item_id\":\"pub_toolu_bdrk_01TquAKDPKhj9oQcrekRZWEX_output\",\"statement_state\":\"SUCCEEDED\",\"ready\":true,\"columns\":[{\"name\":\"total_rows\",\"type_text\":\"BIGINT\"},{\"name\":\"distinct_customers\",\"type_text\":\"BIGINT\"}],\"rows\":[[\"750000\",\"750000\"]],\"total_row_count\":1,\"truncated\":false}"
+      }
+     ],
+     "isError": false,
+     "structuredContent": {
+      "conversation_id": "00000000000000000000000000000001",
+      "response_id": "00000000000000000000000000000002",
+      "item_id": "pub_toolu_bdrk_01TquAKDPKhj9oQcrekRZWEX_output",
+      "statement_state": "SUCCEEDED",
+      "ready": true,
+      "columns": [
+       {
+        "name": "total_rows",
+        "type_text": "BIGINT"
+       },
+       {
+        "name": "distinct_customers",
+        "type_text": "BIGINT"
+       }
+      ],
+      "rows": [
+       [
+        "750000",
+        "750000"
+       ]
+      ],
+      "total_row_count": 1,
+      "truncated": false
+     }
+    }
+   }
+  }
+ ],
+ "qid": "q04",
+ "schema_version": 1,
+ "recorded_on": "demo data (SPK-06)"
+}

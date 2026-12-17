@@ -112,7 +112,8 @@ See [Appendix A: API Reference](/docs/reference/api) for the complete endpoint l
 | Scanner | `services/scanner.py` | Rule-based IQ scoring (12 checks, 3 maturity tiers) |
 | Create Agent | `services/create_agent.py` | Multi-turn tool-calling LLM agent for agent creation |
 | Create Agent Tools | `services/create_agent_tools.py` | Tool definitions: UC discovery, SQL, config generation |
-| Create Agent Session | `services/create_agent_session.py` | Session persistence (L1 in-memory + L2 Lakebase) |
+| Agent runtime | `services/agent_runtime/` | The shared agent loop, LLM client, SSE pump and owner-checked sessions (L1 in-memory + L2 Lakebase, by kind) for Create Agent and the Genie One Eval chat |
+| Create Agent Session | `services/create_agent_session.py` | Create's sessions (kind `create`) in the runtime's store |
 | Plan Builder | `services/plan_builder.py` | Parallel LLM plan generation across 5 sections |
 | LLM Utils | `services/llm_utils.py` | OpenAI-compatible chat client (`call_serving_endpoint`); the URL, model name and tags come from the LLM route |
 | LLM Route | `services/llm_route.py` | Picks Unity AI Gateway (default) or classic serving endpoints, maps model names, and builds the cost-attribution tags. The GSO package carries a byte-identical copy. See [LLM calls](#llm-calls) |
@@ -142,7 +143,7 @@ The frontend is a React 19 + TypeScript + Tailwind CSS v4 application built with
 | `detail` | `SpaceDetail` | Space detail with tabs: Score, Model, Optimize, History |
 | `admin` | `AdminDashboard` | Genie Agent health & observability: an overview (stats, leaderboard, alerts) over the agents the caller can see, plus lazy-loaded GenieWatch sub-tabs. Cost and Resources stay workspace-wide (system tables read as the service principal); Feedback reads the same tables but keeps only the agents GenieWatch lists; the Agents sub-tab lists OBO-first |
 | `create` | `CreateAgentChat` | Conversational agent for building new Genie Agents |
-| `how-it-works` | `HowItWorks` | In-app explanation of the Workbench workflow |
+| `how-it-works` | `HowItWorks` | In-app explanation of the Workbench workflow: the Agents tab, and a Genie One Eval tab when Genie One Eval is visible (`&tab=genie-one-eval`) |
 
 ### Component Organization
 

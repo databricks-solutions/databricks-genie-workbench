@@ -1,0 +1,21 @@
+{
+  "_note": "Synthetic (lane routes, F-078): plan cells as scope.yaml plan_cell, semantics as interfaces.md section 2. No real names or IDs.",
+  "semantics": {
+    "main.demo.mv_revenue": {"measures": [["net_revenue", "DECIMAL(18,2)"]], "dimensions": [["region", "STRING"], ["fiscal_quarter", "STRING"], ["order_date", "DATE"]], "time_dimensions": ["order_date"]},
+    "main.demo.orders": {"measures": [["amount", "DECIMAL(18,2)"]], "dimensions": [["region", "STRING"], ["status", "STRING"]], "time_dimensions": []},
+    "main.demo.customers": {"measures": [], "dimensions": [["segment", "STRING"]], "time_dimensions": []}
+  },
+  "cells": {
+    "governed": {"cell_id": "c-feedfacecafe00a1", "asset_ref": "main.demo.mv_revenue", "shape": "comparison", "route_type": "metric_view",
+                 "measure": "net_revenue", "group_by": ["region"], "filters": [{"dimension": "fiscal_quarter", "op": "in", "values": ["2026-Q2", "2026-Q3"]}],
+                 "time_grain": null, "target_count": 3, "forecast_strength": "governed", "weight": {"use": 1.0, "centrality": 1.0, "centrality_source": "pagerank"}, "seeds": []},
+    "trusted": {"cell_id": "c-00000000000000a2", "asset_ref": "main.demo.orders", "shape": "aggregation", "route_type": "table_sql",
+                "measure": "amount", "group_by": ["region"], "filters": [], "time_grain": null, "target_count": 2, "forecast_strength": "trusted",
+                "weight": {"use": 0.7, "centrality": 0.4, "centrality_source": "pagerank"}, "seeds": []},
+    "table": {"cell_id": "c-00000000000000a3", "asset_ref": "main.demo.orders", "shape": "top_n", "route_type": "table_sql",
+              "measure": "amount", "group_by": ["region"], "filters": [{"dimension": "status", "op": "range", "values": ["a", "m"]}],
+              "time_grain": null, "target_count": 4, "forecast_strength": "corroborated", "weight": {"use": 0.7, "centrality": 0.4, "centrality_source": "pagerank"}, "seeds": []}
+  },
+  "curated": {"source": "agent_benchmark", "ref": "agent-finance-01/bench-7", "provenance": "agent_benchmark:agent-finance-01/bench-7",
+              "sql": "SELECT o.region, sum(o.amount) AS amount FROM main.demo.orders o JOIN main.demo.customers c ON o.customer_id = c.id GROUP BY o.region"}
+}

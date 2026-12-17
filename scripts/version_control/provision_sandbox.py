@@ -19,7 +19,7 @@ repo (``~/.vc-sandbox/<workspace_key>.json``) so a later run is repeatable and s
 
 Usage:
     python scripts/version_control/provision_sandbox.py \
-        --profile fevm-serverless \
+        --profile <dev-profile> \
         --workspace-key primary \
         --roles provisioner,executor,enrollment \
         [--catalog vc_sandbox --control-schema vc_ctl --warehouse-id <id>]

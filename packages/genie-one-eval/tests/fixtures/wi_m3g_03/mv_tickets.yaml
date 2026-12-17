@@ -1,0 +1,15 @@
+# Synthetic metric view (WI-M3G-03): exactly one time dimension.
+version: 0.1
+source: main.support.tickets
+dimensions:
+  - name: priority
+    expr: priority
+  - name: channel
+    expr: channel
+  - name: opened_on
+    expr: CAST(opened_at AS DATE)
+measures:
+  - name: ticket_count
+    expr: COUNT(1)
+  - name: avg_hours_to_close
+    expr: AVG(hours_to_close)
