@@ -2802,7 +2802,8 @@ def test_deploy_sh_sets_up_the_advisor_after_the_app_runs_on_full_installs_only(
     assert 'if [ "$G1E_ADVISOR_RESULT" = "restart" ]' in block
     assert 'databricks apps deploy "$APP_NAME"' in block
     # A restart refused while the install's own deployment settles is tried again, never dropped at once.
-    assert '*"pending deployment"*)' in block and "sleep 30" in block
+    # The platform words it both ways: "a pending deployment" and "an active deployment in progress".
+    assert '*"pending deployment"*|*"deployment in progress"*)' in block and "sleep 30" in block
 
 
 @pytest.mark.parametrize("update_only", [False, True])

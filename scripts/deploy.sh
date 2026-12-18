@@ -947,7 +947,8 @@ if [ "$UPDATE_ONLY" != "true" ] && [ "$G1E_ENABLED" = "true" ]; then
                     break
                 fi
                 case "$G1E_RESTART_OUT" in
-                    *"pending deployment"*) echo "    ... the last deployment is still settling (attempt $i/40)"; sleep 30 ;;
+                    *"pending deployment"*|*"deployment in progress"*)
+                        echo "    ... the last deployment is still settling (attempt $i/40)"; sleep 30 ;;
                     *) echo "$G1E_RESTART_OUT" | tail -1; break ;;
                 esac
             done
