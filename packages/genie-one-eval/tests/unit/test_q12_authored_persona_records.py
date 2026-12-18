@@ -1,4 +1,4 @@
-"""Lane Q12 (mlflow_conventions 1.39, F-105's seam): an authored benchmark record carries its question's per-persona
+"""(mlflow_conventions 1.39, seam): an authored benchmark record carries its question's per-persona
 expectations, and the reader gives them back, so a run of the saved version grades each persona against its own ground
 truth. A question with none writes the record exactly as before. Synthetic data only."""
 

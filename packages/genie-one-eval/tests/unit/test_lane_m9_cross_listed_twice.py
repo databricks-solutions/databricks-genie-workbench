@@ -1,4 +1,4 @@
-"""Lane M9 (item 2: a regenerate on Opus 5.5 refused StoreError listed_twice, 1 qualified and 1 duplicate:duplicate_of).
+"""(item 2: a regenerate on Opus 5.5 refused StoreError listed_twice, 1 qualified and 1 duplicate:duplicate_of).
 
 The version-1 rows held a qualified cross-asset item. A cross candidate is qualified by ``qualify_cross``, apart from
 the single-asset gate, so the gate's two duplicate rules never reached it: a rebuild of a carried cross item, or a

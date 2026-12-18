@@ -246,7 +246,7 @@ describe("wi_ux2_11 Access view: the grant line and the sent line", () => {
   })
 })
 
-describe("lane TIDY (P2-18): the asking group's figure is the group's read, and what the app can't read is labelled on its own", () => {
+describe("the asking group's figure is the group's read, and what the app can't read is labelled on its own", () => {
   // SCOPE_EXAMPLE's resolution lists main.demo.mv_revenue ok and main.demo.orders no_metadata_access (the app can't look
   // it up, so it is never planned); the group's grants were read on both.
   const resolution = SCOPE_EXAMPLE.resolution!

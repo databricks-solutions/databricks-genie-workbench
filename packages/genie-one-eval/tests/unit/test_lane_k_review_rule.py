@@ -1,4 +1,4 @@
-"""Lane K (benchmark 1.29 ``approval``, the human's decision 4 and choice 3): the one approval rule, read by the backend's
+"""(benchmark 1.29 ``approval``, decision 4 and choice 3): the one approval rule, read by the backend's
 review and by prepare. Pure: the rule's reasons, its section, the representative and which patterns wait. Synthetic
 rows only; no model, no warehouse."""
 

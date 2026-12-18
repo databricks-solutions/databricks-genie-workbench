@@ -1,4 +1,4 @@
-"""WI-M3-25 planted faults: a drafted label counted as confirmed; a label confirmed by its drafter's own model
+"""Planted faults: a drafted label counted as confirmed; a label confirmed by its drafter's own model
 counted; the drafter refused as its own confirmer removed. Each must turn a wi_m3_25 test red. Run by path (see
 plantkit):
 

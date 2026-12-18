@@ -62,7 +62,7 @@ VALID = {
 }
 
 
-# --- AC-WI-M1-04.1 -----------------------------------------------------------
+# --- -----------------------------------------------------------
 
 
 @pytest.mark.parametrize("name", fixture_names())
@@ -128,7 +128,7 @@ def test_wi_m1_04_progress_steps_are_kept_once_at_the_first_poll():
     assert all(a.poll_index <= b.poll_index for a, b in zip(obs.progress_steps, obs.progress_steps[1:]))
 
 
-# --- AC-WI-M1-04.2 -----------------------------------------------------------
+# --- -----------------------------------------------------------
 
 
 def _load(doc) -> None:
@@ -209,7 +209,7 @@ def test_wi_m1_04_version_is_the_sha256_of_the_file_bytes():
     assert loaded.question_set.questions[0].expectations()["schema_version"] == 1
 
 
-# --- AC-WI-M1-04.3 -----------------------------------------------------------
+# --- -----------------------------------------------------------
 
 
 @pytest.mark.parametrize("name", fixture_names())
@@ -225,6 +225,6 @@ def test_wi_m1_04_contract_examples_round_trip_and_ignore_reserved_keys():
         obs = Observation.model_validate(example)
         assert Observation.from_json(obs.to_json()) == obs
     # A later document still parses; readers ignore unknown keys. The keys are read since
-    # observation 1.2, genie_one_tool_calls since F-101 (test_wi_m3_08_*).
+    # observation 1.2, genie_one_tool_calls since (test_wi_m3_08_*).
     later = {**contract["examples"][0], "future_field": 1, "another_future": {"x": [1]}}
     assert Observation.model_validate(later) == Observation.model_validate(contract["examples"][0])

@@ -84,7 +84,7 @@ class TraceBuildError(Exception):
 def _failure_classes() -> tuple[tuple[type, str], ...]:
     """The allow-list a build failure is named from, subclasses first (the route_error rule, benchmark 1.38: an
     explicit list, no reflection). Read at call time, so the SDK's error classes aren't imported for nothing. MLflow's
-    own errors aren't on it by class (tracing/ may not import mlflow.exceptions, the WI-M2-27 allowlist): one is known
+    own errors aren't on it by class (tracing/ may not import mlflow.exceptions, the allowlist): one is known
     by its listed ``error_code`` (failure_class)."""
     from databricks.sdk import errors as sdk_errors
 
@@ -431,7 +431,7 @@ def in_sync(trace, obs: Observation, question: Question) -> bool:
 
 def spans_landed(trace, obs: Observation, question: Question) -> bool:
     """True when the read-back trace has every span its observation's build would write. Fewer is not_landed (the spans
-    are still on their way, ADR-114 Unity Catalog ingestion), not not_in_sync (landed, and different)."""
+    are still on their way, Unity Catalog ingestion), not not_in_sync (landed, and different)."""
     return trace is not None and len(trace.data.spans) >= len(_evidence_rows(obs, question))
 
 
@@ -594,7 +594,7 @@ def _asked(trace) -> str | None:
 def landed_trace(obs: Observation, run: TraceRun, *, trace_id: str | None = None, spans: int | None = None) -> str | None:
     """The answer's trace as the run's experiment holds it now, after one flush; None when it isn't there (yet).
 
-    Lane B15 (cause 2 of the MVP readiness report): the one read a live ask's build and a verdict share. The build reads
+    (cause 2 of the MVP readiness report): the one read a live ask's build and a verdict share. The build reads
     back the trace it just ended, by its ID, and a trace there without all ``spans`` is spans_missing. A verdict, seconds
     later, on an answer whose read-back ran out (``not_read_back``: the export was still on its way, and the ID was never
     recorded) finds it by the observation's identity tags in the run's experiment, newest first: only a trace holding
@@ -639,8 +639,8 @@ def record_trace_outcome(obs: Observation, question: Question, run: TraceRun) ->
 
 
 def trace_failed(obs: Observation, exc: BaseException) -> Observation:
-    """A trace that couldn't be built: its one log line, with the allow-listed class that says why (lane M9,
-    failure_class), never the message, and the observation marked failed with no trace. Lane B14: the live ask's
+    """A trace that couldn't be built: its one log line, with the allow-listed class that says why (
+    failure_class), never the message, and the observation marked failed with no trace. the live ask's
     experiment lookup, which runs before the build, logs through here too, so one log read settles any failure."""
     log.warning("trace build failed: run %s question %s repeat %s: %s", obs.run_id, obs.question_id, obs.repeat,
                 failure_class(exc))

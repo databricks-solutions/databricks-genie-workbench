@@ -1,4 +1,4 @@
-"""WI-M2-20 AC-29 guard, rebuilt fail-closed for F-049 review r1 R10 (PRD-NFR-1): nothing under
+"""guard, rebuilt fail-closed for review r1 R10 (): nothing under
 ``recommend/`` applies anything. Data for the shared guard kit (tests/unit/guardkit.py).
 
 The old guard listed the write calls it knew and missed a write reached through a binding
@@ -119,7 +119,7 @@ ORDINARY = frozenset({
     ("sql", "ImportFrom.module"),  # a part of the module path genie_one_eval.store.sql (its executor's types)
 })
 
-# --- review r2 N2: Python's own add, replace and validate, allow-listed by site ----------------------
+# --- Python's own add, replace and validate, allow-listed by site ----------------------
 # SDK services have methods of these names (InstanceProfilesAPI.add, IpAccessListsAPI.replace,
 # StorageCredentialsAPI.validate...). Each is refused in every form (``ordinary_findings``) except:
 # called directly as ``<receiver>.<name>(...)`` where the receiver is a literal (a str, f-string,
@@ -197,7 +197,7 @@ def approved_ordinary_seen(root: Path) -> set[tuple[str, str, str, str]]:
     return seen
 
 
-# --- review r2 N2: service imports, data symbols only ---------------------------------------------
+# --- service imports, data symbols only ---------------------------------------------
 # ``databricks.sdk.service`` is imported only as these (module, symbol) pairs: data types, never a
 # service class. Any ``*API`` symbol, a module import or a star import is refused.
 SERVICE_DATA = frozenset({("databricks.sdk.service.iam", "PermissionLevel")})
@@ -543,7 +543,7 @@ def test_wi_m2_20_r10_a_site_moved_away_fails_as_unseen(tmp_path):
     assert any("the approved site SqlDomainReader.table_tags wasn't seen" in f for f in scan(dest))
 
 
-# --- review r2 N2: no exemption by attribute name ------------------------------------------------
+# --- no exemption by attribute name ------------------------------------------------
 
 # The reviewer's nine collision cases: an injected service's add, replace and validate, each direct,
 # bound and through functools.partial.

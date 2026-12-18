@@ -1,5 +1,4 @@
-"""MLflow's and the Databricks SDK's own diagnostics, withheld at their source (F-054 error-code review r2,
-the lead's decision past the cap).
+"""MLflow's and the Databricks SDK's own diagnostics, withheld at their source (error-code,
 
 What leaked: a refusal's message, URL and traceback, logged by MLflow before the engine saw the
 exception. ``mlflow.exceptions`` warns with an unrecognised server error code and its message on a logger
@@ -18,7 +17,7 @@ step included), only ever gets the withheld record. Nothing else changes: no str
 warning is suppressed, and other loggers' records, the engine's own and crash tracebacks
 (``sys.excepthook``, ``threading.excepthook``) stay as they are.
 
-The HTTP transport under the SDK (F-048 review r1 P1, the lead's fail-closed rule): ``requests`` and
+The HTTP transport under the SDK (P1, the lead's fail-closed rule): ``requests`` and
 ``urllib3`` log each request's method and URL path at DEBUG (``urllib3.connectionpool``: ``GET
 /api/2.1/unity-catalog/tables/<asset>``), so their trees are withheld the same way. ``http.client``
 has no logger: with ``debuglevel`` on it prints every request line, header and reply to stdout with
@@ -27,7 +26,7 @@ the module's ``print`` with one that prints a fixed notice, so that path carries
 either. The certifying check is ``test_wi_m2_19_owner_reads_leak_nothing_through_any_logger_or_stream``:
 every record any logger hands to its handlers, and both streams, through the real SDK.
 
-The model client (F-078 and F-085/F-086 review r1): the OpenAI client logs each request's options, the
+The model client (and /): the OpenAI client logs each request's options, the
 prompt's JSON among them, at DEBUG on ``openai._base_client``, and its response headers; ``httpx`` logs the
 request line at INFO. Their trees are withheld the same way, proven through the real client over
 ``httpx.MockTransport`` by ``test_wi_m3g_05_route_leaks_nothing_through_the_real_model_client``.

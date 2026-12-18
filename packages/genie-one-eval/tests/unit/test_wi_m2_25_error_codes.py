@@ -1,4 +1,4 @@
-"""F-054 (qa's live request): a failed context snapshot records its MLflow error code.
+"""(qa's live request): a failed context snapshot records its MLflow error code.
 
 On dev, prepare's snapshot failed in both runs with only ``prepare.snapshot: RestException``. It now
 records ``prepare.snapshot: RestException <ERROR_CODE>``. The code is a member of MLflow's ErrorCode

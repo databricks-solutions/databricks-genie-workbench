@@ -268,7 +268,7 @@ describe("BH-1 Home lists benchmarks only, each labelled by where its questions 
     expect(cell("finance_checks", "g1e-benchmarks-fixes")?.textContent).toBe(NOT_RECORDED_TEXT)
   })
 
-  it("BH-1 each result says what was left out, and its trend is the Overview's series (the human's honesty signals)", async () => {
+  it("each result says what was left out, and its trend is the Overview's series", async () => {
     const trend = [0.5, 0.75, 0.85].map((value, i) => ({ run_id: `r-${i}`, started_at: `2026-12-0${i + 1}T09:00:00Z`, value }))
     api.listBenchmarks.mockResolvedValue([{ ...GENERATED, origin: "generated", latest_run: LATEST, trend }, { ...AUTHORED, origin: "chat", trend: [trend[0]] }])
     await act(async () => root.render(<BenchmarksScreen {...listProps()} />))
@@ -332,7 +332,7 @@ describe("BH-1 Home lists benchmarks only, each labelled by where its questions 
   })
 })
 
-describe("lane B5 the benchmarks list", () => {
+describe("the benchmarks list", () => {
   it("shows each benchmark's source, its questions by origin, its latest version and when it was saved", async () => {
     await act(async () => root.render(<BenchmarksScreen {...listProps()} />))
     await flush()
@@ -345,7 +345,7 @@ describe("lane B5 the benchmarks list", () => {
     expect(generated.querySelector('[data-testid="g1e-benchmarks-origins"]')?.textContent).toMatch(/24 generated/i)
   })
 
-  it("opens every benchmark's view on this screen, a generated one's included (lane B6)", async () => {
+  it("opens every benchmark's view on this screen, a generated one's included", async () => {
     const props = listProps()
     await act(async () => root.render(<BenchmarksScreen {...props} />))
     await flush()
@@ -370,7 +370,7 @@ describe("lane B5 the benchmarks list", () => {
     expect(q("g1e-benchmarks-csv")).not.toBeNull()
   })
 
-  describe("lane B12 a CSV into a benchmark from this screen (ADR-112 BM3)", () => {
+  describe("a CSV into a benchmark from this screen", () => {
     const DRAFT = { draft_id: "d".repeat(32), name: "q4 checks", owner: "member@example.com", revision: 1,
       created_at: "2026-12-05T09:00:00Z", updated_at: "2026-12-05T09:00:00Z", benchmark_id: null, base_version: null,
       questions: [] }
@@ -540,7 +540,7 @@ describe("lane B5 the benchmarks list", () => {
       expect(api.saveQuestionSetDraft).not.toHaveBeenCalled()
     })
 
-    it("lane Q21: caps the new benchmark's name at the drafts' name bound", async () => {
+    it("lane caps the new benchmark's name at the drafts' name bound", async () => {
       api.listBenchmarks.mockResolvedValue([])
       await act(async () => root.render(<BenchmarksScreen {...listProps()} />))
       await flush()
@@ -575,7 +575,7 @@ describe("lane B5 the benchmarks list", () => {
     expect(parseAppRoute(new URL(buildAppRouteUrl(at, here), here).search)).toEqual(at)
   })
 
-  it("lane B15 opens an authored benchmark's view at the version it was asked for", async () => {
+  it("opens an authored benchmark's view at the version it was asked for", async () => {
     await act(async () => root.render(<BenchmarkView access={ACCESS} benchmarkId="finance_checks" version={1}
       onForbidden={vi.fn()} onOpenRun={vi.fn()} onOpenSetup={vi.fn()} />))
     await flush()
@@ -583,7 +583,7 @@ describe("lane B5 the benchmarks list", () => {
   })
 })
 
-describe("lane B7 a generated benchmark's view is the scope page's Benchmark view, without its scope context", () => {
+describe("a generated benchmark's view is the scope page's Benchmark view, without its scope context", () => {
   const GEN_REF = (n: number) => `main.demo.benchmark_finance_revenue__b${n}`
   const genVersion = (n: number): BenchmarkVersionEntry => ({ benchmark_id: "finance_revenue", version: n, dataset_ref: GEN_REF(n), item_count: 24, created_at: null })
   const scopeVersion = (n: number): BenchmarkVersionInfo => ({ scope_id: "finance-revenue", benchmark_version: n, scope_version: 1, plan_version: 1,
@@ -925,7 +925,7 @@ describe("lane B7 a generated benchmark's view is the scope page's Benchmark vie
   })
 })
 
-describe("lane B5 an authored benchmark's view", () => {
+describe("an authored benchmark's view", () => {
   async function show(onOpenRun = vi.fn()) {
     await act(async () => root.render(<BenchmarkView access={ACCESS} benchmarkId="finance_checks" onForbidden={vi.fn()} onOpenRun={onOpenRun} onOpenSetup={vi.fn()} />))
     await flush()
@@ -1021,7 +1021,7 @@ describe("lane B5 an authored benchmark's view", () => {
     expect(first.querySelector('[data-testid="g1e-authored-answer-full"]')).toBeNull()
   })
 
-  it("lane Q17 a question graded Wrong and saved with facts reads Wrong, graded by you, as Chat says it", async () => {
+  it("a question graded Wrong and saved with facts reads Wrong, graded by you, as Chat says it", async () => {
     api.listBenchmarkVersionItems.mockImplementation(async () => [
       item("q-1", { saved_grade: { verdict: "wrong", graded_by_you: true } }),
       item("q-2", { saved_grade: { verdict: "wrong", graded_by_you: false } }),
@@ -1056,7 +1056,7 @@ describe("lane B5 an authored benchmark's view", () => {
     expect(single.querySelector('[data-testid="g1e-authored-turn"]')).toBeNull()
   })
 
-  it("names each expected source by its name, falling back to its ref (lane B7a)", async () => {
+  it("names each expected source by its name, falling back to its ref", async () => {
     const AGENT = "00000000000040008000000000000a01"
     api.listBenchmarkVersionItems.mockResolvedValue([item("q-1", { expected_sources: [
       { kind: "agent", ref: AGENT, name: "Finance agent" }, { kind: "table_or_metric_view", ref: "main.finance.revenue" }] })])
@@ -1105,7 +1105,7 @@ describe("lane B5 an authored benchmark's view", () => {
   })
 })
 
-describe("pre-walk review 2 (lane Q26f): an authored benchmark's view", () => {
+describe("an authored benchmark's view", () => {
   const draft = { draft_id: "d-a", name: "Finance checks", owner: "me@example.com", revision: 2, created_at: "2026-12-04T09:00:00Z",
     updated_at: "2026-12-04T09:00:00Z", benchmark_id: "finance_checks", base_version: 2,
     questions: [{ id: "q-1", question: "Question q-1?", expected_answer: null, expected_facts: [], expected_sources: [], origin: "chat" as const }] }
@@ -1143,7 +1143,7 @@ describe("pre-walk review 2 (lane Q26f): an authored benchmark's view", () => {
     expect(onOpenChat).toHaveBeenCalledWith(expect.objectContaining({ version: 3 }))
   })
 
-  it("CV1 G: a conversation's turns are edited on the Questions tab through the same editor, and the edit names its turn", async () => {
+  it("G: a conversation's turns are edited on the Questions tab through the same editor, and the edit names its turn", async () => {
     const turns = [
       { turn: 1, question: "Busiest route?", expected_answer: "JFK to LAX.", expected_facts: [], expected_sources: [] },
       { turn: 2, question: "And its load?", expected_answer: "91%.", expected_facts: [], expected_sources: [] },

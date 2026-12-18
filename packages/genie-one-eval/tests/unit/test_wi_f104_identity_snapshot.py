@@ -1,4 +1,4 @@
-"""F-104 row 3.5 (uc 1.33; the human's 2026-11-13 access decision 3, slice 3 charter C4): what the evaluation
+"""row 3.5 (uc 1.33; access decision 3, slice 3 charter C4): what the evaluation
 identity can see of Genie Agents and dashboards, recorded by generate's resolve and a run's prepare, as that
 identity, before any other work. Append-only; a failed or cut list is kept incomplete with its error class.
 
@@ -157,7 +157,7 @@ def test_job_params_1_7_refuses_a_generate_secret_scope_as_an_unknown_key():
 
 
 def test_generate_writes_no_identity_snapshot_in_resolve(monkeypatch):
-    """ADR-118 (AU-4 decision 2): generate asks as its asking group; no evaluation identity is built, so none is
+    """ (AU-4 decision 2): generate asks as its asking group; no evaluation identity is built, so none is
     recorded: resolve makes no identity write and no identity read."""
     store, events = _store(), []
     _events_run(monkeypatch, store, events)

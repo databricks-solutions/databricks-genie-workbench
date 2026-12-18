@@ -106,7 +106,7 @@ describe("wi_m3g_22 the Domain lens", () => {
     expect(row.querySelector("input")).toBeNull()
   })
 
-  it("wi_m3g_22_7 a picked domain's data asset unchecks to be left out, held by that domain (AC-WI-UX2-11.3)", async () => {
+  it("a picked domain's data asset unchecks to be left out, held by that domain", async () => {
     const onExclude = vi.fn()
     const onInclude = vi.fn()
     const onPick = vi.fn()

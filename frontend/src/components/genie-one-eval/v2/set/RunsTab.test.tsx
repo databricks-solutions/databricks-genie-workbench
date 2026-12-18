@@ -86,7 +86,7 @@ async function compare(a: string, b: string) {
   await settle()
 }
 
-describe("wi_ux2_08 the Runs table (AC-WI-UX2-08.1, 08.2)", () => {
+describe("the Runs table", () => {
   it("wi_ux2_08 every run is listed, newest first, with accuracy, vs base and status", async () => {
     await render()
     expect([...host.querySelectorAll("[data-testid='g1e-runs-row']")].map((r) => r.getAttribute("data-run-id")))
@@ -183,7 +183,7 @@ describe("wi_ux2_08 the Runs table (AC-WI-UX2-08.1, 08.2)", () => {
   })
 })
 
-describe("wi_ux2_08 Set as baseline (AC-WI-UX2-08.4)", () => {
+describe("Set as baseline", () => {
   it("wi_ux2_08 sets the run as baseline, then the page reloads its runs", async () => {
     let resolve!: () => void
     api.setGenieOneEvalRunAsBaseline.mockReturnValue(new Promise<void>((r) => { resolve = r }))
@@ -216,7 +216,7 @@ describe("wi_ux2_08 Set as baseline (AC-WI-UX2-08.4)", () => {
   })
 })
 
-describe("wi_ux2_08 two runs compared (AC-WI-UX2-08.3)", () => {
+describe("two runs compared", () => {
   beforeEach(() => {
     // The positive and negative comparison cases must both have usable suggestions.
     // A mismatched run ID would suppress them before the comparison guard can be tested.
@@ -384,7 +384,7 @@ describe("wi_ux2_08 two runs compared (AC-WI-UX2-08.3)", () => {
   })
 })
 
-describe("wi_ux2_10 the Runs table's status is a pill (AC-WI-UX2-10.5, Visual rules: Status)", () => {
+describe("the Runs table's status is a pill", () => {
   it("wi_ux2_10 each run's status is a toned pill, the baseline the accent star", async () => {
     await render()
     const pill = (id: string) => q("g1e-runs-status", row(id))!

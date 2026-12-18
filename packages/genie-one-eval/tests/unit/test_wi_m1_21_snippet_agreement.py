@@ -29,7 +29,7 @@ def _verdict(question, observations):
     return combined
 
 
-# --- AC-WI-M1-21.1 -------------------------------------------------------------------------------
+# --- -------------------------------------------------------------------------------
 
 
 def test_wi_m1_21_repeats_differing_only_in_snippets_and_query_results_are_consistent():
@@ -53,11 +53,11 @@ def test_wi_m1_21_repeats_differing_in_a_stable_citation_are_inconsistent(kind, 
     assert v.evidence["inconsistent"] is True and v.evidence["citations_differ"] is True
 
 
-# --- AC-WI-M1-21.2 -------------------------------------------------------------------------------
+# --- -------------------------------------------------------------------------------
 
 
 def test_wi_m1_21_an_expected_snippet_names_no_source_so_it_is_never_missing():
-    # Lane N (CD2a): a snippet names no source. An earlier file's snippet expectation is shown, never counted: with no
+    # (CD2a): a snippet names no source. An earlier file's snippet expectation is shown, never counted: with no
     # countable expected source the check is not evaluable, whichever snippet was cited. A 1.12 file refuses it on load.
     q = Question(id="q1", question="Revenue?", expected_sources=[ExpectedSource(kind="snippet", ref="s-111")])
     assert citation_match(_obs(1, [_cite("snippet", "s-111")]), q).outcome == "not_evaluable"

@@ -20,14 +20,14 @@
 #   GENIE_ONE_EVAL_GROUP     (optional)  Genie One Eval access group  [default: none, admins only]
 #   GENIE_G1E_EXPERIMENT_FOLDER (optional) Genie One Eval experiment folder, never under /Shared
 #                            [default: /Users/<app-sp-application-id>/genie-one-eval]
-#   GENIE_G1E_DEFAULT_ASK_GROUP (optional) The default asking group's display name (ADR-118, ID-6). The
+#   GENIE_G1E_DEFAULT_ASK_GROUP (optional) The default asking group's display name. The
 #                            full install creates it after a Y/n confirmation (yes by default) when it's missing [default:
 #                            "Genie One Eval tester"; set empty for none]
-#   GENIE_G1E_ACCOUNT_ID     (optional) The account ID (a UUID) for the Act-as rule-set read (ADR-118).
+#   GENIE_G1E_ACCOUNT_ID     (optional) The account ID (a UUID) for the Act-as rule-set read.
 #                            [default: none; the app fails closed to membership]
-#   GENIE_G1E_LLM_ENDPOINT   (optional) The writer and judge model's serving endpoint (ADR-056, ADR-057). Empty
+#   GENIE_G1E_LLM_ENDPOINT   (optional) The writer and judge model's serving endpoint. Empty
 #                            keeps the app on LLM_MODEL [default: none]
-#   GENIE_G1E_TRACE_TABLE    (optional) catalog.schema.table of the unified trace table (UT-1, TT-1). The full
+#   GENIE_G1E_TRACE_TABLE    (optional) catalog.schema.table of the unified trace table. The full
 #                            install creates a filtered view over it and the app reads the view [default: off]
 #   GENIE_UPDATE_CHECK       (optional)  true | false | empty (ask users on the Admin tab) [default: empty]
 #
@@ -60,9 +60,9 @@ BYOK_ENABLED="$(echo "${GENIE_BYOK_ENABLED:-false}" | tr '[:upper:]' '[:lower:]'
 LAKEBASE_INSTANCE="${GENIE_LAKEBASE_INSTANCE:-}"
 MLFLOW_EXPERIMENT_ID="${GENIE_MLFLOW_EXPERIMENT_ID:-}"
 # Empty means the default under the app service principal's home, which
-# deploy.sh fills in once it knows the principal (WI-M2-15).
+# deploy.sh fills in once it knows the principal.
 G1E_EXPERIMENT_FOLDER="${GENIE_G1E_EXPERIMENT_FOLDER:-}"
-# ADR-118 (AU-1). The default group's name defaults to "Genie One Eval tester" (ID-6); `-` rather than `:-` so an
+# ADR-118. The default group's name defaults to "Genie One Eval tester"; `-` rather than `:-` so an
 # explicit empty value means none.
 G1E_DEFAULT_ASK_GROUP="${GENIE_G1E_DEFAULT_ASK_GROUP-Genie One Eval tester}"
 G1E_ACCOUNT_ID="${GENIE_G1E_ACCOUNT_ID:-}"
@@ -105,7 +105,7 @@ if [ "$BYOK_ENABLED" != "true" ] && [ "$BYOK_ENABLED" != "false" ]; then
     exit 1
 fi
 
-# Genie One Eval (WI-M2-33, WI-M2-15): checked by the notebook installer's own
+# Genie One Eval: checked by the notebook installer's own
 # rules, so both paths accept and refuse the same values. The flag is true or
 # false (trimmed, any case; unset is true); the group refuses only control
 # characters and placeholder-shaped text, since deploy.sh renders app.yaml with
@@ -135,7 +135,7 @@ _g1e_check_settings() {
             exit 1
         fi
     fi
-    # ADR-118 (AU-1): the default asking group, the account ID and the trace table, refused before any workspace call.
+    # The default asking group, the account ID and the trace table, refused before any workspace call.
     if ! G1E_DEFAULT_ASK_GROUP=$(_g1e_config g1e-default-ask-group "$G1E_DEFAULT_ASK_GROUP"); then
         echo "ERROR: GENIE_G1E_DEFAULT_ASK_GROUP is refused." >&2
         exit 1
@@ -154,7 +154,7 @@ _g1e_check_settings() {
     fi
 }
 
-# ADR-118 (AU-1): the access steps (default group, Act-as, code folder, engine-schema check, trace view) run as the
+# The access steps (default group, Act-as, code folder, engine-schema check, trace view) run as the
 # notebook installer's own module, so both paths make the same calls. Full installs only: deploy.sh never calls this
 # on --update. Its status lines go to stderr; its last stdout line is the trace value app.yaml takes.
 _g1e_access() {

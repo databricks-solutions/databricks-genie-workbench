@@ -1,4 +1,4 @@
-"""WI-M3-09 review r1, fail closed by design: R1 protected values, R2 one bounded
+"""Fail closed by design: R1 protected values, R2 one bounded
 normalisation before every check (``ambiguous_encoding``), R3 a domain's context must have been read
 (``context_unavailable``). The probes are tests/fixtures/wi_m3_09/review_r1_probes.json (synthetic)."""
 
@@ -37,7 +37,7 @@ def test_wi_m3_09_r2_every_token_of_a_protected_value_is_protected(probe):
 
 
 def test_wi_m3_09_r2_ordinary_questions_survive_realistic_protected_values():
-    # The control the lead asked for: a realistic owner, identity and sample-value list over ordinary questions.
+    # A realistic owner, identity and sample-value list over ordinary questions.
     principals = ["Drift Owner", "Grace Hopper", "finance-curators", "app-sp-synthetic"]
     data_values = ["Contoso Ltd", "EMEA", "2026-Q2"]
     ordinary = ["What was net revenue last quarter?", "How did gross margin trend this year?",

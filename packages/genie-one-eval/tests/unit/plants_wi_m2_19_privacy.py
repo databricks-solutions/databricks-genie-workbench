@@ -1,5 +1,5 @@
-"""F-048 review r1 P1 (owner reads through the real SDK transport): planted faults, run by path (see
-plantkit). The lead's three: the old tree list fails the certifying test; a handler added late gets
+"""Planted faults in SDK privacy, run by path (see
+plantkit). Three of them: the old tree list fails the certifying test; a handler added late gets
 nothing; an unrelated library's record still shows."""
 
 import sys

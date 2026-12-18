@@ -107,7 +107,7 @@ L2_OPERATIONS = {
     ("post", "/api/genie-one-eval/question-sets/drafts/{draft_id}/save", "saveQuestionSetDraft"),
     # api 1.126: where a draft saves, changed before its first save
     ("post", "/api/genie-one-eval/question-sets/drafts/{draft_id}/target", "retargetQuestionSetDraft"),
-    # 1.99 (ADR-112 BM3): a CSV of questions into the draft; Lakebase only, so no 502
+    # a CSV of questions into the draft; Lakebase only, so no 502
     ("post", "/api/genie-one-eval/question-sets/drafts/{draft_id}/csv", "importQuestionSetDraftCsv"),
 }
 # api 1.90: the live ask and the verdict. Both run the eval gate

@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest"
 import { DRAWER_CHECK_LABEL, checkLabel } from "./genie-one-eval"
 
-describe("lane M10 the session judges' labels", () => {
+describe("the session judges' labels", () => {
   it("names each session judge in words, apart from each other and from every other check", () => {
     const judges = ["knowledge_retention", "conversation_completeness"]
     const labels = judges.map(checkLabel)

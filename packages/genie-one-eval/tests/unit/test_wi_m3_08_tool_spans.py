@@ -1,4 +1,4 @@
-"""WI-M3-08 (MF2 item 4): Genie One's tool calls on the ask trace (mlflow_conventions 1.29).
+"""Genie One's tool calls on the ask trace (mlflow_conventions 1.29).
 
 - Each tool Genie One called on its own (``genie_one_tool_calls``) is one TOOL span, named for the tool, with
   ``inputs.call.tool_name``, in the observation's order (``seq``) and at its recorded time.

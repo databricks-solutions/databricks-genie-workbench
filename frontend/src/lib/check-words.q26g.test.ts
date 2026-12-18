@@ -1,5 +1,5 @@
 /**
- * Lane Q26g (3 L3-19): a check and its reason are shown in plain words from one map, never as codes.
+ * A check and its reason are shown in plain words from one map, never as codes.
  * Every check_ids entry of package/diagnosis.yaml has a label; the codes the walk saw read as words; freshness's
  * no_citations says nothing cited has a time, never that the answer cites nothing (it may cite a Genie Agent).
  */

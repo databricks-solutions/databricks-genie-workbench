@@ -1,4 +1,4 @@
-// Ported from frontend/src/ontology/estateGraphModel.ts at commit 49643e2a (ontology branch), ADR-026.
+// Ported from frontend/src/ontology/estateGraphModel.ts at commit 49643e2a (ontology branch).
 // Keep in sync: a read-only subset of the source. When the source changes, re-port it and
 // update this header. Local changes: imports point at ./types; the drafts and taxonomy inputs
 // (BuildModelOpts.drafts/taxonomy, trayFromTaxonomyBucket) and the expand-on-demand hydration
@@ -10,13 +10,13 @@
  * *containment tree blob* the deterministic d3 layout (`ontologyTreeLayout.ts`) lays out
  * and the map renders to SVG.
  *
- * Replaces the LOD/Cytoscape element builder (MV-D84, §9-A). Output is a single
+ * Replaces the LOD/Cytoscape element builder. Output is a single
  * hierarchy — `org → domain → subdomain → asset → {measure, table}` — plus:
  *  - typed **cross-edges** (verb + within/cross-domain class) overlaid on the tree,
  *  - an off-tree **Ungrouped tray** of assets with no applied group,
  *  - dashed **proposals** that would group tray assets, with a confidence band.
  *
- * DEGRADES gracefully (MV-D43, §9-E): when the Lane-D fields are absent (`root`,
+ * Degrades gracefully when optional fields are absent (`root`,
  * `parent_id` asset containment, `attach_level`, edge `verb`/`rel_class`) it falls back
  * to a synthesized org root over `domain → subdomain → asset` with verbs derived from
  * edge `kind` and classes derived from the endpoints' domain ancestors.
@@ -62,7 +62,7 @@ export interface EstateNode {
   /**
    * Plain-language description from the snapshot (MV-D86). The inspector +
    * hover-snippet prefer this over the generic `describe()` copy; null/absent on a pre-MV-D86
-   * blob (Lane P degrades to the generic strings). Never fabricated. Optional so
+   * blob (degrades to generic strings when unavailable). Never fabricated. Optional so
    * synthetic nodes (the `+N more` chip) need not carry it.
    */
   description?: string | null
@@ -85,8 +85,8 @@ export interface EstateCrossEdge {
    */
   weight?: number | null
   /**
-   * Compact optional evidence bag for the hover edge-tooltip (MV-D88, Lane E → MV-D87,
-   * Lane P2): e.g. { "Shares": "customer_id, flight_id", "Co-queried": "42 sessions" }.
+   * Compact optional evidence bag for the hover edge-tooltip.
+   * Example: { "Shares": "customer_id, flight_id", "Co-queried": "42 sessions" }.
    * Null on a pre-MV-D88 blob — the tooltip then degrades to verb + endpoints + class.
    */
   detail?: Record<string, string> | null
@@ -183,7 +183,7 @@ export function typeForKind(kind: string): NodeType {
 }
 
 /**
- * Plain-language verb for an edge (§3.3 / §3.4 table). Honors an explicit Lane-D
+ * Plain-language verb for an edge (§3.3 / §3.4 table). Honors explicit backend
  * `verb`; otherwise derives one from the raw signal `kind` (reveal-don't-invent —
  * never fabricates a relationship, only names one that exists).
  */
@@ -292,7 +292,7 @@ export function buildEstateModel(graph: OntologyGraph, opts: BuildModelOpts = {}
     })
   }
 
-  // ── Assets (+ measures/tables under MVs when Lane D present) ─────────────
+  // ── Assets (+ measures/tables under MVs when present) ─────────────────────
   const assetById = new Map(graph.assets.nodes.map((a) => [a.id, a]))
   const trayItems: TrayItem[] = []
   const assetDomain = new Map<string, string | null>() // asset id → top-domain ancestor

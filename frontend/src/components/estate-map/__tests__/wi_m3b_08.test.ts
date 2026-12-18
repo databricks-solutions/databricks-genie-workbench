@@ -1,7 +1,7 @@
 /**
  * The five d3 modules the ported map renderer uses, and
  * their type packages, are pinned exactly in package.json, and the lockfile resolves each one
- * to that same version. The human ran the install (commit 410b736ba); this test guards the
+ * to that same version. The human ran the install; this test guards the
  * pins from drifting to a range.
  */
 import { readFileSync } from "node:fs"

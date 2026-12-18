@@ -1,5 +1,5 @@
 /**
- * Lane Q26g (3 L3-16): a consolidation's fields are named for what each holds: the cited source's definition,
+ * A consolidation's fields are named for what each holds: the cited source's definition,
  * the expected source's, and the one definition every source should share. A fix stored before the engine named them
  * (two "<definition>" cells) reads the same way, by place: cited, then expected.
  */

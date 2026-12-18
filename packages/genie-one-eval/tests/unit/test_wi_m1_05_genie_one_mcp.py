@@ -108,7 +108,7 @@ class Synthetic:
         return _json({"jsonrpc": "2.0", "id": msg["id"], "result": {"structuredContent": sc}})
 
 
-# --- AC-WI-M1-05.1 -----------------------------------------------------------
+# --- -----------------------------------------------------------
 
 
 @pytest.mark.parametrize("name", completed_fixture_names())
@@ -191,7 +191,7 @@ def test_wi_m1_05_tools_list_names_the_three_tools():
     assert set(_target(ReplayTransport(fx)).list_tools()) == set(names)
 
 
-# --- AC-WI-M1-05.2 -----------------------------------------------------------
+# --- -----------------------------------------------------------
 
 
 def test_wi_m1_05_backs_off_on_429_twice_then_succeeds():
@@ -230,7 +230,7 @@ def test_wi_m1_05_other_4xx_fails_without_retry():
     assert obs.error.code == "http_403" and not obs.error.retryable and sleeps == []
 
 
-# --- AC-WI-M1-05.3 -----------------------------------------------------------
+# --- -----------------------------------------------------------
 
 
 def test_wi_m1_05_sixty_polls_without_final_status_is_a_timeout():
@@ -246,7 +246,7 @@ def test_wi_m1_05_sixty_polls_without_final_status_is_a_timeout():
     assert obs.final_answer is None and obs.completed_at is None
 
 
-# --- AC-WI-M1-05.4 -----------------------------------------------------------
+# --- -----------------------------------------------------------
 
 
 def test_wi_m1_05_no_more_than_four_asks_in_flight():
@@ -258,7 +258,7 @@ def test_wi_m1_05_no_more_than_four_asks_in_flight():
     assert transport.max_active == 4
 
 
-# --- AC-WI-M1-05.5 -----------------------------------------------------------
+# --- -----------------------------------------------------------
 
 
 def test_wi_m1_05_every_request_goes_to_the_gateway_service_never_the_deprecated_path():
@@ -282,7 +282,7 @@ def test_wi_m1_05_no_source_file_names_the_deprecated_endpoint():
     assert offenders == []
 
 
-# --- AC-WI-M1-05.6 -----------------------------------------------------------
+# --- -----------------------------------------------------------
 
 
 @pytest.mark.parametrize("name", ["q01", "q13", "q02"])
@@ -337,7 +337,7 @@ def test_wi_m1_05_a_second_401_fails_the_repeat():
     assert t.attempts[("initialize", None)] == 2
 
 
-# --- AC-WI-M1-05.7 -----------------------------------------------------------
+# --- -----------------------------------------------------------
 
 
 def test_wi_m1_05_every_request_carries_the_user_agent_join_key():

@@ -1,10 +1,10 @@
 """(the pre-walk review part 2's fixes), the backend's share.
 
-- X2: POST /runs refuses a second run of a question set while one of it is queued or running: 409 MissingGrantsError
+- POST /runs refuses a second run of a question set while one of it is queued or running: 409 MissingGrantsError
   with code run_going (api 1.142), no runs row and no job run. Two runs of one set would each clear the same role's
   Genie One history under the other.
-- B2: a generated benchmark is named by its scope's name, else its scope ID.
-- X4: GET /runs/{run_id}/map is registered once (the dead 501 stub is gone).
+- A generated benchmark is named by its scope's name, else its scope ID.
+- GET /runs/{run_id}/map is registered once (the dead 501 stub is gone).
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ def _m1_era_job(g1e):
     g1e.ws.job_parameters = list(M1_JOB_PARAMETERS)
 
 
-# ── X2: one run of a question set at a time ──────────────────────────────────────────────────────────────────────
+# ── One run of a question set at a time ──────────────────────────────────────────────────────────────────────────
 
 
 def _going(rig, status="running", *, ref=REF, job_run_id: int | None = 111):
@@ -110,7 +110,7 @@ def test_q27e_missing_grants_are_still_reported_first(g1e, monkeypatch):
     assert "code" not in body
 
 
-# ── B2: a generated benchmark's name ─────────────────────────────────────────────────────────────────────────────
+# ── A generated benchmark's name ─────────────────────────────────────────────────────────────────────────────────
 
 
 @pytest.fixture
@@ -146,7 +146,7 @@ def test_q27e_a_scope_with_no_name_names_its_benchmark_by_its_id(g1e, member):
     assert listed["finance_revenue"]["name"] == "finance-revenue"
 
 
-# ── X4: one map route ───────────────────────────────────────────────────────────────────────────────────────────
+# ── One map route ───────────────────────────────────────────────────────────────────────────────────────────────
 
 
 def test_q27e_the_run_map_route_is_registered_once():

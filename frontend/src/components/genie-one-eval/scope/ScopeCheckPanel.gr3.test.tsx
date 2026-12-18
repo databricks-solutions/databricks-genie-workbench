@@ -34,8 +34,8 @@ afterEach(async () => { await tearDown() })
 
 const group = () => qa("g1e-scope-check-group").find((g) => g.dataset.action === "request_access")!
 
-describe("GR3 the Scope check's grant action points at the Access step", () => {
-  it("GR3 says the statements are on the Access step and renders no SQL of its own", async () => {
+describe("the Scope check's grant action points at the Access step", () => {
+  it("says the statements are on the Access step and renders no SQL of its own", async () => {
     await render(<ScopeCheckPanel resolution={RESOLUTION_EXAMPLE} check={CHECK} onOpenAccess={vi.fn()} />)
     const g = group()
     expect(q("g1e-scope-check-group-title", g)?.textContent).toBe("Grant read access on 20 assets")
@@ -45,7 +45,7 @@ describe("GR3 the Scope check's grant action points at the Access step", () => {
     expect(qa("g1e-scope-check-kind-grant")).toHaveLength(0)
   })
 
-  it("GR3 its button opens the Access step at that block", async () => {
+  it("its button opens the Access step at that block", async () => {
     const onOpenAccess = vi.fn()
     await render(<ScopeCheckPanel resolution={RESOLUTION_EXAMPLE} check={CHECK} onOpenAccess={onOpenAccess} />)
     const button = q("g1e-scope-check-open-access", group())!
@@ -54,7 +54,7 @@ describe("GR3 the Scope check's grant action points at the Access step", () => {
     expect(onOpenAccess).toHaveBeenCalledTimes(1)
   })
 
-  it("GR3 with no way to the Access step, the words still say where the statements are, with no button", async () => {
+  it("with no way to the Access step, the words still say where the statements are, with no button", async () => {
     await render(<ScopeCheckPanel resolution={RESOLUTION_EXAMPLE} check={CHECK} />)
     expect(q("g1e-scope-check-on-access", group())?.textContent).toBe(GRANTS_ON_ACCESS_TEXT)
     expect(q("g1e-scope-check-open-access")).toBeNull()

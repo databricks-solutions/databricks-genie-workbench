@@ -270,7 +270,7 @@ describe("R4 related recommendations in the source run", () => {
   })
 })
 
-describe("wi_ux2_07 the list (AC-WI-UX2-07.1, 07.2)", () => {
+describe("the list", () => {
   it("wi_ux2_07 the run's fixes, by owner, numbered in order, each with its status pill", async () => {
     await render()
     expect(api.listGenieOneEvalRunRecommendations).toHaveBeenCalledWith(RUN.run_id, undefined, { includeReview: true })
@@ -283,7 +283,7 @@ describe("wi_ux2_07 the list (AC-WI-UX2-07.1, 07.2)", () => {
 
   it("wi_ux2_07 the pipeline is cumulative: a fix past Proposed counts as applied", async () => {
     await render()
-    // Lane M24d (the the count is every fix a retest is for, a retested one short of evidence too.
+    // The count is every fix a retest is for, a retested one short of evidence.
     expect(text("g1e-fixes-pipeline")).toBe("Proposed 3→Applied 1→Verified 0 · To retest 1 · Not enough evidence 0 · No effect 0 · Worse 0")
   })
 
@@ -352,7 +352,7 @@ describe("wi_ux2_07 the list (AC-WI-UX2-07.1, 07.2)", () => {
   })
 })
 
-// Lane M24i (the a scope's Fixes reads each finished run's fixes; one run that can't be read
+// A scope's Fixes reads each finished run's fixes; one run that can't be read
 // leaves the others' fixes listed and names that run, never failing the whole list.
 describe("M24i a scope's Fixes with one run unread", () => {
   it("keeps a not-ready response distinct from an empty list when a different run is ready", async () => {
@@ -423,7 +423,7 @@ describe("M24i a scope's Fixes with one run unread", () => {
   })
 })
 
-describe("wi_ux2_07 Mark applied (AC-WI-UX2-07.3)", () => {
+describe("Mark applied", () => {
   it("keeps concurrent marks busy on their own cards, ignores double activation and settles independently", async () => {
     const pending = new Map<string, (rec: Recommendation) => void>()
     api.markGenieOneEvalRecommendationApplied.mockImplementation((id: string) =>
@@ -508,7 +508,7 @@ describe("wi_ux2_07 Mark applied (AC-WI-UX2-07.3)", () => {
     await render({ recs: recsOf([dup(1, ["q1"]), dup(2, ["q2"])]), onMarkedApplied: second })
     await click(q("g1e-fix-mark-applied"))
     expect(second).not.toHaveBeenCalled()
-    // Lane M24d (the a part-failed merged card says how much landed, never a bare refusal.
+    // A part-failed merged card says how much landed, never a bare refusal.
     expect(qa("g1e-fix-mark-error").map((e) => e.textContent)).toEqual([
       "Marked 1 of 2 parts of this fix applied; couldn't mark the rest. Not found. Mark it applied again to finish."])
   })
@@ -522,7 +522,7 @@ describe("wi_ux2_07 Mark applied (AC-WI-UX2-07.3)", () => {
   })
 })
 
-describe("lane Q26g (walk 3 L3-41): Mark applied with blanks left asks what was done", () => {
+describe("(walk 3 L3-41): Mark applied with blanks left asks what was done", () => {
   const blank = () => ({ ...fix(2), lever: "page", artifact: { ...fix(2).artifact, media_type: "text/markdown" },
     proposed_content: "| Cited | Expected |\n|---|---|\n| <cited source definition> | <expected source definition> |\n" })
 
@@ -545,7 +545,7 @@ describe("lane Q26g (walk 3 L3-41): Mark applied with blanks left asks what was 
   })
 })
 
-describe("FX-15 (W49, W53): the retest start is off while it can't act, and busy once pressed", () => {
+describe("( W53): the retest start is off while it can't act, and busy once pressed", () => {
   const plan = planFor([recommendationIdOf(1)])
 
   it.each([new ApiError("Upstream", 502), new TypeError("Failed to fetch")])("R7 a failed plan leaves Start off until an explicit, successful retry (%s)", async (error) => {
@@ -712,7 +712,7 @@ describe("FX-15 (W49, W53): the retest start is off while it can't act, and busy
   })
 })
 
-describe("wi_ux2_07 Retest now (AC-WI-UX2-07.4, 07.5)", () => {
+describe("Retest now", () => {
   it("wi_ux2_07 the dialog says what it re-asks, its size and what it compares with, then starts one retest", async () => {
     api.retestGenieOneEvalRecommendation.mockResolvedValue({ run_id: runIdOf(9), job_run_id: 1 })
     const { onRunsChanged } = await render()
@@ -736,12 +736,12 @@ describe("wi_ux2_07 Retest now (AC-WI-UX2-07.4, 07.5)", () => {
     await click(q("g1e-retest-start"))
     expect(api.retestGenieOneEvalRecommendation).toHaveBeenCalledExactlyOnceWith(recommendationIdOf(1))
     expect(q("g1e-retest-dialog")).toBeNull()
-    // Lane M24d (the the run's name reads as a name, not a quotation.
+    // The run's name reads as a name, not a quotation.
     expect(text("g1e-fixes-toast")).toBe("ⓘRetest started. Find it in Runs as Retest of 1 fix.Dismiss")
     expect(onRunsChanged).toHaveBeenCalledOnce()
   })
 
-  // Lane M24d (the the dialog reads the retest's plan from the server, so a must-never-break
+  // The dialog reads the retest's plan from the server, so a must-never-break
   // run older than the capped runs list is still the one it names, with its questions.
   it("M24d the dialog names the server's must-never-break run, even one the runs list doesn't hold", async () => {
     const guardId = runIdOf(40)
@@ -754,7 +754,7 @@ describe("wi_ux2_07 Retest now (AC-WI-UX2-07.4, 07.5)", () => {
     expect(text("g1e-retest-asks")).toMatch(/Plus the 7 questions that must never break/)
   })
 
-  // Lane M24d (the the cost says it's being read, and a read that failed says so.
+  // The cost says it's being read, and a read that failed says so.
   it("M24d the retest's cost reads as being read while it loads, and as unread when its read fails", async () => {
     api.getGenieOneEvalRunScorecard.mockReturnValue(new Promise(() => {}))
     await render()
@@ -780,7 +780,7 @@ describe("wi_ux2_07 Retest now (AC-WI-UX2-07.4, 07.5)", () => {
     expect(link?.getAttribute("href")).toContain("setup=1")
   })
 
-  // Lane H1b (3 L3-44): on dev the refusal showed only after Start, pressed while the plan was still being read.
+  // On dev the refusal showed only after Start, pressed while the plan was still being read.
   it("h1b Start stays off while the retest's plan is being checked, then a refusal shows without pressing it", async () => {
     let refuse: (err: unknown) => void = () => {}
     api.planGenieOneEvalRetest.mockReturnValue(new Promise((_, reject) => { refuse = reject }))
@@ -847,7 +847,7 @@ describe("wi_ux2_07 Retest now (AC-WI-UX2-07.4, 07.5)", () => {
     expect(q("g1e-fix-retest", cardOf(1))).toBeNull()
   })
 
-  // Lane M24d (the when the retest ends, the fixes are read again, so its verdict shows
+  // When the retest ends, the fixes are read again, so its verdict shows
   // without a reload.
   it("M24d when the retest ends, the list is read again and the verdict shows", async () => {
     api.getGenieOneEvalRunProgress.mockResolvedValue({ status: "succeeded", phase: "publish", phases: [], questions_total: 15, asks_total: 30, asks_done: 30, asks_failed: 0, graded: 30, job_run_url: null })
@@ -872,7 +872,7 @@ describe("wi_ux2_07 Retest now (AC-WI-UX2-07.4, 07.5)", () => {
   })
 })
 
-describe("wi_ux2_07 verdicts (AC-WI-UX2-07.3, 07.6)", () => {
+describe("verdicts", () => {
   const verdict = (result: "verified" | "no_effect" | "regressed", over: object = {}) => ({
     before_run_id: runIdOf(8), retest_run_id: runIdOf(9), improved: 5, regressed: 0, changed: 5, p_value: 0.03,
     must_never_break_breaks: [], must_never_break: "checked" as const, result, verified_at: "2026-11-07T10:00:00", ...over,
@@ -981,7 +981,7 @@ describe("wi_ux2_07 verdicts (AC-WI-UX2-07.3, 07.6)", () => {
     expect(text("g1e-fix-mark-applied", cardOf(1))).toBe("Mark applied again")
   })
 
-  // Lane M24d (the a "no effect" fix can be retested again, after the wait its words ask for.
+  // A "no effect" fix can be retested again, after the wait its words ask for.
   it("M24d no effect offers Retest now beside Mark applied again", async () => {
     await render({ recs: recsOf([{ ...fix(1), fix_state: "no_effect", verification: verdict("no_effect", { improved: 0, changed: 0 }) }]) })
     expect(q("g1e-fix-retest", cardOf(1))).not.toBeNull()
@@ -1012,7 +1012,7 @@ describe("wi_ux2_07 verdicts (AC-WI-UX2-07.3, 07.6)", () => {
   })
 })
 
-describe("wi_ux2_07 the states (AC-WI-UX2-07.7, ux-spec Screen 10's state table)", () => {
+describe("the states (AC-WI-UX2-07.7, 's state table)", () => {
   it("wi_ux2_07 missing information: a field per slot, Copy off until filled, never a placeholder in the text", async () => {
     const writeText = vi.fn(async () => {})
     Object.assign(navigator, { clipboard: { writeText } })
@@ -1063,7 +1063,7 @@ describe("wi_ux2_07 the states (AC-WI-UX2-07.7, ux-spec Screen 10's state table)
     expect(card.querySelector("[data-testid='g1e-fixes-no-owner']")?.textContent).toBe("No owner found. Ask a workspace admin to assign one.")
   })
 
-  it("wi_ux2_10 an agent fix is titled by the agent's cited name, and Who owns this? never prints a space ID (AC-WI-UX2-10.1)", async () => {
+  it("an agent fix is titled by the agent's cited name, and Who owns this? never prints a space ID", async () => {
     const seed = (n: number, space: string) => ({ ...fix(n), owner_ref: "platform_admin:metastore", action: "seed_benchmark", target_ref: `agent:${space}` })
     api.listGenieOneEvalRunRecommendations.mockResolvedValue({ built: true, data: recsOf([seed(1, "01f19f413ccc"), seed(2, "01f19fbc2c1d")]) })
     await act(async () => root.render(
@@ -1080,7 +1080,7 @@ describe("wi_ux2_07 the states (AC-WI-UX2-07.7, ux-spec Screen 10's state table)
     expect(host.textContent).not.toMatch(/01f19/)
   })
 
-  it("wi_ux2_10 the recommendations name their agents, over names the screen passes, with no run detail read (api 1.29, AC-WI-UX2-10.4)", async () => {
+  it("the recommendations name their agents, over names the screen passes, with no run detail read (api 1.29, AC-WI-UX2-10.4)", async () => {
     const seed = (n: number, space: string) => ({ ...fix(n), owner_ref: "platform_admin:metastore", action: "seed_benchmark", target_ref: `agent:${space}` })
     const recs = { ...recsOf([seed(1, "01f19f413ccc"), seed(2, "01f19fbc2c1d")]), agent_names: { "01f19fbc2c1d": "Revenue agent" } }
     api.listGenieOneEvalRunRecommendations.mockResolvedValue({ built: true, data: recs })
@@ -1172,7 +1172,7 @@ describe("wi_ux2_07 the states (AC-WI-UX2-07.7, ux-spec Screen 10's state table)
     expect(text("g1e-fixes-error")).toBe("Couldn't load the fixes. boomTry again")
   })
 
-  it("lane M7 a failed read is in plain words and never shows a URL or an API path", async () => {
+  it("a failed read is in plain words and never shows a URL or an API path", async () => {
     for (const error of [new ApiError("Not found: /api/genie-one-eval/runs/r-1/recommendations", 404),
       new TypeError("Failed to fetch https://workspace.example.com/api/genie-one-eval/runs/r-1/recommendations")]) {
       api.listGenieOneEvalRunRecommendations.mockRejectedValue(error)
@@ -1184,7 +1184,7 @@ describe("wi_ux2_07 the states (AC-WI-UX2-07.7, ux-spec Screen 10's state table)
   })
 })
 
-describe("wi_ux2_07 Export list (AC-WI-UX2-07.8)", () => {
+describe("Export list", () => {
   it("wi_ux2_07 Markdown and CSV download grouped by owner; PDF prints the list", async () => {
     const print = vi.spyOn(window, "print").mockImplementation(() => {})
     await render()
@@ -1228,7 +1228,7 @@ describe("wi_ux2_07 Export list (AC-WI-UX2-07.8)", () => {
   })
 })
 
-describe("wi_m3_22 a withheld fix is an explained state, not fix content (AC-WI-M3-22.5, lane M17, Q21)", () => {
+describe("a withheld fix is an explained state, not fix content (AC-WI-M3-22.5 )", () => {
   // api 1.123: the list withholds a fix whose questions are redacted for the caller, as its download is.
   const withheld = (rec: Recommendation): Recommendation => ({
     ...rec, proposed_content: WITHHELD_PLACEHOLDER, target_ref: WITHHELD_PLACEHOLDER, evidence: {}, open_asset_url: null,

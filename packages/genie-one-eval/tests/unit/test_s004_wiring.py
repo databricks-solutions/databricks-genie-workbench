@@ -157,7 +157,7 @@ def test_wi_m2_02_other_runs_unread_leaves_the_hand_off_for_the_next_grade(monke
 
 def test_wi_m2_02_ask_takes_every_questions_first_repeat_before_any_second():
     # A question's repeats hand off the same text and get the same rows: side by side, no answer
-    # table tells their conversations apart (ADR-011 amendment 2026-11-10).
+    # table tells their conversations apart ().
     w = _workspace()
     config, s = _prepared(w, config=_config(repeats=2, concurrency=1))
     run_phase("ask", RUN_1, config, s)
@@ -198,9 +198,9 @@ def test_wi_m2_01_grade_joins_pending_then_a_rerun_fills_it_and_changes_nothing_
     second = _stored(w)
     assert second.gateway.join_status == "joined" and second.gateway.audit_turn is not None
     assert [r["request_id"] for r in second.gateway.usage_rows] == ["00000000-0000-4000-8000-000000000b01"]
-    # Nothing the join doesn't own changes. From slice 005 grade also fills path and
+    # Nothing the join doesn't own changes. From subsequent grade also fills path and
     # missing (observation.yaml "Who fills what"), the same on both grades.
-    # From F-101 the join also fills genie_one_tool_calls: null while pending, a list once joined.
+    # From the join also fills genie_one_tool_calls: null while pending, a list once joined.
     grade_fields = {"gateway", "path", "missing", "genie_one_tool_calls"}
     assert second.model_dump(exclude=grade_fields) == obs.model_dump(exclude=grade_fields)
     assert first.genie_one_tool_calls is None and second.genie_one_tool_calls is not None

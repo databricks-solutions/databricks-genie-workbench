@@ -485,7 +485,7 @@ def test_a_stored_handoff_item_holds_its_source(mlf):
     assert SECRET not in json.dumps(rows[0], default=str)
 
 
-# --- review B P3-4: the agent's question ID is checked before it reaches Provenance.source ----------------------
+# The agent's question ID is checked before it reaches Provenance.source
 def _doc_with_sample_id(question_id):
     return json.dumps({"version": 2,
                        "config": {"sample_questions": [{"id": question_id, "question": ["A bad-ID question?"]}]},

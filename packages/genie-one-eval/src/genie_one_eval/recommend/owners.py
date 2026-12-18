@@ -1,15 +1,15 @@
-"""Owners of a recommendation's target (design §6.7 Owners, WI-M2-19, package/recommendation.yaml@1).
+"""Owners of a recommendation's target (Owners, package/recommendation.yaml@1).
 
 ``Owners.owner_ref`` is ``recommend``'s ``owner`` lookup: ``(diagnosis, target_ref) -> owner_ref``.
 
 - A table, metric view or column: the Unity Catalog ``owner`` of the table or metric view
-  (AC-WI-M2-19.1; a column's is its table's).
+  (AC-; a column's is its table's).
 - A Page: the user on its latest ``createPage`` or ``updatePage`` audit event; with no such
-  event, or the audit unreadable, the curators of the Page's domain (AC-WI-M2-19.2).
+  event, or the audit unreadable, the curators of the Page's domain (AC-).
 - A Genie Agent: the principals granted ``CAN_MANAGE`` on it directly; a domain: its curators
-  (AC-WI-M2-19.3).
+  (AC-).
 - Otherwise the platform admin, ``platform_admin:<reason>`` with one of the contract's
-  ``owner_fallback_reasons`` (AC-WI-M2-19.4). A lookup never fails the run: any exception is
+  ``owner_fallback_reasons`` (AC-). A lookup never fails the run: any exception is
   ``lookup_error``.
 
 Fail closed by allow-list: an owner is shown only by a non-empty string from the reader. Anything
@@ -42,13 +42,13 @@ NO_OWNER_VISIBLE = "no_owner_visible"
 # Domains list that can't be read. Neither is a guess: the reader's words name MANAGE DOMAIN as the curators' privilege.
 NO_DOMAIN_OWNER = "no_domain_owner"
 DOMAIN_OWNERS_UNREADABLE = "domain_owners_unreadable"
-# ADR-120 step 7 (lane FX-2, PP-1): a Page with no visible author and no visible curator. The named privilege is
+# 7 (-2, PP-1): a Page with no visible author and no visible curator. The named privilege is
 # MANAGE DISCOVER (the Page owner's privilege, fix_catalogue page rows), never a guess.
 NO_MANAGE_DISCOVER_HOLDER = "no_manage_discover_holder"
 FALLBACK_REASONS = (NO_AUDIT_ACCESS, NO_DOMAIN, AGENT_PERMISSIONS_UNREADABLE, LOOKUP_ERROR, NO_OWNER_VISIBLE,
                     NO_DOMAIN_OWNER, DOMAIN_OWNERS_UNREADABLE, NO_MANAGE_DISCOVER_HOLDER)
 TABLE_KINDS = ("table", "metric_view")
-# Roles whose owner isn't the target's: the platform admin (the access lever, AC-WI-M2-20.4) and
+# Roles whose owner isn't the target's: the platform admin (the access lever, AC-) and
 # the question-set author (a Benchmark fix, whose target is the question).
 NOT_LOOKED_UP = frozenset({PLATFORM_ADMIN, "question_set_author"})
 SEPARATOR = ", "
@@ -134,7 +134,7 @@ class Owners:
         except _NoOwner as no:
             log.info("owner of a %s: %s", kind, no.args[0])
             return fallback(no.args[0])
-        except Exception:  # noqa: BLE001 -- no lookup error fails the run (AC-WI-M2-19.4)
+        except Exception:  # noqa: BLE001 -- no lookup error fails the run
             log.warning("owner of a %s: %s", kind, LOOKUP_ERROR)
             return fallback(LOOKUP_ERROR)
 
@@ -240,10 +240,10 @@ class SdkTableOwners:
 
 
 class StoredDomainOwners:
-    """PP-1 (lane Q26j; ADR-117 Q1, lane Q26k): a domain's ``business_owner_ids`` and ``technical_owner_ids`` as
+    """PP-1 (j, k): a domain's ``business_owner_ids`` and ``technical_owner_ids`` as
     resolve recorded them on the run's scope version (scope 1.37 resolution.domain_owners, as the resolving person
     saw them), read with no call: the engine makes no raw workspace call (the raw-HTTP guard), and the Domains API
-    answers a person's own token, not the job's (permissions.md, SPK-33). A domain with no entry recorded is
+    answers a person's own token, not the job's (permissions.md). A domain with no entry recorded is
     unreadable here, never ownerless."""
 
     def __init__(self, domains: Iterable[dict] | None):

@@ -1,4 +1,4 @@
-"""F-105 (question_set 1.21): a question's expected answer, facts and sources may differ by persona.
+"""A question's expected answer, facts and sources may differ by persona.
 A persona's own ground truth, where the set gives one, is what that persona's asks are graded against; the base and every
 other persona keep the question's. Absent, nothing changes: not the grading, and not the stored expectations. Synthetic
 data only.
@@ -84,7 +84,7 @@ def test_f105_a_declared_contract_version_checks_a_persona_s_facts_and_sources_a
 
 
 def test_f105_a_persona_s_snippet_source_loads_in_a_1_12_file():
-    """Lane B26 (amends CD2a): a snippet names a source, for a persona as for the question."""
+    """A snippet names a source, for a persona as for the question."""
     doc = _set({"emea": {"expect": "answer", "expected_sources": [{"kind": "snippet", "ref": "s-1"}]}},
                contract_version="1.12")
     assert parse_question_set(doc).questions[0].personas["emea"].expected_sources[0].kind == "snippet"

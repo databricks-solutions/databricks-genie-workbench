@@ -1,4 +1,4 @@
-"""F-054 error-code review r2 (the lead's decision past the cap): MLflow's and the Databricks SDK's own
+"""error-code review r2 (decision past the cap): MLflow's and the Databricks SDK's own
 diagnostics are withheld at their source, and nothing else is hidden.
 
 Both halves of the reviewer's check:
@@ -291,7 +291,7 @@ def test_wi_m2_25_a_record_made_outside_the_factory_is_withheld_by_the_loggers_f
                                   "urllib3_extra.helper", "requestsish.lib", "botocore.endpoint", "pydantic.main"])
 def test_wi_m2_25_records_outside_the_trees_are_untouched(capture, name):
     """The engine's records and other libraries' records stay visible, near-miss names included
-    (F-048 review r1: only the HTTP transport's trees join the withheld set, not one more name)."""
+    (review r1: only the HTTP transport's trees join the withheld set, not one more name)."""
     texts, _ = capture
     logging.getLogger(name).error("visible line %s", "kept")
     assert any("visible line kept" in t for t in texts())
@@ -300,7 +300,7 @@ def test_wi_m2_25_records_outside_the_trees_are_untouched(capture, name):
 @pytest.mark.parametrize("name", ["urllib3", "urllib3.connectionpool", "urllib3.util.retry", "requests",
                                   "requests.adapters"])
 def test_wi_m2_25_the_http_transports_records_are_withheld(capture, name):
-    """F-048 review r1 P1: urllib3 logs each request's method and URL path at DEBUG."""
+    """: urllib3 logs each request's method and URL path at DEBUG."""
     texts, _ = capture
     logging.getLogger(name).warning('"GET %s HTTP/1.1" 200', "/api/2.1/unity-catalog/tables/main.secret.t")
     found = texts()

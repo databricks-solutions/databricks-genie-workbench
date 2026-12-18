@@ -1,4 +1,4 @@
-"""WI-M3G-05, restated by L5 (the human's persona model): planted faults on the retired
+"""Planted faults on the retired
 persona cell. The planner must not name a persona route again, and it must read a plan saved under the cell as stale.
 Run by path (see plantkit):
 
@@ -16,7 +16,7 @@ T = "tests/unit/test_wi_m3g_05_persona_cell.py::"
 PLAN = "src/genie_one_eval/generate/plan.py"
 
 PLANTS = [
-    # A persona route type named again by the planner: a persona cell could be planned and routed (AC-WI-M3G-05.4 retired).
+    # A persona route type named again by the planner: a persona cell could be planned and routed.
     Plant("the planner names the persona route again", PLAN,
           'ROUTE_TYPES = ("metric_view", "table_sql", "agent_handoff", "cross_asset", "follow_up", "out_of_scope",',
           'ROUTE_TYPES = ("metric_view", "table_sql", "agent_handoff", "cross_asset", "follow_up", "persona", "out_of_scope",',

@@ -111,7 +111,7 @@ def test_draft_schemas_state_the_owner_rule_and_the_save_reply():
     assert set(draft["required"]) >= {"draft_id", "name", "owner", "revision", "questions"}
     assert draft["properties"]["revision"]["minimum"] == 1
     edit = schemas["DraftEdit"]
-    # Accept_answer; lane B22 (ADR-113 SC-5): add_conversation; lane CH2 (api 1.203): add_turn
+    # lane B22: add_conversation; lane CH2 (api 1.203): add_turn
     assert edit["properties"]["op"]["enum"] == ["add", "edit", "remove", "accept_answer", "add_conversation", "add_turn"]
     edits = schemas["DraftEditRequest"]
     assert edits["required"] == ["revision", "edits"]

@@ -1,5 +1,5 @@
 /**
- * chat-3af (ADR-113 increment 4): a conversation held live in Chat.
+ * chat-3af: a conversation held live in Chat.
  *
  * Turn 1 is a draft question's live card. Once Genie One has answered and its answer names the conversation
  * (request aa), the person can ask a follow-up in the same Genie One conversation, as its own turn, graded Right or

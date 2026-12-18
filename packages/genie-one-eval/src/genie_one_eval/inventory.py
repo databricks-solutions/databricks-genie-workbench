@@ -1,4 +1,4 @@
-"""The answer inventory (ADR-116 section 2): what a right answer uses beside what
+"""The answer inventory (section 2): what a right answer uses beside what
 one repeat used, the one builder for the grade and the view.
 
 api 1.56 InventoryLine and 1.58 InventoryRow, as plain dicts with the contract's keys: the engine has no pydantic

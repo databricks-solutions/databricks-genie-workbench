@@ -1,4 +1,4 @@
-"""A timed-out ask is cancelled (serving/genie_one_mcp 1.1, ADR-003 amendment).
+"""A timed-out ask is cancelled (serving/genie_one_mcp 1.1, ).
 
 The server is targets/fake.py's PollingServer: synthetic, never a recorded run.
 """

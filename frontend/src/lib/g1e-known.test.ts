@@ -5,7 +5,7 @@ import type { Count } from "./g1e-known"
 
 const wire = (count: Count) => (count.kind === "known" ? { known: count.value } : { unknown: count.reason })
 
-describe("rules_known the port reproduces genie_one_eval.rules.known (ADR-059 AD-5)", () => {
+describe("rules_known the port reproduces genie_one_eval.rules.known", () => {
   it.each(fixture.count_of.map((c) => [JSON.stringify(c.wire), c] as const))("rules_known count_of(%s)", (_, c) => {
     const count = countOf(c.wire)
     expect(wire(count)).toEqual(c.count)

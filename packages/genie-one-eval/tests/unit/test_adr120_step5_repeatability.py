@@ -1,4 +1,4 @@
-"""ADR-120 step 5: an ambiguous_repeatable cause has a lever, the drafted repeatability note for the agent's
+"""An ambiguous_repeatable cause has a lever, the drafted repeatability note for the agent's
 author (FX-1 answer 2). The note is a template with no question text, no SQL and no rows; the app changes nothing.
 Synthetic data only.
 """

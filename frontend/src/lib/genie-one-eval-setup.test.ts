@@ -22,7 +22,7 @@ const row = (over: Partial<GrantStatus>): GrantStatus => ({ ...MISSING_REQUIRED_
 const OPTIONAL_MISSING = CONFIG_EXAMPLE.grants[1]
 const MCP_BEFORE_RUN = CONFIG_EXAMPLE.grants[2]
 
-describe("wi_ux2_09 Setup's three groups (AC-WI-UX2-09.6, ux-spec Screen 11)", () => {
+describe("Setup's three groups", () => {
   it("wi_ux2_09 Needed to run holds the required rows, Improves results the optional ones, Not used the install's unused rows", () => {
     const notUsed = [{ id: "app_sp.domains_api.read", needed_for: ["domain descriptions"], why: "m2_not_installed" as const }]
     const g = setupGroups(config({ not_used: notUsed }))
@@ -47,7 +47,7 @@ describe("wi_ux2_09 Setup's three groups (AC-WI-UX2-09.6, ux-spec Screen 11)", (
     expect(groupNeedsAttention(config({ not_used: [{ id: "x", needed_for: [], why: "install_unknown" }] }), "not_used")).toBe(true)
   })
 
-  it("wi_ux2_09 a group's count to look at matches the header indicator's (AC-WI-UX2-01.7)", () => {
+  it("a group's count to look at matches the header indicator's", () => {
     const cfg = config({ grants: [MISSING_REQUIRED_GRANT, row({ id: "b", status: "unknown" }), OPTIONAL_MISSING, row({ id: "c", required: false, status: "unknown" })], can_start: false })
     expect(attentionCount(cfg, "needed")).toBe(2)
     expect(attentionCount(cfg, "improves")).toBe(2)
@@ -67,13 +67,13 @@ describe("wi_ux2_09 Setup's three groups (AC-WI-UX2-09.6, ux-spec Screen 11)", (
   })
 })
 
-describe("wi_ux2_09 a check that couldn't run says why and what would let it run, never ✓ or ✕ (AC-WI-UX2-09.6)", () => {
+describe("a check that couldn't run says why and what would let it run, never ✓ or ✕", () => {
   it("wi_ux2_09 only an unknown row couldn't be checked", () => {
     for (const status of ["ok", "missing", "not_yet_observed"] as const) expect(couldntCheckOf(row({ status }))).toBeNull()
     expect(couldntCheckOf(row({ status: "brand_new" as never }))).not.toBeNull()
   })
 
-  it("wi_ux2_09 a required row the app probes: no answer, and the first run checks it (AC-WI-M1-17.5's text)", () => {
+  it("a required row the app probes: no answer, and the first run checks it", () => {
     expect(couldntCheckOf(row({ status: "unknown" }))).toEqual({ reason: "the app's check didn't give an answer", next: UNKNOWN_GRANT_TEXT, run: false })
     expect(couldntCheckOf(row({ status: "unknown", required: false }))).toEqual({ reason: "the app's check didn't give an answer", next: "It doesn't block a run. Check again to retry.", run: false })
   })
@@ -96,14 +96,14 @@ describe("wi_ux2_09 a check that couldn't run says why and what would let it run
     expect(isNotCheckedYet({ ...MCP_BEFORE_RUN, ...recorded })).toBe(false)
   })
 
-  it("lane Q26 a run-proven optional row before any run isn't one to look at", () => {
+  it("a run-proven optional row before any run isn't one to look at", () => {
     const waiting = row({ id: "asking_group.optional.run_only",source: "run", status: "unknown", required: false, recorded_run_id: null, needed_for: ["a run-only check"] })
     expect(isNotCheckedYet(waiting)).toBe(true)
     expect(attentionCount(config({ grants: [CONFIG_EXAMPLE.grants[0], waiting] }), "improves")).toBe(0)
   })
 })
 
-describe("wi_ux2_10 an optional check with no asset to check against is Not used, never to look at (AC-WI-UX2-10.10, 10.11)", () => {
+describe("an optional check with no asset to check against is Not used, never to look at", () => {
   const NO_ASSET = "app_sp.scope_catalog.browse"
   const noAsset = row({ id: NO_ASSET, status: "unknown", required: false, needed_for: ["browsing the catalog for scopes"] })
   const indicatorCount = (cfg: GenieOneEvalConfig) => {
@@ -137,7 +137,7 @@ describe("wi_ux2_10 an optional check with no asset to check against is Not used
   })
 })
 
-describe("wi_ux2_09 Not used, Request access and the wait after a grant (AC-WI-UX2-09.6)", () => {
+describe("Not used, Request access and the wait after a grant", () => {
   it("wi_ux2_09 a row this install doesn't use says why; one whose need is unknown couldn't be checked", () => {
     expect(notUsedText("m2_not_installed")).toBe("Not part of this install: the run job has no M2 settings.")
     expect(notUsedText("install_unknown")).toBe("? Couldn't check: the app couldn't read the run job, so whether this is needed is unknown.")

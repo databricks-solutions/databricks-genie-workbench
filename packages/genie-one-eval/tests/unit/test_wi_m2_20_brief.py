@@ -1,4 +1,4 @@
-"""WI-M2-20 AC-31 / AC-WI-M2-20.7: the closed draft brief (recommend/brief.py).
+""": the closed draft brief (recommend/brief.py).
 
 The brief holds exactly package/recommendation.yaml ``draft_brief.fields``, refuses any other
 field and any lever outside ``drafted_levers``, is frozen, never carries a ``never`` item, and is

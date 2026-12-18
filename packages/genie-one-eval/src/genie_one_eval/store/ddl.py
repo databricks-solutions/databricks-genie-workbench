@@ -509,7 +509,7 @@ QUESTION_SET_VERSIONS = Table(
     "A YAML question-set version's owners (uc 1.55, OW-1); inserted at import, written once, never deleted.",
 )
 
-# X.next (uc grant_runs, ADR-119 decision 6): each run of a scope's grant statements as the person who ran
+# (uc grant_runs, decision 6): each run of a scope's grant statements as the person who ran
 # them. Written only by the app's service principal (backend/services/genie_one_eval_grant_runs.py); append-only.
 GRANT_RUNS = Table(
     "grant_runs",

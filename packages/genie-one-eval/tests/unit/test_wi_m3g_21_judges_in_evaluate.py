@@ -1,7 +1,7 @@
 """F-128 (mlflow_conventions 1.9 ``judges.grade``): the AI checks are judged inside ``mlflow.genai.evaluate``
 on each repeat's verified trace, and the rows written are the cascade's second pass over the judges' answers.
 
-On MLflow's local store (``local_mlflow``) with the WI-M2-24 run: 3 questions x 2 repeats, q03's second trace
+On MLflow's local store (``local_mlflow``): 3 questions x 2 repeats, q03's second trace
 failed. That run's evidence stops every AI check before its grader (no metadata reader, no expected facts), so the
 three AI slots here always ask, through the real ``ai_score``; the cascade, Requests, evaluate and Replay are the
 package's. The judge is a fake with ``scorers.ai.Judge``'s shape, reading its prompts from a fake registry; no model
@@ -148,7 +148,7 @@ def test_wi_m3g_21_each_ai_check_is_judged_on_its_verified_trace_and_its_row_car
 
 
 def test_wi_m3g_21_each_judge_call_is_sent_its_own_requests_fields_and_its_verdict_lands_on_that_row(two):
-    """Review r1 P1-1: per (question, repeat, check), the fields the judge got are the ones that request recorded,
+    """per (question, repeat, check), the fields the judge got are the ones that request recorded,
     and the Delta row and its Feedback carry the verdict for exactly those fields."""
     judge = FakeJudge()
     out = two.evaluate(judge)

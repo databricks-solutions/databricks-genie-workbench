@@ -1,4 +1,4 @@
-"""AC-WI-UX2-13.5 and 13.6's contract half (1.7h): a version's imported sets (benchmark 1.17 §10)."""
+"""AC-WI-UX2-13.5 and 13.6's contract half: a version's imported sets (benchmark 1.17 §10)."""
 
 from __future__ import annotations
 

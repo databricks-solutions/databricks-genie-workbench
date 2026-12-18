@@ -10,7 +10,7 @@ fast and by name. The decision to upgrade and its checks are recorded in
   relies on; a section 12 row with no check fails, so the table can't grow past the test.
 - : every package in uv.lock comes from the public registry (or is the workspace's own, editable).
 
-Read only: nothing here changes a pin or the lock (a version bump is the human's decision).
+Read only: nothing here changes a pin or the lock (a version bump is a maintainer's decision).
 """
 
 from __future__ import annotations

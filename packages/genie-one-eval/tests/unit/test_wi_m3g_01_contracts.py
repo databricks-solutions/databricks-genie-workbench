@@ -346,7 +346,7 @@ def test_wi_m3g_01_benchmark_lists_are_the_contract_lists():
     kinds = {k: tuple(s["id"] for s in doc["key_strengths"] if k in s.get("route_kinds", ())) for k in bm.LEVELS_OF_KIND}
     assert bm.LEVELS_OF_KIND == kinds and set(bm.LEVELS_OF_KIND) == set(bm.GOLDEN_ROUTE_KINDS) - {"agent"}
     assert bm.ROUTE_FLAGS == tuple(doc["schemas"]["GoldenRoute"]["properties"]["flags"]["items"]["enum"])
-    # 1.20 (F-141 step d): the job writes the levels, routing and draft, never an old word
+    # The job writes the levels, routing and draft, never an old word
     assert bm.WRITTEN_STRENGTHS == tuple(doc["written_strengths"]) == (*bm.LEVELS, *bm.NOT_LEVELS)
     for name in ("golden_route_kinds", "curated_sources", "time_grains", "filter_ops", "check_outcomes", "item_states",
                  "item_kinds", "expects", "provenance_origins", "item_from", "reviews", "retired_reasons",
@@ -390,7 +390,7 @@ def test_wi_m3g_01_benchmark_examples_validate():
     ({"unknown": 1}, "Extra inputs"),
     ({"golden_route": {"schema_version": True}}, "must be the integer 1"),
     ({"golden_route": {"schema_version": 1.0}}, "must be the integer 1"),
-    # batch 3 review P2-3: what the item kind and the route fix
+    # What the item kind and the route fix
     ({"expect": "clarify"}, "expect doesn't fit item_kind keyed"),
     ({"item_kind": "out_of_scope", "expect": "no_data", "key_strength": "draft"},
      "golden_route doesn't fit item_kind out_of_scope"),
@@ -430,7 +430,7 @@ def test_wi_m3g_01_benchmark_item_rules_fail_closed(change, match):
     {"golden_route": CORROBORATED, "key_strength": "corroborated"},
     {"golden_route": {**CORROBORATED, "corroboration": {"models": ["a", "b"], "agreed": False}},
      "key_strength": "draft"},
-    # 1.19: the levels beside the old words, until F-141 step d removes the old ones from what's written
+    # The levels beside the old words, until they are removed from what's written
     {"key_strength": "certified"},
     {"key_strength": "defined"},
     {"golden_route": CORROBORATED, "key_strength": "inferred"},
@@ -459,7 +459,7 @@ def test_wi_m3g_01_a_route_stored_before_1_19_reads_with_no_flags_and_its_old_st
 
 
 def test_wi_m3g_01_localtime_is_no_iana_zone_even_where_the_zone_files_list_it(monkeypatch):
-    # batch 3 review P2-4: without tzdata, available_timezones() walks TZPATH, which can hold `localtime`
+    # Without tzdata, available_timezones() walks TZPATH, which can hold `localtime`
     monkeypatch.setattr(bm, "available_timezones", lambda: {"localtime", "Europe/Paris"})
     bm._zones.cache_clear()
     try:

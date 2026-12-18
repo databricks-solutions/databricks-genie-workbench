@@ -1,4 +1,4 @@
-"""ADR-113 increment 2 (the human's SC-1 to SC-4a): a conversation, one question with its turns, is
+"""A conversation, one question with its turns, is
 replayed on a run and graded per turn, then once.
 
 - The question carries its turns (question_set turns); prepare writes its questions row with kind conversation and

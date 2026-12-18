@@ -131,7 +131,7 @@ def test_jl2_1d_control_row_counts_of_two_related_sources_stay_a_ratio():
     assert len(_cross([a[0], b[0]], [a[1], b[1]], joins)) == 1
 
 
-# --- G9: a count of everything, no filter, no breakdown --------------------------------------------------------------
+# --- a count of everything, no filter, no breakdown --------------------------------------------------------------
 
 BOOKINGS = "main.air.t_bookings"
 

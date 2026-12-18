@@ -1,4 +1,4 @@
-"""WI-M2-20 integration, W-11: the template is the floor, benchmark-owner
+"""integration, : the template is the floor, benchmark-owner
 text stays on its own path, a corpus that can't be built refuses every text
 , and a draft attempt is traced without changing the record.
 
@@ -63,7 +63,7 @@ def page_text(brief) -> str:
     return "Net revenue is revenue after refunds."
 
 
-# --- AC-WI-M2-20.9: the template is the floor -------------------------------------------------------
+# --- : the template is the floor -------------------------------------------------------
 
 
 def test_wi_m2_20_a_passing_draft_ships_drafted_with_its_prompt():
@@ -175,7 +175,7 @@ def test_wi_m2_20_a_template_the_gate_refuses_drops_the_recommendation_and_draft
     assert [(s.check_id, s.outcome, s.reason) for s in refused] == [("recommendation", "not_evaluable", "leakage")]
 
 
-# --- AC-WI-M2-20.11: benchmark-owner text --------------------------------------------------------------
+# --- : benchmark-owner text --------------------------------------------------------------
 
 
 def test_wi_m2_20_benchmark_owner_text_never_reaches_context_genie_one_or_the_drafter():
@@ -390,7 +390,7 @@ def test_wi_m2_20_only_a_bound_context_judgment_on_one_readable_description_supp
     assert check(scores, asks=[asked.model_copy(update={"citations": asked.citations * 2})]) == ([rec], [])
 
 
-# --- AC-WI-M2-20.6: a corpus that can't be built ------------------------------------------------------
+# --- : a corpus that can't be built ------------------------------------------------------
 
 
 @pytest.mark.parametrize("why", ["no_question_text", "unsupported_value_type", "read_failed"])
@@ -409,7 +409,7 @@ def test_wi_m2_20_a_corpus_with_a_cell_it_cant_compare_refuses_every_text():
     assert recs == [] and refused and all(s.reason == "leakage" for s in refused)
 
 
-# --- AC-WI-M2-20.10: the trace hook ------------------------------------------------------------------
+# --- : the trace hook ------------------------------------------------------------------
 
 
 def test_wi_m2_20_each_draft_attempt_is_traced_once_with_its_outcome():

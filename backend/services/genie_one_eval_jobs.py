@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 PHASES: tuple[str, ...] = ("prepare", "ask", "grade", "publish")
 DEFAULT_CONCURRENCY = 4
 
-# package/job_params.yaml@1 schema.properties, in contract order (1.6, ADR-118: no eval_identity; a run asks as its
+# package/job_params.yaml@1 schema.properties, in contract order (1.6: a run asks as its
 # asking groups, which runs.config_json records). run_now rejects an
 # undeclared key, and the job reads every one of these.
 JOB_PARAMETER_KEYS: tuple[str, ...] = (
@@ -60,9 +60,8 @@ def job_parameters(settings: EvalSettings, *, run_id: str, question_set_ref: str
                    clear_history: bool = True) -> dict[str, str]:
     """The run_now ``job_parameters``: strings, as Jobs job parameters are.
 
-    An key goes only when its setting is non-empty and the job declares it, since
-    run_now rejects an undeclared key: an early deploy still starts M1-style runs
-    (WI-M2-15 is the human's).
+    A key goes only when its setting is non-empty and the job declares it, since
+    run_now rejects an undeclared key: an early deploy still starts M1-style runs.
     job_params 1.6: no ``eval_identity``; the run's asker is the asking run the ask task submits as the
     group (genie_one_eval_asking), never a job parameter."""
     parameters = {
@@ -205,9 +204,9 @@ def job_run_end(job_run_id: int) -> JobRunEnd | bool | None:
 
 
 def job_run_ended(job_run_id: int) -> bool | None:
-    """Whether a job run has ended, by the Jobs API's life cycle, read as the app service principal (X2:
-    a runs row the job left queued or running doesn't block its set for good). None when it can't be read. Lane W64:
-    the same read as job_run_end."""
+    """Whether a job run has ended, by the Jobs API's life cycle, read as the app service principal.
+    A runs row the job left queued or running doesn't block its set for good. None when it can't be read.
+    The same read as job_run_end."""
     end = job_run_end(job_run_id)
     return None if end is None else end is not False
 
@@ -282,7 +281,7 @@ def phase_statuses(job_run_id: int | None, *, status: str, phase: str | None) ->
         try:
             job_run = get_service_principal_client().jobs.get_run(job_run_id)
             return _from_tasks(job_run)
-        except Exception as exc:  # noqa: BLE001 - ADR-105: runs.phase is the fallback
+        except Exception as exc:  # noqa: BLE001 - runs.phase is the fallback
             logger.warning("jobs.get_run failed for job run %s; using runs.phase (%s)", job_run_id,
                            type(exc).__name__)
     return _from_run_row(status, phase)

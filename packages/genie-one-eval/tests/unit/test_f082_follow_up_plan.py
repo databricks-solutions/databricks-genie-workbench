@@ -1,4 +1,4 @@
-"""F-082 follow-up (scope 1.48): a follow_up's turn 1 was the top asset's first measure, ungrouped, which
+"""A follow_up's turn 1 was the top asset's first measure, ungrouped, which
 for a measure counting every row is a count of everything that quality always sets aside. The planner now chooses the
 follow_up's measure and its two drill-down dimensions by GQ-5's shared rules (question_rules: count_of_everything,
 single_valued), and the route drills down in the order the cell names. Synthetic data only."""

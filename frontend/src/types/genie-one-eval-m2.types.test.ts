@@ -11,7 +11,7 @@ const tsSource = readFileSync(join(here, "index.ts"), "utf8")
 // api 1.77: index.ts re-exports the ported OntologyGraph types; they are checked where they are written.
 const followed = parseFollowing(tsSource, (relative) => readFileSync(join(here, relative), "utf8"))
 
-// Null where .harness/ is stripped (upstream); throws where it is present but broken.
+// Null where files are stripped (upstream); throws where they are present but broken.
 const contract = loadContract<{ info: { version: string }; components: { schemas: Record<string, Schema> } }>(
   "api/openapi.yaml",
 )

@@ -75,7 +75,7 @@ function pendingOf<T>(mock: { mockReturnValue: (value: Promise<T>) => unknown })
   return settle
 }
 
-describe('walk W10: the header never wraps a label', () => {
+describe('the header never wraps a label', () => {
   it('each nav link keeps its name on one line, shown from lg up; below lg its icon alone, named for assistive tech', async () => {
     api.getGenieOneEvalConfig.mockResolvedValue(CONFIG_EXAMPLE)
     await mount('/?view=genie-one-eval')
@@ -95,7 +95,7 @@ describe('walk W10: the header never wraps a label', () => {
   })
 })
 
-describe('wi_m1_15 navigation (WI-M1-15)', () => {
+describe('navigation', () => {
   it('wi_m1_15 flag on and access: the header shows Genie One Eval and ?view=genie-one-eval opens it', async () => {
     api.getGenieOneEvalConfig.mockResolvedValue(CONFIG_EXAMPLE)
     await mount('/?view=genie-one-eval')
@@ -145,7 +145,7 @@ describe('wi_m1_15 navigation (WI-M1-15)', () => {
   })
 })
 
-describe('wi_ux2_10 the tab and the view while /config loads (AC-WI-UX2-10.4, W2)', () => {
+describe('the tab and the view while /config loads', () => {
   it('W2 the header entry shows as soon as /availability says ready, before /config answers', async () => {
     const config = pendingOf(api.getGenieOneEvalConfig)
     await mount('/?view=genie-one-eval&run=r1')
@@ -201,7 +201,7 @@ describe('q19 each page loads at its own boundary', () => {
   })
 })
 
-describe('wi_m1_17 setup recheck (WI-M1-17)', () => {
+describe('setup recheck', () => {
   it('wi_m1_17 Check again refetches /config with refresh=true', async () => {
     api.getGenieOneEvalConfig.mockResolvedValue(CONFIG_EXAMPLE)
     await mount('/?view=genie-one-eval')
@@ -227,7 +227,7 @@ describe('wi_m1_17 setup recheck (WI-M1-17)', () => {
   })
 })
 
-describe('lane Q26i (pre-walk review 2 A25): a created scope replaces New scope in the history', () => {
+describe('a created scope replaces New scope in the history', () => {
   it('opens the scope in the New scope entry, so Back leaves the wizard rather than reopening a blank New scope', async () => {
     api.getGenieOneEvalConfig.mockResolvedValue(CONFIG_EXAMPLE)
     await mount('/?view=genie-one-eval&new_scope=1')

@@ -209,7 +209,7 @@ def test_wi_m2_12_the_report_counts_answers_citing_an_earlier_conversation():
     assert "Answers citing an earlier conversation: 2." in report()  # q-1 repeat 1 and q-2 repeat 1
 
 
-# --- AC-WI-M2-12.5: nothing that identifies a workspace or a person ----------------------------------
+# --- : nothing that identifies a workspace or a person ----------------------------------
 
 
 def test_wi_m2_12_the_report_holds_no_host_token_or_email():
@@ -233,7 +233,7 @@ def test_wi_m2_12_the_admin_fallback_is_shown_as_its_role():
     assert "Owner: platform admin." in text
 
 
-# --- AC-WI-M2-12.3: the cost ---------------------------------------------------------------------------
+# --- : the cost ---------------------------------------------------------------------------
 
 
 PRINCIPAL = "11111111-2222-3333-4444-555555555555"
@@ -436,7 +436,7 @@ def test_wi_m2_12_genie_with_the_other_runs_unreadable_or_no_window_is_not_evalu
     assert billing.genie_calls == []
 
 
-# --- R2-2: the window is the run's own asking window ---------------------------------------------------
+# --- the window is the run's own asking window ---------------------------------------------------
 
 ASKED = datetime(2026, 11, 4, 10, 5, tzinfo=timezone.utc)
 ASK_END = datetime(2026, 11, 4, 10, 25, tzinfo=timezone.utc)
@@ -710,7 +710,7 @@ def test_wi_m2_12_the_counter_counts_every_statement_refused_or_not():
     assert counter.take() == 2 and counter.take() == 0
 
 
-# --- P1-2: model requests counted where they leave the engine -------------------------------------------
+# --- model requests counted where they leave the engine -------------------------------------------
 
 YES = '{"verdict": "yes", "rationale": "the context states it"}'
 
@@ -856,7 +856,7 @@ def test_wi_m2_12_p1_2_a_phases_model_requests_are_persisted_by_kind():
     assert services.model_calls.take() == {}
 
 
-# --- R2-1: the installed OpenAI client over a mock transport; the SDK's own retries off -------------------
+# --- the installed OpenAI client over a mock transport; the SDK's own retries off -------------------
 
 
 def _completion(content):
@@ -920,7 +920,7 @@ def transport(monkeypatch):
 @pytest.mark.parametrize("case", list(TRANSPORT_CASES))
 @pytest.mark.parametrize("kind", ["draft"])  # the judges' requests are MLflow's (1.9 judges.retries)
 def test_wi_m2_12_r2_1_transport_attempts_equal_the_persisted_count(transport, kind, case):
-    """Review r2 R2-1: what reaches the transport is what the run stores, for each kind and case."""
+    """-1: what reaches the transport is what the run stores, for each kind and case."""
     from genie_one_eval.recommend.artifact import Artifact
     from genie_one_eval.recommend.brief import build_draft_brief
     from genie_one_eval.scorers.ai import DraftFailed, LlmDrafter, ModelCalls
@@ -1064,7 +1064,7 @@ def _task_by_task(config_kw=None):
 
 
 def test_wi_m2_12_p1_1_each_task_counts_every_statement_it_ran_exactly():
-    """Review r1 P1-1: fresh services per notebook task; after each phase the stored count is every
+    """-1: fresh services per notebook task; after each phase the stored count is every
     statement the engine ran for the run so far, the accounting's own read and write included."""
     w, run_id, counts = _task_by_task()
     for (stored, executed), phase in zip(counts, PHASE_ORDER):

@@ -204,7 +204,7 @@ PLANTS = [
           "math.ceil(seconds_each * count / 60)", "math.floor(seconds_each * count / 60)",
           ET + "test_wi_m3g_04_estimated_minutes_scale_each_pace_to_this_plan"),
 
-    # Review A P2-1 and P2-2: a saved plan is validated against the live semantics; its forecast is recomputed.
+    # A saved plan is validated against the live semantics; its forecast is recomputed.
     Plant("a saved implicit-grain cell's filter not checked against the implied time dimension", PLAN,
           "        if filtered_and_grouped(c, by_ref):", "        if filtered_and_grouped(c, {}):",
           T + "test_wi_m3g_04_a_saved_grain_cell_filtering_its_implied_time_dimension_is_refused"),

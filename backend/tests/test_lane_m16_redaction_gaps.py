@@ -1,5 +1,5 @@
-"""(review of F-104's view-time redaction, 22.3, 22.5): surfaces that showed a redacted
-question's answer, its assets or its trace to a viewer who isn't an owner, each closed by the one rule. 's
+"""View-time redaction: surfaces that showed a redacted
+question's answer, its assets or its trace to a viewer who isn't an owner, each closed by the one rule. The
 rig (test_wi_m3_22_5_view_redaction): q1 cites an asset the viewer can't read, q2 one they can. Synthetic only."""
 
 from __future__ import annotations

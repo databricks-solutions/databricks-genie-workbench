@@ -1,4 +1,4 @@
-"""WI-M3G-03 W-05, semantics, the MEASURE builder and curated SQL: planted faults, run by path
+"""Semantics, the MEASURE builder and curated SQL: planted faults, run by path
 (see plantkit). One plant at least per FAIL CLOSED rule of the lane brief: the builder refuses what the
 view doesn't define and writes only its names, byte-identical; a curated statement counts only as one
 read-only SELECT or WITH; malformed or partial YAML is a code-only SemanticsError, never an empty list."""

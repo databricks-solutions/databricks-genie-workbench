@@ -1,4 +1,4 @@
-"""The bounded wheel's asking path, entirely offline. The normal path has its own ADR-118 and FD-17 tests."""
+"""The bounded wheel's asking path, entirely offline. The normal path has its own and tests."""
 
 import json
 import sys

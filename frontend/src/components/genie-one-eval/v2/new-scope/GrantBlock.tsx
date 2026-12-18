@@ -137,7 +137,7 @@ function runFailureText(err: unknown): string {
   return RUN_FAILED_TEXT
 }
 
-/** X.next (ADR-119 decision 4 and 5): each line's own result in words, then the count, and whether it was logged. */
+/** X.next: each line's own result in words, then the count, and whether it was logged. */
 export function GrantRunPanel({ run }: { run: LastRun }) {
   const words = new Map(run.items.map((i) => [i.id, i]))
   const count = (status: string) => run.result.results.filter((r) => r.status === status).length

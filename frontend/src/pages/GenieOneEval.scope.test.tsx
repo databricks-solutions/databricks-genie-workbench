@@ -198,7 +198,7 @@ describe("wi_m3g_16 the page's scope screens (A-06, AC-12, AC-13)", () => {
     expect(q("g1e-scope-screen")).toBeNull()
   })
 
-  it("wi_m3g_16 creating a scope is its own route state: the picker for a new scope, reading no scope (review r1 P1-4)", async () => {
+  it("creating a scope is its own route state: the picker for a new scope, reading no scope", async () => {
     await render(undefined, undefined, { newScope: true })
     expect(q("g1e-scope-screen")).not.toBeNull()
     expect(q("g1e-scope-name")).not.toBeNull()
@@ -206,7 +206,7 @@ describe("wi_m3g_16 the page's scope screens (A-06, AC-12, AC-13)", () => {
     expect(api.getGenieOneEvalScopePlan).not.toHaveBeenCalled()
   })
 
-  it("wi_ux2_11 (UI-2) New scope sits under the breadcrumb Genie One Eval › Benchmarks › Generate from a scope (AC-WI-UX2-11.1)", async () => {
+  it(" New scope sits under the breadcrumb Genie One Eval › Benchmarks › Generate from a scope", async () => {
     await render(undefined, undefined, { newScope: true })
     const crumbs = [...host.querySelectorAll('[data-testid="g1e-breadcrumb"] li:not([aria-hidden])')].map((li) => li.textContent)
     expect(crumbs).toEqual(["Genie One Eval", "Benchmarks", "Generate from a scope"])

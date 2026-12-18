@@ -1,4 +1,4 @@
-"""WI-M2-30 AC-WI-M2-30.1: a bare /one/chat/threads/<id> link is kind conversation
+""": a bare /one/chat/threads/<id> link is kind conversation
 (package/observation.yaml 1.4)."""
 
 import re

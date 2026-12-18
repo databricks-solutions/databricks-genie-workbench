@@ -147,7 +147,7 @@ async function typeInto(testId: string, value: string) {
 }
 const termCount = (key: string) => host.querySelectorAll(`[data-term="${key}"]`).length
 
-describe("wi_ux2_11 Plan, mock parity: the grid (AC-WI-UX2-11.28)", () => {
+describe("Plan, mock parity: the grid", () => {
   it("wi_ux2_11 the columns are Asset, Total, the five shapes and Ground truth, with no route columns", async () => {
     await render()
     const heads = [...host.querySelectorAll("thead th")].map((th) => words(th))
@@ -205,7 +205,7 @@ describe("wi_ux2_11 Plan, mock parity: the grid (AC-WI-UX2-11.28)", () => {
   })
 })
 
-describe("wi_ux2_11 Plan, mock parity: Describe a change (AC-WI-UX2-11.29)", () => {
+describe("Plan, mock parity: Describe a change", () => {
   it("wi_ux2_11 the description sits above the grid with Apply; applied, the changed counts are highlighted and Undo restores the plan", async () => {
     api.proposeGenieOneEvalScopePlanFromBrief.mockImplementation(async (_id: string, brief: string) =>
       built(plan({
@@ -228,7 +228,7 @@ describe("wi_ux2_11 Plan, mock parity: Describe a change (AC-WI-UX2-11.29)", () 
   })
 })
 
-describe("wi_ux2_11 Plan, mock parity: the extras (AC-WI-UX2-11.30)", () => {
+describe("Plan, mock parity: the extras", () => {
   it("wi_ux2_11 one line counts out-of-scope, ambiguous and follow-up conversations, each with its ⓘ", async () => {
     api.getGenieOneEvalScopePlan.mockResolvedValue(built(plan({
       cells: [
@@ -262,7 +262,7 @@ describe("wi_ux2_11 Plan, mock parity: the extras (AC-WI-UX2-11.30)", () => {
   })
 })
 
-describe("wi_ux2_11 Plan, mock parity: the estimate (AC-WI-UX2-11.31)", () => {
+describe("Plan, mock parity: the estimate", () => {
   it("wi_ux2_11 one line: questions, repeats, generating and run time, and the price or no price yet, with no phase names", async () => {
     await render()
     const line = words(q("g1e-plan-estimate-line"))
@@ -285,7 +285,7 @@ describe("wi_ux2_11 Plan, mock parity: the estimate (AC-WI-UX2-11.31)", () => {
   })
 })
 
-describe("wi_ux2_11 Plan, mock parity: one action (AC-WI-UX2-11.32)", () => {
+describe("Plan, mock parity: one action", () => {
   it("wi_ux2_11 no Save plan button; Generate questions saves the edited plan and starts it, once, as plan v2", async () => {
     await render()
     expect(q("g1e-plan-save")).toBeNull()
@@ -310,10 +310,10 @@ describe("wi_ux2_11 Plan, mock parity: one action (AC-WI-UX2-11.32)", () => {
 
   // Was vacuous: READINESS_EXAMPLE carries no scope_check, so the panel never rendered either way. AC-WI-UX2-11.32 (no
   // badge here) contradicts AC-WI-M3G-25.5 (the verdict beside Generate); the panel stays until a decides.
-  it.todo("wi_ux2_11 no Scope check badge on this step (pending the human's decision: AC-WI-UX2-11.32 vs AC-WI-M3G-25.5)")
+  it.todo("no Scope check badge on this step (pending : vs AC-)")
 })
 
-describe("wi_ux2_11 Plan, mock parity: the states (AC-WI-UX2-11.33)", () => {
+describe("Plan, mock parity: the states", () => {
   it("wi_ux2_11 a plan over the scope's cap shows the cap banner and Generate stays off", async () => {
     api.getGenieOneEvalScopePlan.mockResolvedValue(built(plan({ cells: [{ ...PLAN_CELLS[0], target_count: 575 }] })))
     api.getGenieOneEvalScopeEstimate.mockResolvedValue(built({ ...estimate(575, 1, 0), over_cap: true }))
@@ -333,7 +333,7 @@ describe("wi_ux2_11 Plan, mock parity: the states (AC-WI-UX2-11.33)", () => {
   })
 })
 
-describe("wi_ux2_11 Plan, mock parity: every ⓘ term once, from the one glossary (AC-WI-UX2-11.38)", () => {
+describe("Plan, mock parity: every ⓘ term once, from the one glossary", () => {
   it("wi_ux2_11 each term the mock marks shows its ⓘ once on the screen", async () => {
     api.getGenieOneEvalScopePlan.mockResolvedValue(built(plan({
       cells: [
@@ -353,7 +353,7 @@ describe("wi_ux2_11 Plan, mock parity: every ⓘ term once, from the one glossar
 
 
 /** The review's fix round: every edit path is one "plan changed" step. */
-describe("wi_ux2_11 Plan: an edit while generation waits, and Undo, stay honest (AC-WI-UX2-11.29, 11.32)", () => {
+describe("Plan: an edit while generation waits, and Undo, stay honest (11.32)", () => {
   const applyBrief = async () => {
     api.proposeGenieOneEvalScopePlanFromBrief.mockImplementation(async (_id: string, brief: string) =>
       built(plan({

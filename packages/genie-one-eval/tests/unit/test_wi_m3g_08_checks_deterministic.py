@@ -236,7 +236,7 @@ def test_wi_m3g_08_checks_a_missing_literal_fails(values, found, missing):
 
 
 def test_wi_m3g_08_checks_a_literal_read_column_matches_in_any_case():
-    """Batch 2 review P3-6: Databricks returns the asset's own spelling of a column, which may differ in case."""
+    """Databricks returns the asset's own spelling of a column, which may differ in case."""
     r = route(filters=[{"dimension": "fiscal_quarter", "op": "in", "values": ["2026-Q2"]}])
     lit = key(rows=[["2026-Q2"]], columns=[{"name": "Fiscal_Quarter", "type_text": "STRING"}], rows_hash="c" * 64)
     got = one(candidate(r=r), execute=Executor(literals=lit))["literal_values"]
@@ -519,7 +519,7 @@ UNDECIDABLE = [
         rows=[["2026-Q2"], ["2026-Q3"]], columns=[{"name": "fiscal_quarter", "type_text": "STRING"}])))),
     ("literal_values", "unexpected_rows", lambda: dict(execute=Executor(literals=key(
         rows=[["1999-Q1"]], columns=[{"name": "fiscal_quarter", "type_text": "STRING"}])))),
-    # qualify review r1 P1: a value counts only from one result column, the asked dimension's
+    # A value counts only from one result column, the asked dimension's
     ("literal_values", "unexpected_columns", lambda: {"execute": Executor(literals=key(
         rows=[["2026-Q2"]], columns=[{"name": "region", "type_text": "STRING"}]))}),
     ("literal_values", "unexpected_columns", lambda: {"execute": Executor(literals=key(
@@ -530,7 +530,7 @@ UNDECIDABLE = [
     ("literal_values", "unsafe_read", lambda: dict(c=candidate(r=route(
         filters=[{"dimension": "fiscal`quarter", "op": "eq", "values": ["x"]}])))),
     ("degenerate_key", "partial_key", lambda: dict(c=candidate(k=key(rows=[["r", 1.0]] * 200, row_count=201)))),
-    # qualify review r1 P2: a row narrower or wider than the columns, never an IndexError
+    # A row narrower or wider than the columns, never an IndexError
     ("degenerate_key", "row_width", lambda: {"c": candidate(k=key(rows=[["EMEA", 1.0], ["APAC"]]))}),
     ("degenerate_key", "row_width", lambda: {"c": candidate(k=key(rows=[["EMEA", 1.0, "x"]]))}),
     ("degenerate_key", "no_measure_column", lambda: dict(c=candidate(r=route(measure="gross")))),

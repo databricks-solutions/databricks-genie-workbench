@@ -1,5 +1,5 @@
 """The Owners section's read (api 1.156; Accepted). It was the Setup
-page's Owners setting (AC-WI-M3-22.7 and 22.9, api 1.70, uc 1.35, : source 3).
+page's Owners setting (api 1.70, uc 1.35: source 3).
 
 GET /owners reads the Domains list (GET /api/2.0/domains) with the caller's own token, so the platform decides what
 the caller sees: a curator sees every domain, drafts included, and anyone else what the platform lets them. Each

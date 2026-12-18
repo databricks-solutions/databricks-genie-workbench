@@ -1,4 +1,4 @@
-"""Lane Q26k (ADR-117 Accepted Q1; package/scope 1.37 resolution.domain_owners): the grade job names a domain fix's
+"""Lane Q26k (Q1; package/scope 1.37 resolution.domain_owners): the grade job names a domain fix's
 recipient from the owners resolve recorded on the run's scope version, as the resolving person saw them; a version
 with none recorded says the owners couldn't be read. Synthetic only."""
 

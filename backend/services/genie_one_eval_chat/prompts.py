@@ -2,8 +2,7 @@
 
 the agent offers choices with every question (``offer_choices``), and an expected
 answer or facts are optional. The sources-first part asks which assets should answer each question, with
-``suggest_sources``, and records the picks with ``set_expected_sources`` through the core's public mapping (request r;
-the human's decision).
+``suggest_sources``, and records the picks with ``set_expected_sources`` through the core's public mapping (request r).
 """
 
 from backend.services.genie_one_eval_chat.quoted import TOOL_DATA_RULE

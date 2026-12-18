@@ -1,10 +1,10 @@
-"""Keys recomputed when a run starts (WI-M3G-11, F-087).
+"""Keys recomputed when a run starts .
 
 Prepare re-executes every golden route of a benchmark version's questions, with the same reference executor grade
 uses, before anything is asked. A route that no longer executes (a refusal, a missing object, a write, or a
 statement that isn't one read-only SELECT) is never graded against its stale key: its item is retired for this run
 with ``route_failed`` (benchmark.yaml RETIRED_REASONS) and is left out of the run's question set, so it counts in
-no measure (AC-WI-M3G-11.1, .2). An item with no golden route has no key to recompute and is kept as it is.
+no measure (AC-, .2). An item with no golden route has no key to recompute and is kept as it is.
 """
 
 from __future__ import annotations
@@ -40,7 +40,7 @@ def recompute(questions: Iterable[Question], execute: Callable[[str], Any], *,
     run it, including a result the reader can't use, retires the item; nothing is cached between calls.
 
     ``routes``: a benchmark version's stored items, item ID -> the SQL of its golden route (``stored_routes``). A
-    question's key is then its stored item's route, never the dataset record's, which carries none (AC-WI-M3G-11.1);
+    question's key is then its stored item's route, never the dataset record's, which carries none (AC-);
     a question with no stored item is retired ``route_failed``, as a route that no longer runs is. None (a curated
     run): each question's own golden route is the key."""
     kept: list[Question] = []
@@ -49,7 +49,7 @@ def recompute(questions: Iterable[Question], execute: Callable[[str], Any], *,
         if routes is None:
             sql = q.reference_sql if q.golden_route is not None else None
         elif q.id not in routes:
-            retired[q.id] = ROUTE_FAILED  # no stored item to key it by (AC-WI-M3G-11.2)
+            retired[q.id] = ROUTE_FAILED  # no stored item to key it by
             continue
         else:
             sql = routes[q.id]
@@ -70,7 +70,7 @@ def recompute(questions: Iterable[Question], execute: Callable[[str], Any], *,
 
 
 def stored_items(rows: Iterable[dict], benchmark: BenchmarkScope) -> dict:
-    """AC-WI-M3G-11.1: the benchmark version's stored items (benchmark_items rows of ``benchmark``'s scope and version),
+    """AC-: the benchmark version's stored items (benchmark_items rows of ``benchmark``'s scope and version),
     item ID -> BenchmarkItem, each parsed by generate/store.py's one row reader. A row that isn't a benchmark item
     raises ValueError naming its column: never a question asked without its stored item."""
     from genie_one_eval.generate.store import items_from_rows
@@ -96,7 +96,7 @@ STORED_FIELDS = ("golden_route", "key_strength", "provenance", "qualification", 
 
 
 def with_stored_item(question: Question, item) -> Question:
-    """A benchmark question as its stored item says (AC-WI-M3G-11.1, 12.1): its golden route, key strength, pattern,
+    """A benchmark question as its stored item says (AC-, 12.1): its golden route, key strength, pattern,
     held-out flag, provenance, qualification and review come from benchmark_items, never from the pinned dataset
     record, whose reader keeps only question-set fields (mlflow_conventions 1.25b). The reference SQL stays the one
     ``recompute`` just checked."""
@@ -111,7 +111,7 @@ def with_stored_item(question: Question, item) -> Question:
               "qualification": item.qualification, "pattern_id": item.pattern_id, "holdout": item.holdout,
               "review": item.review, "expect": item.expect}
     assert tuple(fields) == STORED_FIELDS  # one list: a field added to one is added to the other
-    # benchmark 1.45 (ADR-113): a follow_up is a conversation of origin generated: its turns, turn 1 its own route
+    # benchmark 1.45: a follow_up is a conversation of origin generated: its turns, turn 1 its own route
     if item.item_kind == "follow_up" and item.turns and item.golden_route is not None:
         from genie_one_eval.contracts.question_set import turn_from_route
 
@@ -136,7 +136,7 @@ def stored_question(question: Question, items: Mapping) -> Question:
 
 def contaminated(questions: Iterable[Question], asset_refs: Mapping[str, Iterable[str]],
                  contexts: Mapping[str, str]) -> list[dict]:
-    """AC-WI-M3G-30.4 (uc 1.29): each question found in one of its assets' current context, as ``{question_id,
+    """AC- (uc 1.29): each question found in one of its assets' current context, as ``{question_id,
     asset_ref}``, sorted. ``asset_refs`` maps a question ID to its golden route's table and metric view refs (a
     hand-off's agent is read elsewhere); ``contexts`` is each ref's current context text. leaks_context's undecidable
     outcome raises: a question that can't be checked is never read as clean."""
@@ -170,7 +170,7 @@ class BenchmarkScope:
 
 
 def benchmark_scope(name: str, questions: Iterable[Question], rows: Iterable[dict]) -> BenchmarkScope | None:
-    """The scope of a generated benchmark version's dataset ``name`` (AC-WI-M3G-11.3), or None for a curated name.
+    """The scope of a generated benchmark version's dataset ``name`` (AC-), or None for a curated name.
 
     ``questions`` are the dataset's records (their ids are benchmark_items.item_id); ``rows`` are the benchmark_items
     rows of the name's benchmark version, of any scope (a name holds the version, not the scope). The items must all

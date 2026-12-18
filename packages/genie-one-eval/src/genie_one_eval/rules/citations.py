@@ -81,7 +81,7 @@ FIXTURE_ANSWERS = {
         "Source 5: Alaska 2023 on-time arrival rate",
         "This source is unavailable in this response.",
     ]),
-    # Lane Q27i (request ac): a Genie Agent whose name holds a bracketed tag, kept whole.
+    # i (request ac): a Genie Agent whose name holds a bracketed tag, kept whole.
     "bracketed_agent_name": "\n".join([
         f"Revenue rose [[dev team] Commercial Revenue](#source-{_ANSWER}-0-7).",
         "",

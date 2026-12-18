@@ -7,7 +7,7 @@ const RUN = "c0ffee00-feed-4ace-8bad-decafbad0001"
 const step = (tool: string, result: unknown, open = false): ChatItem => ({ id: "i1", role: "tool", text: tool, tool, result, open })
 
 describe("messageActionOf", () => {
-  it("chat-3ac: reads a removal's and a bulk add's confirm as the person's card; the agent's own add still offers its live card", () => {
+  it("reads a removal's and a bulk add's confirm as the person's card; the agent's own add still offers its live card", () => {
     const D = "d0".repeat(16)
     expect(messageActionOf(step("remove_question", { confirm: { action: "remove_question", draft_id: D, question_id: "q2", question: "Revenue?" } })))
       .toEqual({ action: "remove_question", draftId: D, questionId: "q2", question: "Revenue?" })
@@ -33,7 +33,7 @@ describe("messageActionOf", () => {
       .toEqual({ action: "retest", runId: RUN, fixId: "f1" })
   })
 
-  it("chat-3t: reads the live card add_questions offered for the first new question, and nothing from a refused add", () => {
+  it("reads the live card add_questions offered for the first new question, and nothing from a refused add", () => {
     const offered = { action: "try_question", draft_id: "d1", question_id: "q2", question: "Revenue last quarter?" }
     expect(messageActionOf(step("add_questions", { changed: { draft_id: "d1", revision: 2 }, offered })))
       .toEqual({ action: "try_question", draftId: "d1", questionId: "q2", question: "Revenue last quarter?" })

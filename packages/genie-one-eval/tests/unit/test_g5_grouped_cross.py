@@ -1,4 +1,4 @@
-"""G5 (the lead's walk; benchmark 1.52, scope 1.41): a numeric time part (year, quarter, month, ...) is a dimension and never a
+""": a numeric time part (year, quarter, month, ...) is a dimension and never a
 measure, so with no date column it is the table's grain; a fact paired with a dimension table plans a grouped_by cross (the
 fact's measure per the dimension table's attribute, joined on the shared key, with no second measure); two facts with
 meaningful measures still plan a ratio. Synthetic names and values only; the warehouse is a fake in this file."""

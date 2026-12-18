@@ -1,4 +1,4 @@
-"""The runbook page, checked against what it describes (qa).
+"""The runbook page, checked against what it describes.
 
 One section per topic, and each instruction agrees with its source on the trunk:
 the secret keys with `package/job_params.yaml`, the job and its phases with the root bundle, the
@@ -6,7 +6,7 @@ question-set path with the engine's own validator, the flag with the backend, th
 and the 409 with `api/openapi.yaml`, the estimate and refresh with the view's constants.
 Every setup-checklist grant (`info.x-grant-ids`, plus the Genie One API preview
 row) links to its own row anchor in Permissions, every relative link and anchor resolves, and no
-privilege SQL is copied. AC-WI-M2-16.3: no host, workspace ID, address or listed name.
+privilege SQL is copied. It names no host, workspace ID, address or person.
 
 Docusaurus throws on a broken link but only warns on a broken anchor, so the anchors are checked
 here. `cd docs && npm run build` is run beside this test, not from it.
@@ -30,8 +30,8 @@ PERMISSIONS = DOCS / "permissions.md"
 INDEX = DOCS / "index.md"
 HYGIENE = REPO_ROOT / "packages" / "genie-one-eval" / "tests" / "hygiene" / "test_fixture_hygiene.py"
 
-# Not in info.x-grant-ids on api 1.7: the Genie One API preview row is a setup step,
-# recorded by prepare in slice 005. Architect's slice-004 AC-02 names it with the rest.
+# Not in info.x-grant-ids on api 1.7: the Genie One API preview row is a setup step that prepare
+# records, and the runbook names it with the rest.
 EXTRA_GRANT_IDS = ("eval_identity.genie_one_api.preview",)
 
 # The deploy settings and installer lines. Their source is F-044 revision 5.1, the human-gated
@@ -48,7 +48,7 @@ F044_SETUP_STRINGS = (
 )
 RETIRED_SETUP_STRINGS = ("GENIE_G1E_EVAL_SECRET_SCOPE", "g1e_eval_secret_scope")
 
-# AC-WI-M2-16.1's six topics, each with the heading that holds it (the first is the setup check, not the
+# The runbook's six topics, each with the heading that holds it (the first is the setup check, not the
 # evaluation identity, which is removed).
 TOPICS = {
     "checking the setup": r"check the setup",
@@ -139,7 +139,7 @@ def _hygiene():
     return module
 
 
-# --- AC-WI-M2-16.1: the topics, and each instruction against its source ------------------------
+# --- The topics, and each instruction against its source --------------------------------------
 
 @pytest.mark.parametrize("topic", list(TOPICS))
 def test_wi_m2_16_each_topic_has_its_own_section(topic):
@@ -149,7 +149,7 @@ def test_wi_m2_16_each_topic_has_its_own_section(topic):
 
 def test_wi_m2_16_setup_names_no_secret_key_once_the_contract_retires_them():
     # job_params 1.7: eval_secret_keys is retired with generate's secret scope; no secret is set
-    # up, so there is no key name for the runbook's setup to name. The runbook text itself is the lead's to update.
+    # up, so there is no key name for the runbook's setup to name.
     assert "eval_secret_keys" not in load_contract("package/job_params.yaml")
 
 
@@ -255,7 +255,7 @@ def test_wi_m2_16_estimate_and_refresh_match_the_view():
     assert f"every {poll_ms // 1000} seconds" in start, f"runbook refresh differs from POLL_INTERVAL_MS = {poll_ms}"
 
 
-# --- AC-WI-M2-16.2: grants link to their own Permissions row, never copied ---------------------
+# --- Grants link to their own Permissions row, never copied -------------------------------------
 
 @pytest.mark.parametrize("grant_id", grant_ids())
 def test_wi_m2_16_each_checklist_grant_links_to_its_permissions_row(grant_id):
@@ -276,7 +276,7 @@ def test_wi_m2_16_index_links_the_runbook():
     assert "](./runbook.md)" in _text(INDEX), "index.md: no link to ./runbook.md"
 
 
-# --- AC-WI-M2-16.3: nothing that identifies a workspace or a person ---------------------------
+# --- Nothing that identifies a workspace or a person -------------------------------------------
 
 def test_wi_m2_16_names_no_host_address_or_workspace_id():
     problems = [p for p in _hygiene().lint(_text(RUNBOOK)) if not p.startswith("name:")]

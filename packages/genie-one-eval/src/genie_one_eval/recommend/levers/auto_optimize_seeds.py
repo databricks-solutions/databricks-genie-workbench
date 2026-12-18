@@ -1,4 +1,4 @@
-"""The Auto-Optimize seeds lever (recommendation 1.11, ADR-116 A.1): the question's
+"""The Auto-Optimize seeds lever (recommendation 1.11, A.1): the question's
 SHAPE for the agent author, never its text.
 
 A seed is what a question asks for, not how it is worded: the route kind, the measure, the grouping, the
@@ -59,7 +59,7 @@ def identifiers(shapes: Sequence[dict]) -> tuple[str, ...]:
 
 
 def build(members: Sequence[Diagnosis], ctx: LeverContext) -> Artifact | None:
-    """One shape per grouped diagnosis's question that has a stored golden route (F-049 r2), in member
+    """One shape per grouped diagnosis's question that has a stored golden route, in member
     order, each question once; None when none of them has one."""
     found = [ctx.questions.get(d.question_id) for d in members]
     questions = list({q.id: q for q in found if q is not None}.values())

@@ -1421,7 +1421,7 @@ export interface WarehouseStartingError {
 
 /** 1.162: `asking_group` replaces `eval_sp`; no row in this build uses it yet. */
 export type GrantIdentity = "app_sp" | "asking_group"
-/** `not_yet_observed` (1.12, 1.162 ADR-118): an `asking_group` row before a finished run as the group recorded it; never blocks Start. */
+/** `not_yet_observed`: an `asking_group` row before a finished run as the group recorded it; never blocks Start. */
 /** `not_configured` (api 1.161): an optional setting left empty (the trace table); nothing is probed, and it never blocks Start. */
 export type GrantProbeStatus = "ok" | "missing" | "unknown" | "not_yet_observed" | "not_configured" | "not_applicable"
 
@@ -1453,7 +1453,7 @@ export interface GrantStatus {
   /** Optional: on the trace table row with status ok, the newest span of the engine's asks (30 days); else null. */
   observed_at?: string | null
   /**
-   * Optional (1.12, 1.162 ADR-118): on `asking_group` rows, the asking group's ID from the newest finished run
+   * Optional: on `asking_group` rows, the asking group's ID from the newest finished run
    * that asked as it; null before it or when unknown. Absent on `app_sp` rows.
    */
   principal?: string | null
@@ -1498,9 +1498,9 @@ export interface GenieOneEvalConfig {
   caller_is_admin?: boolean
   /** 1.54; when the grant probes behind this checklist started (UTC ISO); absent from a pre-1.54 backend, null when unknown. */
   checked_at?: string | null
-  /** api 1.70: each ADR-039 owner source's state; absent from a pre-1.70 backend. */
+  /** api 1.70: each owner source's state; absent from a pre-1.70 backend. */
   owner_sources?: OwnerSource[]
-  /** 1.163 (ADR-119 decision 7): the ship guard, G1E_RUN_GRANTS_AS_ME. Absent or false: no "Run these grants as me". */
+  /** The ship guard, G1E_RUN_GRANTS_AS_ME. Absent or false: no "Run these grants as me". */
   run_grants_as_me?: boolean
   /** api 1.158: one Setup row pair per group in use; absent or [] when none. */
   act_as?: ActAsRow[]
@@ -1573,7 +1573,7 @@ export interface AskingGroupChoice {
   source: "chosen" | "default"
 }
 
-/** api 1.70: one ADR-039 owner source and whether it grants. */
+/** api 1.70: one owner source and whether it grants. */
 export interface OwnerSource {
   /** api 1.156: source 3 (owner_setting) is retired. */
   source: "owners_list" | "domain_owners" | "creator"
@@ -1805,6 +1805,8 @@ export interface ReviewChatMessage {
   guide_citations: ReviewChatGuideRef[]
   ui_elements: ReviewChatDestination[]
   blocks?: ReviewChatBlocks
+  /** api 1.229: the Advisor's own words on a verified reply, kept only when they match the evidence. */
+  note?: string
 }
 
 export interface ReviewChatSession {
@@ -1965,7 +1967,7 @@ export interface DraftEditResult extends Draft {
   proposed_facts?: Record<string, string[]>
 }
 
-/** ADR-112 BM3: one data row of a CSV import, numbered from 1 (the first row after the header). */
+/** One data row of a CSV import, numbered from 1 (the first row after the header). */
 export interface CsvRowReport {
   row: number
   status: "added" | "refused"
@@ -1975,7 +1977,7 @@ export interface CsvRowReport {
   reason: string | null
 }
 
-/** ADR-112 BM3: the CSV route's reply, the draft and one report entry per data row. */
+/** The CSV route's reply, the draft and one report entry per data row. */
 export interface DraftCsvResult extends Draft {
   rows: CsvRowReport[]
 }
@@ -2314,7 +2316,7 @@ export interface MissingGrantsError {
   detail: string
   missing_grants: string[]
   /** 1.9: absent on the missing-grants 409; set when clearing history was refused (`missing_grants` is []). */
-  /** Lane Q27e (api 1.142): run_going, a run of the same set queued or running (missing_grants []). */
+  /** `run_going`: a run of the same set queued or running (missing_grants []). */
   code?: "clear_history_not_declared" | "run_going" | "act_as_missing" | "no_asking_group" | "asking_group_cannot_read"
   /** api 1.158: with act_as_missing, the groups that can't be acted as, with their rows. */
   act_as?: ActAsRow[]
@@ -2925,7 +2927,7 @@ export interface RecentAsk {
 }
 
 // ----- Genie One Eval M2 (openapi 1.2, x-milestone M2) -----
-// The routes answer 501 NotBuilt until WI-M2-13; see `NotBuilt` in lib/api.ts.
+// Routes answer 501 NotBuilt when not yet implemented; see `NotBuilt` in lib/api.ts.
 
 export interface MeasureValue {
   /** passed / evaluable, 0 to 1; null when evaluable is 0 or the measure isn't run. */
@@ -3425,7 +3427,7 @@ export type ProposedLabel = "Proposed"
 export type QuestionShape = "aggregation" | "lookup" | "comparison" | "time_filter" | "top_n"
 export type RouteType = "metric_view" | "table_sql" | "agent_handoff" | "cross_asset" | "follow_up" | "persona" | "out_of_scope" | "ambiguous"
 export type TimeGrain = "day" | "week" | "month" | "quarter" | "year"
-/** 1.46 (F-141 step c): the levels beside the words stored before them, which a reader shows through benchmark.yaml §1b. */
+/** The levels beside the words stored before them, shown through benchmark.yaml §1b. */
 export type KeyStrength = "governed" | "trusted" | "corroborated" | "routing" | "draft" | "certified" | "defined" | "inferred"
 export type PlanSource = "default" | "brief" | "edited"
 export type PlanFilterOp = "eq" | "in" | "range"
@@ -3756,7 +3758,7 @@ export interface GrantRunRequest {
   statement_ids: string[]
 }
 
-/** 1.163 (ADR-119 decision 4): one statement's own result, in words. */
+/** One statement's own result, in words. */
 export interface GrantStatementResult {
   statement_id: string
   status: "done" | "refused" | "failed"
@@ -4396,7 +4398,7 @@ export interface BenchmarkItem {
   correction?: ItemCorrection | null
 }
 
-/** GT1 (ADR-112 phase 2b): a person's correction of a generated item's ground truth, carried by every later version. */
+/** A person's correction of a generated item's ground truth, carried by every later version. */
 export interface ItemCorrection {
   expected_answer: string | null
   expected_facts: string[]
@@ -4590,7 +4592,7 @@ export interface LevelScorecard {
   benchmark_version: number
   headline: HeadlineAccuracy | null
   by_level: LevelAccuracy[]
-  /** AC-WI-M3G-15.2, 30.3: apart, never used to rank fixes; too_few under the evidence floor. */
+  /** Apart, never used to rank fixes; too_few under the evidence floor. */
   held_out: { by_level: LevelAccuracy[]; too_few: boolean }
   /** Found in an asset's current context at run start, scored in no figure. */
   contaminated: { count: number; asset_refs: string[] }

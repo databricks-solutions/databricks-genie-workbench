@@ -1,4 +1,4 @@
-"""ADR-112 phase 2a: the correctness judge reads expected_response (mlflow_conventions judges.correctness, 1.32).
+"""The correctness judge reads expected_response (mlflow_conventions judges.correctness, 1.32).
 
 A Chat question saved Right keeps Genie One's answer as its expected answer, usually with no facts. The judge takes
 MLflow's built-in Correctness inputs (expected_facts and/or expected_response), so such a question gets a verdict; one
@@ -65,7 +65,7 @@ def test_the_expected_response_reaches_the_runs_question_from_the_record():
 
 
 def test_the_one_rule_checks_an_expected_response_by_correctness():
-    # Lane B8 (amends CD2g): the expected answer is human ground truth, so the judge's verdict counts directly.
+    # The expected answer is human ground truth, so the judge's verdict counts directly.
     expectations = {"expected_answer": ANSWER, "expected_facts": []}
     check = answer_check(expectations)
     assert check == "correctness"

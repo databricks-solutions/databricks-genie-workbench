@@ -138,7 +138,7 @@ describe("BH-1 the page: one home per benchmark, over the one reader", () => {
   })
 })
 
-describe("UI-2 (the human, 2026-12-08): Benchmarks is the one place; a scope is only the input of one way to make one", () => {
+describe("UI-2: Benchmarks is the one place; a scope is only the input of one way to make one", () => {
   const SCOPE_ROW = {
     scope_id: "finance-revenue", version: 4, created_by: "owner@example.com", created_at: "2026-11-05T09:10:00Z", resolved: true,
     plan_version: 2, benchmark_version: 1, name: "Finance revenue",

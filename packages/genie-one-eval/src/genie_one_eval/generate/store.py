@@ -1,4 +1,4 @@
-"""The benchmark store (WI-M3G-09, F-085; design §6.18 step 6; lanes/store/requirements.md, slice 008).
+"""The benchmark store (WI-M3G-09; step 6; lanes/store/requirements.md).
 
 ``store_version`` writes a scope's benchmark version: every item to ``benchmark_items`` (excluded and retired
 ones too, so nothing is dropped silently, except a carried item's excluded rebuild, below), and the runnable ones (qualified or ambiguity_test, not retired,
@@ -8,7 +8,7 @@ held-out included) to the version's MLflow dataset ``benchmark_<s>__b<N>`` throu
   ``int(sha256("<seed>:<item_id>")[:8], 16) / 2**32 < share``, share 0.2 by default. A later version rotates the slice
   (AC-WI-M3G-29.5): half of the previous live held-out items stay held out by seed, the slice fills from new items, an
   item that leaves it is never held out again. With unused candidates, at least ``FRESH_SHARE`` of the live items are
-  fresh: carried items retire ``rotated`` to make room (AC-WI-M3G-29.4).
+  fresh: carried items retire ``rotated`` to make room .
 - Rotation: every live item of the last version is carried into the new one; one retired now keeps its
   reason; fresh items, in the order given, fill the live count up to the plan's target, and a qualified one
   beyond it is stored retired ``over_target`` (benchmark 1.3 §7), so nothing built is dropped. Items already
@@ -75,7 +75,7 @@ _PATTERN_ID = re.compile(PATTERN_ID_PATTERN)
 _ITEM_TYPES = {c.name: c.type for c in BENCHMARK_ITEMS.columns}
 
 
-# benchmark 1.37 store_refusals (lane M3): each refusal as a fixed code with no value in it, which generate_runs.error
+# benchmark 1.37 store_refusals : each refusal as a fixed code with no value in it, which generate_runs.error
 # names after the class ('<phase>: phase_error StoreError <refusal>'), so a failed store says why.
 STORE_REFUSALS = ("bad_input", "listed_twice", "items_unreadable", "recommendations_unreadable", "decisions_unreadable",
                   "version_written_once", "version_out_of_order", "carried_changed", "version_holds_other_rows",
@@ -145,7 +145,7 @@ def item_from_qualified(q, *, scope_id: str, scope_version: int, version: int) -
 
 
 def _turns(c) -> list[dict]:
-    """benchmark 1.44 (lane M14, F-082): a follow_up candidate's later turns as BenchmarkItem.turns, each with its own
+    """benchmark 1.44 (): a follow_up candidate's later turns as BenchmarkItem.turns, each with its own
     qualification when the gate gave one; [] for every other kind."""
     if c.item_kind != "follow_up":
         return []
@@ -303,7 +303,7 @@ def _own_duplicate(item: BenchmarkItem) -> bool:
 
 
 def _first_of_each_id(items: list[BenchmarkItem]) -> list[BenchmarkItem]:
-    """benchmark 1.37 (lane M3): of the items one ID holds, the ones that aren't its own duplicates, else one own
+    """benchmark 1.37 : of the items one ID holds, the ones that aren't its own duplicates, else one own
     duplicate (a carried item's rebuild, which build_version then leaves out for the carried row). A later candidate
     of an ID isn't stored: the first holds the key, and GenerateSummary counts it. Two items of one ID that aren't one
     item and its own duplicates stay, so the version is refused listed_twice."""
@@ -372,7 +372,7 @@ def carried_ids(store: Store, scope_id: str, version: int | None) -> frozenset[s
 
 
 def key_wrong_retirements(store: Store, scope_id: str, version: int, carried: Collection[str]) -> dict[str, str]:
-    """The retire map of ``version`` (AC-WI-M3G-13.2, benchmark 1.32): each carried item that the scope's
+    """The retire map of ``version`` (, benchmark 1.32): each carried item that the scope's
     generated_benchmark_fix recommendations (recommendation 1.8) name key_wrong, for the version ``version`` carries
     (version - 1), by item_id. Nothing else retires an item key_wrong. Read whole or refused, as the benchmark is."""
     sql = f"SELECT * FROM {store.full(RECOMMENDATIONS)} WHERE `lever` = :lever"  # a fix is the benchmark_fix lever
@@ -404,13 +404,13 @@ def key_wrong_retirements(store: Store, scope_id: str, version: int, carried: Co
 
 
 def rejected_patterns(store: Store, scope_id: str) -> frozenset[str]:
-    """The scope's rejected pattern_ids in the decision ledger (AC-WI-M3G-17.3), read whole or refused like
+    """The scope's rejected pattern_ids in the decision ledger , read whole or refused like
     ``benchmark_items`` (see ``decisions``)."""
     return frozenset(p for p, d in decisions(store, scope_id).items() if d == "reject")
 
 
 def decided_patterns(store: Store, scope_id: str) -> frozenset[str]:
-    """The scope's pattern_ids with any decision (approve, reject or edit), read like ``decisions`` (lane K: prepare
+    """The scope's pattern_ids with any decision (approve, reject or edit), read like ``decisions`` (: prepare
     asks an approved or rejected pattern as before, and a waiting one only without a decision)."""
     return frozenset(decisions(store, scope_id))
 
@@ -556,7 +556,7 @@ def store_version(store: Store, *, catalog: str, schema: str, experiment_id: str
     generate run assigned (S8-08): the last stored version + 1, or the last one again on a re-run. ``carried`` is
     the ``carried_ids`` the run's gate read; None when it read none."""
     items_in = _validate(scope_id, scope_version, version, list(fresh), dict(retire), target, seed, share)
-    diagnostics.install()  # before the first read (F-101 review r1 R1)
+    diagnostics.install()  # before the first read
     stored = _read_scope(store, scope_id)
     latest = max(stored, default=0)
     if latest > version:
@@ -614,14 +614,14 @@ def _write(store: Store, *, catalog: str, schema: str, experiment_id: str, scope
     if dataset == "absent":
         try:
             mlflow_uc.write_benchmark(name, experiment_id, records)
-        except Exception:  # the code alone (mlflow_conventions 1.7): no message, and no reflection (WI-M2-27)
+        except Exception:  # the code alone (mlflow_conventions 1.7): no message, and no reflection
             raise store_refusal("mlflow_unavailable:dataset_write: the dataset write failed", "dataset_write_failed") from None
     return name, bool(lacking), dataset == "absent"
 
 
 def store_curated_version(store: Store, *, catalog: str, schema: str, experiment_id: str, scope_id: str, version: int,
                           corrections: Mapping[str, Correction]) -> StoredVersion:
-    """1.39 (ADR-112 phase 2b, the human's GT1; benchmark.yaml §11 curated_version): the scope's version ``version``
+    """1.39 (phase 2b, the human's GT1; benchmark.yaml §11 curated_version): the scope's version ``version``
     as the newest version (``version`` - 1) with a person's corrections, through the store's own carry and write.
 
     Every live item keeps its ID, pattern, holdout flag and review. Only a confirmed calculation can replace its

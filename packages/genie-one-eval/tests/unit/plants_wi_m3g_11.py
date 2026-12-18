@@ -73,7 +73,7 @@ PLANTS = [
           "    if question.id not in items:\n        return question\n        raise StoredItemMissing",
           PREP + "test_wi_m3g_11_grade_stops_on_a_benchmark_question_with_no_stored_item_never_grading_it_without_its_route"),
     Plant("a question with no stored item kept and asked", K,
-          "        elif q.id not in routes:\n            retired[q.id] = ROUTE_FAILED  # no stored item to key it by (AC-WI-M3G-11.2)\n            continue",
+          "        elif q.id not in routes:\n            retired[q.id] = ROUTE_FAILED  # no stored item to key it by\n            continue",
           "        elif q.id not in routes:\n            kept.append(q)\n            continue",
           KT + "test_wi_m3g_11_a_question_with_no_stored_item_is_retired_route_failed_and_never_run"),
     # A route that no longer runs is retired route_failed and asked in no measure

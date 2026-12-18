@@ -159,7 +159,7 @@ def test_qualitative_expected_answer_stays_gradeable_without_facts() -> None:
 
 
 def test_answer_check_policy_remains_unchanged_for_option_b() -> None:
-    """M9-1 guard: P/rules/answer.py keeps its existing facts/expected_answer/SQL policy."""
+    """Guard: answer validation keeps its existing facts/expected_answer/SQL policy."""
     assert answer_check({"expected_facts": ["604 flights operated"], "expected_answer": "604 flights operated"}) == "facts_match"
     assert answer_check({"expected_facts": ["604 flights operated"], "expected_answer": None}) == "facts_match"
     assert answer_check({"expected_facts": [], "expected_answer": "qualitative definition"}) == "correctness"

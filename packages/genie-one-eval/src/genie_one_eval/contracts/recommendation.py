@@ -75,11 +75,11 @@ class Destination:
     owner_roles: tuple[str, ...] = ()
 
 
-# lever -> destination, as the contract's levers[].destination (set by lever type, never in code). FX-1 (ADR-120
+# lever -> destination, as the contract's levers.destination (set by lever type, never in code). FX-1 (
 # step 1): read from the fix catalogue's built levers (package/fix_catalogue.yaml), the one source; a test holds the
 # recommendation.yaml levers equal to these.
 LEVER_DESTINATION: dict[str, str] = {lever.id: lever.destination for lever in CATALOGUE_LEVERS if lever.status == "built"}
-# lever -> the owner role a recommendation of that lever goes to, as levers[].owner_role (F-049 r1
+# lever -> the owner role a recommendation of that lever goes to, as levers.owner_role (r1
 # The selected lever decides the emitted role, and the owner lookup follows it). From the catalogue too.
 LEVER_OWNER_ROLE: dict[str, str] = {lever.id: lever.owner_role for lever in CATALOGUE_LEVERS if lever.status == "built"}
 # The closed set of destinations; any other (or none) is gated.

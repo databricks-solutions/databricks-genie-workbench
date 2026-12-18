@@ -1,4 +1,4 @@
-"""WI-M2-11 AC-WI-M2-11.1 to .4: diagnoses and recommendations are stored idempotently in
+"""to .4: diagnoses and recommendations are stored idempotently in
 the engine's schema, and read back strictly (uc/genie_one_eval.yaml@1, package/diagnosis.yaml@1,
 package/recommendation.yaml@1). Synthetic data only."""
 

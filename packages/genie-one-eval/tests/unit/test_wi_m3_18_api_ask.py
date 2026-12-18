@@ -1,4 +1,4 @@
-"""WI-M3-18 at 5.2: the Genie One API ask, pinned to a timezone and a warehouse (serving/genie_one_api 1.2).
+"""The Genie One API ask, pinned to a timezone and a warehouse (serving/genie_one_api 1.2).
 
 The body is exactly the contract's AskBody: ``input``, ``conversation_id`` (a follow-up only), ``warehouse_id`` and
 ``user_timezone`` (omitted when the set has none). The API refuses any other field, so the engine never adds one

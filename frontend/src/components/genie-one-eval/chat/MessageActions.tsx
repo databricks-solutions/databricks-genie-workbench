@@ -108,7 +108,7 @@ function MessageActionCardImpl({ action, ctx }: CardProps) {
       return <PreviousOffer text={action.question} />
     }
     const keepGrade = isConversation(question) || liveModeFor(ctx.draft, question.id) !== "try"
-    // chat-3af (ADR-113 SC-5): the live card holds a conversation, its follow-ups in the same Genie One conversation.
+    // chat-3af: the live card holds a conversation, its follow-ups in the same Genie One conversation.
     // chat-3ag: in its slot, so the panel's Try live for this question comes here rather than drawing a second card.
     return (
       <LiveSlot slot={liveSlotKey(question.id, keepGrade)} register={ctx.live.register}

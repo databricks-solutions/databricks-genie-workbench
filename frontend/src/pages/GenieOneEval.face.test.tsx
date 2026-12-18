@@ -268,7 +268,7 @@ describe("Chat request k: a run opened from the Chat opens in Screens", () => {
     expect(openRunRoute).toHaveBeenCalledWith("run-from-chat", "recommendations")
   })
 
-  it("lane B15 (gap 4): a benchmark the chat opens is the Benchmarks view at that version, on Screens", async () => {
+  it("(gap 4): a benchmark the chat opens is the Benchmarks view at that version, on Screens", async () => {
     const openBenchmark = vi.fn()
     await act(async () => root.render(
       <GenieOneEval access={access()} onOpenRun={openRunRoute} onBackToRuns={() => {}} onEvalTabChange={() => {}}
@@ -283,7 +283,7 @@ describe("Chat request k: a run opened from the Chat opens in Screens", () => {
   })
 })
 
-describe("walk W8: Setup and access opens from either face", () => {
+describe("Setup and access opens from either face", () => {
   const page = (props: { setup?: boolean; setupRequest?: number; onOpenSetup?: () => void; onBackToRuns?: () => void }) => (
     <GenieOneEval access={access()} onOpenRun={openRunRoute} onBackToRuns={() => {}} onEvalTabChange={() => {}} {...props} />
   )

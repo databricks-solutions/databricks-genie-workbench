@@ -1,4 +1,4 @@
-"""W5 (the lead's sandbox walk): the report's names say what each figure is.
+"""W5 : the report's names say what each figure is.
 
 The Report tab's lead line is a benchmark run's headline, "N of M Certified or Defined right" (the Summary's words), and
 the body's Measures table counts every question asked. Both were named "Answer accuracy" with nothing telling them apart.

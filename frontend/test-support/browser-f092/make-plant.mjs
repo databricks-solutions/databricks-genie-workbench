@@ -1,6 +1,6 @@
 // The browser plant for AC-14's overflow assertion: in a copy of the frontend
 // (never the worktree), drop every `wrap-anywhere` and `min-w-0` class from the
-// F-092 components (scope/ and plan/, tests left alone), and write a copy of
+// Components (scope/ and plan/, tests left alone), and write a copy of
 // capture-f092.js that points at the plant's port into the copy, as
 // <frontend copy>/capture-f092-plant.js (pass that path to capture-f092.sh).
 //   node make-plant.mjs <frontend copy> <port> [<file>,<file>...]

@@ -1,4 +1,4 @@
-"""WI-M3G-03 W-05: a metric view's semantics from its YAML, failing closed on
+"""A metric view's semantics from its YAML, failing closed on
 malformed, partial and truncated YAML (lanes/semantics/requirements.md R-01)."""
 
 from __future__ import annotations
@@ -166,7 +166,7 @@ def test_wi_m3g_03_q09_a_name_of_255_characters_is_read():  # the length rule's 
     assert metric_view_semantics(REF, _view("d" * 255)).dimensions[0].name == "d" * 255
 
 
-# --- ADR-055: the catalog is the truth ------------------------------------------------------------
+# The catalog is the truth
 
 def catalog(*columns):
     """``semantics_read.catalog_columns``' shape: (name, type, role, expr)."""

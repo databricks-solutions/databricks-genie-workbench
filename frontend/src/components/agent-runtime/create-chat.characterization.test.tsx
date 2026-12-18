@@ -70,7 +70,7 @@ async function mount() {
   await act(async () => root.render(<CreateAgentChat onCreated={() => {}} />))
 }
 
-describe("CW5: Create Agent's chat today (characterization)", () => {
+describe("Create Agent's chat today (characterization)", () => {
   it("starts empty with its title and three suggestions; a suggestion is sent as the message", async () => {
     await mount()
 
@@ -159,7 +159,7 @@ describe("CW5: Create Agent's chat today (characterization)", () => {
     expect(api.calls.map((c) => c.message)).toEqual(["Make a sales agent", "Use samples.tpch"])
   })
 
-  it("CW5: it's on the shared chat interface: its messages, its composer and its pane", async () => {
+  it("it's on the shared chat interface: its messages, its composer and its pane", async () => {
     await mount()
     await type("Make a sales agent")
     await key("Enter")

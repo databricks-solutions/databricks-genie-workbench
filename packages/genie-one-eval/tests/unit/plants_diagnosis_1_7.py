@@ -47,7 +47,7 @@ PLANTS = [
           "    if False:\n",
           ROUTE_T + "test_wi_m3g_12_deprecated_cited_fails_and_is_stale_context_for_the_source_owner"),
     Plant("deprecated_cited holds no step, so no stale context (WI-M3G-12)", RULES,
-          '    "deprecated_cited": 2,  # 1.7 (WI-M3G-12): a fail places stale_context for the asset\'s owner\n',
+          '    "deprecated_cited": 2,  # 1.7: a fail places stale_context for the asset\'s owner\n',
           "",
           ROUTE_T + "test_wi_m3g_12_deprecated_cited_fails_and_is_stale_context_for_the_source_owner"),
     Plant("a deprecated asset's kind guessed when unshown (WI-M3G-12)", RULES,

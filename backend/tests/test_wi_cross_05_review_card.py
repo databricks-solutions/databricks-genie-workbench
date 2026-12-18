@@ -1,4 +1,4 @@
-"""Cross-asset family 1 in the review (lane W item 1; api 1.63, benchmark 1.31): a stored cross item's card has
+"""Cross-asset family 1 in the review (api 1.63, benchmark 1.31): a stored cross item's card has
 ``cross_asset`` true, both views in its expected path, and the level its route fixes (``strength_of``), never certified.
 Synthetic data only; the rows are the review test's builders with a cross route."""
 

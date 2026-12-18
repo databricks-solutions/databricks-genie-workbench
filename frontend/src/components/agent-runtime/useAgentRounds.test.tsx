@@ -259,7 +259,7 @@ describe("contract f: useAgentRounds", () => {
     expect(r.current!.state.items.map((i) => i.text)).not.toContain("old")
   })
 
-  it("CW5: retry sends the last message again, drops the error it answers, and doesn't repeat the user's line", async () => {
+  it("retry sends the last message again, drops the error it answers, and doesn't repeat the user's line", async () => {
     const { calls, stream } = scripted()
     const r = await mount(stream)
     await act(async () => r.current!.send("Check the runs"))

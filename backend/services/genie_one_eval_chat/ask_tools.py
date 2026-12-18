@@ -89,7 +89,7 @@ def _offer_choices(args: dict, session: ChatSession) -> dict:
     if len(offered) < MIN_CHOICES:
         raise _Refusal("too_few_choices", f"Offer at least {MIN_CHOICES} different choices.")
     out: dict = {"offered": offered[:MAX_CHOICES]}
-# The human's walk (chat-3n): choices with no line saying why felt stuck; the panel shows this line above them.
+# Choices with no line saying why they felt stuck; the panel shows this line above them.
     question = " ".join(str(args.get("question") or "").split())
     if question:
         out["question"] = question if len(question) <= MAX_QUESTION_CHARS else question[:MAX_QUESTION_CHARS - 1] + "…"

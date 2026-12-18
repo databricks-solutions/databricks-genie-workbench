@@ -1,4 +1,4 @@
-"""WI-UX2-18, the engine's part of AC-WI-UX2-18.7: once the router has marked a run
+"""WI-UX2-18, the engine's part: once the router has marked a run
 cancelled, the job's own status writes leave it cancelled (uc 1.19)."""
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""Source checks (design §6.3 tier 1 and the AI tier).
+"""Source checks (tier 1 and the AI tier).
 
 - ``citation_match`` (exact): any one expected source cited satisfies it. From each
   cited ``table_or_metric_view`` ref is resolved to ``table`` or ``metric_view`` through the

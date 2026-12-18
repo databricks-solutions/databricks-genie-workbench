@@ -10,10 +10,10 @@ schema are read (R-29 wrong owner).
 - None does: ``create_subdomain``, ``create sub-domain <Parent>/<schema>`` with the asset (no
   parent is known in scope, so it is a placeholder for the curator).
 - The domain's name and description are the Domains API's when the names reader gives them,
-  else the tag name. They are content, never ``identifiers`` (F-049 r2): only
+  else the tag name. They are content, never ``identifiers``: only
   identifier-shaped values (the asset's name, the tag key and value, each one token) are listed,
   so the gate checks the copied prose like any text.
-- F-049 r2: a draft fills only the plan's ``**Why:**`` field (``Artifact.prose``); the asset,
+-: a draft fills only the plan's ``**Why:**`` field (``Artifact.prose``); the asset,
   domain, tag key and value, and the sub-domain's parent and child stay the template's, and the
   selected domain and tag are ``Artifact.selected``, never read back from text.
 

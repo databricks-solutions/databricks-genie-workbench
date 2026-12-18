@@ -1,5 +1,4 @@
 /**
- * Lane Q26i (the From column means one thing on both benchmark screens, how a question came
  * into the benchmark, read from one map: Generated, A real question, Added in Chat, CSV import.
  */
 import { readFileSync } from "node:fs"

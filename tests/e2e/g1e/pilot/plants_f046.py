@@ -1,5 +1,5 @@
 """check_f046.py can fail and can pass, before the pilot run exists. A synthetic 50-question, 2-repeat run in the saved
-shape (qa's own values; no question of the human's set), the checker on it as the control, then one planted fault at a
+shape (synthetic values; no real benchmark question), the checker on it as the control, then one planted fault at a
 time in a fresh copy: the named row must turn FAIL (or BLOCKED). Usage: plants_f046.py <new out-dir>"""
 import json
 import os

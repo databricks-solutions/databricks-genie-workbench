@@ -38,7 +38,7 @@ function conversationMap(): RunMap {
   }
 }
 
-describe("CV1 item C: a conversation's path is each turn's own", () => {
+describe("item C: a conversation's path is each turn's own", () => {
   it("names each turn in a selector, turn 1 selected first", async () => {
     await act(async () => root.render(<QuestionPathMapView map={conversationMap()} questionId={Q7} initialView="route" />))
     expect(host.querySelector(`[aria-label="${TURN_SELECTOR_LABEL}"]`)).not.toBeNull()

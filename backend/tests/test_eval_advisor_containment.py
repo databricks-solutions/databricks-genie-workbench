@@ -1,4 +1,4 @@
-"""Section 11 / M8 / M11 / M12: Network-blocked DEBUG containment test for Eval Advisor.
+"""Network-blocked DEBUG containment test for Eval Advisor.
 
 Proves that across EvalAdvisorClient, review.py, review_reply.py and review_session.py:
 - Real socket creation and DNS lookups are refused (zero live network / zero spend).

@@ -1,4 +1,4 @@
-"""G11 (the lead's dev walk; benchmark 1.54): a grouped_by cross's statements read exactly the fields the cross asks for: the
+""": a grouped_by cross's statements read exactly the fields the cross asks for: the
 fact's measure, the join key on both sides, the dimension's attribute, and the validity column G9 adds when the dimension has
 one. The walk's fact (carrier_financials: a candidate measure, carrier_id as its identifier key) is refused as RouteRefused
 field_not_accounted before; the walk-like fixture now routes, with and without a validity column, and a stray field still

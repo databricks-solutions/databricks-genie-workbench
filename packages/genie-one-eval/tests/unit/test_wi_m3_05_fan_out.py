@@ -1,4 +1,4 @@
-"""WI-M3-18.1, .2 at 5.2: the run's zone is one source for the question set or, for a dataset, the scope.
+"""The run's zone is one source for the question set or, for a dataset, the scope.
 
 The persona fan-out now runs on the asking-group path: a persona's questions ask as
 its role group, one group's asking run at a time, and an unregistered persona or a group the run doesn't name is refused,

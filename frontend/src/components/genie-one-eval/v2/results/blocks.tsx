@@ -1,5 +1,5 @@
 /**
- * The result blocks a set's Overview and a run's Summary share (WI-UX2-04,
+ * The result blocks a set's Overview and a run's Summary share
  * ux-spec Screens 3 and 5): one headline, what changed since the baseline,
  * suggested changes, fixes waiting, how answers were made, and what wasn't
  * measured. Both screens render these, so the two can't disagree.

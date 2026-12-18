@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Lane B28e (the the by-level payload's safety, coverage,and scope
+// The by-level payload's safety, coverage, and scope
 // check, each read where the Run summary frame puts it, in plain words; and Wrong answers opens the headline's own
 // wrong questions. Synthetic data only.
 import { act } from "react"

@@ -2,12 +2,12 @@
 
 - A question with reference SQL is graded by its rows_match verdict, unchanged. Its expected facts, if any, are never
   counted again: one check per question.
-- A question without reference SQL but with confirmed expected facts is graded by the ADR-030 chain: a facts_match
+- A question without reference SQL but with confirmed expected facts is graded by the chain: a facts_match
   fail is wrong; facts_match values_found hands the verdict to the Correctness judge's pass or fail.
-- ADR-112 phase 2a: a question with neither, but an expected answer (MLflow's expected_response, a Chat question saved
+- phase 2a: a question with neither, but an expected answer (MLflow's expected_response, a Chat question saved
   Right), is graded by the Correctness judge alone.
 - A question with no reference SQL, no confirmed facts and no expected answer is not checked, and counts in no figure.
-- Lane LV1: a generated question whose stored level is draft (Not scored: no key) is not checked either, whatever its
+- a generated question whose stored level is draft (Not scored: no key) is not checked either, whatever its
   record carries (benchmark.yaml §1: draft counts in no Answer accuracy figure), so every figure reads the by-level
   scorecard's questions.
 
@@ -51,10 +51,10 @@ def _text(value: Any) -> bool:
 
 def answer_check(expectations: Mapping[str, Any]) -> str | None:
     """The check that grades a question's answer, given its expectations (reference_sql, expected_facts,
-    expected_answer). ADR-112 phase 2a: a question with neither SQL nor facts but an expected answer (a Chat question
-    saved Right, MLflow's expected_response) is graded by the Correctness judge alone. ADR-113: a conversation
+    expected_answer). phase 2a: a question with neither SQL nor facts but an expected answer (a Chat question
+    saved Right, MLflow's expected_response) is graded by the Correctness judge alone.: a conversation
     (expectations with turns) is graded by its conversation verdict, whatever its turn 1 holds: it counts once.
-    Lane LV1 (benchmark.yaml §1 key_strengths: draft "Counts in no Answer accuracy figure"): a generated question whose
+    (benchmark.yaml §1 key_strengths: draft "Counts in no Answer accuracy figure"): a generated question whose
     stored level has none (draft, Not scored; prepare writes it, uc 1.64 expectations_json.key_strength) has no key, so
     it is not checked, whatever SQL its record carries (a disagreed corroborated_sql keeps models[0]'s)."""
     if NOT_LEVELS.get(expectations.get("key_strength")) == NOT_SCORED:

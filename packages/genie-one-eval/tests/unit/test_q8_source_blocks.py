@@ -1,4 +1,4 @@
-"""Lane Q8 (observation 1.22; the human's live answer, MVP-blocking): Genie One names what a ``#source-<id>`` citation
+"""(observation 1.22; live answer, MVP-blocking): Genie One names what a ``#source-<id>`` citation
 cites in a source block in the answer itself: ``<a id="source-<id>"></a> **Source N: <name>**`` then ``<TYPE>: <ref>``.
 The parser reads the kind from that block; with no block, 1.21's three-part-label rule stands. Synthetic answers in the
 live shape only: every name and ID below is made up.

@@ -1,4 +1,4 @@
-"""Lane W20 (the lead's dev walk): the join evidence's source-table reads say why they failed.
+"""the join evidence's source-table reads say why they failed.
 
 On dev, a brief logged "a source table's keys unread (OSError)" once per source table, 16 times. OSError is every
 Databricks SDK error (DatabricksError subclasses IOError), so the log never said whether the app's service principal

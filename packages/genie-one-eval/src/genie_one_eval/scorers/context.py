@@ -43,7 +43,7 @@ class MetadataAccessError(Exception):
 
 
 class SourceUnreadable(Exception):
-    """The metadata reader has no way to read the source: a Page, until a Pages read API exists (design §6.4
+    """The metadata reader has no way to read the source: a Page, until a Pages read API exists (
     ``source_text_unreadable``). Nothing refused it, so no grant would help and no access request goes with it.
 
     ``object`` is what it tried to read."""
@@ -138,7 +138,7 @@ class SlotContext:
     page_audit: PageAudit | None = None  # None: no reader (Page freshness not evaluable)
     tags: TagReader | None = None  # the certification tags (source_certified, deprecated_cited); None: unknown
     rubric_items: tuple[str, ...] = ()  # the scope's plain-language rubric items (rubric judges); none: no rubric rows
-    # lane Q26j (scope_match): the run's scope version, its resolved refs and domains; None: no scope
+    # j (scope_match): the run's scope version, its resolved refs and domains; None: no scope
     scope: "ScopeRefs | None" = None
     # CS-1 (diagnosis 1.29): each Genie Agent's tables and metric views as the run's scope version's resolution recorded
     # them (rules/sources.py agent_tables_of), keyed by ref_key; None: no scope record (citation_match stays strict)
@@ -162,7 +162,7 @@ def context_text(comment: str | None, column_comments) -> str:
 class SdkMetadataReader:
     """Unity Catalog through the Databricks SDK, as the job's identity (the app service principal).
 
-    There is no known read API for Pages, so ``page`` raises SourceUnreadable (design §6.4
+    There is no known read API for Pages, so ``page`` raises SourceUnreadable (
     ``source_text_unreadable``), which ``source_exists`` reports for that Page alone."""
 
     def __init__(self, workspace_client):

@@ -1,9 +1,9 @@
-"""ADR-112 phase 2b: a person's correction of a generated item, through the store's own carry path.
+"""A person's correction of a generated item, through the store's own carry path.
 
 A draft on a generated benchmark's newest version N saves the curated version N+1 (package/benchmark.yaml
 curated_version): every live item keeps its ID, route, holdout and review, and an edited one carries the correction.
 The correction rides on the item, so the next generate, which carries every live item, keeps it, and a fresh rebuild of
-the item never replaces it. The rig is WI-M3G-09's (the fake SQL engine and the fake MLflow)."""
+the item never replaces it. The test rig uses a fake SQL engine and fake MLflow."""
 
 from datetime import UTC, datetime
 
@@ -52,7 +52,7 @@ def test_the_next_generate_keeps_the_correction_over_a_fresh_rebuild(engine, mlf
 
 
 def test_a_run_of_a_curated_version_reads_the_rubric_of_the_generate_run_before_it(fake_mlflow):
-    """benchmark.yaml §11 rubric: a curated version has no generate run of its own, so prepare reads the newest earlier
+    """A curated version has no generate run of its own, so prepare reads the newest earlier
     one's rubric instead of refusing summary_unreadable."""
     from genie_one_eval.datasets.mlflow_uc import benchmark_ref
     from genie_one_eval.pipeline import run_phase
@@ -83,7 +83,7 @@ def test_a_curated_version_on_a_stale_base_or_an_unknown_item_writes_nothing(eng
 
 
 def test_q26c_a_correction_names_the_draft_save_that_wrote_it_and_an_older_one_names_none(engine, mlf):
-    """lane Q26c (curated_version.identity): the row keeps the draft and revision; a correction without them is
+    """The row keeps the draft and revision; a correction without them is
     written without the keys, so a row written before them reads back the same."""
     import json
 

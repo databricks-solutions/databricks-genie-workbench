@@ -34,8 +34,8 @@ const rows = () => [...host.querySelectorAll("tbody tr")].map((tr) => [...tr.que
 const blocks = () => [...host.querySelector("[data-testid='g1e-md-body']")!.children] as HTMLElement[]
 const toggle = () => host.querySelector<HTMLButtonElement>("[data-testid='g1e-md-show-all']")
 
-describe("NIGHT-1 item 6 a result table reads", () => {
-  it("NIGHT-1 each header keeps one line, truncated, its full name as the title", async () => {
+describe("a result table reads", () => {
+  it("each header keeps one line, truncated, its full name as the title", async () => {
     await act(async () => root.render(<Markdown text={TABLE} />))
     const long = headers()[2]
     expect(long.getAttribute("title")).toBe(LONG_HEADER)
@@ -44,7 +44,7 @@ describe("NIGHT-1 item 6 a result table reads", () => {
     expect(host.querySelector("table")?.parentElement?.className).toContain("overflow-x-auto")
   })
 
-  it("NIGHT-1 a number sits right-aligned; words don't", async () => {
+  it("a number sits right-aligned; words don't", async () => {
     await act(async () => root.render(<Markdown text={TABLE} />))
     const [north] = rows()
     expect(north[0].dataset.numeric).toBeUndefined()
@@ -52,7 +52,7 @@ describe("NIGHT-1 item 6 a result table reads", () => {
     expect(north[2].className).toContain("text-right")
   })
 
-  it("NIGHT-1 with readable numbers, a figure groups its thousands, and a year column stays as written", async () => {
+  it("with readable numbers, a figure groups its thousands, and a year column stays as written", async () => {
     await act(async () => root.render(<Markdown text={TABLE} readableNumbers />))
     const [north, south] = rows()
     expect(north[1].textContent).toBe("2025")
@@ -61,8 +61,8 @@ describe("NIGHT-1 item 6 a result table reads", () => {
   })
 })
 
-describe("NIGHT-1 item 6 a long answer collapses after a few blocks", () => {
-  it("NIGHT-1 past the limit, the rest is hidden behind Show all, and Show less folds it again", async () => {
+describe("a long answer collapses after a few blocks", () => {
+  it("past the limit, the rest is hidden behind Show all, and Show less folds it again", async () => {
     await act(async () => root.render(<Markdown text={PARAGRAPHS(7)} collapseAfter={4} />))
     expect(blocks().map((b) => b.hidden)).toEqual([false, false, false, false, true, true, true])
     expect(toggle()?.textContent).toBe("Show all")
@@ -74,7 +74,7 @@ describe("NIGHT-1 item 6 a long answer collapses after a few blocks", () => {
     expect(blocks().filter((b) => b.hidden)).toHaveLength(3)
   })
 
-  it("NIGHT-1 within the limit, or with no limit, nothing is hidden and there's no Show all", async () => {
+  it("within the limit, or with no limit, nothing is hidden and there's no Show all", async () => {
     await act(async () => root.render(<Markdown text={PARAGRAPHS(4)} collapseAfter={4} />))
     expect(blocks().some((b) => b.hidden)).toBe(false)
     expect(toggle()).toBeNull()

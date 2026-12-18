@@ -22,7 +22,7 @@ async function open() {
   await click("g1e-level-explainer-open")
 }
 
-describe("wi_ux2_22 one link opens one explainer from the one glossary (AC-WI-UX2-22.1)", () => {
+describe("one link opens one explainer from the one glossary", () => {
   it("wi_ux2_22 the link asks what this is based on and opens a dialog with that title", async () => {
     await render(<LevelExplainerLink />)
     expect(q("g1e-level-explainer-open")!.textContent).toBe(EXPLAINER_TITLE)
@@ -62,7 +62,7 @@ describe("wi_ux2_22 one link opens one explainer from the one glossary (AC-WI-UX
   })
 })
 
-describe("wi_ux2_22 the levels are a ladder, strongest first (AC-WI-UX2-22.2)", () => {
+describe("the levels are a ladder, strongest first", () => {
   it("wi_ux2_22 Certified, Defined, Inferred in that order, each with its marker and the glossary's explanation", async () => {
     await open()
     const levels = qa("g1e-level-ladder-row", groupOf("levels"))
@@ -102,7 +102,7 @@ describe("wi_ux2_22 the levels are a ladder, strongest first (AC-WI-UX2-22.2)", 
   })
 })
 
-describe("wi_ux2_22 not levels is its own group (AC-WI-UX2-22.3)", () => {
+describe("not levels is its own group", () => {
   it("wi_ux2_22 Hand-off check and Not scored are explained there, with the glossary's words and no level marker", async () => {
     await open()
     const group = groupOf("not-levels")
@@ -114,7 +114,7 @@ describe("wi_ux2_22 not levels is its own group (AC-WI-UX2-22.3)", () => {
   })
 })
 
-describe("wi_ux2_22 what can happen to a question is never a level (AC-WI-UX2-22.4)", () => {
+describe("what can happen to a question is never a level", () => {
   it("wi_ux2_22 ready, set aside, rejected, retired and held out, one line each, with no level marker", async () => {
     await open()
     const group = groupOf("happens")
@@ -136,7 +136,7 @@ describe("wi_ux2_22 what can happen to a question is never a level (AC-WI-UX2-22
   })
 })
 
-describe("wi_ux2_22 each level has one marker: shape and colour, and the word (AC-WI-UX2-22.5)", () => {
+describe("each level has one marker: shape and colour, and the word", () => {
   it("wi_ux2_22 the marker shows the Benchmark's shape and word, with its tone, from one component", async () => {
     await render(<><LevelMarker word="certified" /><LevelMarker word="defined" /><LevelMarker word="inferred" /></>)
     const markers = qa("g1e-level-marker")

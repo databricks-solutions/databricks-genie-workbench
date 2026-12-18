@@ -1,4 +1,4 @@
-"""AC-WI-M3-22.1 (source 1), uc 1.55 question_set_versions: a run pinned to a
+"""Owner source 1, uc 1.55 question_set_versions: a run pinned to a
 YAML version's dataset is owned by that version's owners, recorded with the version at import and read at each view
 (never cached, never snapshotted on the run). A dataset no YAML import recorded grants nothing. Synthetic only."""
 

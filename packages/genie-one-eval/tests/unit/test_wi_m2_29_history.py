@@ -1,4 +1,4 @@
-"""WI-M2-29, ADR-118 (C3a): the asking run's clearing, as the group (history.clear_as_group), on FakeGenieOneApi.
+""" (C3a): the asking run's clearing, as the group (history.clear_as_group), on FakeGenieOneApi.
 
 Every page is listed before any delete; only the chats updated before guard_at are deleted; a failed step stops the
 clearing with its record (status, deleted, failed, reason) and nothing more is asked. The group never reads who it is:
@@ -119,7 +119,7 @@ def test_a_failing_delete_stops_there_with_the_counts_so_far(status, reason):
 
 
 def test_a_partial_delete_is_a_failure_even_when_only_the_last_one_fails():
-    """The human's condition 2 (2026-11-01 approval): any failed delete stops the clearing."""
+    """The human's condition 2 (approval): any failed delete stops the clearing."""
     api = FakeGenieOneApi(_convs(150), fail={("DELETE", "c149"): 503})
     with pytest.raises(HistoryNotCleared) as e:
         _clear(api)

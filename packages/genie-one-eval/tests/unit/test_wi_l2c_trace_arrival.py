@@ -1,4 +1,4 @@
-"""L2c (the human's trace decision; uc 1.78, runs.config_json.preflight.trace_arrival): the grade that reads the trace view
+"""L2c (trace decision; uc 1.78, runs.config_json.preflight.trace_arrival): the grade that reads the trace view
 records what its read saw, so Setup's trace row reads the newest run's record and never scans the view itself.
 
 The record is {table, observed_at, turn_seen}: observed_at the newest span of the engine's asks the read returned (the

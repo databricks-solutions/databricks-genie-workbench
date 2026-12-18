@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Lane B28k (S1 a run-recorded row never counts as a blocking requirement in
+// A run-recorded row never counts as a blocking requirement in
 // the header (the backend's missing_required counts source config only); S8 one list of first steps;
 // S13 /config read once per session, bounded, rechecked on demand; S18 Setup's Back goes where it was opened from in
 // the app, or Home. Synthetic data only.
@@ -22,7 +22,7 @@ const MCP_MISSING: GrantStatus = {
   recorded_run_id: "3f2b8c1e-0a4d-4e8f-9b6a-1c2d3e4f5a6b", recorded_at: "2026-10-29T10:00:00Z",
 }
 
-describe("S1: a run-recorded row never blocks in the header (AC-WI-M1-24.3)", () => {
+describe("S1: a run-recorded row never blocks in the header", () => {
   it("a missing run-recorded required row is one to look at, never a required count, while runs can start", () => {
     const indicator = setupIndicatorOf(config({ grants: [CONFIG_EXAMPLE.grants[0], MCP_MISSING], can_start: true }))
     expect(indicator.kind).not.toBe("required")

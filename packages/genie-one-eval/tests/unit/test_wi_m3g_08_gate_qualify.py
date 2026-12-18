@@ -430,7 +430,7 @@ def test_wi_m3g_08_gate_a_keyless_item_runs_no_round_trip():
     assert (q.qualification.state, q.qualification.reasons, q.qualification.key_at_generate) == ("qualified", [], None)
 
 
-# --- R5: one family rule, both families known and different -----------------------------------
+# --- One family rule, both families known and different -----------------------------------
 
 class NoModel:
     def __call__(self, prompt, payload):
@@ -533,7 +533,7 @@ def test_wi_m3g_08_gate_quality_has_its_own_slot_and_none_is_undecidable():
     assert h.asked("question_quality") == []
 
 
-# --- R10: a later candidate holding an earlier one's item_id --------------------------------------
+# --- A later candidate holding an earlier one's item_id --------------------------------------
 
 @pytest.mark.parametrize("later", [
     lambda: candidate(1, question="Which region led net revenue?", pattern="revenue.other:lookup"),
@@ -562,7 +562,7 @@ def test_wi_m3g_08_gate_a_later_item_with_an_earlier_items_id_gets_its_own_check
 
 @pytest.mark.parametrize("rebuilt", [lambda: candidate(1), lambda: keyless(1)], ids=["keyed", "keyless"])
 def test_wi_m3g_09_a_candidate_a_carried_item_holds_fails_duplicate_with_no_gate_model_call(rebuilt):
-    # benchmark 1.7 §5: an item the version carries is earlier than every candidate, and collides by item_id only
+    # benchmark 1.7: an item the version carries is earlier than every candidate, and collides by item_id only
     again = rebuilt()
     other = candidate(2, pattern=again.pattern_id)
     rt, h, wh, alone = round_tripper(), helper(quality=GOOD), Warehouse(), Warehouse()
@@ -583,7 +583,7 @@ def test_wi_m3g_09_a_candidate_a_carried_item_holds_fails_duplicate_with_no_gate
     assert outcome(checks(run([rebuilt()])[0])["duplicate"]) == ("pass", None)  # without the carried IDs
 
 
-# --- R11: every outcome is a BenchmarkItem -----------------------------------------------------
+# --- Every outcome is a BenchmarkItem -----------------------------------------------------
 
 def test_wi_m3g_08_gate_every_outcome_survives_the_benchmark_item_contract():
     outcomes = {
@@ -613,10 +613,10 @@ def test_wi_m3g_08_gate_every_outcome_survives_the_benchmark_item_contract():
     assert outcomes["excluded route error"][0].qualification.reasons == ["route_error:TimeoutError"]
 
 
-# --- batch 4 review P1-1: only a keyed question has a quality rule ------------------------------
+# --- Only a keyed question has a quality rule ------------------------------
 
 UNGATED = {
-    # benchmark 1.61 §5b: a keyless out_of_scope or ambiguous item has its kind's own rule (test_f082_special_gate)
+    # benchmark 1.61: a keyless out_of_scope or ambiguous item has its kind's own rule (test_f082_special_gate)
     "ambiguous with a key": {"item_kind": "ambiguous", "expect": "clarify", "key_strength": "draft"},
     "follow_up": {"item_kind": "follow_up"},
     "persona": {"item_kind": "persona"},

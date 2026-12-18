@@ -220,21 +220,31 @@ function baseName(name: string): string {
 const BENCHMARK_REF = /\.benchmark_([a-z0-9_]{1,64})__b([1-9][0-9]*)$/
 
 /**
- * Walk W11: a run's set name in words. A benchmark run's stored name is its dataset's table name, which is never shown
+ * A run's set name in words. A benchmark run's stored name is its dataset's table name, which is never shown
  * (the display rule): it reads as its scope (or authored benchmark) and version, "slice-2 · benchmark v1".
  */
 function runSetName(run: Pick<RunSummary, "question_set_ref" | "question_set_name"> & Partial<Pick<RunSummary, "scope_id" | "benchmark_id" | "benchmark_version">>): string {
   const benchmark = BENCHMARK_REF.exec(run.question_set_ref)
   if (benchmark == null) return baseName(run.question_set_name)
   const owner = run.scope_id || run.benchmark_id || benchmark[1]
-  const version = run.benchmark_version ?? Number(benchmark[2])
-  return `${owner} · benchmark v${version}`
+  return `${owner} · benchmark v${runBenchmarkVersion(run)}`
+}
+
+/**
+ * The benchmark version a run asked: its recorded benchmark_version (a scope's generated benchmark), else the version
+ * its dataset names (benchmark_<key>__b<N>, how a Chat-written or curated benchmark's run records it). Null for a
+ * run of a question-set file. The backend's review context reads a run's version the same way.
+ */
+export function runBenchmarkVersion(run: Pick<RunSummary, "question_set_ref"> & Partial<Pick<RunSummary, "benchmark_version">>): number | null {
+  if (run.benchmark_version != null) return run.benchmark_version
+  const benchmark = BENCHMARK_REF.exec(run.question_set_ref)
+  return benchmark == null ? null : Number(benchmark[2])
 }
 
 const KIND_WORDS: Readonly<Record<string, string>> = { target: "Target", must_never_break: "Must never break" }
 
 /**
- * Walk W11: two cards of one name say what tells them apart: their kind when it differs, else where the set lives
+ * Two cards of one name say what tells them apart: their kind when it differs, else where the set lives
  * (a YAML file, an evaluation dataset, or no longer listed), else their order.
  */
 function nameApart(groups: SetGroup[]): void {
@@ -482,7 +492,7 @@ export function roleLabel(role: string): string {
   return Object.hasOwn(OWNER_ROLE_LABEL, role) ? OWNER_ROLE_LABEL[role] : role
 }
 
-/** Walk W12: "2 fixes waiting for the curator · 1 fix waiting for the agent author", or "No fixes waiting". */
+/** "2 fixes waiting for the curator · 1 fix waiting for the agent author", or "No fixes waiting". */
 export function fixesWaitingText(waiting: Readonly<Record<string, number>>): string {
   const rows = fixesWaitingRows(waiting)
   if (rows.length === 0) return "No fixes waiting"

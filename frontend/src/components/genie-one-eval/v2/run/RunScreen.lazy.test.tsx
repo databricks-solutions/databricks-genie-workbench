@@ -47,7 +47,7 @@ afterEach(async () => {
 })
 
 // The cases run in order: each asserts what has been loaded so far.
-describe("wi_m2_14 tab bodies load lazily (ux-spec Tabs, review r1 P2)", () => {
+describe("tab bodies load lazily", () => {
   it("wi_m2_14 importing Run detail, and showing a running run, loads no tab body", async () => {
     expect(loaded).toEqual({ overview: false, questions: false })
     vi.useFakeTimers()

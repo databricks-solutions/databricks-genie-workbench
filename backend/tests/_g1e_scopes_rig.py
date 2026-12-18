@@ -1,4 +1,4 @@
-"""Fakes for the F-095 scope, plan and generate route tests.
+"""Fakes for scope, plan and generate route tests.
 
 The warehouse is ``_g1e_fakes.FakeWarehouse`` (SQLite with the uc contract's tables). Two
 clients stand in for the two identities and record every call: ``ws`` (the rig's
@@ -87,7 +87,7 @@ class UserClient:
         if path == "/api/2.0/lakeview/dashboards":
             self._gate("dashboards")
             return {"dashboards": list(self.dashboards)}
-        if path == "/api/2.0/domains":  # lane Q26k (ADR-117 Q1): the caller's Domains list, when a test sets it
+        if path == "/api/2.0/domains":  # The caller's Domains list, when a test sets it
             self._gate("domains")
             if self.domains is None:
                 raise PermissionError("domains refused")

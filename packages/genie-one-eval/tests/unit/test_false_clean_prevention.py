@@ -10,7 +10,7 @@ Reproduces the independent synthetic finding FIRST (1 completed observation, pin
 6. Missing ground truth.
 7. Withheld or inaccessible evidence.
 8. Pending and partial runs.
-Plus preserves valid ADR-030 `facts_match=values_found` -> `correctness` handoffs.
+Plus preserves valid `facts_match=values_found` -> `correctness` handoffs.
 """
 
 from __future__ import annotations

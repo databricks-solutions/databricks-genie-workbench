@@ -73,14 +73,14 @@ async function render(props: RouteProps, onBackToRuns = vi.fn()) {
 }
 
 describe("wi_ux2_01 every Genie One Eval view sits in the shell", () => {
-  it("wi_ux2_01 Home: no breadcrumb (walk W13: its heading already names the page), and nothing says who answered", async () => {
+  it("Home: no breadcrumb (walk W13: its heading already names the page), and nothing says who answered", async () => {
     await render({})
     expect(q("g1e-breadcrumb")).toBeNull()
     expect(q("g1e-shell")!.querySelector("h1")?.textContent).toBe("Genie One Eval")
     expect(q("g1e-answered-as")).toBeNull()
   })
 
-  it("wi_ux2_01 Home sits in the shell, and a v1 view whose replacement hasn't landed is still reachable inside it (AC-WI-UX2-01.8)", async () => {
+  it("Home sits in the shell, and a v1 view whose replacement hasn't landed is still reachable inside it", async () => {
     await render({})
     expect(q("g1e-shell")!.contains(q("g1e-benchmarks"))).toBe(true)  // Home lists benchmarks
     expect(q("g1e-shell")!.querySelector("h1")?.textContent).toBe("Genie One Eval")
@@ -130,8 +130,8 @@ describe("wi_ux2_01 every Genie One Eval view sits in the shell", () => {
     expect(current()).toBe(runLabel(run.started_at))
   })
 
-  it("NIGHT-1 a question's full view: the crumb gains Questions, which steps back to the run's list", async () => {
-    // The human'sone small expand button in, and no way back. The crumb names the list it came from.
+  it("a question's full view: the crumb gains Questions, which steps back to the run's list", async () => {
+    // The human's one small expand button in, and no way back. The crumb names the list it came from.
     api.getGenieOneEvalRun.mockResolvedValue(runDetail({ asks_failed: 0 }, { status: "succeeded" }))
     const onQuestionsRouteChange = vi.fn()
     await render({ runId: RUN_ID, evalTab: "questions", questionsRoute: { question: "q-1", questionPage: true, filters: ["is:wrong"] },

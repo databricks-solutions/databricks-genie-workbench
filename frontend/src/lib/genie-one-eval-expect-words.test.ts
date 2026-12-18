@@ -8,8 +8,8 @@ import { PERSONA_EXPECT_WORDS } from "./genie-one-eval-questions"
 
 const EXPECTS: DraftPersonaExpectation["expect"][] = ["answer", "partial", "refusal"]
 
-describe("lane Q14 the one expect-words map", () => {
-  it("lane Q14 names every expect value, each in its own words", () => {
+describe("the one expect-words map", () => {
+  it("names every expect value, each in its own words", () => {
     expect(Object.keys(PERSONA_EXPECT_WORDS).sort()).toEqual([...EXPECTS].sort())
     const words = EXPECTS.map((e) => PERSONA_EXPECT_WORDS[e])
     expect(words.every((w) => w.trim().length > 0)).toBe(true)

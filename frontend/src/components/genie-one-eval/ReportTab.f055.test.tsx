@@ -175,7 +175,7 @@ function expectNoDeltas() {
   expect(host.textContent).not.toContain("pts")
 }
 
-describe("wi_m2_26 F-055 at api 1.13: the report read (R-01)", () => {
+describe("at api 1.13: the report read (R-01)", () => {
   it("wi_m2_26 a long report renders whole, its table as a table, and Download and Copy carry every line", async () => {
     api.getGenieOneEvalRunReport.mockResolvedValue(reportOf({ report: LONG_REPORT }))
     await render()
@@ -244,7 +244,7 @@ describe("wi_m2_26 F-055 at api 1.13: the report read (R-01)", () => {
   })
 })
 
-describe("wi_m2_26 F-055 at api 1.13: the previous run (R-02)", () => {
+describe("at api 1.13: the previous run (R-02)", () => {
   it("wi_m2_26 an earlier run on another version of the set is never the previous run", async () => {
     const thisRun = summary({ question_set_name: LABELLED })
     api.listGenieOneEvalRuns.mockResolvedValue([
@@ -293,7 +293,7 @@ describe("wi_m2_26 F-055 at api 1.13: the previous run (R-02)", () => {
   })
 })
 
-describe("wi_m2_26 F-055 at api 1.13: the comparison (R-03)", () => {
+describe("at api 1.13: the comparison (R-03)", () => {
   it("wi_m2_26 a compare 409 for different versions shows its detail, never deltas", async () => {
     api.compareGenieOneEvalRuns.mockRejectedValue(conflict(VERSIONS_DETAIL))
     await render()

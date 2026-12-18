@@ -24,7 +24,7 @@ def _strip_literals(sql):
     return re.sub(r"'(?:[^'\\]|\\.)*'", "''", sql)
 
 
-# --- AC-WI-M1-07.1 -----------------------------------------------------------
+# --- -----------------------------------------------------------
 
 
 def test_wi_m1_07_ensure_tables_twice_is_a_no_op_the_second_time():
@@ -99,7 +99,7 @@ def test_wi_m1_07_a_router_created_runs_table_is_accepted_unchanged_and_the_rest
     assert engine.snapshot()["tables"][runs_name][0] == router_runs[0]
 
 
-# --- AC-WI-M1-07.2 -----------------------------------------------------------
+# --- -----------------------------------------------------------
 
 
 def test_wi_m1_07_a_new_column_is_added_nullable_and_nothing_is_dropped_or_renamed():
@@ -136,7 +136,7 @@ def test_wi_m1_07_names_that_are_not_plain_identifiers_are_refused():
         Store(FakeSqlEngine(), "main", "genie_one_eval`")
 
 
-# --- AC-WI-M1-07.3 -----------------------------------------------------------
+# --- -----------------------------------------------------------
 
 
 def _store():
@@ -158,7 +158,7 @@ def test_wi_m1_07_the_same_observation_written_twice_is_one_row():
 
 
 def test_wi_m1_07_an_observation_row_carries_its_persona_and_run_as():
-    # batch 3 review P2-2: uc 1.17's observations.persona and run_as columns are written, not left null
+    # batch 3 review uc 1.17's observations.persona and run_as columns are written, not left null
     engine, store = _store()
     obs = observation_from_fixture(load_fixture("q13"), run_id="run-1", question_id="q13", repeat=1)
     store.upsert_observation(obs.model_copy(update={"persona": "finance-analyst", "run_as": "persona:finance-analyst"}))

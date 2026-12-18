@@ -1,4 +1,4 @@
-"""WI-M3-06 verdicts and traces: a finished session's conversation verdict is written once, its two session
+"""A finished session's conversation verdict is written once, its two session
 judges' verdicts are their outcomes (JUDGE-1) and sit in no measure, and each live per-turn trace carries the run ID and the
 session ID beside the observations. Synthetic data only.
 """

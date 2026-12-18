@@ -1,6 +1,6 @@
 /**
- * Lane Q27e (the a scope's fixes deduped across their states (P7), and the glossary's
- * new and corrected rows. Behaviour only, synthetic data. (S1 was left as AC-WI-M1-24.3 has it; see the report.)
+ * A scope's fixes deduped across their states, and the glossary's
+ * new and corrected rows. Behaviour only, synthetic data.
  */
 import { describe, expect, it } from "vitest"
 import { recommendation } from "@/components/genie-one-eval/fixtures"

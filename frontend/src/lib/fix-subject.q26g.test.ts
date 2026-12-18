@@ -1,5 +1,5 @@
 /**
- * Lane Q26g (3 L3-14): a fix stored before the engine stopped naming questions as subjects (or a Benchmark fix,
+ * A fix stored before the engine stopped naming questions as subjects (or a Benchmark fix,
  * whose subject is its own item) never shows the question's ID as its title or the asset an owner is missing for.
  */
 import { describe, expect, it } from "vitest"

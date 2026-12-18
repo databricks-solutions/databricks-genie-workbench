@@ -235,8 +235,8 @@ describe("Report retest evidence", () => {
   })
 })
 
-describe("wi_m2_26 Report tab: the report (AC-09, AC-WI-M2-26.1)", () => {
-  it("wi_m2_26 requests the run's report and renders it in the page, never as its source (AC-WI-M2-26.1 amended, AC-WI-UX2-09.5)", async () => {
+describe("Report tab: the report", () => {
+  it("requests the run's report and renders it in the page, never as its source (AC- amended)", async () => {
     await render()
     expect(api.getGenieOneEvalRunReport).toHaveBeenCalledWith(THIS_ID)
     const shown = q("g1e-report-text")!
@@ -310,7 +310,7 @@ describe("wi_m2_26 Report tab: the report (AC-09, AC-WI-M2-26.1)", () => {
   })
 })
 
-describe("wi_m2_26 Report tab: Running and Finished, no report (AC-15, ux-spec Report tab)", () => {
+describe("Report tab: Running and Finished, no report", () => {
   const NONE = "No report was written for this run."
   const PENDING = "Writing the report, about 1 min. The report is written when the run finishes."
   const nullReport = (status: RunReport["status"]) => ({ built: true, data: { ...REPORT_EXAMPLE, status, report: null, report_ref: null } })
@@ -381,7 +381,7 @@ describe("wi_m2_26 Report tab: Running and Finished, no report (AC-15, ux-spec R
   })
 })
 
-describe("wi_m2_26 Report tab: states (AC-12, ux-spec Report tab)", () => {
+describe("Report tab: states", () => {
   it("wi_m2_26 Loading shows a text skeleton", async () => {
     api.getGenieOneEvalRunReport.mockReturnValue(new Promise(() => {}))
     await render()
@@ -434,8 +434,8 @@ describe("wi_m2_26 Report tab: states (AC-12, ux-spec Report tab)", () => {
   })
 })
 
-describe("wi_m2_26 Report tab: compare (AC-10, AC-WI-M2-26.2)", () => {
-  it("wi_m2_26 looks for the previous run with limit=100 and the run's question_set_ref (AC-WI-M2-26.2, architect 7154cc65)", async () => {
+describe("Report tab: compare", () => {
+  it("looks for the previous run with limit=100 and the run's question_set_ref (AC-, architect 7154cc65)", async () => {
     await render()
     expect(api.listGenieOneEvalRuns).toHaveBeenCalledTimes(1)
     expect(api.listGenieOneEvalRuns).toHaveBeenCalledWith(100, SET_REF)
@@ -443,7 +443,7 @@ describe("wi_m2_26 Report tab: compare (AC-10, AC-WI-M2-26.2)", () => {
     expect(api.compareGenieOneEvalRuns).not.toHaveBeenCalled()
   })
 
-  it("wi_m2_26 an older run opened from the Runs list finds its own predecessor past newer runs (Q-03, ux-spec J7)", async () => {
+  it("an older run opened from the Runs list finds its own predecessor past newer runs (Q-03)", async () => {
     // Newest first, as GET /runs answers: two later runs, then this one, then its predecessor and an older one.
     const OLDER_ID = "0b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e"
     const list = [
@@ -558,7 +558,7 @@ describe("wi_m2_26 Report tab: compare (AC-10, AC-WI-M2-26.2)", () => {
   })
 })
 
-describe("wi_m2_26 Report tab: no earlier run (AC-11, AC-WI-M2-26.3)", () => {
+describe("Report tab: no earlier run", () => {
   it("wi_m2_26 Empty: no earlier run disables Compare with the tooltip, and no compare is requested", async () => {
     api.listGenieOneEvalRuns.mockResolvedValue([THIS_RUN])
     await render()
@@ -644,7 +644,7 @@ describe("wi_m2_26 Report tab: no earlier run (AC-11, AC-WI-M2-26.3)", () => {
   })
 })
 
-// api 1.13 (F-073 option (c)): like for like only.
+// api 1.13): like for like only.
 const VERSIONS_DETAIL = "These runs used different versions of finance-revenue (v1a2b3c4d and v5e6f7a8b), so they aren't compared like for like."
 const UNNAMED_DETAIL = "These runs used different versions of finance-revenue (v1a2b3c4d and an unnamed version), so they aren't compared like for like."
 const SETS_DETAIL = "These runs used different question sets or versions, so they can't be compared"
@@ -663,7 +663,7 @@ function expectNoDeltas() {
 
 // architect's R6 ruling: the previous run has the same question_set_name,
 // which carries the YAML version's label; question_set_version is the per-pin digest.
-describe("wi_m2_26 the previous run is matched by question_set_name, not the digest (AC-WI-M2-26.2, R6)", () => {
+describe("the previous run is matched by question_set_name, not the digest (AC-, R6)", () => {
   const LABEL = "airline-m1-smoke-agent (ved9ed82c)"
   const DIGEST_THIS = "ad9c7c3b".padEnd(64, "0")
   const DIGEST_PREV = "753075cb".padEnd(64, "0")
@@ -730,7 +730,7 @@ describe("wi_m2_26 the previous run is matched by question_set_name, not the dig
   })
 })
 
-describe("wi_m2_03 Compare is like for like only (AC-WI-M2-03.15, api 1.13)", () => {
+describe("Compare is like for like only (AC-, api 1.13)", () => {
   it.each([["both labels", VERSIONS_DETAIL], ["an unnamed version", UNNAMED_DETAIL], ["different sets", SETS_DETAIL]])(
     "wi_m2_03 a different-versions 409 shows its detail in place of the deltas: %s",
     async (_case, detail) => {
@@ -777,7 +777,7 @@ describe("wi_m2_03 Compare is like for like only (AC-WI-M2-03.15, api 1.13)", ()
   })
 })
 
-describe("wi_ux2_09 the Report leads with the headline, the main cause and the top fix (AC-WI-UX2-09.5, ux-spec Screen 13)", () => {
+describe("the Report leads with the headline, the main cause and the top fix", () => {
   const headline = (right: number, evaluable: number) => ({
     right, evaluable, total: 42, value: right / evaluable, reason: null, not_evaluable: 42 - evaluable,
     not_evaluable_by_reason: {}, partial: false, consistent: null, consistency_evaluable: 0,

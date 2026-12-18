@@ -272,7 +272,7 @@ def _named(node_id: str, kind: str, label: str | None, titles: Mapping[str, str 
 def build_estate_map(run_id: str, questions: Sequence[Question], observations: Sequence[Observation],
                      domains: DomainView | None, scope_assets: Mapping[str, str], *, now: datetime, tags=None,
                      titles: Mapping[str, str | None] | None = None) -> dict:
-    """F-162 (slice 6's 6.2; api and uc 1.49): the estate map, scope estate. The run map's graph over the whole of the
+    """ ('s 6.2; api and uc 1.49): the estate map, scope estate. The run map's graph over the whole of the
     run's scope: every asset the run's questions touched, as the run map has them, plus every asset the scope version
     resolved (``scope_assets``, node ID -> kind, from ``scope_assets``), each under its domain. An asset no question
     touched has size 0, a coverage gap; a domain counts it as a member and its size counts only touched questions.
@@ -309,7 +309,7 @@ def build_run_map(run_id: str, questions: Sequence[Question], observations: Sequ
                   scope: str = RUN_SCOPE) -> dict:
     """api 1.78 RunMap (status ready) for the run's ``questions`` from its stored ``observations``; ``tags``: the
     TagReader grade's source checks read (None: no marks); ``titles``: ``run_asset_titles`` (None: the listing
-    unread, api 1.95). F-162: ``extra_assets`` (node ID -> kind) are added untouched, for the estate map."""
+    unread, api 1.95).: ``extra_assets`` (node ID -> kind) are added untouched, for the estate map."""
     by_question: dict[str, list[Observation]] = {}
     for o in observations:
         by_question.setdefault(o.question_id, []).append(o)

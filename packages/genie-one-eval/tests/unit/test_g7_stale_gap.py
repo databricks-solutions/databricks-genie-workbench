@@ -1,4 +1,4 @@
-"""G7 (the lead's judging error, diagnosis 1.24): stale context needs a meaningful gap. A cited asset is stale against an expected
+"""(judging error, diagnosis 1.24): stale context needs a meaningful gap. A cited asset is stale against an expected
 source only when that source is newer by more than STALE_GAP (24 hours). Two times one load apart (a write, a refresh) never
 fail freshness and never place stale_context; a stale-only same-load fail holds no step, so a wrong answer is placed by the
 repeat or route cause, not by stale context. Synthetic timestamps and names only."""

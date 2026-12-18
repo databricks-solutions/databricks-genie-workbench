@@ -1,5 +1,5 @@
 /**
- * ADR-113 increment 4: a conversation's words on the Screens, one place for the run's Questions table, the
+ * A conversation's words on the Screens, one place for the run's Questions table, the
  * question workspace and the Benchmarks view. A conversation is one question with its turns inside it; its verdict
  * (api ConversationVerdict, diagnosis 1.14) is pass, wrong_turn naming the turns, or not_evaluable with its reason.
  */

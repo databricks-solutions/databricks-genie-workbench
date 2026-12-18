@@ -3,7 +3,7 @@
  * in the URL. Choose (by catalog, or by domain once one is listed: AC-WI-M3G-22.7), Access,
  * Plan (with the estimate and the cost cap before Generate),
  * Review (generation progress, then the optional review by pattern),
- * and Run. Choose, Plan andare the scope screens F-092 and F-093
+ * and Run. Choose, Plan andare the scope screens F-092 and
  * built, inside the wizard.
  */
 import { useCallback, useEffect, useImperativeHandle, useRef, useState } from "react"

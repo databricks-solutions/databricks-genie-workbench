@@ -1,4 +1,4 @@
-"""WI-M2-34, trace review r2 (decided past the cap): tracing/emit.py takes span names and
+""" trace review r2 (decided past the cap): tracing/emit.py takes span names and
 tag keys only as the mirror's SpanName/TagKey members (or a Patterned built from one) and raises
 ConventionError on anything else, before MLflow is called, however the string was bound.
 

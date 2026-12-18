@@ -1,4 +1,4 @@
-"""Lane Q26g (package/recommendation.yaml 1.9):
+"""Recommendation rules (from package/recommendation.yaml 1.9):
 
 - L3-39: no fix is proposed from a held-out question (holdout true). Held-out questions check fixes fairly; they are
   never used to choose them. A Benchmark fix of a held-out item still goes to the question-set author.

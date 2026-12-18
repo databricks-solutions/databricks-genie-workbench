@@ -1,5 +1,5 @@
 """A dashboard's owner definitions, from its serialized body (package/scope.yaml 1.25
-``dashboard_semantics``; SPK-39's shape in .harness/reports/spk-39-dashboard-shape.md).
+``dashboard_semantics``; 's shape in.harness/reports/spk-39-dashboard-shape.md).
 
 Pure over the body it's handed (a JSON string, or None when it couldn't be read); nothing from Auto-Optimize
 . The rules:

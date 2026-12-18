@@ -1,5 +1,5 @@
-"""One MLflow trace per item a generate run built (package/mlflow_conventions.yaml 1.16 ``generate_trace``; F-134,
-WI-M3G-27).
+"""One MLflow trace per item a generate run built (package/mlflow_conventions.yaml 1.16 ``generate_trace``,
+).
 
 The generate job calls ``trace_items`` with the items it built, excluded ones included, once its store step has
 written; a run whose store step wrote nothing traces nothing. A carried item's rebuild that the gate excluded as its

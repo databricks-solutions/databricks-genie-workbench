@@ -7,7 +7,7 @@ record upstream reason phrases and the identifiers in a Stop URL. ``http.client`
 request and reply when its ``debuglevel`` is on. A persona's name, role group, a scope's
 domains and tags, and an upstream refusal's text would all reach a handler that way.
 
-``contained`` withholds those for the block, the pattern of the (now removed) SPK-33 probe and of the
+``contained`` withholds those for the block, using the same pattern as the
 engine's ``genie_one_eval.diagnostics``, but scoped to the block rather than the process:
 - the log-record factory is wrapped, so a record from the ``TREES`` loggers is withheld as
   it's made, a logger created mid-block included: its message becomes ``WITHHELD``, its args,

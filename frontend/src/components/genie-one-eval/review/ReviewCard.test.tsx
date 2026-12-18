@@ -68,7 +68,7 @@ describe("M24h a card whose every check passed folds them into one line", () => 
   })
 })
 
-describe("ReviewCard (WI-M3G-17.1, 17.2)", () => {
+describe("ReviewCard (17.2)", () => {
   it("puts the supplied meaning beside the number before approval, without inferring units or repeating it in details", async () => {
     const preview = NEEDS_CARD.key_preview!
     const key_preview = { ...preview, columns: [preview.columns[2]], row_count: 1, rows_sample: [["4200000"]] }

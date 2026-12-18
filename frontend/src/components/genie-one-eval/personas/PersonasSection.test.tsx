@@ -2,7 +2,7 @@
 /**
  * F-098, slice 5's increment 5.1: the Setup page's Personas section. AC-WI-M3-21.3's "is shown" is this
  * section: the scope's suggestions, its saved personas, and each one's setup status, step by
- * step, with the SQL to copy for a missing step. Assume reads unknown until a run checks it (AC-WI-M3-21.4 restated).
+ * step, with the SQL to copy for a missing step. Assume reads unknown until a run checks it.
  */
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
@@ -88,7 +88,7 @@ function readAloud(el: HTMLElement): string {
 /** What a person reads: the gate's two rules, over the section as rendered. */
 const problems = () => [...findings(screenText(host)), ...displayProblems(readAloud(host))]
 
-describe("wi_m3_21 the Setup page's Personas section (F-098)", () => {
+describe("the Setup page's Personas section", () => {
   it("wi_m3_21 the scope chooser lists the scopes and reads the chosen scope's personas", async () => {
     api.listGenieOneEvalScopes.mockResolvedValue({ built: true, data: [
       { ...SCOPE_SUMMARY_EXAMPLE, name: "Finance revenue" },
@@ -126,7 +126,7 @@ describe("wi_m3_21 the Setup page's Personas section (F-098)", () => {
     expect(textOf("g1e-personas-no-scopes")).toBe("No scope yet. Create a scope, then set up its personas here.")
   })
 
-  it("wi_m3_21 each suggestion shows its kind and its proposed role group (AC-WI-M3-21.1)", async () => {
+  it("each suggestion shows its kind and its proposed role group", async () => {
     await render()
     const rows = qa("g1e-personas-suggestion")
     expect(rows.map((r) => r.getAttribute("data-kind"))).toEqual(["domain", "exec", "outsider"])
@@ -152,7 +152,7 @@ describe("wi_m3_21 the Setup page's Personas section (F-098)", () => {
     expect(textOf("g1e-personas-suggestion-saved-finance")).toBe("Saved")
   })
 
-  it("wi_m3_21 a non-admin's 403 on save shows the contract's words and leaves the page as it is (AC-WI-M3-21.5)", async () => {
+  it("a non-admin's 403 on save shows the contract's words and leaves the page as it is", async () => {
     const onForbidden = vi.fn()
     api.upsertGenieOneEvalScopePersona.mockRejectedValue(new ApiError("Only a workspace admin can edit personas.", 403))
     await render(undefined, onForbidden)
@@ -173,7 +173,7 @@ describe("wi_m3_21 the Setup page's Personas section (F-098)", () => {
   })
 
   for (const reason of ["domains_unreadable", "no_domains"] as const) {
-    it(`wi_m3_21 ${reason}: one plain sentence, and a persona can still be added by hand (AC-WI-M3-21.2)`, async () => {
+    it(`${reason}: one plain sentence, and a persona can still be added by hand`, async () => {
       api.listGenieOneEvalPersonaSuggestions.mockResolvedValue({ built: true, data: suggestionsEmpty(reason) })
       await render()
       expect(qa("g1e-personas-suggestion")).toHaveLength(0)
@@ -184,7 +184,7 @@ describe("wi_m3_21 the Setup page's Personas section (F-098)", () => {
     })
   }
 
-  it("wi_m3_21 a persona whose role group is missing shows each step's state, the data grant's SQL to copy, which the app never runs (AC-WI-M3-21.3)", async () => {
+  it("a persona whose role group is missing shows each step's state, the data grant's SQL to copy, which the app never runs", async () => {
     const writeText = vi.fn(async () => {})
     Object.assign(navigator, { clipboard: { writeText } })
     api.listGenieOneEvalScopePersonas.mockResolvedValue({ built: true, data: registry(persona()) })
@@ -393,7 +393,7 @@ describe("wi_m3_21 the Setup page's Personas section (F-098)", () => {
     expect(api.upsertGenieOneEvalScopePersona).not.toHaveBeenCalled()
   })
 
-  it("wi_m3_21 editing a saved persona keeps its ID; a domain outside the scope reads plain words (AC-WI-M3-21.5)", async () => {
+  it("editing a saved persona keeps its ID; a domain outside the scope reads plain words", async () => {
     api.listGenieOneEvalScopePersonas.mockResolvedValue({ built: true, data: registry(persona()) })
     api.upsertGenieOneEvalScopePersona.mockRejectedValue(new ApiError("domains[0]: domain_outside_scope: not one of the scope's domains", 422, null,
       { detail: "domains[0]: domain_outside_scope: not one of the scope's domains", code: "domain_outside_scope", field: "domains[0]" }))

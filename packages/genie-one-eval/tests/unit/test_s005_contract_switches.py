@@ -9,7 +9,7 @@ wrong switch fails in both directions:
 The engine side never switches: it carries each name in both states (additive), which the exact
 comparisons in test_wi_m1_08, test_wi_m2_11, test_wi_m2_28 and test_wi_m2_30 then hold.
 The conventions rows have no switch any more: test_wi_m2_27 reads them from the contract only
-(qa's F-070 request) and fails closed without it."""
+(qa's request) and fails closed without it."""
 
 import typing
 from pathlib import Path

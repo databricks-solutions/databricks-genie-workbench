@@ -1,4 +1,4 @@
-"""Lane Q12 (F-105's seam; api, question_set and mlflow_conventions 1.39): a draft question's per-persona ground truth.
+"""api, question_set and mlflow_conventions 1.39: a draft question's per-persona ground truth.
 An add or edit sets a persona's expectation (or null removes it), the draft's check refuses one off the contract naming
 the persona's field, save writes them as the record's expectations.personas, a run reads them back as the question's
 personas, and a draft opened from the version holds them again. A generated benchmark's draft refuses them for now.
@@ -69,7 +69,7 @@ def test_q12_a_persona_entry_off_the_contract_is_refused_naming_its_field_and_no
 
 
 def test_q12_a_persona_s_snippet_source_is_refused_naming_its_field(rig):
-    """kept a persona's snippet; lane B28m (question_set 1.31) refuses it, for a persona as for the
+    """A persona's snippet source was once kept; question_set 1.31 refuses it, for a persona as for the
     question: a snippet has no lasting ID a later run can match."""
     draft = _draft(rig)
     source = {"kind": "snippet", "ref": "s-1"}

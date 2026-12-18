@@ -1,4 +1,4 @@
-"""WI-M3G-03 W-05: the MEASURE builder. Every identifier comes from the
+"""The MEASURE builder. Every identifier comes from the
 view's semantics, never the caller's text; an undefined name is refused naming it."""
 
 from __future__ import annotations

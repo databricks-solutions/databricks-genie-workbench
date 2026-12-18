@@ -24,7 +24,7 @@ const base: ScopeSummary = {
 }
 const row = (over: Partial<ScopeSummary>): ScopeSummary => ({ ...base, ...over })
 
-describe("lane B24 the Scopes list's rules", () => {
+describe("the Scopes list's rules", () => {
   it("a row's status uses the glossary's words, running work first", () => {
     expect(scopeStatus(base)).toBe("ready")
     expect(scopeStatus(row({ scope_check: { verdict: "thin", refusal: null, questions: 18, held_out: 3 } }))).toBe("thin")
@@ -63,7 +63,7 @@ describe("lane B24 the Scopes list's rules", () => {
   })
 })
 
-describe("lane Q26i (pre-walk review 2 A17): the status words are the glossary's, and a scope with no check isn't Ready", () => {
+describe("(pre-walk review 2 A17): the status words are the glossary's, and a scope with no check isn't Ready", () => {
   it("a resolved scope with no scope check (resolved before it existed) reads Not checked, and says what to do", () => {
     const unchecked = row({ scope_check: null, latest_run: null })
     expect(scopeStatus(unchecked)).toBe("not_checked")

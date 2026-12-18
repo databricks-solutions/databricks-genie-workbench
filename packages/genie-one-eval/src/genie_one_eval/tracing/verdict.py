@@ -40,7 +40,7 @@ def _writing(trace_id: str, source_id: str) -> threading.Lock:
 # Assessment, so the app knows what MLflow accepted. That acknowledged write, per (trace_id, source_id), is laid over
 # MLflow's read until the read holds it, or for ACKNOWLEDGED_FOR_S: MLflow stays the one source, and a verdict just
 # recorded is the one read.
-# Lane B28j (option 1; mlflow_conventions 1.45 pending_store): the acknowledged writes live behind
+# j (option 1; mlflow_conventions 1.45 pending_store): the acknowledged writes live behind
 # one port, PendingWrites. The app installs its Lakebase rows (every process and restart reads the same ones); with
 # none installed, an in-process store is the fallback. A store that can't be reached raises PendingWritesUnavailable
 # from get, put or drop, and the read or write fails as an MLflow failure does: never the fallback.

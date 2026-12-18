@@ -69,7 +69,7 @@ def _target(**kw):
 
 
 def _config(**kw):
-    # ADR-118 C1b: the shared builder gives one chosen asking group (no production default; see _run_config.py)
+    # : the shared builder gives one chosen asking group (no production default; see _run_config.py)
     from ._run_config import run_config
 
     return run_config(question_set_ref=QS_PATH, catalog="main", warehouse_id="wh-1", **kw)
@@ -100,7 +100,7 @@ def _m1_scores(w):
     return [r for r in w.engine.table("scores").rows if r["check_id"] in ("rows_match", "citation_match")]
 
 
-# --- AC-WI-M1-08.1 -----------------------------------------------------------
+# --- -----------------------------------------------------------
 
 
 def test_wi_m1_08_four_phases_reach_succeeded_with_observations_and_exact_scores():
@@ -143,7 +143,7 @@ def test_wi_m1_08_each_job_task_runs_its_phase_from_job_parameters():
     assert len(w.engine.table("observations").rows) == 3
 
 
-# --- AC-WI-M1-08.2 -----------------------------------------------------------
+# --- -----------------------------------------------------------
 
 
 def test_wi_m1_08_ask_rerun_after_a_failure_does_not_ask_completed_observations_again():
@@ -185,7 +185,7 @@ def test_wi_m1_08_grade_and_prepare_rerun_upsert_instead_of_duplicating():
     assert _runs(w)[0]["status"] == "succeeded"
 
 
-# --- AC-WI-M1-08.3 -----------------------------------------------------------
+# --- -----------------------------------------------------------
 
 
 def test_wi_m1_08_a_phase_failure_marks_the_run_failed_with_the_error_and_re_raises():
@@ -212,7 +212,7 @@ def test_wi_m1_08_an_invalid_question_set_and_a_target_crash_are_recorded_too():
     run_phase("prepare", RUN_1, _config(), s)
     assert (_runs(w)[0]["status"], _runs(w)[0]["error"]) == ("running", None)  # the re-run clears the old error
     s.target = _target(crash_ids={"q02"})
-    run_phase("ask", RUN_1, _config(), s)  # ADR-118 (per-question failure): the crash is q02's error; the step completes
+    run_phase("ask", RUN_1, _config(), s)  # (per-question failure): the crash is q02's error; the step completes
     assert _runs(w)[0]["error"] is None
     assert {r["status"] for r in w.engine.table("observations").rows if r["question_id"] == "q02"} == {"error"}
 
@@ -227,7 +227,7 @@ def test_wi_m1_08_errored_repeats_make_the_run_partial_or_failed():
     assert run["status"] == "failed" and run["error"] == "ask: all 6 repeats errored"
 
 
-# --- AC-WI-M1-08.4 -----------------------------------------------------------
+# --- -----------------------------------------------------------
 
 _SCHEMA = "`main`.`genie_one_eval`"
 _OURS = re.compile(r"^(CREATE SCHEMA IF NOT EXISTS|CREATE VOLUME IF NOT EXISTS|CREATE TABLE IF NOT EXISTS|ALTER TABLE|MERGE INTO|UPDATE|DESCRIBE TABLE|SELECT \* FROM"

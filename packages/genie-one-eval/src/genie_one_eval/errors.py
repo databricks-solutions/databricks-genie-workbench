@@ -6,7 +6,7 @@
 ``refused(reason)``, so the message is ``eval_identity <reason>`` and never a value.
 
 ``CredentialRejected``: the evaluation identity's token was refused after its client was confirmed,
-at any later acquisition or refresh (F-072 review r1 P0). It is a ``BaseException``, like
+at any later acquisition or refresh. It is a ``BaseException``, like
 ``SystemExit``, so that no ``except Exception`` on an ask, probe, clear or hand-off read can turn it
 into an advisory outcome (``unknown``, an errored repeat, an unread hand-off): it always stops the
 phase, and ``run_phase`` records it as ``<phase>: eval_identity token_rejected``. It carries no SDK

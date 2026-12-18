@@ -72,7 +72,7 @@ function checkedBy(row: InventoryRow, rowsDecided: boolean): string {
   if (row.reason === SHOWN_ONLY) return SHOWN_ONLY_TEXT
   if (row.check_id == null) return NO_CHECK_TEXT
   if (row.reason?.startsWith(NO_ACCESS_PREFIX)) return `${checkLabel(row.check_id)} · ${NO_ACCESS_TEXT}`
-  // The check's own words for a reason several checks share. Lane Q26i: a facts check the
+  // The check's own words for a reason several checks share.
   // reference query's rows made unnecessary says so.
   const reason = row.grade === "matched" || row.reason == null ? null : checkReasonText(row.check_id, row.reason, null, { rowsDecided })
   return reason ? `${checkLabel(row.check_id)} · ${reason}` : checkLabel(row.check_id)

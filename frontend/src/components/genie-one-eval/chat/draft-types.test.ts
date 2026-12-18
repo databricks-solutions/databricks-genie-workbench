@@ -21,7 +21,7 @@ import { apiDraftClient, statusOf } from "./draft-types"
 
 const DRAFT = "d0".repeat(16)
 
-describe("chat-3af (request y, api 1.126): a draft with questions changes where it saves", () => {
+describe("(request y, api 1.126): a draft with questions changes where it saves", () => {
   it("retarget is the drafts core's route, with the revision and the benchmark, or null for a new one", async () => {
     await apiDraftClient.retarget!(DRAFT, 2, "finance")
     await apiDraftClient.retarget!(DRAFT, 3, null)
@@ -59,7 +59,7 @@ describe("H2: the panel's draft calls are api.ts's (api 1.86's draft routes and 
     expect(api.startGenieOneEvalRun).toHaveBeenCalledWith({ question_set_ref: "/Volumes/main/g1e/question_sets/draft-x-r4.yaml" })
   })
 
-  it("ADR-112: lists the benchmarks, and opens a draft from one or with no target for a new benchmark", async () => {
+  it("lists the benchmarks, and opens a draft from one or with no target for a new benchmark", async () => {
     await apiDraftClient.benchmarks!()
     await apiDraftClient.versions!("finance")
     await apiDraftClient.create!("Chat questions", "finance")

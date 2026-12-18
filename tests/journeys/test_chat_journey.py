@@ -6,7 +6,7 @@ Real across every seam it can be: the app's routes and services (live ask, verdi
 results), the engine's four job phases on the saved version, and one MLflow (the engine suite's fake datasets, a local
 tracking store for the traces and assessments) shared by both. Stand-ins, each at a boundary only dev can prove: the
 caller's identity (principal_id), Genie One's API stream (a scripted transport under the real ApiAskTarget), the job
-start (the fake workspace's run_now), the job's Genie One MCP (the recorded SPK-06 fixtures), and the copy of the job's
+start (the fake workspace's run_now), the job's Genie One MCP (the recorded fixtures), and the copy of the job's
 Delta rows into the app's warehouse (both sides' tables are uc/genie_one_eval.yaml's). Synthetic data only."""
 
 from __future__ import annotations

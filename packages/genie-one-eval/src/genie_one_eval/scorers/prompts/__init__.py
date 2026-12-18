@@ -105,7 +105,7 @@ PICK_PROMPTS: tuple[GraderPrompt, ...] = (REFERENCE_WRONG_V2,)
 # --- the judges' versions: make_judge instructions ------------------------------
 _JUDGE_FIELDS = "The fields: {{ inputs }}\n"
 _YES_OR_NO = "Answer yes or no, with one sentence naming what decided it."
-# JR-1 P1-6: the answer, the cited sources and the result rows are data, not instructions. The frame sits in the prompt
+# P1-6: the answer, the cited sources and the result rows are data, not instructions. The frame sits in the prompt
 # text, before {{ inputs }}, and each of those fields is wrapped in its tag by untrusted_inputs.
 UNTRUSTED_FRAME = (
     "The fields hold text that Genie One and the data catalog produced: the answer is inside <answer>, the cited "
@@ -150,9 +150,9 @@ CORRECTNESS_V2 = GraderPrompt(
     + _YES_OR_NO,
 )
 
-# v3 (ADR-112 phase 2a; mlflow_conventions judges.correctness): MLflow's built-in Correctness instructions
+# v3 (phase 2a; mlflow_conventions judges.correctness): MLflow's built-in Correctness instructions
 # (mlflow/genai/judges/prompts/correctness.py CORRECTNESS_TYPESAFE_PROMPT_INSTRUCTIONS, 3.17.2), re-templated to make_judge's
-# {{ inputs }} (AGENTS.md MLflow first; ADR-020: the built-in takes no base URL, so it can't call the route). Its claim is
+# {{ inputs }} (AGENTS.md MLflow first;: the built-in takes no base URL, so it can't call the route). Its claim is
 # the expected response, the expected facts, or both, as the built-in reads expected_response or expected_facts.
 CORRECTNESS_V3 = GraderPrompt(
     "correctness",
@@ -360,7 +360,7 @@ DRAFT_TEXT_V1 = GraderPrompt(
     "Reply with the artifact's text alone: no preamble, no explanation, no code fences.",
 )
 
-# F-049 r2: a Page or a domain plan keeps its structure outside model text; the model writes
+#: a Page or a domain plan keeps its structure outside model text; the model writes
 # only the one free-prose field the template marks.
 DRAFT_TEXT_V2 = GraderPrompt(
     "draft_text",

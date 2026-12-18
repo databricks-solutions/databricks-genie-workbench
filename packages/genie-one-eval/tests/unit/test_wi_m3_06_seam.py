@@ -1,4 +1,4 @@
-"""WI-M3-06 model calls and the route allowlist: the simulator's user model and per-turn goal
+"""Model calls and the route allowlist: the simulator's user model and per-turn goal
 check call the model only through the package's one route function (scorers/ai.py's ``_route_completion``), and the
 simulate package holds no client, no completion call shape and no MLflow import. Synthetic data only.
 """

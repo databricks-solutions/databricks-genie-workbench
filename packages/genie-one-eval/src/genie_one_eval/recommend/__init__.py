@@ -1,4 +1,4 @@
-"""Recommendations from diagnoses (design §6.7, WI-M2-10, package/recommendation.yaml@1).
+"""Recommendations from diagnoses (, package/recommendation.yaml@1).
 
 A supported diagnosis yields at most one recommendation: one owner, one action, its content, a Likely
 or Possible label and its evidence, after the leakage firewall. Diagnoses of one run that name
@@ -12,10 +12,10 @@ category), listing every such question in ``expected_effect`` and ``evidence.que
 - Text the gate refuses isn't stored: each of its questions gets a ``recommendation`` score,
   repeat 0, ``not_evaluable`` / ``leakage``, with the gate's reason code (never the text).
 - A not-evaluable question has no diagnosis, so it gets nothing here.
-- ``owner_ref`` is what ``owner`` finds (``recommend/owners.py``, WI-M2-19); with no lookup, the
+- ``owner_ref`` is what ``owner`` finds (``recommend/owners.py``); with no lookup, the
   platform admin fallback.
 
-From WI-M2-20 (F-049, ADR-110; recommendation 1.3):
+From (recommendation 1.3):
 - The lever's text comes from ``recommend/levers`` (``levers.build``), and the one gate
   (``firewall.gate``) checks every text by its destination, read from the contract; benchmark-owner
   text passes only for its two owner roles. The corpus is ``recommend/corpus.build_corpus``'s; a
@@ -96,7 +96,7 @@ DraftTrace = Callable[..., None]
 
 def proposes_fix(d: Diagnosis, question: Question | None) -> bool:
     """Whether a diagnosis may yield a recommendation (recommendation 1.9): never from a held-out question
-    (L3-39: held-out questions check fixes fairly, never choose them), a Benchmark fix of its own item excepted; and
+    (held-out questions check fixes fairly, never choose them), a Benchmark fix of its own item excepted; and
     never with a question as its subject (L3-14), but for the categories that can act with no asset."""
     if question is not None and question.holdout is True and d.category != "benchmark_fix":
         return False
@@ -299,7 +299,7 @@ def _one(target: str, category: str, members: list[Diagnosis], *, by_q, obs_by_q
                 return None, []
     first = members[0]
     qids = sorted({d.question_id for d in members})
-    # R9: the selected lever decides the emitted owner role (levers[].owner_role), and the owner lookup follows it.
+    # the selected lever decides the emitted owner role (levers[].owner_role), and the owner lookup follows it.
     role = LEVER_OWNER_ROLE.get(artifact.lever, first.owner_role)
     if firewall.destination(artifact.lever) == firewall.BENCHMARK_OWNER and \
             not all(firewall.benchmark_owner_passes(artifact.lever, d.owner_role) for d in members):
@@ -378,7 +378,7 @@ def _drafted_or_template(d: Diagnosis, artifact: Artifact, target: str, corpus: 
                          trace) -> tuple[str, DraftOutcome]:
     """(proposed_content, evidence.draft) for a recommendation whose template passed the gate.
 
-    N1 (F-049 r2): for a lever that marks a prose field (Page, domain), the draft is that field's
+    N1: for a lever that marks a prose field (Page, domain), the draft is that field's
     prose only, put into the template (``levers.fill``), and the result must meet the action's
     invariants from every grouped input (``levers.shortfall``); any shortfall ships the template,
     ``drafter_refused``."""
@@ -408,7 +408,7 @@ def _drafted_or_template(d: Diagnosis, artifact: Artifact, target: str, corpus: 
         error_class = "DraftFailed"  # mlflow_conventions 1.6: a failed call's span records its class only
     except Exception as exc:  # noqa: BLE001 -- any drafter failure ships the template (AC-34)
         reason, error_class = "drafter_error", _class_name(exc)
-    # R3: a comment draft is valid only when every statement binds to the diagnosed target.
+    # a comment draft is valid only when every statement binds to the diagnosed target.
     if reason == DRAFTED and not levers.validate(artifact.lever, text, current_text=artifact.current_text, target=target):
         reason = "drafter_refused"
     if reason == DRAFTED:
@@ -439,7 +439,7 @@ def _drafted_or_template(d: Diagnosis, artifact: Artifact, target: str, corpus: 
 
 
 def _leakage(d: Diagnosis, reason: str) -> Score:
-    # ADR-120 P6: a persona's refusal keeps its persona, so it never shares the base's score row.
+    # a persona's refusal keeps its persona, so it never shares the base's score row.
     persona = None if (d.persona or "base") == "base" else d.persona
     return Score(run_id=d.run_id, question_id=d.question_id, repeat=0, check_id=CHECK_ID, outcome="not_evaluable",
                  reason=LEAKAGE, grader_kind="exact", grader_ref=GRADER_REF, evidence={"firewall": reason}, persona=persona)

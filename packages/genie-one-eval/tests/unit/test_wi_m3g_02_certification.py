@@ -1,4 +1,4 @@
-"""F-075 AC-09: the ported certification and usage modules, as tables."""
+"""The ported certification and usage modules, as tables."""
 
 import pytest
 

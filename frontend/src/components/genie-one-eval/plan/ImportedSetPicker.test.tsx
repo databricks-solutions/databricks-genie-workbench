@@ -55,7 +55,7 @@ async function pick(ref: string) {
   })
 }
 
-describe("wi_ux2_11 Plan step: an imported question set (AC-WI-UX2-11.7, on fixtures)", () => {
+describe("Plan step: an imported question set (on fixtures)", () => {
   it("wi_ux2_11 with none, each kind reads none and + Add offers the sets that can be imported", async () => {
     await show([TARGET, NEVER, BROKEN, NO_KIND])
     expect(lines()).toEqual(["What we want: none", "Must never break: none"])

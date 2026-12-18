@@ -28,7 +28,7 @@ afterEach(async () => {
   await tearDown()
 })
 
-describe("ReviewLine (F-093; ux-spec Scope: Benchmark)", () => {
+describe("ReviewLine (; ux-spec Scope: Benchmark)", () => {
   it("wi_m3g_17 reads the current version's patterns once, and Start review opens the review", async () => {
     const onStartReview = vi.fn()
     await render(<VersionLine onStartReview={onStartReview} />)

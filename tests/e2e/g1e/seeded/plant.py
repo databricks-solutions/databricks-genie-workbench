@@ -1,4 +1,4 @@
-"""The seeded twin's plant and reset statements (WI-M3G-24, ADR-054 stage 1; package/seeded_defects.yaml ``twin``).
+"""The seeded twin's plant and reset statements (ADR-054 stage 1; package/seeded_defects.yaml ``twin``).
 
 Prints the SQL a person runs on the twin, one statement per line; it runs nothing and calls no workspace. The plan
 is the lead's local file, outside the repo: per plantable seed its target table (``twin_<name>.<table>``), its
@@ -9,7 +9,7 @@ given at run time, never written in the repo.
     python3 -I tests/e2e/g1e/seeded/plant.py --plan <plan.json> --catalog <twin catalog> reset
 
 Every statement names a table inside the twin's ``twin_*`` schemas; none is a GRANT, a REVOKE or anything at
-catalog level (the human, 2026-12-02: the catalog is shared). A plan off the contract is refused before any statement.
+catalog level (the catalog is shared). A plan off the contract is refused before any statement.
 """
 
 from __future__ import annotations

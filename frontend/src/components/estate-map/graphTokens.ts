@@ -1,8 +1,8 @@
-// Ported from frontend/src/ontology/graphTokens.ts at commit 49643e2a (ontology branch), ADR-026.
+// Ported from frontend/src/ontology/graphTokens.ts at commit 49643e2a (ontology branch).
 // Keep in sync: a read-only copy of the source. When the source changes, re-port it and
 // update this header. Local change: the model import points at ./estateGraphModel.
 /**
- * Ontology Map — theme-token visual system (MV-D79, §9-B).
+ * Ontology Map — theme-token visual system.
  *
  * The map renders to real SVG/DOM, but colour still comes from an explicit JS token set
  * selected by the resolved app theme (not raw CSS custom properties) so the layout module

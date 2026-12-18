@@ -1,4 +1,4 @@
-"""Lane B11 (the MVP journeys' seam 3): the engine suite's fake MLflow answers a missing dataset as MLflow does, with a
+"""(the MVP journeys' seam 3): the engine suite's fake MLflow answers a missing dataset as MLflow does, with a
 not-found the engine recognises (datasets/mlflow_uc.py not_found), so a benchmark version not yet written reads as
 absent on it, never as a failed read."""
 

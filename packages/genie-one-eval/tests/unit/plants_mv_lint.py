@@ -1,4 +1,4 @@
-"""ADR-055, the metric view lint (generate/mv_lint.py): planted faults, run by path (see plantkit). One plant per
+"""Metric view lint (generate/mv_lint.py): planted faults, run by path (see plantkit). One plant per
 rule the lint names, each caught by the conformance corpus the warehouse answered (tests/test_mv_lint.py), and one
 for the case-insensitive compare Databricks resolves names by."""
 

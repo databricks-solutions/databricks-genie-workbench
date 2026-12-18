@@ -77,7 +77,7 @@ def _accuracy(rows, question_ids=None, checks=None, trusted=False):
                 if m["id"] == "answer_accuracy")
 
 
-# --- AC-WI-M2-05.1: a missing value fails; every value found is not evaluable; never pass -----
+# --- a missing value fails; every value found is not evaluable; never pass -----
 
 
 @pytest.mark.parametrize(
@@ -225,7 +225,7 @@ def test_wi_m2_05_no_path_of_facts_py_writes_pass():
     assert outcomes == {"fail", "not_evaluable"}
 
 
-# --- AC-WI-M2-05.5: no facts, and no values -------------------------------------------------
+# --- no facts, and no values -------------------------------------------------
 
 
 def test_wi_m2_05_no_expected_facts_and_no_expected_values_are_not_evaluable():
@@ -252,7 +252,7 @@ def test_wi_m2_05_an_errored_repeat_is_repeat_error_for_both():
     assert grader.calls == []
 
 
-# --- AC-WI-M2-05.6: value matching ------------------------------------------------------------
+# --- value matching ------------------------------------------------------------
 
 
 @pytest.mark.parametrize(
@@ -347,7 +347,7 @@ def test_wi_m2_05_a_trailing_currency_symbol_never_takes_the_next_numbers():
     assert _verdict("revenue was $3.9M", "Revenue 3.9M $1.2M.") == FAIL  # the $ belongs to 1.2M
 
 
-# --- AC-WI-M2-05.2: Correctness runs only after values_found or no_expected_values -----------
+# --- Correctness runs only after values_found or no_expected_values -----------
 
 
 def test_wi_m2_05_correctness_runs_only_where_the_facts_check_found_every_value_or_named_none():
@@ -389,13 +389,13 @@ def test_wi_m2_05_a_missing_value_fails_and_makes_no_grader_call():
     assert (ai.outcome, ai.reason) == ("not_evaluable", "expected_value_missing") and grader.calls == []
 
 
-# --- AC-WI-M2-05.7: the scorecard ------------------------------------------------------------
+# --- the scorecard ------------------------------------------------------------
 
 
 def _placed(rows):
-    """The diagnoses F-038 will write for these rows: a question whose combined
+    """The diagnoses written for these rows: a question whose combined
     facts_match fails is placed at step 5 (Unsupported claim). Fix confidence counts
-    misses from diagnoses rows (diagnosis.yaml 1.3), so a facts fail is a miss once it's placed."""
+    misses from diagnoses rows, so a facts fail is a miss once it's placed."""
     failed = sorted({s.question_id for s in rows if s.repeat == 0 and s.check_id == "facts_match" and s.outcome == "fail"})
     return [Diagnosis(run_id=RUN, question_id=q, step=5, category="unsupported_claim", owner_role="source_owner",
                       asset_ref=None, reason="An expected value is missing.", confidence="exact", provisional=True,
@@ -419,7 +419,7 @@ def test_wi_m2_05_the_scorecard_counts_neither_facts_only_question_in_accuracy_a
     assert (by[("qa", "rows_match")].outcome, by[("qb", "rows_match")].outcome) == ("not_evaluable", "not_evaluable")
     assert (by[("qa", "facts_match")].reason, by[("qb", "facts_match")].reason) == ("values_found", "expected_value_missing")
     assert by[("qa", "correctness")].outcome == "pass"  # JUDGE-1: the judge's verdict is the outcome
-    # Lane B8 (amends CD2g): calibrated or not, qa's values_found hands it to the judge (pass, FakeGrader says
+    # calibrated or not, qa's values_found hands it to the judge (pass, FakeGrader says
     # yes) and qb's facts fail is wrong: human ground truth decides.
     for trusted in (False, True):
         accuracy = _accuracy(a + b, ["qa", "qb"], trusted=trusted)
@@ -452,8 +452,8 @@ def test_wi_m2_05_with_a_reference_query_accuracy_is_decided_by_rows_match_alone
 @pytest.mark.parametrize("ai_says", [True, False])
 @pytest.mark.parametrize("facts, answer", [CORRECT[0], CORRECT[5]] + [(f, a) for _, f, a in COUNTEREXAMPLES])
 def test_wi_m2_05_a_facts_only_question_with_every_value_found_is_decided_by_the_judge(facts, answer, ai_says):
-    # Through combining repeats and the scorecard: every value found hands the verdict to Correctness. Lane B8:
-    # its verdict counts with no calibration gate (the facts are human ground truth).
+    # Through combining repeats and the scorecard: every value found hands the verdict to Correctness.
+    # Its verdict counts with no calibration gate (the facts are human ground truth).
     grader = FakeGrader(answer=lambda prompt, fields: Verdict(ai_says, "fake"))
     q = _q(facts if isinstance(facts, list) else [facts])
     rows = grade_question(q, [_obs(answer, r) for r in (1, 2)], None, _ctx(grader))
@@ -476,7 +476,7 @@ def test_wi_m2_05_one_failing_repeat_fails_the_question():
         assert (_accuracy(rows, trusted=trusted)["evaluable"], _accuracy(rows, trusted=trusted)["failed_question_ids"]) == (1, ["q1"])
 
 
-# --- AC-WI-M2-05.3 and .4: headline values ------------------------------------------------
+# --- headline values ------------------------------------------------
 
 
 def test_wi_m2_05_bold_segments_give_normalized_headline_values_plus_a_single_cell():

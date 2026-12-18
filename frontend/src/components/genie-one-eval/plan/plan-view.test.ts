@@ -100,7 +100,7 @@ describe("G4 ground truth forecast", () => {
   })
 })
 
-describe("splitCount: a slot's total across its cells (AC-WI-UX2-11.28)", () => {
+describe("splitCount: a slot's total across its cells", () => {
   it("the parts always sum to the total exactly", () => {
     const shapes = [[4, 3], [1, 1, 1], [0, 0, 0], [7], [2, 9, 0, 5], [0, 4]]
     for (const counts of shapes) {
@@ -163,7 +163,7 @@ describe("withSplitTotal: a slot's edit lands on its own cells only", () => {
   })
 })
 
-describe("gridOf: the grid holds answer-keyed cells, one slot per asset and shape (AC-WI-UX2-11.28)", () => {
+describe("gridOf: the grid holds answer-keyed cells, one slot per asset and shape", () => {
   const oos = (asset: string) => cell({ count: 2, asset_ref: asset, route_type: "out_of_scope" })
 
   it("keeps the answer routes in the grid and the Also routes out of it", () => {
@@ -198,7 +198,7 @@ describe("gridOf: the grid holds answer-keyed cells, one slot per asset and shap
   })
 })
 
-describe("alsoKindsOf: the Also line's kinds, each over all its cells (AC-WI-UX2-11.30)", () => {
+describe("alsoKindsOf: the Also line's kinds, each over all its cells", () => {
   it("counts out-of-scope, ambiguous and follow-up conversations, each over every cell of its route", () => {
     const cells = [
       cell({ count: 4, asset_ref: "main.demo.a", route_type: "out_of_scope" }),
@@ -240,7 +240,7 @@ describe("the grid's Total is its own columns' sum; the plan's size counts every
 })
 
 
-describe("the grid's explainer and shape headings (AC-WI-UX2-11.28)", () => {
+describe("the grid's explainer and shape headings", () => {
   it("the explainer says what each number is and what the total does", () => {
     expect(GRID_EXPLAINER_TEXT).toBe("Each number is how many questions we'll write about that asset, of that kind. Change any number to steer the benchmark; the total sets its size.")
   })
@@ -250,7 +250,7 @@ describe("the grid's explainer and shape headings (AC-WI-UX2-11.28)", () => {
   })
 })
 
-describe("a generate run in flight holds Generate off (AC-WI-UX2-11.32)", () => {
+describe("a generate run in flight holds Generate off", () => {
   it("queued and running are in flight; finished, failed and cancelled are not, and no run is none", () => {
     expect(isActiveGenerateRun({ status: "queued" })).toBe(true)
     expect(isActiveGenerateRun({ status: "running" })).toBe(true)
@@ -263,7 +263,7 @@ describe("a generate run in flight holds Generate off (AC-WI-UX2-11.32)", () => 
   })
 })
 
-describe("coverage: the assets the benchmark tests (AC-WI-UX2-11.28)", () => {
+describe("coverage: the assets the benchmark tests", () => {
   /** An asset's cell with `count` questions; an Also route when `route` is given. */
   const asset = (ref: string, count: number, route?: string) => cell({ count, asset_ref: ref, ...(route ? { route_type: route } : {}) })
   const line = (cells: PlanCell[]) => coverageLineText(coverageOf(cells))
@@ -316,7 +316,7 @@ describe("coverage: the assets the benchmark tests (AC-WI-UX2-11.28)", () => {
   })
 })
 
-describe("wi_m3g_29 valuesUnreadText: the assets the values read didn't read (api 1.72, AC-WI-M3G-29.7)", () => {
+describe("valuesUnreadText: the assets the values read didn't read (api 1.72, AC-)", () => {
   const kinds: Record<string, string> = { "main.demo.orders": "table", "main.demo.mv_revenue": "metric_view" }
   const kindOf = (ref: string) => kinds[ref]
 

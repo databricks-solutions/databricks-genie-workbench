@@ -1,7 +1,7 @@
 """The "is the reference wrong?" check (§6.5 step 4).
 
 Synthetic data only. No test calls a model: the check runs on FakeGrader, and its judge on the
-recording ``make_judge`` stand-in from the WI-M2-06 tests.
+recording ``make_judge`` stand-in from the tests.
 """
 
 import dataclasses
@@ -84,7 +84,7 @@ def _pick(choice, rationale="the reference sums gross sales"):
     return FakeGrader(answer=lambda prompt, fields: Verdict(False, rationale, pick=choice))
 
 
-# --- AC-WI-M2-07.1: it runs only when rows_match fails -----------------------------------
+# --- : it runs only when rows_match fails -----------------------------------
 
 
 def test_wi_m2_07_matching_rows_make_no_grader_call_and_write_not_evaluable():
@@ -110,7 +110,7 @@ def test_wi_m2_07_a_no_sql_fail_has_no_answer_rows_to_judge_and_makes_no_grader_
     assert (s.outcome, s.reason, s.evidence.get("rows_match")) == ("not_evaluable", "no_answer_sql", "no_sql")
 
 
-# --- AC-WI-M2-07.2: one call, structured fields only, exactly one pick ---------------------
+# --- : one call, structured fields only, exactly one pick ---------------------
 
 
 def test_wi_m2_07_disagreeing_rows_make_one_call_with_the_structured_fields_only():
@@ -185,7 +185,7 @@ def test_wi_m2_07_a_judge_error_is_a_grader_error(made):  # noqa: F811
     assert "provider text" not in str(e.value)
 
 
-# --- AC-WI-M2-07.3: stored with the pick (JUDGE-1: a reference_wrong pick fails, any other passes) -----------
+# --- : stored with the pick (JUDGE-1: a reference_wrong pick fails, any other passes) -----------
 
 
 def test_wi_m2_07_a_reference_wrong_pick_is_stored_as_a_fail_with_the_pick_in_the_evidence():
@@ -203,7 +203,7 @@ def test_wi_m2_07_in_a_full_grade_the_combined_verdict_is_the_picks_outcome():
     assert [mine[r].evidence["pick"] for r in (1, 2)] == ["neither", "neither"]
 
 
-# --- AC-WI-M2-07.4: reference failed, grader error, and the pinned prompt ------------------
+# --- : reference failed, grader error, and the pinned prompt ------------------
 
 
 def test_wi_m2_07_a_failed_reference_is_not_evaluable_with_the_recorded_error():

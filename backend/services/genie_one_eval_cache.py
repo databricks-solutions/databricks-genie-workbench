@@ -81,7 +81,7 @@ def clear_all() -> None:
         cache.clear()
 
 
-# --- PF1: the list reads -------------------------------------------------------------------------------------
+# --- List reads (cached for performance) -------------------------------------------------------------------------------------
 # GET /benchmarks, /benchmarks/{id}/versions, /scopes and /runs are kept per caller for LIST_TTL_S: a list is read on
 # every screen a person opens, and the same list again on the next tab. The TTL is shorter than the access and asset
 # reads', because a run's progress is written by its job, which no caller's write invalidates. Every write a caller

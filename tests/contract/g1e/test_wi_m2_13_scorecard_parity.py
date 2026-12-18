@@ -1,26 +1,24 @@
-"""qa's AC-WI-M2-13.1 scorecard parity test, three-way with qa's own oracle.
+"""Scorecard parity, three-way with an independent oracle.
 
 The same rows (`fixtures/scorecard_parity_rows.json`, in the uc/genie_one_eval.yaml shapes) go to:
 - the backend: the real router's `GET /runs/{run_id}/scorecard`, over the backend tests' in-memory warehouse
   (`backend/tests/_g1e_fakes.py`), so the rows pass through the backend's own SQL (`repeat = 0` included);
 - the engine: `report/scorecard.py`'s `compute_measures`, on the rows that warehouse holds;
-- qa's oracle, below: package/diagnosis.yaml's measure rule read from the contract file, and pinned to the
+- the oracle, below: package/diagnosis.yaml's measure rule read from the contract file, and pinned to the
   numbers written out by hand in `test_wi_m2_13_the_oracle_matches_the_hand_computed_figures`. Without the
   oracle, two implementations wrong in the same way would agree.
 
 Per measure, `status`, `value` (exactly), `evaluable`, `total` and `failed_question_ids` are compared; the
 backend's `misses_total`, `uncalibrated_questions` and misses by layer are compared with the oracle too
-(misses by layer has its engine parity in AC-WI-M2-21.5).
+(misses by layer has its own engine parity test).
 
-ADR-030 option A (diagnosis 1.2, `in_measure: false` on `facts_match`): no facts_match outcome enters Answer
-accuracy, on either side (app-backend 4f3c61d3, ai-engineer de08e879). Cases q-09 (A), q-03 (B) and q-04 (C)
-are F-034's AC-WI-M2-05.7.
+Diagnosis 1.2 (`in_measure: false` on `facts_match`): no facts_match outcome enters Answer accuracy, on
+either side. Cases q-09 (A), q-03 (B) and q-04 (C) cover it.
 
 Fix confidence follows diagnosis 1.3: a miss is a question with a `diagnoses`
 row, and a Likely recommendation names its misses in `expected_effect.question_ids`, never `evidence.question_ids`.
 The fixture has one case for each rule: q-10 (fails, no diagnosis) and the Benchmark-fix recommendation (its
-evidence lists q-06; its expected_effect, q-07). The engine's `compute_measures` gets the run's `diagnoses` rows
-(F-040 AC-WI-M2-11.6, ai-engineer d3227244).
+evidence lists q-06; its expected_effect, q-07). The engine's `compute_measures` gets the run's `diagnoses` rows.
 """
 
 from __future__ import annotations
@@ -110,7 +108,7 @@ def _seed(warehouse, doc: dict) -> None:
             confidence=r["confidence"], verification_status="pending", rank_score=None)
 
 
-# ── qa's oracle (package/diagnosis.yaml, read from the contract) ─────────────
+# ── The oracle (package/diagnosis.yaml, read from the contract) ──────────────
 
 def _diagnosis_contract() -> dict:
     doc = load_contract("package/diagnosis.yaml")
@@ -265,7 +263,7 @@ def test_wi_m2_13_engine_scorecard_matches_the_oracle(g1e, measure_id):
 
 @pytest.mark.parametrize("measure_id", MEASURE_IDS)
 def test_wi_m2_13_scorecard_equals_report_scorecard(g1e, measure_id):
-    """AC-WI-M2-13.1's contract test: the backend's measure equals report/scorecard.py's on the same rows."""
+    """The backend's measure equals report/scorecard.py's on the same rows."""
     doc = _fixture()
     backend = {m["id"]: m for m in _backend(g1e, doc)["measures"]}
     assert _figures(backend[measure_id]) == _figures(_engine(g1e, doc)[measure_id])
@@ -377,14 +375,14 @@ def test_wi_m2_13_mr_jdg_05_permuting_a_runs_questions_changes_no_scorecard(g1e)
         assert _engine(g1e, moved) == engine, where
 
 
-# ADR-059 AD-2: the pure rules package is the one home of a rule the engine and the backend's read path both apply,
+# The pure rules package is the one home of a rule the engine and the backend's read path both apply,
 # importable by both; its own guard (tests/unit/test_rules_imports.py) keeps it free of the engine.
 RULES_PACKAGE = "genie_one_eval.rules"
 
 
 def test_wi_m2_13_the_backend_scorecard_never_imports_the_engine():
     """The backend computes the scorecard from Delta, without importing the engine; only the pure rules
-    package may be read (ADR-059 AD-2)."""
+    package may be read."""
     tree = ast.parse(BACKEND_RESULTS.read_text(encoding="utf-8"))
     imported = {alias.name for node in ast.walk(tree) if isinstance(node, ast.Import) for alias in node.names}
     imported |= {node.module or "" for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)}

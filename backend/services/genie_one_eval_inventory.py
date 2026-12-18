@@ -1,7 +1,6 @@
 """The answer inventory: what a right answer uses beside what one repeat used.
 
-api 1.56 InventoryLine and api 1.58 InventoryRow, ObservationView.inventory. (Accepted, the human's Q4;
-): the builder is the engine's (``genie_one_eval.inventory``), the one source the grade and the view share;
+api 1.56 InventoryLine and api 1.58 InventoryRow, ObservationView.inventory: the builder is the engine's (``genie_one_eval.inventory``), the one source the grade and the view share;
 this module wraps its lines and rows in the backend's models. The question's item is read by its caller
 (genie_one_eval_review.run_item for a benchmark run; the question's own expectations for a curated one), and the
 repeat's scores come from its caller too.

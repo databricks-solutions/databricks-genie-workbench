@@ -1,8 +1,8 @@
-"""The canonical concept identity behind `pattern_id`, which `duplicate` compares (F-083,
+"""The canonical concept identity behind `pattern_id`, which `duplicate` compares (,
 AC-WI-M3G-08.3).
 
 Source: package/benchmark.yaml 1.1, `pattern_id` and "concept_id by route kind" (architect's answer to the
-qualify lane's Q-03). ADR-048 names the Ontology Map's canonical concept identity as the port, but that
+qualify lane's Q-03). names the Ontology Map's canonical concept identity as the port, but that
 source is on no ref the team can read: origin serves no `ontology` branch, and 49643e2a isn't in
 the object store. So this module is written from the contract's rule, and is reviewed as new code.
 

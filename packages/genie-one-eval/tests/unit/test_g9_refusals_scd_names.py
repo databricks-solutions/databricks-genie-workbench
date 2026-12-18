@@ -1,4 +1,4 @@
-"""G9 (the lead's dev walk; benchmark 1.54, scope 1.43, mlflow_conventions 1.54): a route's own refusal is excluded with its
+""": a route's own refusal is excluded with its
 closed code (route_error:RouteRefused:<code>, route_error:CrossKeyError:<code>), never a message or a value; a grouped_by
 dimension with validity columns (a current flag, an end date) is joined on its current row, the filter named in the SQL;
 the personal-name rule: a column that names a person is never planned as a lookup, grouping, comparison, filter or grouped

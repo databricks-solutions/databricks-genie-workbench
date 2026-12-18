@@ -1,4 +1,4 @@
-"""WI-M2-28 AC-WI-M2-28.2: Diagnosis and Recommendation (package/diagnosis.yaml@1,
+""": Diagnosis and Recommendation (package/diagnosis.yaml@1,
 package/recommendation.yaml@1), and their rows in uc/genie_one_eval.yaml@1.2."""
 
 import json

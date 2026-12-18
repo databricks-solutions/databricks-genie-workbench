@@ -13,16 +13,16 @@
  * link reads that same number.
  */
 
-/** Walk 3 L3-21: the in-page link a "Query Result" label becomes, drawn as a chip that opens the repeat's result. */
+/** The in-page link a "Query Result" label becomes, drawn as a chip that opens the repeat's result. */
 export const QUERY_RESULT_HREF = "#g1e-query-result"
 
 // Genie One's citation label for a query-result source, with no link, standing where a sentence ended (after its
 // closing punctuation, or at a line's start) and followed by the line's end (dev run 5bfde345's stored answer) or by a
-// citation, a link or a :citation directive (Chat on dev, lane Q27i: "… filings. Query Result [dev …](#source-…)").
+// citation, a link or a :citation directive (example: "… filings. Query Result [dev …](#source-…)").
 const QUERY_RESULT_LABEL = /(^|[.!?:;)\]*%][ \t]+)Query Result(?=[ \t]*$|[ \t]+(?:\[|:citation\[))/gm
 
 /**
- * Walk 3 L3-21: each "Query Result" label as a link to QUERY_RESULT_HREF when the screen has a result to open, else
+ * Each "Query Result" label as a link to QUERY_RESULT_HREF when the screen has a result to open, else
  * dropped; never prose. The same words inside a sentence are left alone.
  */
 export function queryResultLabels(text: string, linkable: boolean): string {
@@ -66,7 +66,7 @@ const MD_ESCAPE = /\\([\\`*_{}[\]()#+\-.!|<>~])/g
 const DIRECTIVE = /:citation\[([A-Za-z_]+)\.([^\]\s]+)\]/g
 // A "Knowledge snippet" heading (observation 1.26); a markdown link; an earlier conversation's thread path.
 const SNIPPET_HEADING = /^knowledge\s+snippet$/i
-// Lane Q27i (3 L3-36): a link's text may hold balanced brackets, one level deep (CommonMark; observation's _LINK).
+// A link's text may hold balanced brackets, one level deep (CommonMark; observation's _LINK).
 const LINK = /\[((?:[^[\]]|\[[^[\]]*\])*)\]\(\s*([^()\s]+)\s*\)/g
 const THREAD = /^\/one\/chat\/threads\/([^/]+)\/?$/
 
@@ -84,7 +84,7 @@ const TYPE_KINDS: Readonly<Record<string, string>> = {
   GENIE_SPACE: "agent", TABLE: "table_or_metric_view", METRIC_VIEW: "table_or_metric_view", VIEW: "table_or_metric_view",
   DASHBOARD: "dashboard", WEB: "web", KNOWLEDGE_PAGE: "page", PAGE: "page", KNOWLEDGE_SNIPPET: "snippet", SNIPPET: "snippet",
 }
-/** A :citation directive's kinds, in words (observation 1.23: knowledge_page is a page; lane B25: snippets). */
+/** A :citation directive's kinds, in words (observation 1.23: knowledge_page is a page; snippets). */
 const DIRECTIVE_WORDS: Readonly<Record<string, string>> = {
   knowledge_page: "Page", knowledge_snippet: "Knowledge snippet", snippet: "Knowledge snippet",
 }
@@ -271,7 +271,7 @@ function markConversations(blocks: Block[], text: string, context: SourceContext
   }
 }
 
-// Lane Q27i (3 L3-36, dev's raw shape): Genie One links only a bracketed name's tag, its first "]" closing the
+// Genie One links only a bracketed name's tag, its first "]" closing the
 // link text: "[[dev team](#source-x) Airline Commercial Revenue]". Read as the one link it means, "[dev team] Airline
 // Commercial Revenue", to source x.
 const CUT_LINK = /\[\[([^[\]\n]+)\]\((#source-[^()\s]+)\)([^[\]\n]*)\]/g
@@ -283,7 +283,7 @@ const TITLED_KINDS = new Set(["agent", "dashboard"])
 export function splitSources(raw: string, context: SourceContext = {}): { body: string; sources: AnswerSource[] } {
   const text = raw.replace(CUT_LINK, (_all, tag: string, href: string, rest: string) => `[${escapeLabel(`[${tag}]${rest}`)}](${href})`)
   const blocks = blocksOf(text)
-  // Lane Q27i (3 L3-36): an agent or dashboard is named by its citation's label, the backend's title read by its
+  // An agent or dashboard is named by its citation's label, the backend's title read by its
   // ref, before the block's own heading, which Genie One cuts at the first "]".
   const titled = new Map<string, string>()
   for (const b of blocks) {
@@ -323,7 +323,7 @@ export function splitSources(raw: string, context: SourceContext = {}): { body: 
     return `[Source ${entry.n}](#${entry.id})`
   })
   body = body.replace(ANCHOR, "")
-  // Lane Q27i (3 L3-36): a link to a titled source reads its title, never Genie One's cut words.
+  // A link to a titled source reads its title, never Genie One's cut words.
   if (titled.size > 0) {
     body = body.replace(LINK, (all, _label: string, url: string) => (titled.has(url) ? `[${escapeLabel(titled.get(url)!)}](${url})` : all))
   }

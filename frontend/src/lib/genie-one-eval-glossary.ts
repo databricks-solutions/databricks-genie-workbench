@@ -75,20 +75,20 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
   entry("shape_time_filter", "Time filter", "A question about a figure within a time window or per period, such as orders per month", /\bTime filters?\b/),
   entry("rejected", "Rejected", "A pattern you rejected in review. Its questions are retired: never asked or scored again, and kept for the record", /\b[Rr]ejected\b/),
   entry("retired", "Retired", "A question kept for the record but no longer asked or scored. For example, its calculation may have stopped working or its pattern was rejected", /\b[Rr]etired\b/),
-  // Lane Q27e (terms the screens show that had no entry.
+  // Terms the screens show that had no entry.
   entry("cost_limit", "Cost limit", "The most a plan may ask: a limit on asks and on AI model calls. A plan over it isn't generated. Only an admin changes it, in the scope's Settings", /\b[Cc]ost limits?\b/),
   entry("coverage_gap", "Coverage gap", "An asset in the scope that no question in the run touched, marked Not tested on the estate map. It shows where the benchmark doesn't reach", /\b[Cc]overage gaps?\b|\bNot tested\b/, ["Coverage gap", "Not tested"]),
   entry("estate_map", "Estate map", "The scope's domains, sub-domains and assets on one map, from its newest run that has one, with the coverage gaps marked. Only the scope's owners and admins see it", /\b[Ee]state map\b/),
   entry("path_map", "Path map", "One run's map: the assets its questions touched and each question's path, as observed", /\bPath map\b/),
   entry("retest", "Retest", "A run of only the questions a fix should change, plus the must-never-break questions, to see whether the fix worked", /\bRetest(?:s|ed|ing)?\b/),
   entry("ground_truth", "Ground truth", "What the benchmark expects from Genie One. It can include an expected answer, facts, a calculation, sources or how Genie One should respond", /\bground[ -]truth\b/i),
-  // Lane Q26i (the scope status words, each on its word only.
+  // Scope status words, each on its word only.
   entry("scope_ready", "Ready", "A Ready scope has enough data to plan questions. A Ready question needs no further approval but may still be skipped or left out of the score", /\bReady\b(?!\s+to\b)/),
   entry("scope_thin", "Thin", "A scope whose scope check found only a few questions to plan. It still runs, but its results rest on few questions", /\bThin\b/),
   entry("scope_cant_plan", "Can't plan", "A scope the scope check can't plan questions for, for the reason shown. Change the scope, then resolve it again", /\bCan['’]t plan\b/),
   entry("scope_not_resolved", "Not resolved", "A scope whose domains and assets haven't been read yet, so nothing in it is counted. Resolve it to see what it holds", /\bNot resolved\b/),
   entry("scope_not_checked", "Not checked", "A scope resolved before the scope check existed, so whether it can be planned isn't known. Resolve it again to check it", /\bNot checked\b(?!\s+yet\b)/),
-  // Lane Q26i (a benchmark question's origin, in the From column.
+  // A benchmark question's origin, in the From column.
   entry("real_question", "A real question", "A question someone asked Genie One, taken from the workspace's usage rather than generated. It's checked the same way", /\b[Aa] real question\b/),
 ]
 

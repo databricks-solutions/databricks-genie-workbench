@@ -229,7 +229,7 @@ describe("lane M a question's own path map (QuestionPathMap, for the question wo
     expect(api.getGenieOneEvalRunMap).toHaveBeenCalledWith(RUN_MAP.run_id)
     expect(drawn()).toEqual([...q7.path_ids, ...q7.missing_ids].sort())
   })
-  it("lane M7 a failed map read is in plain words and never shows a URL or an API path", async () => {
+  it("a failed map read is in plain words and never shows a URL or an API path", async () => {
     api.getGenieOneEvalRunMap.mockRejectedValue(new Error("GET /api/genie-one-eval/runs/r-1/map?scope=run failed: 500"))
     await act(async () => root.render(<QuestionPathMap runId="r-m7" questionId={Q7} />))
     for (let i = 0; i < 4; i++) await act(async () => { await Promise.resolve() })

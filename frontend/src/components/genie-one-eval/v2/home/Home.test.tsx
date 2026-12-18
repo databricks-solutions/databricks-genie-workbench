@@ -80,7 +80,7 @@ describe("L3-8 a run's time is when it finished, on Home as on the scopes list (
   })
 })
 
-describe("wi_ux2_03 a question set's card (AC-WI-UX2-03.1, 03.2)", () => {
+describe("a question set's card", () => {
   it("wi_ux2_03 one headline, its arrow against the baseline, the counts, the sparkline, fixes waiting and the last run", async () => {
     await render([set("finance")], [LATEST, BASE])
     const card = q("g1e-home-card")!
@@ -224,7 +224,7 @@ describe("wi_ux2_03 a question set's card (AC-WI-UX2-03.1, 03.2)", () => {
     expect(h.onOpenSet).toHaveBeenCalledExactlyOnceWith(set("sales").ref)
   })
 
-  it("wi_ux2_09 a run going for the identity, on any set, disables Run benchmark and links to it (AC-WI-UX2-09.4)", async () => {
+  it("a run going for the identity, on any set, disables Run benchmark and links to it", async () => {
     const queued = run("finance", "r-q", "2026-11-06T10:00:00Z", { status: "queued", phase: null, finished_at: null, headline: null })
     const h = await render([set("finance"), set("sales")], [queued, LATEST, BASE])
     const sales = qa("g1e-home-card").find((c) => q("g1e-home-card-open", c)?.textContent === "sales")!
@@ -236,7 +236,7 @@ describe("wi_ux2_03 a question set's card (AC-WI-UX2-03.1, 03.2)", () => {
   })
 })
 
-describe("wi_ux2_03 Home's order, search and list (AC-WI-UX2-03.1, ux-spec Screen 1)", () => {
+describe("Home's order, search and list (AC-WI-UX2-03.1, )", () => {
   const SETS = ["alpha", "bravo", "charlie", "delta", "echo"].map((s) => set(s))
   const RUNS = [
     run("echo", "r-e", "2026-11-05T10:00:00Z"),
@@ -300,9 +300,9 @@ describe("wi_ux2_03 Home's order, search and list (AC-WI-UX2-03.1, ux-spec Scree
   })
 })
 
-describe("wi_ux2_03 F-158 a card's title and status chip stay inside its card (AC-WI-UX2-03.1)", () => {
+describe("a card's title and status chip stay inside its card", () => {
   const LONG = "finance_revenue_quarterly_board_review_with_a_name_long_enough_to_run_out_of_a_card"
-  it("wi_ux2_03 F-158 a long title wraps inside its card with the full name as its tooltip, in every card state", async () => {
+  it("a long title wraps inside its card with the full name as its tooltip, in every card state", async () => {
     api.getGenieOneEvalRun.mockReturnValue(new Promise(() => {}))
     const failed = run("failed_set", "r-failed", "2026-11-06T10:00:00Z", { status: "failed", phase: null, finished_at: "2026-11-06T10:05:00Z", headline: null, vs_baseline: null })
     await render(
@@ -322,7 +322,7 @@ describe("wi_ux2_03 F-158 a card's title and status chip stay inside its card (A
     }
   })
 
-  it("wi_ux2_03 F-158 a card's title is the set's name, never its ref", async () => {
+  it("a card's title is the set's name, never its ref", async () => {
     await render([set("finance", { ref: "/Volumes/main/genie_one_eval/question_sets/finance.yaml" })], [LATEST, BASE])
     const name = q("g1e-home-card-open")!
     expect(name.textContent).toBe("finance")
@@ -330,7 +330,7 @@ describe("wi_ux2_03 F-158 a card's title and status chip stay inside its card (A
   })
 })
 
-describe("AC-WI-UX2-23.5 the sets show before the runs answer, and each card fills in when they do", () => {
+describe("the sets show before the runs answer, and each card fills in when they do", () => {
   const settle = () => act(async () => { await new Promise((r) => setTimeout(r, 0)) })
   /** The runs read, answered by the test when it chooses. */
   function heldRuns() {

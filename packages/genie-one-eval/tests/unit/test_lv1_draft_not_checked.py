@@ -1,4 +1,4 @@
-"""Lane LV1 (the lead's sandbox read): a draft question is not checked (benchmark.yaml §1 key_strengths:
+"""A draft question is not checked (benchmark.yaml §1 key_strengths:
 draft, "no key: the models' SQL didn't agree, or the item kind has none ... Counts in no Answer accuracy figure").
 
 A keyed corroborated_sql candidate whose two models' SQL disagree is stored draft and qualified (its key checks are

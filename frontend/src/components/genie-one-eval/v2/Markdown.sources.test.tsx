@@ -53,7 +53,7 @@ async function render(text: string) {
   await act(async () => root.render(<Markdown text={text} testId="md" />))
 }
 
-describe("lane Q8: source blocks in an answer", () => {
+describe("lane source blocks in an answer", () => {
   it("never shows the anchor tags, the type line or an ID as text", async () => {
     await render(ANSWER)
     const shown = host.textContent ?? ""
@@ -90,7 +90,7 @@ describe("lane Q8: source blocks in an answer", () => {
     expect(host.querySelector("[data-testid='g1e-answer-sources']")).toBeNull()
   })
 
-  it("lane Q11 an escaped heading, with lines before its type line, reads as its source: no escapes, no type line, no ID", async () => {
+  it("an escaped heading, with lines before its type line, reads as its source: no escapes, no type line, no ID", async () => {
     await render(REAL)
     const shown = host.textContent ?? ""
     expect(shown).not.toContain("GENIE_SPACE")
@@ -103,7 +103,7 @@ describe("lane Q8: source blocks in an answer", () => {
     expect(shown).toContain("Counts are by leg.")
   })
 
-  it("lane Q11 a :citation directive is a link to its footer entry, never raw text", async () => {
+  it("a :citation directive is a link to its footer entry, never raw text", async () => {
     await render(REAL)
     expect(host.textContent).not.toContain(":citation[")
     expect(host.textContent).not.toContain(PAGE)
@@ -116,7 +116,7 @@ describe("lane Q8: source blocks in an answer", () => {
     expect(links[0].getAttribute("target")).toBeNull()
   })
 
-  it("lane Q11 an unavailable block never takes the next block's type line; a directive of an unknown kind says so", async () => {
+  it("an unavailable block never takes the next block's type line; a directive of an unknown kind says so", async () => {
     await render([
       "See [Gone](#source-b7-0-2) and [Ops](#source-b7-0-3) :citation[notebook.abc].", "",
       '<a id="source-b7-0-2"></a> **Source 2: Gone**', "This source is unavailable in this response.",

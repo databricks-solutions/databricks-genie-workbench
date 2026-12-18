@@ -38,7 +38,7 @@ async function openAll() {
 const groupOpen = (id: string) => q(`g1e-setup-group-${id}`)?.getAttribute("data-open")
 const admin = (cfg: GenieOneEvalConfig): GenieOneEvalConfig => ({ ...cfg, caller_is_admin: true })
 
-describe("wi_m1_17 setup checklist (WI-M1-17)", () => {
+describe("setup checklist", () => {
   it("wi_m1_17 renders each grant item in all 3 statuses: ok, missing, unknown", async () => {
     await render(CONFIG_EXAMPLE)
     await openAll()
@@ -63,7 +63,7 @@ describe("wi_m1_17 setup checklist (WI-M1-17)", () => {
     expect(writeText).toHaveBeenCalledWith(MISSING_REQUIRED_GRANT.grant_sql)
   })
 
-  it("wi_m1_17 a missing required item that /config probes (source config) shows its SQL, as an absent source does (AC-WI-M1-17.2)", async () => {
+  it("a missing required item that /config probes (source config) shows its SQL, as an absent source does", async () => {
     await render(admin(config({ can_start: false, grants: [{ ...MISSING_REQUIRED_GRANT, source: "config", recorded_run_id: null, recorded_at: null }] })))
     await click(`g1e-setup-show-sql-${MISSING_REQUIRED_GRANT.id}`)
     expect(q(`g1e-setup-sql-${MISSING_REQUIRED_GRANT.id}`)?.textContent).toContain(MISSING_REQUIRED_GRANT.grant_sql)
@@ -136,7 +136,7 @@ describe("wi_m1_17 setup checklist (WI-M1-17)", () => {
   })
 })
 
-describe("wi_ux2_10 in-place rows are compact chips, rows to look at are full rows (AC-WI-UX2-10.9)", () => {
+describe("in-place rows are compact chips, rows to look at are full rows", () => {
   it("wi_ux2_10 an open group shows in-place rows as chips and its rows to look at as full rows", async () => {
     await render(config({ grants: [...okGrants().slice(0, 1), CONFIG_EXAMPLE.grants[1], AI_GATEWAY_GRANT, CONFIG_EXAMPLE.grants[2]] }))
     await openAll()
@@ -165,7 +165,7 @@ describe("wi_ux2_10 in-place rows are compact chips, rows to look at are full ro
   })
 })
 
-describe("wi_m1_24 the recorded Genie One probe (WI-M1-24, ADR-035)", () => {
+describe("the recorded Genie One probe", () => {
   const GENIE_ONE = "eval_identity.genie_one_mcp.access"
   const withStatus = (genieOne: GrantStatus["status"], others: GrantStatus["status"] = "ok") => config({
     grants: CONFIG_EXAMPLE.grants.map((g) => ({ ...g, status: g.id === GENIE_ONE ? genieOne : others })),
@@ -202,7 +202,7 @@ describe("wi_m1_24 the recorded Genie One probe (WI-M1-24, ADR-035)", () => {
       : { ...g, status: "ok" as const }),
   })
 
-  it("wi_m1_24 a run-recorded missing probe: Setup needed, the fix-and-start text with its run and time, no SQL (AC-WI-M1-24.3)", async () => {
+  it("a run-recorded missing probe: Setup needed, the fix-and-start text with its run and time, no SQL", async () => {
     const onOpenRun = vi.fn()
     await act(async () => root.render(
       <SetupChecklist config={admin(recorded("missing"))} loading={false} error={null} onRecheck={() => {}} onOpenRun={onOpenRun} now={NOW} />,
@@ -227,7 +227,7 @@ describe("wi_m1_24 the recorded Genie One probe (WI-M1-24, ADR-035)", () => {
     expect(q(`g1e-setup-run-${GENIE_ONE}`)).toBeNull()
   })
 
-  it("wi_m1_24 a run-recorded unknown (probe timed out) stays unknown and names its run and time (review r3 P1)", async () => {
+  it("a run-recorded unknown (probe timed out) stays unknown and names its run and time", async () => {
     const onOpenRun = vi.fn()
     await act(async () => root.render(
       <SetupChecklist config={recorded("unknown")} loading={false} error={null} onRecheck={() => {}} onOpenRun={onOpenRun} now={NOW} />,
@@ -260,7 +260,7 @@ describe("wi_m1_24 the recorded Genie One probe (WI-M1-24, ADR-035)", () => {
     )
   })
 
-  it("wi_ux2_10 an optional unknown grant is Ready to run, listed under Improves results (AC-WI-UX2-10.8; was 'still means Setup needed')", async () => {
+  it("an optional unknown grant is Ready to run, listed under Improves results (; was 'still means Setup needed')", async () => {
     await render(config({
       grants: CONFIG_EXAMPLE.grants.map((g) => ({ ...g, status: g.required ? "ok" as const : "unknown" as const })),
     }))
@@ -270,7 +270,7 @@ describe("wi_m1_24 the recorded Genie One probe (WI-M1-24, ADR-035)", () => {
   })
 })
 
-describe("wi_ux2_10 the Setup verdict (AC-WI-UX2-10.7, 10.8; the prototype's screen 11)", () => {
+describe("the Setup verdict (10.8; the prototype's screen 11)", () => {
   it("wi_ux2_10 an optional check missing and another unknown: Ready to run, never Setup needed", async () => {
     const optionalMissing = { ...MISSING_REQUIRED_GRANT, id: "app_sp.optional.missing", required: false, status: "missing" as const }
     const optionalUnknown = { ...MISSING_REQUIRED_GRANT, id: "app_sp.optional.unknown", required: false, status: "unknown" as const }
@@ -295,7 +295,7 @@ describe("wi_ux2_10 the Setup verdict (AC-WI-UX2-10.7, 10.8; the prototype's scr
   })
 })
 
-describe("wi_ux2_10 the first install's banner (AC-WI-UX2-10.13)", () => {
+describe("the first install's banner", () => {
   // Home's first steps, one list (lib/genie-one-eval-first-run)
   const THREE_STEPS = "Your first run: check setup (this page), add a question set, then run."
 
@@ -316,7 +316,7 @@ describe("wi_ux2_10 the first install's banner (AC-WI-UX2-10.13)", () => {
   })
 })
 
-describe("wi_ux2_10 the experiment folder row shows no user ID (AC-WI-UX2-10.14; the backend sends the path as the contract's object, the screen names it in words, the path stays in grant_sql)", () => {
+describe("the experiment folder row shows no user ID (; the backend sends the path as the contract's object, the screen names it in words, the path stays in grant_sql)", () => {
   // A synthetic folder under a synthetic user's home: no 10-digit run, no UUID shape.
   const FOLDER = "app_sp.experiment_folder.can_manage"
   const PATH = "/Workspace/Users/900000001/genie-one-eval/experiments"
@@ -354,7 +354,7 @@ describe("wi_ux2_10 the experiment folder row shows no user ID (AC-WI-UX2-10.14;
   })
 })
 
-describe("wi_m2_32 the Genie One API preview row (AC-WI-M2-32.1)", () => {
+describe("the Genie One API preview row", () => {
   const PREVIEW = GENIE_ONE_API_PREVIEW_ROW.id
   const NOW = Date.parse("2026-10-29T12:00:00Z")
   const withPreview = (overrides: Partial<GrantStatus>) => config({
@@ -367,7 +367,7 @@ describe("wi_m2_32 the Genie One API preview row (AC-WI-M2-32.1)", () => {
     return onOpenRun
   }
 
-  it("wi_m2_32 a missing preview reads the ux-spec text with its run and time, no SQL", async () => {
+  it("a missing preview reads the ux-spec text with its run and time, no SQL", async () => {
     const onOpenRun = await renderAt(admin(withPreview({ status: "missing" })))
     expect(q("g1e-setup")?.getAttribute("data-state")).toBe("needed")
     expect(q(`g1e-setup-recorded-${PREVIEW}`)?.textContent).toBe(
@@ -422,7 +422,7 @@ const evalRow = (overrides: Partial<GrantStatus> = {}): GrantStatus => ({
 })
 const okGrants = () => CONFIG_EXAMPLE.grants.map((g) => ({ ...g, status: "ok" as const }))
 
-describe("wi_m2_35 the M2 rows on the checklist (AC-WI-M2-35.3, 35.4)", () => {
+describe("the M2 rows on the checklist (AC-, 35.4)", () => {
   it("wi_m2_35 not_yet_observed shows the first-run text and keeps Setup ready", async () => {
     await render(config({ grants: [...okGrants(), evalRow()] }))
     expect(q("g1e-setup")?.getAttribute("data-state")).toBe("ready")
@@ -542,7 +542,7 @@ describe("wi_m2_35 the M2 rows on the checklist (AC-WI-M2-35.3, 35.4)", () => {
 
 })
 
-describe("wi_ux2_09 Setup and access, grouped (AC-WI-UX2-09.6, ux-spec Screen 11)", () => {
+describe("Setup and access, grouped", () => {
   const OPTIONAL = "app_sp.system_catalog.use_catalog"
   const withNotUsed = (why: "m2_not_installed" | "install_unknown") =>
     config({ not_used: [{ id: "app_sp.domains_api.read", needed_for: ["domain descriptions in recommendations and the maps"], why }] })
@@ -586,7 +586,7 @@ describe("wi_ux2_09 Setup and access, grouped (AC-WI-UX2-09.6, ux-spec Screen 11
     expect(q("g1e-setup-status-app_sp.catalog.use_catalog")).toBeNull()
   })
 
-  it("wi_ux2_10 an optional check with no asset is listed under Not used by this install, never counted to look at (AC-WI-UX2-10.10)", async () => {
+  it("an optional check with no asset is listed under Not used by this install, never counted to look at", async () => {
     const probeless = { ...MISSING_REQUIRED_GRANT, id: "app_sp.scope_catalog.browse", status: "unknown" as const, required: false, needed_for: ["browsing the catalog"] }
     await render(config({ grants: [...okGrants(), probeless] }))
     expect(q(`g1e-setup-grant-${probeless.id}`)).toBeNull()
@@ -613,7 +613,7 @@ describe("wi_ux2_09 Setup and access, grouped (AC-WI-UX2-09.6, ux-spec Screen 11
     expect(q("g1e-setup-request")).toBeNull()
   })
 
-  it("wi_ux2_10 Setup says when it last checked, with the viewer's role (AC-WI-UX2-10.12)", async () => {
+  it("Setup says when it last checked, with the viewer's role", async () => {
     vi.useFakeTimers({ toFake: ["Date"] })
     vi.setSystemTime(new Date("2026-11-19T10:02:00Z"))
     try {
@@ -704,7 +704,7 @@ const domainsRow = (overrides: Partial<GrantStatus> = {}): GrantStatus => ({
 })
 const domainsLine = () => q(`g1e-setup-domains-${DOMAINS_ROW}`)
 
-describe("wi_m3g_22 the Domains row's count (AC-WI-M3G-22.9, api 1.51)", () => {
+describe("the Domains row's count (AC-, api 1.51)", () => {
   it.each([[1, "Some domains (1)"], [7, "Some domains (7)"], [0, "Granted, no domain readable"]])(
     "wi_m3g_22 ok with %s domains listed reads %s", async (n, words) => {
       await render(config({ grants: [...okGrants(), domainsRow({ domains_readable: n })] }))
@@ -737,7 +737,7 @@ describe("wi_m3g_22 the Domains row's count (AC-WI-M3G-22.9, api 1.51)", () => {
   })
 })
 
-describe("wi_m3g_22 the Domains row's status words (AC-WI-M3G-22.5)", () => {
+describe("the Domains row's status words", () => {
   it.each([
     ["ok", "granted"],
     ["missing", "refused"],
@@ -788,7 +788,7 @@ describe("the display guard (M21): a missing grant's object is named in words; t
 
 // a domain has no SQL GRANT, so the Domains row's
 // instruction is the Discover steps, shown as a numbered list naming the app, never as SQL in a code block.
-describe("GR3 the Domains row's steps", () => {
+describe("the Domains row's steps", () => {
   const APP = "11111111-2222-4333-8444-555555555555" // synthetic
   const STEPS = [
     "No SQL grant exists for domains: an account or workspace admin grants it in Discover.",
@@ -798,7 +798,7 @@ describe("GR3 the Domains row's steps", () => {
     `For chosen domains only, instead: open each domain in Discover, and grant ${APP} MANAGE DOMAIN.`,
   ].join("\n")
 
-  it("GR3 a missing Domains row shows its steps as a numbered list, with no SQL block and no Request access SQL", async () => {
+  it("a missing Domains row shows its steps as a numbered list, with no SQL block and no Request access SQL", async () => {
     await render(admin(config({ grants: [...okGrants(), domainsRow({ status: "missing", grant_sql: STEPS })] })))
     await openAll()
     const row = q(`g1e-setup-grant-${DOMAINS_ROW}`) as HTMLElement

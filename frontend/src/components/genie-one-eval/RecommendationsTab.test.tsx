@@ -88,7 +88,7 @@ async function render(data: RunRecommendations | null = null, props: { partial?:
   return onForbidden
 }
 
-describe("wi_m2_22 Recommendations tab (WI-M2-22)", () => {
+describe("Recommendations tab", () => {
   it("explains proposed reach and labels once, not as a result or probability of success", async () => {
     await render(TWO_OWNERS)
     expect(host.textContent?.match(/“Fixes” counts the questions a suggestion targets/g)).toHaveLength(1)
@@ -97,7 +97,7 @@ describe("wi_m2_22 Recommendations tab (WI-M2-22)", () => {
     expect(host.textContent).not.toContain("Likely and Possible")
   })
 
-  it("wi_m2_22 cards sit under their owner, then their lever, in the API's order (AC-WI-M2-22.3)", async () => {
+  it("cards sit under their owner, then their lever, in the API's order", async () => {
     await render(TWO_OWNERS)
     expect(api.listGenieOneEvalRunRecommendations).toHaveBeenCalledWith(RUN_ID)
     const owners = qa("g1e-recs-owner")
@@ -110,7 +110,7 @@ describe("wi_m2_22 Recommendations tab (WI-M2-22)", () => {
     expect(qa("g1e-rec-card").map((c) => c.closest("[data-testid='g1e-recs-lever']")?.getAttribute("data-lever"))).toEqual(["page", "access"])
   })
 
-  it("wi_m2_22 a card has Copy, a download named by its extension and an open-asset link in a new tab (AC-WI-M2-22.3)", async () => {
+  it("a card has Copy, a download named by its extension and an open-asset link in a new tab", async () => {
     await render()
     const c = card(RECOMMENDATION_EXAMPLE.recommendation_id)
     expect(q("g1e-rec-title", c)?.textContent).toBe("Consolidate the Pages behind this Page")
@@ -127,7 +127,7 @@ describe("wi_m2_22 Recommendations tab (WI-M2-22)", () => {
     expect(q("g1e-rec-copy", c)?.textContent).toBe("Copied")
   })
 
-  it("wi_m2_22 a card with no asset link shows none, and each lever's extension names its download (AC-WI-M2-22.3)", async () => {
+  it("a card with no asset link shows none, and each lever's extension names its download", async () => {
     await render(recs([{ owner_role: "agent_author", owner_ref: "agents", levers: [{ lever: "auto_optimize_seeds", recommendations: [
       recommendation({ recommendation_id: "a".repeat(64), lever: "auto_optimize_seeds", action: "seed_benchmark", target_ref: "agent:sales", open_asset_url: null, artifact: { media_type: "application/json", filename: "auto_optimize_seeds-aaaaaaaaaaaa.json" } }),
     ] }] }]))
@@ -135,7 +135,7 @@ describe("wi_m2_22 Recommendations tab (WI-M2-22)", () => {
     expect(q("g1e-rec-open-asset")).toBeNull()
   })
 
-  it("wi_m2_22 the only labels are Likely and Possible; any other confidence shows none (AC-WI-M2-22.3)", async () => {
+  it("the only labels are Likely and Possible; any other confidence shows none", async () => {
     await render(recs([{ owner_role: "curator", owner_ref: "finance-curators", levers: [{ lever: "page", recommendations: [
       recommendation({ recommendation_id: "1".repeat(64), confidence: "Likely" }),
       recommendation({ recommendation_id: "2".repeat(64), confidence: "Possible" }),
@@ -145,7 +145,7 @@ describe("wi_m2_22 Recommendations tab (WI-M2-22)", () => {
     expect(host.textContent).not.toMatch(/Verified|No effect|Regressed/)
   })
 
-  it("wi_m2_22 a Hidden from this identity card shows the access request, never the word create (AC-WI-M2-22.4)", async () => {
+  it("a Hidden from this identity card shows the access request, never the word create", async () => {
     await render(TWO_OWNERS)
     const c = card(HIDDEN_RECOMMENDATION.recommendation_id)
     expect(q("g1e-rec-title", c)?.textContent).toBe("Hidden from this identity: main.finance.mv_churn")
@@ -158,7 +158,7 @@ describe("wi_m2_22 Recommendations tab (WI-M2-22)", () => {
     expect(clipboard.writeText).toHaveBeenCalledWith(HIDDEN_RECOMMENDATION.proposed_content)
   })
 
-  it("wi_m2_22 a hidden card never says create, even with a create action (AC-WI-M2-22.4, ADR-022)", async () => {
+  it("a hidden card never says create, even with a create action", async () => {
     await render(recs([{ owner_role: "platform_admin", owner_ref: "admins", levers: [{ lever: "page", recommendations: [
       { ...HIDDEN_RECOMMENDATION, lever: "page", action: "create_page", target_ref: "page:revenue" },
     ] }] }]))
@@ -166,7 +166,7 @@ describe("wi_m2_22 Recommendations tab (WI-M2-22)", () => {
     expect(q("g1e-rec-card")?.textContent).not.toMatch(/create/i)
   })
 
-  it("wi_m2_22 no recommendations says every miss is explained or not evaluable (AC-WI-M2-22.5)", async () => {
+  it("no recommendations says every miss is explained or not evaluable", async () => {
     await render(recs([]))
     expect(q("g1e-recs-empty")?.textContent).toBe("No recommendations. Every miss is either explained or not evaluable.")
     await render(recs([{ owner_role: "curator", owner_ref: "x", levers: [{ lever: "page", recommendations: [] }] }]))
@@ -189,7 +189,7 @@ describe("wi_m2_22 Recommendations tab (WI-M2-22)", () => {
     expect(q("g1e-rec-download-error")).toBeNull()
   })
 
-  it("wi_m2_22 a failed download shows an inline error on that card only (AC-WI-M2-22.5)", async () => {
+  it("a failed download shows an inline error on that card only", async () => {
     await render(TWO_OWNERS)
     api.downloadGenieOneEvalRecommendationArtifact.mockRejectedValueOnce(new ApiError("Not found", 404))
     await click(q("g1e-rec-download", card(HIDDEN_RECOMMENDATION.recommendation_id)))
@@ -213,20 +213,20 @@ describe("wi_m2_22 Recommendations tab (WI-M2-22)", () => {
     expect(onForbidden).toHaveBeenCalledTimes(1)
   })
 
-  it("wi_m2_22 while recommendations load, 3 card skeletons show (ux-spec Recommendations tab, Loading)", async () => {
+  it("while recommendations load, 3 card skeletons show", async () => {
     api.listGenieOneEvalRunRecommendations.mockReturnValue(new Promise(() => {}))
     await render()
     expect(q("g1e-recs-loading")?.getAttribute("aria-busy")).toBe("true")
     expect(qa("g1e-recs-loading-card")).toHaveLength(3)
   })
 
-  it("wi_m2_22 ready false says recommendations appear when grading finishes (ux-spec Recommendations tab, Running)", async () => {
+  it("ready false says recommendations appear when grading finishes", async () => {
     await render(recs([], false))
     expect(q("g1e-recs-pending")?.textContent).toBe("Recommendations appear when grading finishes")
     expect(q("g1e-recs-empty")).toBeNull()
   })
 
-  it("wi_m2_22 a failed fetch shows the error card, and Try again fetches again (ux-spec Recommendations tab, Failed)", async () => {
+  it("a failed fetch shows the error card, and Try again fetches again", async () => {
     api.listGenieOneEvalRunRecommendations.mockRejectedValueOnce(new ApiError("Internal error", 500))
     await render()
     expect(q("g1e-recs-error")?.textContent).toContain("Couldn't load the recommendations.")
@@ -244,7 +244,7 @@ describe("wi_m2_22 Recommendations tab (WI-M2-22)", () => {
     expect(api.listGenieOneEvalRunRecommendations).toHaveBeenCalledTimes(2)
   })
 
-  it("wi_m2_22 a 501 says recommendations aren't in this version yet (ux-spec Run detail, Not built yet)", async () => {
+  it("a 501 says recommendations aren't in this version yet", async () => {
     api.listGenieOneEvalRunRecommendations.mockResolvedValueOnce({ built: false, detail: "Not built yet" })
     await render()
     expect(q("g1e-recs-not-built")?.textContent).toBe("Recommendations aren't in this version yet.")
@@ -256,7 +256,7 @@ describe("wi_m2_22 Recommendations tab (WI-M2-22)", () => {
     expect(onForbidden).toHaveBeenCalledTimes(1)
   })
 
-  it("wi_m2_22 a partial run's cards render with the note that errored repeats weren't diagnosed (ux-spec Recommendations tab, Partial)", async () => {
+  it("a partial run's cards render with the note that errored repeats weren't diagnosed", async () => {
     await render(null, { partial: true })
     expect(q("g1e-recs-partial")?.textContent).toBe("Repeats that errored weren't diagnosed, so they have no recommendations.")
     expect(qa("g1e-rec-card")).toHaveLength(1)

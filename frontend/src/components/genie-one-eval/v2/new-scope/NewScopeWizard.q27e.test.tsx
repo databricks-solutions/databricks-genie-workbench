@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
 /**
- * Lane Q27e (the Choose step's unsaved picks are never dropped without asking. Continue, Cancel
  * and the step pills ask first while the picker holds picks it hasn't saved, and the page warns before it unloads.
  * Behaviour only; the picker and the steps after it are stand-ins (their own tests hold them). Synthetic data.
  */

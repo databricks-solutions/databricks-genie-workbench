@@ -1,4 +1,4 @@
-"""WI-M2-20 W-09: the closed draft brief, the AI drafter and the draft trace: planted
+"""The closed draft brief, the AI drafter and the draft trace: planted
 faults, run by path (see plantkit). One plant per guarded rule, qa's plant (b) among them."""
 
 import sys

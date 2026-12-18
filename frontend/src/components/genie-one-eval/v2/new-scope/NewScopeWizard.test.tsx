@@ -331,7 +331,7 @@ describe("wi_ux2_11 New scope's steps", () => {
   })
 
   // The note decides on mount, from the one unfiltered read, with the tree first (no List opened).
-  it("AC-WI-UX2-11.20 on mount with no domain listed, the lens note says domains come later", async () => {
+  it("on mount with no domain listed, the lens note says domains come later", async () => {
     api.listGenieOneEvalScopeAssets.mockResolvedValue({ built: true, data: SCOPE_ASSET_OPTIONS.filter((o) => o.kind !== "domain"), unlisted: ["domain"] })
     await show("scope")
     expect(q("g1e-scope-tree")).not.toBeNull()
@@ -370,7 +370,7 @@ describe("wi_ux2_11 New scope's steps", () => {
     expect(q("g1e-lens-note")?.textContent).toBe("No domains are set up yet in this workspace")
   })
 
-  it("AC-WI-UX2-11.20 on mount with domains listed, no lens note (OC-1: the domain tree)", async () => {
+  it("on mount with domains listed, no lens note (OC-1: the domain tree)", async () => {
     await show("scope")
     expect(q("g1e-scope-domain-tree")).not.toBeNull()
     expect(q("g1e-lens-note")).toBeNull()
@@ -405,7 +405,7 @@ describe("wi_ux2_11 New scope's steps", () => {
     expect(api.getGenieOneEvalScopeAccess).toHaveBeenCalledTimes(1)
   })
 
-  it("wi_ux2_11 Access: \"k grant statements for n owners\", the SQL open (lane GR3), and Copy copies them", async () => {
+  it("Access: \"k grant statements for n owners\", the SQL open (lane GR3), and Copy copies them", async () => {
     await show("access")
     expect(q("g1e-access-grants-line")?.textContent).toBe("1 grant statement for 1 owner · one email draft per person")
     expect(q("g1e-access-sql")?.textContent).toBe(ORDERS_MISSING.grant_sql[0])
@@ -543,7 +543,7 @@ describe("wi_ux2_11 New scope's steps", () => {
     expect(decodeURIComponent(href)).not.toContain("GRANT")
   })
 
-  it("wi_ux2_11 steps 2 to 5: one Back, at the bottom after the step's content, none in the header (AC-WI-UX2-11.27; review P2-5)", async () => {
+  it("steps 2 to 5: one Back, at the bottom after the step's content, none in the header (AC-WI-UX2-11.27; review P2-5)", async () => {
     for (const step of ["access", "plan", "review", "run"] as const) {
       await show(step)
       const backs = [...host.querySelectorAll("button")].filter((b) => /^Back(?: to plan)?$/.test(b.textContent?.trim() ?? ""))
@@ -557,14 +557,14 @@ describe("wi_ux2_11 New scope's steps", () => {
     }
   })
 
-  it("wi_ux2_11 once the plan's Generate starts, step 4 opens on Generating (AC-WI-UX2-11.34)", async () => {
+  it("once the plan's Generate starts, step 4 opens on Generating", async () => {
     await show("plan")
     const [, wiring] = handlers.renderPlan.mock.calls.at(-1) as unknown as [string, { onGenerateStarted: () => void }]
     await act(async () => wiring.onGenerateStarted())
     expect(handlers.onOpenStep).toHaveBeenLastCalledWith(SCOPE_ID, "review")
   })
 
-  describe("lane Q26i (pre-walk review 2 A16): Generate and Run open from the pills only once a plan exists", () => {
+  describe("(pre-walk review 2 A16): Generate and Run open from the pills only once a plan exists", () => {
     const pillButtons = () => qa("g1e-wizard-step").map((li) => li.querySelector("button") != null)
     async function showPlanned(step: WizardStep, planned: boolean | null) {
       await act(async () => root.render(
@@ -615,7 +615,7 @@ describe("wi_ux2_11 New scope's steps", () => {
     })
   })
 
-  it("wi_ux2_11 See progress on a run in flight opens step 4 too (AC-WI-UX2-11.32)", async () => {
+  it("See progress on a run in flight opens step 4 too", async () => {
     await show("plan")
     const [, wiring] = handlers.renderPlan.mock.calls.at(-1)!
     await act(async () => wiring.onOpenGenerate("observed-attempt"))
@@ -638,14 +638,14 @@ describe("wi_ux2_11 New scope's steps", () => {
     expect(q("g1e-wizard-unsaved")).toBeNull()
   })
 
-  it("GR3 the Plan step's way to the grants opens the Access step at the app's grant block", async () => {
+  it("the Plan step's way to the grants opens the Access step at the app's grant block", async () => {
     await show("plan")
     const [, wiring] = handlers.renderPlan.mock.calls.at(-1) as unknown as [string, { onOpenAccess: () => void }]
     await act(async () => wiring.onOpenAccess())
     expect(handlers.onOpenStep).toHaveBeenLastCalledWith(SCOPE_ID, "access")
   })
 
-  it("wi_ux2_11 Plan is the page's plan grid, and its one Back sits at the bottom, after the plan (AC-WI-UX2-11.27)", async () => {
+  it("Plan is the page's plan grid, and its one Back sits at the bottom, after the plan", async () => {
     await show("plan")
     expect(handlers.renderPlan).toHaveBeenCalledWith(SCOPE_ID, {
       onGenerateStarted: expect.any(Function), onOpenGenerate: expect.any(Function), onOpenAccess: expect.any(Function), onPlannedChange: expect.any(Function),
@@ -677,7 +677,7 @@ describe("wi_ux2_11 New scope's steps", () => {
     expect(handlers.onOpenStep).toHaveBeenCalledWith(SCOPE_ID, "benchmark")
   })
 
-  it("wi_m3g_11 Run benchmark is the step's primary, and starts the run on the latest version (AC-WI-M3G-11.4)", async () => {
+  it("Run benchmark is the step's primary, and starts the run on the latest version (AC-WI-M3G-11.4)", async () => {
     await show("run")
     expect(primaries(host)).toEqual(["Run benchmark"])
     expect(api.listGenieOneEvalRuns).toHaveBeenCalledWith(100, undefined, SCOPE_ID)
@@ -1183,7 +1183,7 @@ const WIZARD_STATES: GateState[] = [
   },
 ]
 
-describe.each(THEMES)("wi_ux2_11 New scope through the quality gate's offline legs (AC-WI-UX2-11.12), %s", (theme) => {
+describe.each(THEMES)("New scope through the quality gate's offline legs , %s", (theme) => {
   beforeEach(() => applyTheme(theme))
   afterEach(() => applyTheme("light"))
   for (const s of WIZARD_STATES) {
@@ -1235,7 +1235,7 @@ describe("wi_ux2_10 New scope passes the quality gate's offline legs", () => {
     expect(primaries(host)).toEqual(["Continue"])
   })
 
-  it("wi_ux2_10 the review's pattern cards show ADR-058's words, not the old ones", async () => {
+  it("the review's pattern cards show ADR-058's words, not the old ones", async () => {
     api.getGenieOneEvalLatestGenerateRun.mockResolvedValue({ built: true, data: generateRun("succeeded", { benchmark_version: 1 }) })
     api.listGenieOneEvalScopeBenchmarks.mockResolvedValue({ built: true, data: [benchmark(1, { generate_run_id: "gr", item_count: 9 })] })
     api.listGenieOneEvalScopePatterns.mockResolvedValue({ built: true, data: patternList() })

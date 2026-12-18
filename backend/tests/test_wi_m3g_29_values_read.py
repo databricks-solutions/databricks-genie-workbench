@@ -1,4 +1,4 @@
-"""AC-WI-M3G-29.1, 29.2, 29.6 and 29.7 at the backend: the default plan's inputs (scope 1.27) and its
+"""At the backend: the default plan's inputs (scope 1.27) and its
 bounded values read (scope 1.29), on resolve and on the plan read.
 
 The default plan takes the next benchmark version (the latest stored + 1, or 1), the pattern_id of every stored item

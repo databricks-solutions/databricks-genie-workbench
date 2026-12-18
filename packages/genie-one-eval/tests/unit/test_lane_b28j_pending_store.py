@@ -1,4 +1,4 @@
-"""Lane B28j (option 1; mlflow_conventions 1.45 assessments.human_verdict.pending_store).
+"""(option 1 assessments.human_verdict.pending_store).
 
 The verdict write MLflow acknowledged is kept in a shared pending store (the app's Lakebase), so a second app process
 and a restarted one read it too. Here two "processes" are two pending-write instances over one shared fake store; the

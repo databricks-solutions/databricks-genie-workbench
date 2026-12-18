@@ -239,7 +239,7 @@ def test_wi_m2_25_two_snapshots_with_one_hash_reuse_the_latest(fake_models, filt
 
 @pytest.mark.parametrize("filters", ["supported", "refused", "ignored"])
 def test_wi_m2_25_only_the_latest_snapshot_is_reused_so_a_return_to_old_context_makes_a_new_model(fake_models, filters):
-    # AC-WI-M2-25.2 and MLflow practices §6: compared with the scope's latest snapshot, not any
+    # and MLflow practices §6: compared with the scope's latest snapshot, not any
     # earlier one. A -> B -> A gives three models, so a changed hash always marks a change.
     f = fake_models(filters=filters)
     moved = dict(TIMES, **{"main.sales.orders": T0 + timedelta(days=1)})
@@ -334,7 +334,7 @@ def _model(model_id, name, stamp, digest="old"):
 
 @pytest.mark.parametrize("filters", ["supported", "refused"])
 def test_wi_m2_25_the_real_pagination_loop_finds_the_newest_on_a_later_page(monkeypatch, tmp_path, filters):
-    """Review r1 P2: through MLflow 3.11.1's own fluent loop, three pages, the newest model on the
+    """: through MLflow 3.11.1's own fluent loop, three pages, the newest model on the
     last; every page is read with no cap and no order_by, and the newest is the one reused."""
     from mlflow.tracking.client import MlflowClient
 

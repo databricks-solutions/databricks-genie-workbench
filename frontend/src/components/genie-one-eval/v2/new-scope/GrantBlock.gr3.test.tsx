@@ -36,8 +36,8 @@ afterEach(async () => {
 })
 const q = (id: string) => host.querySelector<HTMLElement>(`[data-testid="${id}"]`)
 
-describe("GR3 a start refusal's statements are the one copyable block", () => {
-  it("GR3 with no run list, the unreadable blocks' statements are the block, each once, with Copy", async () => {
+describe("a start refusal's statements are the one copyable block", () => {
+  it("with no run list, the unreadable blocks' statements are the block, each once, with Copy", async () => {
     const error = refusal({ unreadable: [
       { asset: "main.demo.orders", missing: ["USE_CATALOG", "USE_SCHEMA", "SELECT"], grant_sql: [CATALOG, SCHEMA, select("orders")] },
       { asset: "main.demo.lines", missing: ["USE_CATALOG", "USE_SCHEMA", "SELECT"], grant_sql: [CATALOG, SCHEMA, select("lines")] },
@@ -49,7 +49,7 @@ describe("GR3 a start refusal's statements are the one copyable block", () => {
     expect(writeText).toHaveBeenCalledWith([CATALOG, SCHEMA, select("orders"), select("lines")].join("\n"))
   })
 
-  it("GR3 a refusal with no statements at all shows no block", async () => {
+  it("a refusal with no statements at all shows no block", async () => {
     await act(async () => root.render(<StartRefusalBlock error={refusal({})} />))
     expect(q("g1e-refusal-grants")).toBeNull()
   })

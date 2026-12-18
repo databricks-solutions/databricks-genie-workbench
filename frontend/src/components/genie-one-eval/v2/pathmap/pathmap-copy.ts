@@ -122,7 +122,7 @@ export const WHOLE_RUN = "Whole run"
 // ── A question's own path map (the question workspace mounts it) ────
 
 export const QUESTION_MAP_LABEL = "This question's path map"
-/** CV1 item C: a conversation's turn selector, and each turn's tab. */
+/** A conversation's turn selector, and each turn's tab. */
 export const TURN_SELECTOR_LABEL = "This conversation's turns"
 export const turnTabLabel = (turn: number): string => `Turn ${turn}`
 export const QUESTION_VIEWS_LABEL = "How to read the map"
@@ -182,7 +182,7 @@ export function cappedNote(domains: number, assets: number, total?: number | nul
   if (total == null) return `This map is capped at about 2,000 nodes. It shows ${domains} domains and ${assets} assets.`
   return `This map is capped at about 2,000 nodes. Showing ${assets.toLocaleString("en-US")} of ${total.toLocaleString("en-US")} assets.`
 }
-/** Lane Q26d (ux-spec screen 9, over 2,000 assets): a capped estate points at search to narrow it. */
+/** With over 2,000 assets, a capped estate points at search to narrow it. */
 export const ESTATE_CAPPED_HINT = "Search the map to narrow it to a domain or sub-domain."
 export const ESTATE_SEARCH_LABEL = "Find on the map"
 export const ESTATE_SEARCH_PLACEHOLDER = "Find a domain, sub-domain or asset"

@@ -1,4 +1,4 @@
-"""FX-1 (ADR-120 step 2): access is persona-aware both ways, and the shared GRANT/REVOKE generator writes both.
+"""Access is persona-aware both ways, and the shared GRANT/REVOKE generator writes both.
 
 - Too little access: a persona's missing privilege names the persona's asking group, never
   ``<evaluation-identity>``; one GRANT per distinct group. The base identity keeps its placeholder.

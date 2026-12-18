@@ -1,4 +1,4 @@
-// Ported from frontend/src/ontology/components/GraphInspector.tsx at commit 49643e2a (ontology branch), ADR-026.
+// Ported from frontend/src/ontology/components/GraphInspector.tsx at commit 49643e2a (ontology branch).
 // Keep in sync: a read-only subset of the source. When the source changes, re-port it and
 // update this header. Local change: the proposal Approve / Dismiss actions (onApprove,
 // onDismiss) are not ported, since applying a proposal is an ontology-pipeline write.

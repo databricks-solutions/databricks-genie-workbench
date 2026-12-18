@@ -1,4 +1,4 @@
-"""JR-1 P1-5 and P1-4: a decimal cell too wide to write at its scale grades its item not evaluable (value_overflow), never a
+"""A decimal cell too wide to write at its scale grades its item not evaluable (value_overflow), never a
 crash; and the rounding rule (half to even at the reference's own scale) has its boundaries pinned.
 
 Synthetic results only.
@@ -30,7 +30,7 @@ def reference(cells, *, type_text=DEC38) -> ReferenceResult:
     return ReferenceResult(columns=[{"name": "v", "type_text": type_text}], rows=[[c] for c in cells])
 
 
-# --- P1-5: the overflow ----------------------------------------------------------------------------------------------
+# --- the overflow ----------------------------------------------------------------------------------------------
 
 
 def test_j1_p1_5_a_large_decimal_that_fits_the_arithmetic_compares_and_doesnt_crash():
@@ -81,7 +81,7 @@ def test_j1_p1_5_a_result_that_fits_is_hashed_as_before():
     assert query_result_from_mcp(payload).rows_hash == rows_hash([{"name": "v", "type_text": DEC38}], [["2.5"]])
 
 
-# --- P1-4: the rounding rule, pinned at its boundaries ---------------------------------------------------------------
+# --- the rounding rule, pinned at its boundaries ---------------------------------------------------------------
 # The rule (contracts/rows.py): both sides round half to even to the reference column's scale, then compare.
 
 

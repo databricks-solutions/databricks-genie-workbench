@@ -179,7 +179,7 @@ def test_wi_m3g_27_one_trace_per_item_and_none_without_items(local_mlflow, activ
 
 
 def test_wi_m3g_27_a_carried_items_excluded_rebuild_has_its_trace(local_mlflow, active, qualified):
-    # 1.20 one_per: built, so traced, though the store keeps the carried row instead (benchmark 1.7 §5)
+    # one_per: built, so traced, though the store keeps the carried row instead (benchmark 1.7 §5)
     q = excluded(qualified, "duplicate:duplicate_of")
     run_id, unwritten = write(local_mlflow, [q], [record(q, "generate_phrase")])
     reasons = [t.info.tags.get(conventions.FIRST_REASON) for t in traces_of(run_id)]
@@ -366,7 +366,7 @@ def test_wi_m3g_27_a_run_whose_traces_were_all_written_keeps_the_summarys_earlie
 
 
 def test_wi_m3g_27_a_trace_step_that_hangs_never_holds_the_status_write(mlf, monkeypatch):
-    # Review B P3-3: the trace step runs before the final status write, so a slow export delayed "succeeded" while
+    # the trace step runs before the final status write, so a slow export delayed "succeeded" while
     # the contract says a phase never waits on it. Bounded: past TRACE_BOUND_S the items are counted unwritten.
     import threading
     import time

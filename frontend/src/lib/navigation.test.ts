@@ -117,7 +117,7 @@ describe("wi_m3g_16 Genie One Eval scope routes (A-06)", () => {
     expect(parseAppRoute("?view=genie-one-eval&scope=finance-revenue&step=report")).toEqual({ view: "genie-one-eval", scopeId: "finance-revenue", scopeStep: "scope" })
   })
 
-  it("wi_m3g_16 creating a scope is its own route state, apart from every scope ID (review r1 P1-4)", () => {
+  it("creating a scope is its own route state, apart from every scope ID", () => {
     expect(parseAppRoute("?view=genie-one-eval&new_scope=1")).toEqual({ view: "genie-one-eval", newScope: true })
     expect(buildAppRouteUrl({ view: "genie-one-eval", newScope: true }, here)).toBe("/?view=genie-one-eval&new_scope=1")
     // The ID `new` is an existing scope, and plans.

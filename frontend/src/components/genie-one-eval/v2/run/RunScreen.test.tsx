@@ -99,8 +99,8 @@ describe("wi_ux2_07 Advisor eligibility on a published run", () => {
     })
 })
 
-describe("wi_m1_15 run progress (WI-M1-15)", () => {
-  it("wi_m1_15 wi_ux2_09 a running run shows the five stages and the asks (AC-WI-M1-15.3, AC-WI-UX2-09.1)", async () => {
+describe("run progress", () => {
+  it("wi_ux2_09 a running run shows the five stages and the asks", async () => {
     vi.useFakeTimers()
     api.getGenieOneEvalRun.mockResolvedValue(RUNNING)
     api.getGenieOneEvalRunProgress.mockResolvedValue(runProgress())
@@ -120,7 +120,7 @@ describe("wi_m1_15 run progress (WI-M1-15)", () => {
     expect(job.rel).toBe("noopener noreferrer")
   })
 
-  it("CV1 F: a running run shows one Job run link on the page, never a second one of the same weight", async () => {
+  it("F: a running run shows one Job run link on the page, never a second one of the same weight", async () => {
     vi.useFakeTimers()
     api.getGenieOneEvalRun.mockResolvedValue(RUNNING)
     api.getGenieOneEvalRunProgress.mockResolvedValue(runProgress())
@@ -202,7 +202,7 @@ describe("wi_m1_15 run progress (WI-M1-15)", () => {
   })
 })
 
-describe("wi_m1_15 review round 1 (WI-M1-15)", () => {
+describe("review round 1", () => {
   it("wi_m1_15 terminal progress, then a failed results fetch, shows Try again; the retry loads results", async () => {
     vi.useFakeTimers()
     api.getGenieOneEvalRun
@@ -235,7 +235,7 @@ describe("wi_m1_15 review round 1 (WI-M1-15)", () => {
     expect(api.getGenieOneEvalRun).toHaveBeenCalledTimes(1)
   })
 
-  // Superseded by WI-UX2-04: the figure is the Summary's headline (api 1.21
+  // The figure is the Summary's headline (api 1.21
   // `headline`), never the header's, and never questions_passed or answer_accuracy.
   it("wi_m1_19 a finished run with zero evaluable questions says so and shows no score", async () => {
     // Run eea48140: 5 of 5 "passed" on citations alone, no evaluable row check.
@@ -321,7 +321,7 @@ describe("wi_m1_15 review round 1 (WI-M1-15)", () => {
   })
 })
 
-describe("wi_m1_15 upstream 502 (WI-M1-15, openapi 1.1)", () => {
+describe("upstream 502", () => {
   it("wi_m1_15 a 502 on GET /runs/{run_id} shows the Upstream state with its detail and Try again", async () => {
     api.getGenieOneEvalRun
       .mockRejectedValueOnce(new ApiError("The SQL warehouse statement failed.", 502))
@@ -351,7 +351,7 @@ describe("wi_m1_15 upstream 502 (WI-M1-15, openapi 1.1)", () => {
   })
 })
 
-describe("wi_m1_15 per-question table (WI-M1-15)", () => {
+describe("per-question table", () => {
   it("wi_m1_15 shows each outcome, the checks, citations and a deep link in a new tab", async () => {
     api.getGenieOneEvalRun.mockResolvedValue(runDetail({ asks_failed: 0 }, { status: "succeeded" }))
     await render()
@@ -464,7 +464,7 @@ describe("wi_m1_15 per-question table (WI-M1-15)", () => {
     expect(card.querySelector("a")?.getAttribute("href")).toBe(RUN_DETAIL_EXAMPLE.job_run_url)
   })
 
-  it("wi_ux2_09 failed while asking: Stopped at n of total asks with the reason, and Run again (AC-WI-UX2-09.3)", async () => {
+  it("failed while asking: Stopped at n of total asks with the reason, and Run again", async () => {
     api.getGenieOneEvalRun.mockResolvedValue(runDetail({ error: "ask: TimeoutError", asks_failed: 0, questions: [] }, { status: "failed" }))
     api.getGenieOneEvalRunProgress.mockResolvedValue(runProgress({ status: "failed", asks_done: 38, asks_total: 120 }))
     const runAgain = vi.fn()
@@ -551,8 +551,8 @@ describe("wi_m1_15 per-question table (WI-M1-15)", () => {
   })
 })
 
-describe("wi_m2_26 the Report tab in Run detail (WI-M2-26)", () => {
-  it("wi_m2_26 a running run's Report tab says the report is written when the run finishes, and asks for none (AC-WI-M2-26.4)", async () => {
+describe("the Report tab in Run detail", () => {
+  it("a running run's Report tab says the report is written when the run finishes, and asks for none", async () => {
     vi.useFakeTimers()
     api.getGenieOneEvalRun.mockResolvedValue(RUNNING)
     api.getGenieOneEvalRunProgress.mockResolvedValue(runProgress())
@@ -591,7 +591,7 @@ describe("wi_m2_26 the Report tab in Run detail (WI-M2-26)", () => {
     expect(q("g1e-report-text")?.querySelector("h3")?.textContent).toBe("finance")  // Below the report's h2 title
   })
 
-  it("wi_m2_26 a run that finishes on its Report tab then loads its report (F-055 R-01 late)", async () => {
+  it("a run that finishes on its Report tab then loads its report", async () => {
     vi.useFakeTimers()
     api.getGenieOneEvalRun.mockResolvedValueOnce(RUNNING).mockResolvedValue(RUN_DETAIL_EXAMPLE)
     api.getGenieOneEvalRunProgress
@@ -611,7 +611,7 @@ describe("wi_m2_26 the Report tab in Run detail (WI-M2-26)", () => {
   })
 })
 
-describe("wi_m2_32 history clearing in Run detail (AC-WI-M2-32.3, 32.4, 32.5)", () => {
+describe("history clearing in Run detail", () => {
   const CANT_CLEAR = "The run stopped before asking anything: it couldn't clear the asking group's Genie One history. Nothing was asked."
   const HISTORY: Record<string, string> = {
     preview_off: "The run stopped before asking anything: the Genie One API preview is off, so it couldn't clear the asking group's history. A workspace admin can turn on the preview, or start the run with history clearing off.",
@@ -660,7 +660,7 @@ describe("wi_m2_32 history clearing in Run detail (AC-WI-M2-32.3, 32.4, 32.5)", 
     expect(q("g1e-detail-history-error")?.textContent).toContain("Run again in a few minutes")
   })
 
-  // Lane H1b (3 L3-29): a benchmark run's meta names its benchmark version as the breadcrumb does, from
+  // A benchmark run's meta names its benchmark version as the breadcrumb does, from
   // benchmark_version alone; with no version yet, no "–" segment.
   it("h1b a benchmark run's meta reads its benchmark version, never the dataset's hash", async () => {
     api.getGenieOneEvalRun.mockResolvedValue(runDetail({}, { status: "succeeded", benchmark_version: 1, question_set_version: "0c0cf411" + "0".repeat(56) }))
@@ -739,7 +739,7 @@ describe("wi_m2_32 history clearing in Run detail (AC-WI-M2-32.3, 32.4, 32.5)", 
   }
 })
 
-describe("wi_ux2_10 each run tab has its own header (AC-WI-UX2-10.5, the frames)", () => {
+describe("each run tab has its own header", () => {
   async function renderTab(tab: "overview" | "questions" | "recommendations" | "report") {
     await act(async () => root.render(<RunScreen runId={RUN_ID} tab={tab} onBack={() => {}} onForbidden={vi.fn()} />))
     await settleLazyTabs()

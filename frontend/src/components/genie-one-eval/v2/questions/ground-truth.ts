@@ -1,7 +1,7 @@
 /**
  * the question workspace's ground truth, edited as the run's benchmark's next version.
  * - A run of an authored benchmark names its benchmark and the version's dataset (RunSummary.benchmark_id and
- *   dataset_ref, api 1.104, lane Q5: the server's one parse); the benchmark's versions list gives the run's version.
+ *   dataset_ref, api 1.104: the server's one parse); the benchmark's versions list gives the run's version.
  *   Edit reuses the caller's draft of the newest version, found in the one drafts list read (DraftSummary's target),
  *   or opens one from it, through the drafts routes, and Save writes the next version.
  *   The run keeps its own version and its scores.

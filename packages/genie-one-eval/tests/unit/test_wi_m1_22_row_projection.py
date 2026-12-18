@@ -1,6 +1,6 @@
 """The row check matches by projection (question_set.yaml@1.1).
 
-Synthetic answers only; qa's fixtures from the human's runs are theirs.
+Synthetic answers only; qa's fixtures from runs are theirs.
 """
 
 import itertools
@@ -41,11 +41,11 @@ def _question(**kw):
     return Question(id="q1", question="Load factor?", reference_sql="SELECT 1", **kw)
 
 
-# --- AC-WI-M1-22.1 -------------------------------------------------------------------------------
+# --- -------------------------------------------------------------------------------
 
 
 def test_wi_m1_22_one_value_reference_found_in_a_five_column_answer_passes():
-    """G-JDG-01: ADR-034's projection rule."""
+    """G-JDG-01: 's projection rule."""
     s = row_match(_obs(_result("i1", ANSWER_COLS, [ANSWER_ROW])), _question(), ONE_VALUE)
     assert (s.outcome, s.reason) == ("pass", None)
     assert s.evidence == {"match": "projection", "item_id": "i1", "columns": [{"reference": 0, "answer": 3}], "compared": "rows"}
@@ -110,7 +110,7 @@ def test_wi_m1_22_permuting_an_answers_rows_changes_no_row_match(cols, rows, ref
         assert _verdict(row_match(_obs(_result("i1", cols, list(order))), _question(**kw), ref)) == _verdict(before)
 
 
-# --- AC-WI-M1-22.2 -------------------------------------------------------------------------------
+# --- -------------------------------------------------------------------------------
 
 
 def test_wi_m1_22_wrong_value_fails_rows_differ_naming_the_reference_column():
@@ -138,7 +138,7 @@ def test_wi_m1_22_order_sensitive_projection_compares_rows_as_a_list():
     assert (s.outcome, s.reason) == ("fail", "rows_differ")
 
 
-# --- AC-WI-M1-22.3 -------------------------------------------------------------------------------
+# --- -------------------------------------------------------------------------------
 
 
 def test_wi_m1_22_values_from_different_rows_dont_combine():
@@ -168,7 +168,7 @@ def test_wi_m1_22_one_mapping_per_item_and_any_item_may_pass():
     assert s.outcome == "pass" and s.evidence["item_id"] == "good"
 
 
-# --- AC-WI-M1-22.4 -------------------------------------------------------------------------------
+# --- -------------------------------------------------------------------------------
 
 
 def test_wi_m1_22_rows_match_exact_keeps_the_equal_shape_rule():
@@ -193,7 +193,7 @@ def test_wi_m1_22_rows_match_loads_defaults_and_rejects_another_value_naming_it(
     assert e.value.path == "questions[0].rows_match"
 
 
-# --- AC-WI-M1-22.5 -------------------------------------------------------------------------------
+# --- -------------------------------------------------------------------------------
 
 
 def test_wi_m1_22_large_answer_of_another_width_is_projection_too_large():
@@ -208,7 +208,7 @@ def test_wi_m1_22_large_answer_of_another_width_is_projection_too_large():
 
 
 def test_wi_m1_22_an_impossible_injective_match_is_refused_without_searching(monkeypatch):
-    # Review r2 P1: 1 row, 10 reference columns of one value, but only 9 answer columns hold it.
+    # : 1 row, 10 reference columns of one value, but only 9 answer columns hold it.
     # Unpruned, the search walks 9! partial assignments. The matching check refuses it first.
     ref = ReferenceResult(columns=[{"name": f"r{j}", "type_text": "STRING"} for j in range(10)], rows=[["v"] * 10])
     answer = _result("i1", [(f"a{k}", "STRING") for k in range(12)], [["v"] * 9 + ["w", "w", "w"]])

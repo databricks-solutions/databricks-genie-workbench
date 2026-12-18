@@ -140,8 +140,8 @@ PLANTS: list[tuple[str, str, str, str, tuple[str, ...]]] = [
      (f"{T}::test_wi_m3_21_a_bad_row_is_left_out",)),
     # Suggestions (api 1.74: from the Domains list, restated 2026-11-24).
     ("AC-02: the Domains list unreadable answered 502", P,
-     "    except Exception as exc:  # noqa: BLE001 - AC-WI-M3-21.2: a 200, never a 502",
-     "    except ZeroDivisionError as exc:  # noqa: BLE001 - AC-WI-M3-21.2: a 200, never a 502",
+     "    except Exception as exc:  # noqa: BLE001 - a 200, never a 502",
+     "    except ZeroDivisionError as exc:  # noqa: BLE001 - a 200, never a 502",
      (f"{T}::test_wi_m3_21_domains_unreadable",
       f"{T}::test_wi_m3_21_a_domains_list_off_its_shape_is_unreadable",
       f"{X}::test_wi_m3_21_nothing_leaks_through_any_logger_or_stream[probe-errors]")),
@@ -218,10 +218,10 @@ PLANTS: list[tuple[str, str, str, str, tuple[str, ...]]] = [
      (f"{T}::test_wi_m3_21_persona_text_outside_the_allow_list_is_422",
       f"{T}::test_wi_m3_21_unicode_category_c_is_422")),
     ("AC-06: an upstream message in the 502", R,
-     '    upstream messages never reach the response or the log (F-098, AC-06)."""\n'
+     '    upstream messages never reach the response or the log."""\n'
      '    logger.warning("Genie One Eval: %s failed (%s)", what, type(exc).__name__)\n'
      '    return HTTPException(status_code=502, detail=f"{what} failed: {type(exc).__name__}")',
-     '    upstream messages never reach the response or the log (F-098, AC-06)."""\n'
+     '    upstream messages never reach the response or the log."""\n'
      '    logger.warning("Genie One Eval: %s failed (%s)", what, type(exc).__name__)\n'
      '    return HTTPException(status_code=502, detail=f"{what} failed: {exc}")',
      (f"{T}::test_wi_m3_21_registry_read_failure_is_502",)),

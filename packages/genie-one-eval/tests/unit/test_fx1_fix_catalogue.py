@@ -1,4 +1,4 @@
-"""FX-1 (ADR-120 build step 1): the fix catalogue is one contract, and its Python mirror, the recommendation levers and the
+"""(build step 1): the fix catalogue is one contract, and its Python mirror, the recommendation levers and the
 templates all agree with it (contracts/package/fix_catalogue.yaml@1.0).
 
 The catalogue is the one source: the mirror must equal the YAML row for row, every built row's lever is a built lever,
@@ -62,7 +62,7 @@ def test_a_built_row_names_a_built_lever():
 
 
 def test_run_as_person_and_never_are_not_for_handoffs():
-    # ADR-120 answer 1: a handoff is started by the agent's CAN_MANAGE holder, never by a cause, and the app never grants
+    # answer 1: a handoff is started by the agent's CAN_MANAGE holder, never by a cause, and the app never grants
     # or revokes as the service principal.
     for r in cat.ROWS:
         if r.applier == "handoff_gso":
@@ -108,7 +108,7 @@ def test_each_template_cause_has_a_built_catalogue_row():
 
 
 def test_catalogue_has_the_adr_kinds():
-    # ADR-120 section 2: every fix kind the ADR lists is a row, built or designed.
+    # section 2: every fix kind the ADR lists is a row, built or designed.
     causes = {r.cause for r in cat.ROWS}
     for cause in ("missing_context", "out_of_scope_agent", "out_of_scope_source", "wrong_agent",
                   "wrong_query_in_agent", "hidden_from_identity", "too_much_access", "stale_context",

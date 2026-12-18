@@ -1,4 +1,4 @@
-"""WI-M2-28 AC-WI-M2-28.3: an M1 Observation still parses under package/observation.yaml@1.2."""
+""": an M1 Observation still parses under package/observation.yaml@1.2."""
 
 import json
 from pathlib import Path

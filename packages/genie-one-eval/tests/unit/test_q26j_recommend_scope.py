@@ -1,4 +1,4 @@
-"""Lane Q26j (ADR-116 Q3; package/recommendation 1.10): an out-of-scope cause's fix names its
+"""Lane Q26j (package/recommendation 1.10): an out-of-scope cause's fix names its
 subject, never the question, and a fix on a domain goes to the domain's own Business owner, then its Technical
 owner. With neither set the fix says so (the curators' privilege, MANAGE DOMAIN, is named by the reader's words);
 an owner is never guessed. Synthetic names only."""

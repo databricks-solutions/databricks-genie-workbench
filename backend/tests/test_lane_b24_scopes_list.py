@@ -1,4 +1,4 @@
-"""(WK2's Scopes list, the human's approved mock): GET /scopes says what each scope holds, its
+"""The Scopes list: GET /scopes says what each scope holds, its
 benchmark, its latest run's Certified-or-Defined headline with its change against the baseline, and what is running,
 all from one read of the stored rows. Optional fields: a scope with nothing to say reads null, never a guess.
 The scopes rig's warehouse is the sqlite fake; the by-level scorecard is stood in per run (its own tests are 's)."""

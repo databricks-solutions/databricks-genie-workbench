@@ -37,7 +37,7 @@ function Pane({ items }: { items: string[] }) {
 
 const pane = () => host.querySelector<HTMLDivElement>('[data-testid="pane"]')!
 
-describe("CW1: the chat stream keeps the newest message in view", () => {
+describe("the chat stream keeps the newest message in view", () => {
   it("follows new messages while the reader is at the bottom", async () => {
     await act(async () => root.render(<Pane items={["a"]} />))
     size(pane(), { scrollHeight: 1000, clientHeight: 400 })

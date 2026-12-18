@@ -1,4 +1,4 @@
-"""F-136, AC-WI-M3G-29.6 and 29.7: the default plan's values read (scope 1.29), one reader for the
+"""F-136: the default plan's values read (scope 1.29), one reader for the
 backend's default plan and for generate (generate/values.py).
 
 One statement per asset over its candidate dimensions (plain dimensions of type STRING; never a date, timestamp or

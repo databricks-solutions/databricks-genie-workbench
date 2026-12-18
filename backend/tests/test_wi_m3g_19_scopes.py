@@ -1,4 +1,4 @@
-"""F-095 AC-WI-M3G-19.1: scopes are saved as append-only versions.
+"""Scopes are saved as append-only versions.
 
 POST /scopes writes version 1 as the caller, PUT writes the next version and updates no row,
 every JSON column is the engine contract model's dump with schema_version, and a definition
@@ -103,8 +103,8 @@ def test_wi_m3g_19_an_existing_scope_id_is_409_scope_exists(rig):  # noqa: F811
 
 
 def test_walk_w14_a_refused_create_writes_no_version_so_the_next_scope_starts_at_1(rig):  # noqa: F811
-    """Walk W14: "Version 2" on a brand-new scope isn't the refused save's. The refusal writes nothing; the renamed
-    scope's create is version 1. Lane M24j (uc 1.59): its first resolve stores the resolution on
+    """"Version 2" on a brand-new scope isn't the refused save's. The refusal writes nothing; the renamed
+    scope's create is version 1. uc 1.59: its first resolve stores the resolution on
     version 1 itself, so a brand-new scope is version 1."""
     assert rig.create().status_code == 201
     assert rig.create(name="Same name again").status_code == 409

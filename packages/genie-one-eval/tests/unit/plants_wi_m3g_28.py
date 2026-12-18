@@ -93,7 +93,7 @@ PLANTS = [
           "attributes={conventions.TOKEN_USAGE_ATTRIBUTE: usage} if usage else {},",
           'attributes={conventions.TOKEN_USAGE_ATTRIBUTE: usage, "mlflow.llm.cost": {}} if usage else {},',
           TK + "test_wi_m3g_28_no_cost_attribute_is_set_anywhere"),
-    # review B P3-5: an unmapped call kind is refused by name, never recorded under its raw name
+    # An unmapped call kind is refused by name, never recorded under its raw name
     Plant("an unmapped kind recorded under its raw name", AI,
           "    purpose = PURPOSE_OF_KIND.get(kind)\n", "    purpose = PURPOSE_OF_KIND.get(kind, kind)\n",
           TK + "test_wi_m3g_28_an_unmapped_kind_is_refused_and_never_its_raw_name_as_a_purpose"),

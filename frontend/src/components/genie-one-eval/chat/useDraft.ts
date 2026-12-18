@@ -89,7 +89,7 @@ export interface DraftActions {
    * acceptAnswer is. */
   removeQuestion?: (questionId: string) => Promise<boolean>
   addQuestions?: (questions: readonly { question: string; expected_answer?: string }[]) => Promise<boolean>
-  /** chat-3af (ADR-113 SC-5), CH-2: the live turns of a question's conversation, attached to that question as its next
+  /** chat-3af, CH-2: the live turns of a question's conversation, attached to that question as its next
    * turns (add_turn, each at its own number). Its turn 1 is the question itself, so only the turns it doesn't hold go. A
    * question the draft doesn't hold is refused: a turn never becomes a question of its own. Optional, as acceptAnswer is. */
   saveConversation?: (questionId: string, turns: readonly string[], goal?: string) => Promise<boolean>
@@ -486,7 +486,7 @@ export function useDraft({ client, draftId, changed, announcedRevision, onNote, 
     return true
   })
 
-  /** chat-3af (ADR-113 SC-5): the turns held live, saved as one conversation (add_conversation, each turn's answer ref
+  /** chat-3af: the turns held live, saved as one conversation (add_conversation, each turn's answer ref
    * in the order asked). Its first turn was the draft's question: the conversation takes its place, under its id. The
    * core reads every turn's verdict back and sets that turn's ground truth; nothing is graded here. */
   const saveConversation = (questionId: string, turns: readonly string[], goal?: string) => act("confirm", async (d) => {

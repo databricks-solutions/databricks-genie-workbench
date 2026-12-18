@@ -1,4 +1,4 @@
-"""F-075 review r1 P1 (logging): the SDK and transport containment inside every reader, proven in a fresh process.
+"""The SDK and transport containment inside every reader, proven in a fresh process.
 
 ``test_wi_m3g_02_fresh_child.py`` runs the real SDK with sockets disabled and every logger at DEBUG into both
 streams, over every reader (tags and usage statements, table metadata, the schema and table listings, the Genie

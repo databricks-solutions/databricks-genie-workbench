@@ -95,7 +95,7 @@ const CAPTURES: [string, GenieOneEvalConfig][] = [
   ["installer (api 1.6)", asApi16(cfg(installer))],
 ]
 
-describe("wi_m1_24 qa fixtures: the human's M1 /config captures (F-064)", () => {
+describe("qa fixtures: the human's M1 /config captures", () => {
   it.each(CAPTURES)("wi_m1_24 the %s capture is every grant ok but the Genie One row unknown", (_, c) => {
     expect(c.can_start).toBe(true)
     expect(c.grants).toHaveLength(8)

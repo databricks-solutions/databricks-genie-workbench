@@ -175,7 +175,7 @@ describe("AskingRuns", () => {
     expect(new URL(genieOne).searchParams.get("aid")).toBe("1234")
   })
 
-  it("W78 (F-120 10.3, Lighthouse heading-order): its heading is an h2, a section of the run page under its h1", async () => {
+  it("(10.3, Lighthouse heading-order): its heading is an h2, a section of the run page under its h1", async () => {
     const runs: AskingRun[] = [{ group_name: "finance-analysts", group_id: "1234", asking_run_id: "77", run_page_url: null,
       status: "succeeded", error: null }]
     await act(async () => root.render(<AskingRuns runs={runs} />))

@@ -1,4 +1,4 @@
-"""Rules-based diagnosis (design §6.5, PRD-F6.1, WI-M2-09, package/diagnosis.yaml@1).
+"""Rules-based diagnosis (package/diagnosis.yaml@1).
 
 Walk the path in order: the first step with a failing check is the diagnosis. Within a step,
 exact beats the AI grader, and step 2 runs Hidden, Missing, Stale, Conflicting, Vague in that
@@ -17,7 +17,7 @@ none (``no_miss``), and one with no evaluable row at all is ``no_evaluable_step`
 
 Every exemption is listed too (review r1 #1): ``rows_match`` places step 4 only for the fail
 reasons in ``ROWS_FAIL_REASONS``, and a ``consistency`` fail holds no step only for the reasons
-in ``INCONSISTENCY_ONLY`` (the answer checks kept their verdicts, design §6.4), which still mark
+in ``INCONSISTENCY_ONLY`` (the answer checks kept their verdicts, see docs), which still mark
 the diagnosis ``inconsistent``. Any other exact fail reason holds its step, so it yields
 ``no_rule``. ``route_match``'s ``off_route`` is a finding, never a miss (1.7), and places nothing.
 ``source_exists``'s ``hidden_or_missing_undecided`` holds step 2 ranked as Hidden: it's Hidden or
@@ -71,11 +71,11 @@ from genie_one_eval.scorers.prompts import CORRECTNESS, REFERENCE_WRONG, GraderP
 from genie_one_eval.scorers.sources import _observed_services
 
 NO_MISS = "no_miss"  # no check failed: not a miss
-NO_EVALUABLE_STEP = "no_evaluable_step"  # every row is not evaluable (AC-WI-M2-09.5)
-NO_RULE = "no_rule"  # a step failed and no rule places it (AC-WI-M2-09.5)
+NO_EVALUABLE_STEP = "no_evaluable_step"  # every row is not evaluable
+NO_RULE = "no_rule"  # a step failed and no rule places it
 
-# Step 2's rule order (AC-WI-M2-09.2); any other category sorts by its step alone.
-# diagnosis 1.26 (lane G1, FD-15): uncertified_source ranks above stale_context (a less certified source than the expected one).
+# Step 2's rule order; any other category sorts by its step alone.
+# Uncertified sources rank above stale context because a less certified source than the expected one requires priority action.
 STEP_2_ORDER = ("hidden_from_identity", "too_much_access", "missing_context", "uncertified_source", "stale_context",
                 "conflicting_definitions",
                 "vague_context", "out_of_scope_source")  # diagnosis 1.19 (lane Q26j, ADR-116 option C): out_of_scope_source last
@@ -95,9 +95,9 @@ OWNER = {
     "ambiguous_repeatable": "agent_author",  # diagnosis 1.23 (RT-1, FX-1 answer 2): the agent's answer changes with nothing changed
     "benchmark_fix": "question_set_author",
     "unsupported_claim": "source_owner",
-    "out_of_scope_agent": "domain_curator",  # diagnosis 1.19 (lane Q26j): the fix goes to the domain's owner (PP-1)
+    "out_of_scope_agent": "domain_curator",  # The fix goes to the domain's owner
     "out_of_scope_source": "domain_curator",
-    "too_much_access": "source_owner",  # FX-1 (ADR-120 step 2): the asset's UC owner applies the drafted REVOKE
+    "too_much_access": "source_owner",  # The asset's UC owner applies the drafted REVOKE
 }
 # The exact checks that hold a step when they fail (diagnosis.yaml check_ids, tier exact, step set).
 EXACT_STEPS = {
@@ -107,19 +107,18 @@ EXACT_STEPS = {
     "consistency": 2,
     "source_exists": 2,
     "route_match": 3,
-    "deprecated_cited": 2,  # 1.7 (WI-M3G-12): a fail places stale_context for the asset's owner
+    "deprecated_cited": 2,  # 1.7: a fail places stale_context for the asset's owner
     "rows_match": 4,
     "facts_match": 5,
 }
-# Every check that has a step (diagnosis.yaml check_ids, step set, any tier). A check with no step
-# (correctness, earlier_conversation, recommendation) is never an evaluable step of a question: its
-# row can't make a question with no evaluable step read no_miss (qa's F-038 request, AC-WI-M2-09.5).
+# Every check that has a step. A check with no step (correctness, earlier_conversation, recommendation) is never an evaluable step: its
+# row can't make a question with no evaluable step read no_miss.
 # diagnosis 1.7's checks that aren't in EXACT_STEPS are steps that never place: a makes_miss false check
 # (source_certified, relay_match) never makes a finding.
-STEPS = {**EXACT_STEPS, "persona_outcome": 2, "context_sufficiency": 2, "definition_agreement": 2, "reference_wrong": 4, "groundedness": 5,  # FX-1: persona_outcome (not in EXACT_STEPS: only its access leak places)
+STEPS = {**EXACT_STEPS, "persona_outcome": 2, "context_sufficiency": 2, "definition_agreement": 2, "reference_wrong": 4, "groundedness": 5,  # persona_outcome not in EXACT_STEPS: only its access leak places
          "source_certified": 2, "relay_match": 3, "scope_match": 3}
-# diagnosis 1.19 (lane Q26j, ADR-116 option C): makes_miss false, places_when_missed true. Its fail names the cause
-# only on a question another check made a miss, and then stands for the step-2 holds the scope explains.
+# scope_match makes_miss is false but places_when_missed is true. Its fail names the cause
+# only on a question another check made a miss, standing for the step-2 holds the scope explains.
 SCOPE_CHECK = "scope_match"
 OUT_OF_SCOPE_AGENT = "out_of_scope_agent"
 OUT_OF_SCOPE_SOURCE = "out_of_scope_source"
@@ -168,11 +167,11 @@ class _Facts:
     obs: Observation | None
     rows: dict[str, Score]  # check_id -> this repeat's row
     metadata: MetadataReader | None
-    # diagnosis 1.17 (lane Q26g, walk 3 L3-15), read over every repeat: whether any repeat's route_match failed
-    # (off_route or route_differs), and whether any repeat cited every expected source (citation_match pass).
+    # Read over every repeat: whether any repeat's route_match failed (off_route or route_differs),
+    # and whether any repeat cited every expected source (citation_match pass).
     off_route: bool = False
     expected_cited: bool = True
-    # diagnosis 1.22 (RT-1): the question's repeats disagree on its rows (one passes, another fails), with nothing changed.
+    # Repeats disagree on rows (one passes, another fails) with nothing changed.
     repeats_disagree: bool = False
     comparison_target: str | None = None
     unchecked_facts: bool = False  # the calculation replaced facts saved by the reviewer
@@ -242,9 +241,7 @@ def _missing(f: _Facts, s: Score) -> Finding | None:
 
 
 def _meaningful_stale(entry: dict) -> bool:
-    """diagnosis 1.24 (G7): a stale entry against the baseline is a change after the baseline started. One against an
-    expected source is stale only when that source is newer than the cited asset by more than STALE_GAP; times one
-    load apart (or unreadable) are never stale context."""
+    """A stale entry against the baseline is a change after the baseline started. One against an expected source is stale only when that source is newer than the cited asset by more than STALE_GAP; times one load apart (or unreadable) are never stale context."""
     if entry.get("against") == "baseline":
         return True
     try:
@@ -273,8 +270,8 @@ def _stale(f: _Facts, s: Score) -> Finding | None:
 
 SOURCE_CERTIFIED = "source_certified"
 NO_CERTIFIED_SOURCE = "no_certified_source"
-# diagnosis 1.26 (lane G1, FD-15): a certification's authority. Certified is above defined (owner-defined, certification
-# none); a deprecated or unknown certification is no authority (0), so it never makes an expected source one to point at.
+# Certification authority: Certified ranks above defined (owner-defined, certification none);
+# deprecated or unknown certification is no authority (0), so it never makes an expected source one to point at.
 AUTHORITY = {"certified": 2, "none": 1}
 
 
@@ -283,9 +280,7 @@ def _authority(status: str) -> int:
 
 
 def _uncertified(f: _Facts, s: Score) -> Finding | None:
-    """diagnosis 1.26 (FD-15): source_certified's fail as the cause when the answer cited a source less authoritative than an
-    expected table or metric view (certified above defined above neither). The asset is the expected source to point Genie
-    One at. Placed only on a question another check made a miss (``diagnose`` holds it back otherwise)."""
+    """source_certified's fail as the cause when the answer cited a source less authoritative than an expected table or metric view (certified ranks above defined, which ranks above neither). The asset is the expected source to point Genie One at. Placed only on a question another check made a miss."""
     if s.reason != NO_CERTIFIED_SOURCE:
         return None
     cited = s.evidence.get("cited_status") or []
@@ -304,8 +299,7 @@ def _uncertified(f: _Facts, s: Score) -> Finding | None:
 
 
 def _deprecated(f: _Facts, s: Score) -> Finding | None:
-    """1.7 (WI-M3G-12): a cited asset is deprecated, stale context for its owner (source_owner). The asset's
-    ``<kind>:<ref>`` is shown only when its kind is known (a kind that can't be shown gives a null asset_ref)."""
+    """A cited asset is deprecated, stale context for its owner. The asset's ``<kind>:<ref>`` is shown only when its kind is known (a kind that can't be shown gives a null asset_ref)."""
     assets = (s.evidence.get("deprecated_cited") or {}).get("assets") or []
     if not assets:
         return None
@@ -499,8 +493,8 @@ def _rows(f: _Facts, s: Score) -> Finding | None:
             return None
         return Finding(4, "benchmark_fix", "reference_wrong", s.repeat, "ai", f.comparison_target,
                        "An AI grader judged the reference query wrong for the question, so the benchmark needs a fix.")
-    # diagnosis 1.22 (RT-1, the human's ruling 2026-12-06): repeats that disagree on the rows, with nothing changed, are
-    # Genie One not being sure, not a wrong query: the agent's query isn't the same from one repeat to the next.
+    # Repeats that disagree on rows with nothing changed reflect Genie One not being sure, not a wrong query:
+    # the agent's query isn't the same from one repeat to the next.
     if f.repeats_disagree:
         return Finding(4, "ambiguous_repeatable", s.check_id, s.repeat, "exact", _cited_agent(f),
                        "Genie One's answer to this question differs across its repeats with nothing changed, so the question "
@@ -520,8 +514,7 @@ def _facts(f: _Facts, s: Score) -> Finding | None:
 
 
 def _missing_facts(f: _Facts, s: Score) -> str:
-    """The sentence naming which expected facts the answer doesn't state, by their place in the question's list.
-    A fact's text holds its value, so no value is quoted: the Question drawer lists them (AC-WI-M2-09.6)."""
+    """The sentence naming which expected facts the answer doesn't state, by their place in the question's list. A fact's text holds its value, so no value is quoted; the Question drawer lists them."""
     facts = list(f.question.expected_facts)
     places = sorted({facts.index(x) + 1 for x in s.evidence.get("facts") or [] if x in facts})
     if not places:
@@ -549,11 +542,8 @@ def _expected_source(f: _Facts) -> str | None:
 
 
 def _scope(f: _Facts, s: Score) -> Finding | None:
-    """diagnosis 1.19 (lane Q26j, ADR-116 option C, CF-1): scope_match's fail as a cause. An out-of-scope agent is
-    step 3 on the scope's domain, else the expected agent; an out-of-scope source is step 2 on the expected in-scope
-    source, else the domain. Never the question: with no subject the asset is null (no fix, recommendation 1.9)."""
-    # diagnosis 1.20 (JR-1 P2-6): the domain is the one that sorts first by code point, a rule that doesn't depend on the
-    # order the evidence lists the scope's domains in.
+    """scope_match's fail as a cause. An out-of-scope agent is step 3 on the scope's domain, else the expected agent; an out-of-scope source is step 2 on the expected in-scope source, else the domain. With no subject the asset is null."""
+    # The domain is the one that sorts first by code point, independent of the order evidence lists scope domains.
     domains = sorted(d for d in s.evidence.get("domains") or [] if isinstance(d, str) and d)
     domain = f"domain:{domains[0]}" if domains else None
     used = ", ".join(str(x) for x in s.evidence.get("out_of_scope") or []) or "an asset"
@@ -602,8 +592,7 @@ def _access_warning(s: Score) -> Finding:
 
 
 def _too_much(f: _Facts, s: Score) -> Finding:
-    """FX-1/L5: escalate every access leak. Only one recorded unreadable asset can identify a
-    target for its owner's draft. Neither citation order nor the first of several assets can."""
+    """Escalate every access leak. Only one recorded unreadable asset can identify a target for its owner's draft. Neither citation order nor the first of several assets can."""
     unreadable = s.evidence.get("unreadable") or []
     if len(unreadable) != 1:
         return _access_warning(s)
@@ -637,13 +626,13 @@ _RULES: dict[tuple[str, str | None], Rule] = {
     **{("rows_match", reason): _rows for reason in ROWS_FAIL_REASONS},
     ("facts_match", "expected_value_missing"): _facts,
     ("groundedness", None): _ungrounded,
-    (PERSONA_CHECK, "access_leak"): _too_much,  # FX-1: a persona's access leak is too much access (diagnosis 1.21)
+    (PERSONA_CHECK, "access_leak"): _too_much,  # A persona's access leak is too much access
     (PERSONA_CHECK, "missing_access"): _persona_missing,  # readable refusal: review only
 }
 AI_CHECKS = frozenset(c for c, r in _RULES if r is None)
 # The consistency fail reasons that only mark the question inconsistent: the citations, the
-# headline values or another check's outcome moved, and the answer checks kept their verdicts
-# (design §6.4). They hold no step. Any other consistency fail holds step 2.
+# headline values or another check's outcome moved, and the answer checks kept their verdicts.
+# They hold no step. Any other consistency fail holds step 2.
 INCONSISTENCY_ONLY = ("citations_differ", "headline_values_differ", "checks_differ")
 SOURCE_UNDECIDED = "hidden_or_missing_undecided"  # scorers/exists.py UNDECIDED
 OFF_ROUTE = "off_route"  # diagnosis 1.7 route_match on a generated item
@@ -669,10 +658,10 @@ def _findings(f: _Facts, s: Score) -> list[Finding]:
     if s.check_id == "consistency" and s.reason in INCONSISTENCY_ONLY:
         return []  # listed: it marks the question inconsistent and holds no step
     if (s.check_id, s.reason) == ("route_match", OFF_ROUTE):
-        return []  # diagnosis 1.7: a best-asset finding only (makes_miss false), never a miss
+        return []  # A best-asset finding only (makes_miss false), never a miss
     if (s.check_id, s.reason) == ("freshness", "stale") and not any(
             _meaningful_stale(e) for e in (s.evidence.get("stale") or [])):
-        return []  # diagnosis 1.24 (G7): times one load apart are no stale context, so the fail holds no step
+        return []  # Times one load apart are not stale context, so the fail holds no step
     if s.check_id == "source_exists" and s.reason == SOURCE_UNDECIDED:
         # Hidden or Missing, which an unread Page would decide: only a proven Hidden ranks above it.
         return [Finding(2, None, s.check_id, s.repeat, "exact", rank=STEP_2_ORDER.index("hidden_from_identity"))]
@@ -688,17 +677,14 @@ def _findings(f: _Facts, s: Score) -> list[Finding]:
     return [found] if found is not None else [Finding(EXACT_STEPS[s.check_id], None, s.check_id, s.repeat, "exact")]
 
 
-# diagnosis 1.21 (JR-2 item 1): the exact checks whose placed finding leads an uncalibrated AI finding, whatever the step. A
-# wrong answer that also mismatches its rows is the exact cause, so its uncalibrated vague context (or any other AI
-# finding at an earlier step) is secondary. No other exact check is listed: the step order decides those as before.
+# The exact checks whose placed finding leads an uncalibrated AI finding, whatever the step.
+# A wrong answer that also mismatches its rows is the exact cause, so its uncalibrated vague context
+# (or any other AI finding at an earlier step) is secondary. No other exact check is listed.
 EXACT_OVER_AI = ("rows_match",)
 
 
 def _exact_first(findings: list[Finding]) -> list[Finding]:
-    """diagnosis 1.21 (JR-2 item 1): the walk's first exact finding is a placed rows_match (EXACT_OVER_AI) that the step
-    order put behind placed uncalibrated AI findings, and it leads them: it moves to the front, so the AI findings are
-    secondary. Any other first exact finding, or a holder (an exact fail no rule places) ahead of it, keeps the walk as
-    it is: an earlier exact step or a held step is never overridden. Only AI findings are ever passed over."""
+    """When the walk's first exact finding is a placed rows_match that the step order put behind uncalibrated AI findings, it leads them: it moves to the front, so the AI findings become secondary. Any other first exact finding or a holder keeps the walk as is: an earlier exact step or a held step is never overridden. Only AI findings are ever passed over."""
     for i, x in enumerate(findings):
         if x.category is None:
             return findings
@@ -730,19 +716,19 @@ def diagnose(question: Question, scores: list[Score], observations: list[Observa
     obs_by_repeat = {o.repeat: o for o in observations}
     ambiguous_source |= len(obs_by_repeat) != len(observations)
     asked = [by_repeat[r] for r in by_repeat if r > 0]
-    # diagnosis 1.19 (lane Q26j): 1.17's guard widens to a scope_match fail.
+    # The scope_match guard widens to include scope failures.
     off_route = any(rows.get(check) is not None and rows[check].outcome == "fail"
                     for rows in asked for check in ("route_match", SCOPE_CHECK))
     cited = [rows["citation_match"].outcome for rows in asked if rows.get("citation_match") is not None]
     expected_cited = not cited or "pass" in cited  # no citation row: nothing says the source was missed
-    # diagnosis 1.22 (RT-1): repeats whose rows disagree (one passes, another fails) are ambiguous, not a wrong query.
+    # Repeats whose rows disagree (one passes, another fails) are ambiguous, not a wrong query.
     rows_outcomes = {rows["rows_match"].outcome for rows in asked if rows.get("rows_match") is not None}
     repeats_disagree = {"pass", "fail"} <= rows_outcomes
     unique = not duplicate and len(obs_by_repeat) == len(observations)
     comparison_target = _comparison_target(question, asked, obs_by_repeat) if unique else None
     findings: list[Finding] = []
     scoped: list[Finding] = []  # scope_match's causes: placed only on a question another check made a miss
-    authority: list[Finding] = []  # diagnosis 1.26 (FD-15): uncertified_source, placed the same way as scope_match's
+    authority: list[Finding] = []  # uncertified_source, placed the same way as scope_match's
     for repeat in sorted(r for r in by_repeat if r > 0):
         f = _Facts(question, obs_by_repeat.get(repeat), by_repeat[repeat], metadata, off_route, expected_cited,
                    repeats_disagree and unique, comparison_target, unchecked_facts=unchecked_facts)
@@ -773,7 +759,7 @@ def diagnose(question: Question, scores: list[Score], observations: list[Observa
             return NotPlaced(NO_RULE)
     elif ambiguous_source:
         return NotPlaced(NO_RULE)
-    if findings and authority:  # diagnosis 1.26 (FD-15): the question is already a miss, so the source's authority names its cause
+    if findings and authority:  # The question is already a miss, so the source's authority names its cause
         findings += authority
     if findings and scoped:
         # places_when_missed: the question is already a miss, so the scope names its cause, and the step-2 holds
@@ -783,7 +769,7 @@ def diagnose(question: Question, scores: list[Score], observations: list[Observa
         evaluable = any(s.outcome in ("pass", "fail") and s.check_id in STEPS for s in scores)  # JUDGE-1
         return NotPlaced(NO_MISS if evaluable else NO_EVALUABLE_STEP)
     findings.sort(key=Finding.key)
-    findings = _exact_first(findings)  # diagnosis 1.21: an exact cause over an uncalibrated AI finding
+    findings = _exact_first(findings)  # An exact cause ranks above an uncalibrated AI finding
     primary = findings[0]
     if primary.category is None:
         return NotPlaced(NO_RULE)
@@ -819,7 +805,7 @@ def diagnose(question: Question, scores: list[Score], observations: list[Observa
 
 def _owner(x: Finding) -> str:
     if x.category == OUT_OF_SCOPE_AGENT and (x.asset_ref or "").startswith("agent:"):
-        return "agent_author"  # lane Q26j: on the expected agent, its seeds are the agent author's
+        return "agent_author"  # On the expected agent, its seeds are the agent author's
     if x.category == "missing_context" and x.asset_ref:
         kind = x.asset_ref.split(":", 1)[0]
         return {"metric_view": "metric_view_author", "domain": "domain_curator"}.get(kind, "curator")

@@ -1,5 +1,5 @@
 /**
- * Lane Q26k (ADR-117 Accepted Q1 and Q2): the Fixes screen reads a domain fix's current owners
+ * The Fixes screen reads a domain fix's current owners
  * live, as the viewer (GET /owners), so a stale record never misleads. The domain's Business owner first, then its
  * Technical owner; an ID the viewer's directory can't name reads "an owner the app can't name".
  */

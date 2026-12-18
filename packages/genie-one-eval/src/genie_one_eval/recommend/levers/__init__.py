@@ -1,4 +1,4 @@
-"""The P0 lever generators (WI-M2-20, F-049, AC-25 to AC-29; package/recommendation.yaml 1.3 levers).
+"""The P0 lever generators (AC-25 to AC-29; package/recommendation.yaml 1.3 levers).
 
 ``build`` gives a diagnosis its lever's artifact, always one:
 
@@ -11,7 +11,7 @@
 - Wrong agent or wrong query inside an agent: Auto-Optimize seeds.
 - Benchmark fix: the question-set author's review (``templates``).
 
-``build`` takes a group's member diagnoses, ``members[0]`` the primary (F-049 r2, R5).
+``build`` takes a group's member diagnoses, ``members[0]`` the primary (R5).
 ``validate`` checks a text as an artifact of a lever (W-11 runs it on drafts; a comment against
 the diagnosed target, R3). ``final_items`` is the evidence of the text that ships (R7). Nothing here
 applies anything or runs a statement; the one read is ``readers.SqlDomainReader``'s SELECT.
@@ -66,7 +66,7 @@ def _domain_or_page(members: Sequence[Diagnosis], ctx: LeverContext) -> Artifact
 
 def build(members: Sequence[Diagnosis] | Diagnosis, missing_privilege: str | None, ctx: LeverContext) -> Artifact:
     """The artifact of one group: ``members`` share the target and category, ``members[0]`` is the
-    primary (F-049 r2, R5). Seeds take every member's question; a Page every member's key terms and
+    primary (R5). Seeds take every member's question; a Page every member's key terms and
     sources. A lone Diagnosis is a group of one."""
     if isinstance(members, Diagnosis):
         members = (members,)
@@ -81,7 +81,7 @@ def build(members: Sequence[Diagnosis] | Diagnosis, missing_privilege: str | Non
         return revoke_sql.build(members, ctx)
     if c == "ambiguous_repeatable":  # ADR-120 step 5: a note for the agent's author; the app changes nothing
         return repeatability_note.build(members, ctx)
-    # recommendation 1.10 (lane Q26j, ADR-116): an out-of-scope cause's lever is its subject's. On the scope's
+    # recommendation 1.10 (j): an out-of-scope cause's lever is its subject's. On the scope's
     # domain, the domain lever's note; on an agent, its seeds; on a source, that source's comment.
     if c in templates.OUT_OF_SCOPE and (d.asset_ref or "").startswith("domain:"):
         return from_template(templates.template(d))
@@ -91,7 +91,7 @@ def build(members: Sequence[Diagnosis] | Diagnosis, missing_privilege: str | Non
         on_source = comment.build(d, ctx)
         return on_source if on_source is not None else page.build(members, ctx)
     if c == "vague_context" and (d.asset_ref or "").startswith("agent:"):
-        # ADR-120 step 3: an agent's vague context is its instructions (GSO lever 5), handed off, never started here.
+        # 3: an agent's vague context is its instructions (GSO lever 5), handed off, never started here.
         handoff = gso_handoff.build(members, ctx)
         if handoff is not None:
             return handoff
@@ -108,7 +108,7 @@ def build(members: Sequence[Diagnosis] | Diagnosis, missing_privilege: str | Non
 
 def final_items(artifact: Artifact, final_text: str, *, target: str | None = None) -> tuple[tuple[str, str | None, str], ...]:
     """The artifact's evidence items for the text that ships (``final_text``: the template or the
-    validated draft, F-049 r2 R7): the comment lever's ``comment_diff`` is the current text against
+    validated draft): the comment lever's ``comment_diff`` is the current text against
     the comment ``final_text`` sets. ``target`` is the item's ref (pass the recommendation's
     target_ref: the Artifact doesn't hold it); None without it. Raises ValueError when a comment
     ``final_text`` sets no comment (it never passed ``validate``)."""
@@ -120,7 +120,7 @@ def final_items(artifact: Artifact, final_text: str, *, target: str | None = Non
 
 def fill(artifact: Artifact, prose: str) -> str:
     """The artifact's content with its one marked prose field (``Artifact.prose``) holding ``prose``
-    (F-049 r2 N1): every other part stays the template's. Raises ValueError when the artifact marks
+    : every other part stays the template's. Raises ValueError when the artifact marks
     no field, or its placeholder isn't in the content exactly once."""
     if artifact.prose is None or artifact.content.count(artifact.prose) != 1:
         raise ValueError("artifact: no single marked prose field")

@@ -1,4 +1,4 @@
-"""CW6 (the human's walk) and CD2: the agent never ends a turn on a bare question; it offers choices the user can click
+"""The agent never ends a turn on a bare question; it offers choices the user can click
 (free text is always open), and it asks which assets should answer each question, with suggestions read as the caller
 through the scope picker's reader (genie_one_eval_scopes.list_assets_by_kind). Recording a picked source waits for the
 core's public mapping, so the sources-first part is off until then (prompts.SOURCES_FIRST)."""
@@ -48,7 +48,7 @@ def test_offering_choices_ends_the_turn_so_the_user_answers():
 
 
 def test_chat_3n_choices_carry_one_line_saying_what_the_user_is_choosing():
-    """The human's walk: choices with no line saying why felt stuck; the tool asks for it and the panel shows it."""
+    """Choices with no line saying why felt stuck; the tool asks for it and the panel shows it."""
     schema = ask_tools.OFFER_CHOICES["function"]["parameters"]
     out = ask_tools.run("offer_choices", {"question": "  Which Genie Agent should answer this?\n I found 3. ",
                                           "options": ["Sales agent", "Finance agent"]}, _session())
@@ -90,7 +90,7 @@ def test_suggesting_sources_reads_the_picker_s_reader_as_the_caller(settings, mo
                    "unlisted": ["dashboard"]}
 
 
-# ── CW7 (the human's walk): a name the user typed, passed as typed ──────────────────────────────────────────────────
+# ── A name the user typed, passed as typed ───────────────────────────────────────────────────────────────────────
 
 def _reader(monkeypatch, options):
     seen = []

@@ -371,7 +371,7 @@ def test_wi_m3g_02_cte_scope_is_lexical():
     ("a type's parenthesis not after AS", "SELECT varchar(5) FROM a.b.c"),
     ("SETS called outside GROUPING SETS", "SELECT sets(k) FROM a.b.c"),
     ("a qualified call named like a built-in", "SELECT main.demo.upper(k) FROM a.b.c"),
-    # batch 2 review P1-1: a call whose argument is a scalar subquery is still a call
+    # A call whose argument is a scalar subquery is still a call
     ("a UDF over a scalar subquery", "SELECT myudf((SELECT 1)) AS x FROM a.b.c"),
     ("a UDF over a subquery in WHERE", "SELECT k FROM a.b.c WHERE myudf((SELECT max(k) FROM a.b.d)) > 0"),
     ("a back-quoted UDF over a subquery", "SELECT `myudf`((SELECT 1)) AS x FROM a.b.c"),

@@ -1,4 +1,4 @@
-"""The answer's tables and the loose cell match behind the hand-off content claim (ADR-011 amendment
+"""The answer's tables and the loose cell match behind the hand-off content claim (
 2026-11-10). Loose on presentation, strict on content. D-LINKRE: no cell text makes it slow. Synthetic
 data only."""
 

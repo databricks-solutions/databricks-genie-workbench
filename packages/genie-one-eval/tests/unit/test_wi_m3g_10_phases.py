@@ -971,7 +971,7 @@ def test_wi_m3g_09_a_carried_items_excluded_rebuild_loses_no_machinery():
 
 
 def test_wi_m3g_36_route_hands_the_stored_curated_statements_to_route_cell_and_none_when_absent(monkeypatch):
-    """F-150 (decision 6): generate routes with the statements resolve stored, as curated_sql.sources_of
+    """F-150: generate routes with the statements resolve stored, as curated_sql.sources_of
     builds them (source:ref provenance), and with none when the stored resolution carries no curated block."""
     sql = "SELECT region, MEASURE(net_revenue) AS net_revenue FROM main.demo.mv_revenue GROUP BY region"
     curated = {"statements": [{"source": "agent_benchmark", "ref": "agent-finance-01/bench-7", "sql": sql}],

@@ -665,7 +665,7 @@ def test_wi_m3a_02_a_prompt_alias_fails_even_in_the_registry_module(tmp_path):
     assert mlflow_violations(_plant(tmp_path, f"{ENGINE}/scorers/prompts/registry.py", code))
 
 
-# --- AC-WI-M2-27.3: the Auto-Optimize import allowlist --------------------------------
+# --- : the Auto-Optimize import allowlist --------------------------------
 
 
 @pytest.mark.parametrize(
@@ -716,7 +716,7 @@ def test_wi_m2_27_engine_modules_import_auto_optimize_only_inside_calls():
     assert r.returncode == 0 and r.stdout.strip() == "[]", r.stdout + r.stderr
 
 
-# --- AC-WI-M2-27.5: every MLflow API the practices page names exists -------------
+# --- : every MLflow API the practices page names exists -------------
 
 # (dotted name, parameters it must take). A class attribute is "<module>.<Class>.<attr>".
 M2_APIS: tuple[tuple[str, tuple[str, ...]], ...] = (
@@ -829,7 +829,7 @@ def test_wi_m2_27_the_package_is_the_one_scanned():
     assert ENGINE_SRC == Path(genie_one_eval.__file__).resolve().parent and ENGINE_SRC.name == ENGINE
 
 
-# --- WI-M2-34 (F-070 part 2): the rows are the contract's -----------------------------
+# --- (part 2): the rows are the contract's -----------------------------
 
 # The expectation comes from the file on disk, read here, never from _conventions(), the loader
 # being checked (history-landing review r1).
@@ -859,7 +859,7 @@ def test_wi_m2_34_the_contract_is_the_only_source_of_the_rows():
 
 
 def test_wi_m2_34_the_allowlist_holds_no_copy_of_the_contract():
-    """AC-WI-M2-34.3 "holds no copy": no row is spelled in this file. A row is a (prefix, set of
+    """ "holds no copy": no row is spelled in this file. A row is a (prefix, set of
     names) pair; this file's own AST holds none."""
     tree = ast.parse(Path(__file__).read_text())
     copies = [n.lineno for n in ast.walk(tree)
@@ -903,7 +903,7 @@ def test_wi_m2_34_the_guard_reads_the_contracts_rows():
     assert dict(ALLOWLIST)["tracing/emit.py"] == frozenset({"mlflow.start_span_no_context", "mlflow.set_tags"})
 
 
-# --- lane U (MF2 B1 to B4): the model-calling surface ------------------------------
+# --- the model-calling surface ------------------------------
 
 # MLflow's built-in judges and scorers call a model, and none takes base_url. With no model, one
 # reaches the Databricks managed judge. So nothing in the engine or the backend may name one,
@@ -980,7 +980,7 @@ def make_judge_model_findings(module: str, tree: ast.AST) -> list[str]:
 
 def openai_base_url_findings(module: str, tree: ast.AST) -> list[str]:
     """Rule (c): an ``openai:/`` model string is refused unless the call that carries it passes a base_url
-    (MF2 B3: without one MLflow sends it to api.openai.com). A string outside any call is refused too."""
+    (: without one MLflow sends it to api.openai.com). A string outside any call is refused too."""
     parents = {child: parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
     out: list[str] = []
     for node in ast.walk(tree):

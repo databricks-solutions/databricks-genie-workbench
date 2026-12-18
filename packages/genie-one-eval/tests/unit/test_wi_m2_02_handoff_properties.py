@@ -8,7 +8,7 @@ their result's first rows, coincident results and results that share their first
 their own, unreadable conversations, failing and cut reads, and other runs of the evaluation identity
 (closed and covering, closed elsewhere, with no start, with no finish, or starting after they finish),
 each with a conversation of its own in its window. At most one answer doesn't faithfully show its own
-result: it shows another conversation's, or its own re-sorted. Every run respects ADR-011's assumptions:
+result: it shows another conversation's, or its own re-sorted. Every run respects 's assumptions:
 an ask hands off at most once, inside its own flight, and the evaluation identity asks agents only in runs.
 
 Seeded random until Hypothesis is locked (core harness R12, manual M18): ``G1E_PROPERTY_SEED`` and

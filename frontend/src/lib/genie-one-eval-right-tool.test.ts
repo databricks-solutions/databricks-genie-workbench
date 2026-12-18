@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest"
 import { checkLabel } from "./genie-one-eval"
 
-describe("lane M11 the right_tool check's label", () => {
+describe("the right_tool check's label", () => {
   it("names the check in words, apart from Sources", () => {
     const label = checkLabel("right_tool")
     expect(label).not.toBe("right_tool")

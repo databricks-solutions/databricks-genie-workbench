@@ -57,7 +57,7 @@ const text = (testId: string) => host.querySelector(`[data-testid="${testId}"]`)
 /** No digit 0 standing alone as an amount: "0", "0.00", "$0.00", "0 DBUs". */
 const ZERO_AMOUNT = /(^|[^\d.])\$?0(\.0+)?(?![\d.])/
 
-describe("wi_m2_12 run cost (ux-spec Run cost (M2), api 1.14, AC-WI-M2-12.3)", () => {
+describe("run cost, api 1.14, AC-WI-M2-12.3)", () => {
   it("wi_m2_12 run cost labels the amount Job compute and Genie One, never Total", async () => {
     await render(costOf({ actual_status: "joined", actual_reason: null, dbus: 12.5, list_cost_usd: 3.1 }))
     expect(text("g1e-overview-cost-actual-label")).toBe("Job compute and Genie One")
@@ -154,7 +154,7 @@ describe("wi_m2_12 run cost (ux-spec Run cost (M2), api 1.14, AC-WI-M2-12.3)", (
     expect(host.querySelector("[data-testid='g1e-overview-cost-grant']")).toBeNull()
   })
 
-  it("wi_m2_12 run cost the cost's no_access link opens its grant (RunCost kept for revival; NIGHT-1 took it off the Summary)", async () => {
+  it("run cost the cost's no_access link opens its grant (RunCost kept for revival; NIGHT-1 took it off the Summary)", async () => {
     const onOpenGrant = vi.fn()
     const cost = costOf({ actual_status: "not_evaluable", actual_reason: "job_compute:no_access:app_sp.system_billing.select", dbus: null, list_cost_usd: null })
     await act(async () => root.render(<RunCostCard cost={cost} grants={[BILLING_GRANT]} onOpenGrant={onOpenGrant} />))
@@ -217,7 +217,7 @@ describe("wi_m2_12 run cost (ux-spec Run cost (M2), api 1.14, AC-WI-M2-12.3)", (
     expect(text("g1e-overview-cost")).not.toMatch(/\d/)
   })
 
-  it("NIGHT-1 the run's Summary shows no This run card and no cost (the human, 2026-12-09; the API keeps it)", async () => {
+  it("the run's Summary shows no This run card and no cost", async () => {
     api.getGenieOneEvalRunScorecard.mockResolvedValue({ built: true, data: scorecard() })
     await renderSummary()
     expect(host.querySelector("[data-testid='g1e-this-run']")).toBeNull()

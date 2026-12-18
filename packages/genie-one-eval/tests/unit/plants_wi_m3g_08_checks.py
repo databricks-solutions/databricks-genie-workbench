@@ -1,4 +1,4 @@
-"""WI-M3G-08 W-02, the deterministic checks: planted faults, run by path (see plantkit). So far:
+"""The deterministic checks: planted faults, run by path (see plantkit). So far:
 - the ported SQL shape rules (ported/benchmark_checks.py): one plant per rule, and one per change the port
   made to its source;
 - the concept identity (ported/concepts.py, benchmark 1.1).

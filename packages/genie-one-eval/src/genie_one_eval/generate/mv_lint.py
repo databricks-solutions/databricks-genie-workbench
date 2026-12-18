@@ -1,5 +1,5 @@
 """How to query a metric view: the one rule text every SQL-writing prompt sends, and the lint that holds model SQL to it
-before the warehouse sees it (ADR-055; package/benchmark.yaml 1.8).
+before the warehouse sees it (; package/benchmark.yaml 1.8).
 
 Each rule is a measured fact, not a reading of the docs: tests/fixtures/metric_view_conformance.yaml lists each query
 shape with the warehouse's answer (ok, or its error class) and this lint's codes, the unit tests hold the lint to it,

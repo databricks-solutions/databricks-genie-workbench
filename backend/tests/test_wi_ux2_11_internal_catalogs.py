@@ -1,4 +1,4 @@
-"""Smoke C1: the picker never lists the workspace's internal catalogs (``__databricks_internal*``).
+"""The picker never lists the workspace's internal catalogs (``__databricks_internal*``).
 
 One predicate, in SQL so LIMIT counts only real catalogs, on every listing that reaches a catalog:
 catalogs, a catalog's schemas, and data assets (a search, or a schema's children).

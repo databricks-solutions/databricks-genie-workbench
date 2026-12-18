@@ -1,5 +1,4 @@
 /**
- * Lane Q27l (CM-5 (b)): "the expected sources missed most", counted from the estate reply's missing_ids. A held-out
  * question isn't counted; a missing definition and an ungrouped asset aren't sources; the sort is most missed first, then
  * by layer, then by name. Synthetic data only.
  */
@@ -25,7 +24,7 @@ const graph: OntologyGraph = {
 const q = (question_id: string, missing_ids: string[], held_out = false): MapQuestion => ({ question_id, path_ids: [], missing_ids, held_out })
 const map = (questions: MapQuestion[]): RunMap => ({ run_id: "r", scope: "estate", status: "ready", graph, questions, reason: null })
 
-describe("lane Q27l CM-5 (b): the expected sources missed most", () => {
+describe("(b): the expected sources missed most", () => {
   it("counts the questions that missed each source, most missed first", () => {
     const rows = missedSourcesOf(map([q("q1", [MV, FCT, GHOST]), q("q2", [MV]), q("q3", [])]))
     expect(rows.map((r) => [r.id, r.missed, r.layer, r.questionIds])).toEqual([

@@ -1,4 +1,4 @@
-"""G13 (the lead's sandbox generate run; benchmark 1.57, scope 1.44): (a) a failed statement's closed detail (condition, SQLSTATE,
+""": (a) a failed statement's closed detail (condition, SQLSTATE,
 and for a permission error the privilege and securable it names) and a refused field, counted as excluded_detail beside the
 class; never a message or a data value; (b) one identity decides unread: the route's own read as the app SP, beside the
 metadata read, and an unread asset's grant is the route's. Synthetic names and values only."""

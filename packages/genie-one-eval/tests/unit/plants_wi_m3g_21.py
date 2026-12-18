@@ -1,4 +1,4 @@
-"""WI-M3G-21 the AI checks as judges inside evaluate: planted faults, run by path (see plantkit). One plant
+"""The AI checks as judges inside evaluate: planted faults, run by path (see plantkit). One plant
 per fail-closed decision of scorers/judges.py (whose fields a judge gets, when a request has a verdict, what the
 replay answers) and of grade's MLflow boundary (batch 7 review r1 P1-1)."""
 

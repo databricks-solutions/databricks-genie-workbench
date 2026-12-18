@@ -1,4 +1,4 @@
-"""WI-M2-04 AC-WI-M2-04.4: the run summary shows the set kind.
+"""The run summary shows the set kind.
 
 ``RunSummary.set_kind`` in ``GET /runs`` and in ``GET /runs/{run_id}``'s ``run`` comes from
 the run's ``questions`` rows: their kind, null before prepare has written any, and null with
@@ -109,7 +109,7 @@ def test_wi_m2_04_run_summary_unknown_kind_is_null_and_logged_in_the_list(kinds,
 
 
 def test_wi_m2_04_run_detail_unknown_kind_reads_as_broken_not_502(kinds, caplog):
-    """slice-004 P2: the detail route recovers an unknown kind as the list does. The row
+    """The detail route recovers an unknown kind as the list does. The row
     can't be a QuestionResult (its kind enum), so it's left out, never mapped to a kind."""
     insert_run(kinds.warehouse, RUN_D, started_at="2026-10-30T13:00:00+00:00")
     insert_questions(kinds.warehouse, RUN_D, ["q1"], kind="targets")

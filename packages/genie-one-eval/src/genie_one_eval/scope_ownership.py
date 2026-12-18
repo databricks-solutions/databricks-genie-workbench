@@ -8,7 +8,7 @@ Sources:
 - 1 ``owners_list``: the scope's ``owners`` (package/scope.yaml; package/question_set.yaml 1.7).
 - 2 ``domain_owners``: off until the ``domains`` scope is on the app (the interim rule).
   Reported as out with ``domains_scope_missing``; no principal is read from a domain here.
-- 3 ``owner_setting``: retired (ADR-117 Accepted): a domain's owners are its own fields, changed in
+- 3 ``owner_setting``: retired: a domain's owners are its own fields, changed in
   Catalog Explorer, so the app's added owners grant nothing and no source is reported for them.
 - 4 ``scope_creator``: the creator, for a generated benchmark only.
 

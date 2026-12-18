@@ -32,7 +32,7 @@ afterEach(async () => {
 
 const q = (testId: string) => host.querySelector(`[data-testid="${testId}"]`)
 
-describe("lane B27 W1 c: Answer traces can be saved", () => {
+describe("c: Answer traces can be saved", () => {
   it("a missing row reads its name, why in words and the instruction as text, with no SQL", async () => {
     const cfg = { ...config({ grants: [...CONFIG_EXAMPLE.grants, ROW()] }), caller_is_admin: true }
     await act(async () => root.render(<SetupChecklist config={cfg} loading={false} error={null} onRecheck={() => {}} />))

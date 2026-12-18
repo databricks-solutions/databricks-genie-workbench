@@ -1,5 +1,4 @@
-"""F-075's planted faults (lane resolve's FAIL CLOSED rules and R-01 to R-06): run by path
-(see plantkit)."""
+"""F-075's planted faults in resolve: run by path (see plantkit)."""
 
 import sys
 from pathlib import Path
@@ -88,7 +87,7 @@ PLANTS = [
     Plant("an asset dataset's name disagreeing with its catalog or schema accepted", SCOPE,
           "        if stated and full.split", "        if False and full.split",
           RD + "test_wi_m3g_02_dashboard_datasets_with_stated_catalog_and_schema"),
-    # The closed, recursive relation grammar (the lead's decision and its amendment): every relation accounted for,
+    # The closed, recursive relation grammar: every relation accounted for,
     # or the dashboard refused. The amendment's four first, then one per remaining rule; each targets the one check
     # that alone keeps its case right (checks always backed by a second refusal have no plant of their own).
     Plant("a dropped union operand", SCOPE,
@@ -430,7 +429,7 @@ PLANTS = [
           '        if (self.kind in ("metric_view", "table", "view") and not by_user) or (by_user and self.kind not in EXCLUDE_KINDS):',
           "        if False:",
           EX + "test_wi_m3g_02_excludes_a_data_kind_is_excluded_by_the_user_only_and_the_user_excludes_resolved_kinds"),
-    # scope 1.30 and the human's choice on its open question: an explicit ref to a materialization
+    # scope 1.30: an explicit ref to a materialization
     # table is listed excluded with system_table, never dropped silently.
     Plant("an explicit ref to a materialization table dropped silently (system_table)", SCOPE,
           '                excluded.append({"kind": kind, "ref": canon, "reason": SYSTEM_TABLE})\n                continue\n',

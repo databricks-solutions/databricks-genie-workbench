@@ -129,7 +129,7 @@ def test_fixture_hygiene_placeholders_and_example_hosts_pass():
     assert lint(ok) == []
 
 
-# --- the fixtures README (qa slice-000 pre-verify F-3, F-4) --------------------
+# --- the fixtures README --------------------
 
 
 def test_fixture_hygiene_readme_states_the_error_file_shape_and_points_at_the_scrubber():

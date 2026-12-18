@@ -51,7 +51,7 @@ afterEach(async () => {
 const $ = (sel: string) => host.querySelector<HTMLElement>(sel)
 async function settle() { for (let i = 0; i < 6; i++) await act(async () => { await Promise.resolve() }) }
 
-describe("wi_m3b_07 the Estate map on its ladder (AC-WI-M3b-07.5, restated 2026-12-11, PC-1)", () => {
+describe("the Estate map on its ladder (AC-WI-M3b-07.5, restated 2026-12-11, PC-1)", () => {
   it("wi_m3b_07 the run's estate map draws every asset it holds, as the ladder", async () => {
     const nodes = Array.from({ length: 601 }, (_, i) => asset(i))
     api.getGenieOneEvalRunMap.mockResolvedValue({ built: true, data: estateMap(graphOf(nodes)) })

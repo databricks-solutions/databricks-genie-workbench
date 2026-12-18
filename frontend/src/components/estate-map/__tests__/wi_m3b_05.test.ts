@@ -97,7 +97,7 @@ function validate(d: Declarations, value: unknown, name: string): string[] {
   return checkInterface(d, value, iface, name)
 }
 
-describe("wi_m3b_05 the builder's run map validates against the ported contract (AC-WI-M3b-05.4)", () => {
+describe("the builder's run map validates against the ported contract", () => {
   it("wi_m3b_05 RunMap, MapQuestion and every OntologyGraph part match the interfaces field for field", () => {
     expect(validate(DECLARED, fixture, "RunMap")).toEqual([])
   })

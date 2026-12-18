@@ -1,4 +1,4 @@
-"""Task 7 arm B+ trial runner (M9-4/5): the three arms and the official judge on the synthetic failure-mode suite.
+"""Task 7 arm B+ trial runner (-4/5): the three arms and the official judge on the synthetic failure-mode suite.
 
 For each case and check, production's own fields (scorers/facts.py and scorers/sources.py) are sent once per arm:
 ``official`` (the registered prompt, as production builds it), ``rationale_first``, ``structured`` and ``both``

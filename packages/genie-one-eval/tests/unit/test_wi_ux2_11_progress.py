@@ -1,4 +1,4 @@
-"""AC-WI-UX2-11.8's backend half (1.7j): the generate job's progress (benchmark 1.16 GenerateProgress)."""
+"""AC-WI-UX2-11.8's backend half: the generate job's progress (benchmark 1.16 GenerateProgress)."""
 
 from __future__ import annotations
 

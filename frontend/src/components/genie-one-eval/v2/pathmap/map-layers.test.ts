@@ -12,7 +12,7 @@ const line = (over: Partial<InventoryLine>): InventoryLine => ({
   time_grain: null, behaviour: null, ...over,
 })
 
-describe("lane Q27l CM-1: one fixed layer order", () => {
+describe("one fixed layer order", () => {
   it("is the contract's MapLayer enum, top to bottom", () => {
     expect([...MAP_LAYER_ORDER]).toEqual([
       "domain", "sub_domain", "page", "genie_agent", "dashboard", "metric_view", "table", "view", "skill", "mcp_server",

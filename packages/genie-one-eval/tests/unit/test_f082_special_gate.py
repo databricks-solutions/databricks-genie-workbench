@@ -1,4 +1,4 @@
-"""F-082 (benchmark 1.61 §5b): a generated out_of_scope or ambiguous item, which has no key, is gated
+"""A generated out_of_scope or ambiguous item, which has no key, is gated
 by its own kind's rule. Its duplicate and leaks_context checks run; its key checks and round trip are not_run no_key;
 its quality is judged: an out_of_scope item passes on pass, an ambiguous one on judged_ambiguous (the judge confirms the
 question has more than one reading). It is never repaired. Offline: the executor, the quality and repair completers and

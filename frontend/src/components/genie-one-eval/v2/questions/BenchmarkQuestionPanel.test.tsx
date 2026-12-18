@@ -70,7 +70,7 @@ const openRow = (id: string) => act(() => {
   button.click()
 })
 
-describe("AC-WI-UX2-13.7: the Question panel opened from the Benchmark", () => {
+describe("the Question panel opened from the Benchmark", () => {
   it("test_wi_ux2_13_the_benchmark_opens_the_question_panel_not_a_second_one", () => {
     act(() => root.render(<Host />))
     openRow("item1")

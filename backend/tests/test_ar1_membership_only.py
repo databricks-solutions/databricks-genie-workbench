@@ -96,7 +96,7 @@ def test_ar1_refusal_words_for_a_refused_app_name_the_app_not_the_person():
     assert "Genie One Eval can't act as `finance-analysts`" in asking.act_as_detail(check)
 
 
-# ── W3: the person is named by the email, never the forwarded user ID ──────────────────────────────────────────────
+# ── The person is named by the email, never the forwarded user ID ──────────────────────────────────────────────────
 
 
 def test_ar1_the_person_is_named_by_the_forwarded_email(monkeypatch):

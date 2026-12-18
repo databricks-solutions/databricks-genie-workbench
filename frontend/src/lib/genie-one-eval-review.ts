@@ -26,7 +26,7 @@ export const PATTERNS_LOAD_ERROR_TEXT = "Couldn't load the patterns."
 export const UNREADABLE_PATTERN_TEXT = "Couldn't read this pattern"
 export const SKIP_REVIEW_TEXT = "Skip review"
 export const NOT_REVIEWED_TEXT = "No approval required"
-// Lane M24h (3 L3-24): the one rule (package/benchmark.yaml approval, a decision 4): a pattern that
+// The one rule (package/benchmark.yaml approval): a pattern that
 // waits for approval is left out of every run until approved. Every review line says so; none says auto-qualified for it.
 export const WAITING_NOT_REVIEWED_TEXT = "Left out until approved."
 /** What Skip review does, by how many questions wait for approval. */
@@ -198,7 +198,7 @@ export function patternTitleText(patternId: string, path: readonly RouteAssetRef
   const shape = questionShapeText(patternId.slice(at + 1))
   const agent = path[0]?.kind === "genie_agent" || (path.length === 0 && concept[0] === "agent" && concept.length >= 3)
   const measureParts = concept.slice(agent ? 2 : 1)
-  // Lane M24h (3 L3-25): a measure folded from a whole path (several parts) is named by the key's measure column,
+  // A measure folded from a whole path (several parts) is named by the key's measure column,
   // its last column; the other key columns are its grouping, in the asset's words. Never the folded path itself.
   const folded = measureParts.length > 1
   const measureColumn = columns.length > 0 ? columns[columns.length - 1].name : null

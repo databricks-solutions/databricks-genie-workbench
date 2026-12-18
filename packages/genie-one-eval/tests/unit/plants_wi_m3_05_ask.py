@@ -1,4 +1,4 @@
-"""WI-M3-05 and WI-M3-18 at 5.2: planted faults in the ask path, run by path (see plantkit).
+"""Planted faults in the ask path, run by path (see plantkit).
 
 Each plant is one change to one source file, and must make its named test fail on an assertion:
 - a base observation loses its ``base`` label;

@@ -1,4 +1,4 @@
-"""The hand-off claim's planted faults (ADR-011 amendment 2026-11-10): run by path (see plantkit)."""
+"""The hand-off claim's planted faults: run by path (see plantkit)."""
 
 import sys
 from pathlib import Path

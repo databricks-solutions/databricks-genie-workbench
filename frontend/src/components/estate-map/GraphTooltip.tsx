@@ -1,4 +1,4 @@
-// Ported from frontend/src/ontology/components/GraphTooltip.tsx at commit 49643e2a (ontology branch), ADR-026.
+// Ported from frontend/src/ontology/components/GraphTooltip.tsx at commit 49643e2a (ontology branch).
 // Keep in sync: a read-only copy of the source. When the source changes, re-port it and
 // update this header. Local change: the tokens import points at ./graphTokens.
 /* eslint-disable react-refresh/only-export-components */

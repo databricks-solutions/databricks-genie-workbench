@@ -22,7 +22,7 @@ function turn(n: number, checks: CheckOutcome[], expected = [SOUTHWEST]): Conver
 const conversation = (turns: ConversationTurn[]) =>
   ({ checks: [check("conversation", "fail", "wrong_turn")], turns, sources: null }) as unknown as Pick<QuestionDetail, "checks" | "turns" | "sources">
 
-describe("What's wrong? (CV1 D)", () => {
+describe("What's wrong?", () => {
   it("names the failed turn but never assumes every expected source was missing", () => {
     const lines = whatsWrongLines(conversation([
       turn(1, [check("citation_match", "fail", "expected_source_not_cited"), check("correctness", "fail"), check("consistency", "pass")]),

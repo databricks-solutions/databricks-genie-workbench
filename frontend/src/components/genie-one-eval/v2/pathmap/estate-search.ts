@@ -1,5 +1,4 @@
 /**
- * Lane Q26d (F-162 polish; ux-spec screen 9: "narrow to a sub-domain"): search on the estate map. A query matches a
  * domain, sub-domain or asset by the name the map shows (and its label), case-insensitively. A matched domain keeps
  * its sub-domains and every asset under them; a matched asset keeps itself and the domains that hold it. Every kept
  * node keeps the domains above it, so it's drawn in its place. The graph's cap (truncated, total) is the estate's and

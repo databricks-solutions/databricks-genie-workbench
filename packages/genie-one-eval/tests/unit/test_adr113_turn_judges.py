@@ -1,4 +1,4 @@
-"""ADR-113 increment 2's gaps: a conversation's turns are judged like single questions.
+"""A conversation's turns are judged like single questions.
 
 1. A turn's AI checks are judged inside ``mlflow.genai.evaluate`` on that turn's own trace, by the same judges and the
    same HG1 rule: an authored turn graded on its expected answer alone gets the Correctness judge's verdict, never

@@ -1,4 +1,4 @@
-"""Lane SK2 (benchmark 1.62): the two live failures of dev evaluation 22, each fixed by one rule.
+"""(benchmark 1.62): the two live failures of dev evaluation 22, each fixed by one rule.
 
 1. The out_of_scope builder took the outside table's first numeric column, an identifier, and the question named the
    asset's full catalog path; qualify excluded it. Now its measure is a real quantity (table_semantics.measure_like,

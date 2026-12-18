@@ -66,7 +66,7 @@ function isKnownName(name: unknown): name is string {
  * dataset digest at each pin and differs on every run (question_set 1.6), so it
  * never pairs two runs (architect's R6 ruling). The ref is checked
  * here too, so a run of another set never counts even if the lookup's filter was
- * ignored (F-055 A-04); the backend still decides like for like (api 1.13
+ * ignored; the backend still decides like for like (api 1.13
  * `compareRuns`), and its 409 shows in place of the deltas.
  *
  * A retest asks only its fixes' questions, so it neither has nor is a previous
@@ -298,7 +298,7 @@ function RunReportTab({ run, baselineRun, onForbidden, agentNames = NO_AGENT_NAM
   )
 
   // Compare reads scorecards, so a succeeded or partial run keeps it; a failed or
-  // cancelled run has none, with or without a report (F-055 A-02).
+  // cancelled run has none, with or without a report.
   const comparable = COMPARABLE.has(report.status)
 
   if (report.withheld) {

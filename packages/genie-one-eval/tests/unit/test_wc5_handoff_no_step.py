@@ -1,4 +1,4 @@
-"""Wave C fix 5 (the human's ruling 2026-12-11; yield investigation cause 13): a cited Genie Agent whose Genie One
+"""Wave C fix 5 (ruling 2026-12-11; yield investigation cause 13): a cited Genie Agent whose Genie One
 path has no hand-off step, with no conversation of that agent in the ask's window, is recorded as handoff_no_step
 (observation 1.34) instead of a silent continue. The reread waits skip it, and rows_match grades Genie One's own SQL
 rather than reading handoff_unread. A cited agent with a hand-off step in its path, not yet there, is unchanged."""

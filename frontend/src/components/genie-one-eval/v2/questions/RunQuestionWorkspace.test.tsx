@@ -98,7 +98,7 @@ async function openEditor() {
   await settle()
 }
 
-describe("lane Q4: the ground truth, edited as the run's benchmark's next version", () => {
+describe("the ground truth, edited as the run's benchmark's next version", () => {
   it("labels the correction region with the question without nesting another main landmark inside the app", async () => {
     await render(run())
     await openEditor()
@@ -314,7 +314,7 @@ describe("lane Q4: the ground truth, edited as the run's benchmark's next versio
   })
 })
 
-describe("lane Q12 (F-105's seam): a persona's own ground truth, edited in the workspace", () => {
+describe(": a persona's own ground truth, edited in the workspace", () => {
   const withPersona = { ...m2Question(Q, "fail"), personas: [{ persona: "emea", outcome: "fail" as const, checks: [], expect: "answer" as const }] }
   const renderWithPersonas = async (draft: Draft) => {
     let revision = draft.revision
@@ -375,7 +375,7 @@ describe("lane Q12 (F-105's seam): a persona's own ground truth, edited in the w
   })
 })
 
-describe("adr113_screen a run's conversation in the question workspace (ADR-113 increment 4)", () => {
+describe("a run's conversation in the question workspace", () => {
   const citation = { kind: "table_or_metric_view" as const, ref: "main.air.routes", label: "routes", url: "https://workspace.example.test/x" }
   const TURNS: ConversationTurn[] = [
     { turn: 1, question: "Busiest route?", outcome: "pass", checks: [{ check_id: "rows_match", outcome: "pass", reason: null }],
@@ -427,7 +427,7 @@ describe("adr113_screen a run's conversation in the question workspace (ADR-113 
     expect(two.querySelector("[data-testid='g1e-ws-turn-saved-grade']")).toBeNull()
   })
 
-  // Lane M24i (the a turn's disagreement is the server's, never false by default.
+  // A turn's disagreement is the server's, never false by default.
   it("M24i a turn the judges failed against a saved Right is marked as disagreeing", async () => {
     const turns = [{ ...TURNS[0], outcome: "fail" as const, disagrees: true }, TURNS[1]]
     await render(run(), { ...CONVERSATION, turns })

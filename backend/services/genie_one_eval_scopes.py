@@ -1,4 +1,4 @@
-"""Scopes, coverage plans and generate runs (WI-M3G-19, F-095).
+"""Scopes, coverage plans and generate runs.
 
 api 1.18 (brief_invalid, 422; semantics_missing, 409; cell_id_invalid, 422; generate_running, 409;
 user_timezone_missing, 422; the engine's brief_call_failed is 502 Upstream), package/scope.yaml, package/benchmark.yaml
@@ -16,9 +16,7 @@ Storage, as the app service principal:
   live (queued or running) run per scope: a start reads the scope's live rows before its insert
   and again after it, and refuses on another live row that isn't stale.
 
-Identity (SPK-30, AC-WI-M3G-02.6): Genie Agents and dashboards are read only with the caller's
-own token (``require_obo_workspace_client``, which never falls back to the service principal);
-tables, metric views, catalogs, schemas and tags as the service principal.
+Genie Agents and dashboards are read only with the caller's own token (``require_obo_workspace_client``, which never falls back to the service principal); tables, metric views, catalogs, schemas and tags as the service principal.
 
 Nothing here logs or returns an upstream message, a body or a value: a failure leaves as its
 class from ``ERROR_CLASSES`` (or ``other``), and the entry points that call out run inside
@@ -105,8 +103,8 @@ from backend.services.genie_one_eval_settings import EvalSettings
 
 logger = logging.getLogger(__name__)
 
-# The human's 2026-11-06 batch 1, item 1: 2,000 model calls and 500 asks per generate,
-# Proposed, editable per scope by an admin. asset_cap is package/scope.yaml's default.
+# 2,000 model calls and 500 asks per generate, editable per scope by an admin.
+# asset_cap is package/scope.yaml's default.
 DEFAULT_COST_CAP: dict[str, int] = {"asks": 500, "model_calls": 2000}
 DEFAULT_ASSET_CAP = 500
 # scope 1.33 (D1): kinds a new definition never names; a stored one that does stays readable (never refused on read)
@@ -200,7 +198,7 @@ class DefinitionInvalid(ValueError):
 
 
 class ScopeRefused(Exception):
-    """A contract code: ``status``, ``code``, ``detail`` and the fields the code names. ``rule`` (api 1.213, lane BR2):
+    """A contract code: ``status``, ``code``, ``detail`` and the fields the code names. ``rule`` (api 1.213):
     a brief's refusal's rule, for a background proposal's BriefFailure; never in a route's error body."""
 
     rule: str | None = None
@@ -224,14 +222,14 @@ class GenerateStartFailed(Exception):
 SCOPE_EMPTY_FIELD = "definition.domains, definition.assets"
 NOT_CONFIGURED_DETAIL = "Benchmark generation isn't set up in this deployment"
 RUNNING_DETAIL = "A generate run for this scope is already queued or running"
-# uc 1.51 (lane B7): a curated save's hold, read by the same check.
+# uc 1.51: a curated save's hold, read by the same check.
 CURATING_DETAIL = "A person's corrections to this scope's benchmark are being saved. Start generate again in a moment."
 HOLD_KIND = "curate"
 OVER_CAP_DETAIL = "This plan's estimate is over the scope's cost cap"
 NOT_RESOLVED_DETAIL = "Resolve the scope before planning"
 NO_TIMEZONE_DETAIL = "This scope has no time zone to pin its dates to"
 PLAN_NEEDS_RECHECK_DETAIL = "The scope changed since this plan was saved: check the plan again"
-# api 1.191 (lane GQ5, the human's GQ-5): the refusal's words when an older planner built the plan.
+# api 1.191: the refusal's words when an older planner built the plan.
 PLANNER_CHANGED_DETAIL = "The planner changed since this plan was made: check the plan and save it again"
 RESOLUTION_CHANGED, PLANNER_CHANGED = "resolution_changed", "planner_changed"  # scope 1.46 plan.recheck_reason
 
@@ -250,8 +248,8 @@ def recheck_view(plan: dict) -> dict:
 
 
 def served_plan(plan: dict | None) -> dict | None:
-    """W76: the one rule for the saved plan a scope's reads serve (GET /scopes/{id} and GET /plan): the stored plan as
-    recheck_view reads it, except that a stored default plan an older planner built (no person shaped it, GQ-5 D1) is
+    """The one rule for the saved plan a scope's reads serve (GET /scopes/{id} and GET /plan): the stored plan as
+    recheck_view reads it, except that a stored default plan an older planner built (no person shaped it) is
     no saved plan at all, so both reads agree and the Plan step takes today's default. None: no saved plan."""
     if plan is None:
         return None
@@ -273,7 +271,7 @@ _PLAN_CODES: dict[str, tuple[int, str | None]] = {
 
 
 class BriefCallFailed(RuntimeError):
-    """The gateway call of POST /plan/brief failed (the engine's brief_call_failed): 502. Lane W20: ``reason`` is why
+    """The gateway call of POST /plan/brief failed (the engine's brief_call_failed): 502. ``reason`` is why
     (model_failure's code), for a background proposal's BriefFailure."""
 
     reason: str = "brief_call_failed"
@@ -304,7 +302,7 @@ def _plan_refusal(exc) -> Exception:
 
 
 # api 1.17 brief_invalid: "detail names the part, never the model's text". The engine's parts,
-# allow-listed; its "measure <the model's name> on <ref>" keeps the in-scope ref only. Lane BR2 (scope 1.59): a target's
+# allow-listed; its "measure <the model's name> on <ref>" keeps the in-scope ref only. scope 1.59: a target's
 # cell_id, and the cross cell the planner alone proposes.
 _BRIEF_PARTS = frozenset({"brief", "not one JSON object with cells", "no cells", "rubric_items",
                           "a cell's fields", "shape or route_type", "time_grain", "target_count",
@@ -512,7 +510,7 @@ _UPDATABLE = ("resolved_assets_json", "readiness_json", "plan_json")
 
 
 def _update_in_place(settings: EvalSettings, scope_id: str, version: int, columns: dict[str, dict | None]) -> None:
-    """uc 1.59 (lane M24j, the human's Q25 and its follow-up): a resolve's result or a plan save, stored on the
+    """uc 1.59: a resolve's result or a plan save, stored on the
     latest version in place; no version is written. Only the derived columns (the resolution, readiness and plan)
     are ever updated, never the definition. Read back: anything but exactly what was written is WriteConflict."""
     if not columns or set(columns) - set(_UPDATABLE):
@@ -536,7 +534,7 @@ def _update_in_place(settings: EvalSettings, scope_id: str, version: int, column
 
 
 def _reach_of(resolution: dict | None) -> list:
-    """What a saved plan was checked against, for the recheck (lane M24j follow-up): each resolved asset's ref, kind,
+    """What a saved plan was checked against, for the recheck: each resolved asset's ref, kind,
     status, read_as and why it's in. Usage, comments and certification move between resolves without changing what a
     cell can ask, so they're left out; the time it was resolved is too."""
     if not resolution:
@@ -556,7 +554,7 @@ def _definition(scope_id: str, version: int, body: ScopeDefinitionInput, cost_ca
                 caller: str, now: datetime) -> dict:
     """The stored ScopeDefinition, checked by the engine's model; DefinitionInvalid or the
     contract's scope_empty when it refuses."""
-    for i, entry in enumerate(body.assets):  # AC-WI-M3G-16.6 (D1, scope 1.33): a Genie Agent or dashboard is found, never picked
+    for i, entry in enumerate(body.assets):  # scope 1.33: a Genie Agent or dashboard is found, never picked
         if entry.kind in NOT_PICKABLE_KINDS:
             raise ScopeRefused(422, "kind_not_pickable",
                                f"assets[{i}]: kind_not_pickable: a {entry.kind} is found from the scope's tables, never picked",
@@ -599,7 +597,7 @@ def create_scope(settings: EvalSettings, body: CreateScopeRequest, caller: str,
         raise exists
     except ScopeNotFound:
         pass
-    # uc 1.45 (ADR-112): a scope's key names its benchmark's datasets, so it may not be a benchmark's key; MX-1 gap 4: nor
+    # uc 1.45: a scope's key names its benchmark's datasets, so it may not be a benchmark's key; MX-1 gap 4: nor
     # any key the one check holds (a reserved key, another scope's, a draft's experiment key: draft_keys)
     holder = keys.key_holder(settings, scope_key(body.scope_id), draft_keys)
     if holder is not None:
@@ -634,7 +632,7 @@ def _reads_of(reader, entry) -> set[str]:
 def _entry_names() -> tuple[dict[str, str], dict[str, str]]:
     """D6 (api 1.84a): the display names, by ref, of the Genie Agents and dashboards the caller can list with the
     caller's own token. Never the identity snapshot: a notice must not name what the person saving can't open
-    (scope.yaml's identity rule, F-104). A list that can't be read names nothing, so its entries are named "you can't
+    (scope.yaml's identity rule). A list that can't be read names nothing, so its entries are named "you can't
     open" (see _entry_label); the error is logged by class only."""
     names: list[dict[str, str]] = []
     for kind in ("genie_agent", "dashboard"):
@@ -657,10 +655,10 @@ def _entry_label(entry, agents: dict[str, str], dashboards: dict[str, str]) -> s
 
 def _strip_route_entries(body: ScopeDefinitionInput, current: ScopeRow,
                          settings: EvalSettings) -> tuple[ScopeDefinitionInput, list[str]]:
-    """D6 (the human, 2026-12-02): on save, a directly named Genie Agent or dashboard entry is removed from the
+    """On save, a directly named Genie Agent or dashboard entry is removed from the
     definition, never refused. A notice says it is now found from the tables it reads (when it reads a table in the
     scope's resolution) or that it reads no table in this scope and leaves the scope, naming it by its display name
-    (api 1.84a). The saved definition then follows D1 like any new one (kind_not_pickable applies to a new entry only,
+    (api 1.84a). The saved definition then follows the pattern for a new one (kind_not_pickable applies to a new entry only,
     in _definition)."""
     scope_tables = {a["ref"] for a in (current.resolution or {}).get("assets") or []
                     if a.get("status") == "ok" and a.get("kind") in ("table", "view", "metric_view")}
@@ -683,7 +681,7 @@ def _strip_route_entries(body: ScopeDefinitionInput, current: ScopeRow,
 def save_scope(settings: EvalSettings, scope_id: str, body: ScopeDefinitionInput, caller: str,
                is_admin: bool) -> ScopeVersionRef:
     current = latest_row(settings, scope_id)
-    body, notices = _strip_route_entries(body, current, settings)  # D6: removed with a notice, never refused
+    body, notices = _strip_route_entries(body, current, settings)  # Removed with a notice, never refused
     cost_cap = _caps(body, current.definition)
     _check_caps(body, cost_cap, current.definition, is_admin)
     now = _now()
@@ -703,9 +701,9 @@ def get_scope(settings: EvalSettings, scope_id: str, version: int | None) -> Sco
 def list_scopes(settings: EvalSettings, *, heads_only: bool = False, key: str | None = None) -> list[ScopeSummary]:
     """Every scope's newest version, one row per scope (phase 1, walk note W3): the latest row's columns, and
     plan_version as the newest plan of any version of the scope. Two rows at one version are StoredRowInvalid.
-    P1-13 (lane PERF2): ``heads_only`` reads the rows and their benchmark versions only (the Benchmarks list's first
+    ``heads_only`` reads the rows and their benchmark versions only (the Benchmarks list's first
     paint names generated benchmarks from them); the item counts, resolutions, runs and generates are left empty.
-    PF3: ``key`` (with ``heads_only``) reads only the scopes whose scope key it is (benchmarks.read of one generated
+    ``key`` (with ``heads_only``) reads only the scopes whose scope key it is (benchmarks.read of one generated
     benchmark), never every scope."""
     if key is not None and not heads_only:
         raise ValueError("list_scopes: key is read with heads_only")
@@ -732,7 +730,7 @@ def list_scopes(settings: EvalSettings, *, heads_only: bool = False, key: str | 
     if heads_only:
         items, resolutions, runs, last_results, generating = {}, {}, {}, {}, {}
     else:
-        # PF2: the four reads need only the heads, not each other, so they're read at once.
+        # The four reads need only the heads, not each other, so they're read at once.
         items, resolutions, (runs, last_results), generating = store.together(
             lambda: _benchmark_item_counts(settings, benchmarks),
             lambda: _newest_resolutions(settings),
@@ -750,7 +748,7 @@ def list_scopes(settings: EvalSettings, *, heads_only: bool = False, key: str | 
             created_at=store.as_datetime(raw["created_at"]), resolved=bool(raw["resolved"]),
             plan_version=None if plan_version is None else int(plan_version),
             benchmark_version=benchmarks.get(sid),
-            # Lane B24 (WK2's Scopes list): what the row says, from the rows read above, never resolved here.
+            # What the row says, from the rows read above, never resolved here.
             name=_nonempty(definition.get("name")),
             domains=_summary_domains(definition),
             contains=_summary_contains(definition),
@@ -764,7 +762,7 @@ def list_scopes(settings: EvalSettings, *, heads_only: bool = False, key: str | 
     return out
 
 
-# ── the Scopes list's row (lane B24, WK2's approved mock) ──────────────────────────────
+# ── the Scopes list's row ──────────────────────────────
 # Each helper reads one stored document loosely: a field it can't read leaves its part of the row null, never a guess,
 # and never fails the list.
 
@@ -792,7 +790,7 @@ def _summary_domains(definition: dict) -> list[ScopeSummaryDomain] | None:
     domains = definition.get("domains")
     if not isinstance(domains, list):
         return None
-    # lane Q26: a domain's name from its tag key, never the stored name (a scope saved before it holds the resource path).
+    # A domain's name is its tag key, never the stored name (a scope saved before it holds the resource path).
     return [ScopeSummaryDomain(tag_key=d["tag_key"], name=domain_name(d["tag_key"]))
             for d in domains if isinstance(d, dict) and _nonempty(d.get("tag_key"))]
 
@@ -905,20 +903,20 @@ def _latest_run(run, strengths: dict) -> ScopeSummaryRun:
                            finished_at=run.finished_at, triggered_by=run.triggered_by, headline=headline,
                            certified=_score(by_level.get("certified")), defined=_score(by_level.get("defined")),
                            change_pts=change, fixes_waiting=sum(fixes.values()) if isinstance(fixes, dict) else None,
-                           error=getattr(run, "error", None))  # api 1.185 (lane TIDY): RunSummary.error, as given
+                           error=getattr(run, "error", None))  # api 1.185: RunSummary.error, as given
 
 
 def _latest_runs(settings: EvalSettings, scope_ids: list[str]) -> tuple[dict[str, ScopeSummaryRun], dict[str, ScopeSummaryRun]]:
-    """Each scope's newest run with its strength headline, read for the whole list at once (F-154: no read per row):
+    """Each scope's newest run with its strength headline, read for the whole list at once (no read per row):
     the newest runs in one read, then the scorecards of those runs and their baselines in one read. Runs that can't be
     read show no run, and scorecards that can't be read show no headline; the list still answers.
 
-    Lane Q27h (walk 3 L3-8, api 1.147 ScopeSummary.last_result): and, for a scope whose newest run isn't a finished
+    Per api 1.147 ScopeSummary.last_result: and, for a scope whose newest run isn't a finished
     run of its own (it failed, is going, or is a retest), its newest that is, from one more read for the whole list."""
     from backend.services import genie_one_eval_results as results
     from backend.services import genie_one_eval_scorecard as scorecard
 
-    with scorecard.one_read_per_run():  # PF2: the summaries' by-level read and summary_runs' share their runs
+    with scorecard.one_read_per_run():  # The summaries' by-level read and summary_runs' share their runs
         try:
             runs = results.newest_runs_by_scope(settings, scope_ids)
         except Exception as exc:  # noqa: BLE001 - the rows' runs, never the list; its class is logged
@@ -947,8 +945,8 @@ def summary_run_ids(*groups: dict) -> list[str]:
 
 def summary_runs(settings: EvalSettings, *groups: dict, strengths: dict | None = None) -> list[dict[str, ScopeSummaryRun]]:
     """Each group's runs (key to RunSummary) as ScopeSummaryRun, with their strength headlines from one scorecard read
-    for every group's runs and their baselines (F-154; summary_run_ids). Scorecards that can't be read show no
-    headline. The Scopes list's rows and, lane Q27h (walk 3 L3-50), the Benchmarks list's. PF2: ``strengths``, the
+    for every group's runs and their baselines (summary_run_ids). Scorecards that can't be read show no
+    headline. The Scopes list's rows and the Benchmarks list's. The ``strengths``, the
     figures of summary_run_ids' runs when the caller has read them already (the Benchmarks list reads them with its
     trends' in one read)."""
     from backend.services import genie_one_eval_scorecard as scorecard
@@ -984,13 +982,13 @@ def _latest_benchmarks(settings: EvalSettings, key: str | None = None) -> dict[s
 
 # ── resolve ─────────────────────────────────────────────────────────────────────────
 
-# The reverse reach's per-candidate reads (AC-WI-M3G-22.11), cached with the scope version and the caller. A ReadCache, so the
+# The reverse reach's per-candidate reads, cached with the scope version and the caller. A ReadCache, so the
 # process's isolation between cases (read_cache.clear_all) covers it; a failed read is never stored.
 _REACH = read_cache.ReadCache()
 
 
 class _CachedReach:
-    """The user reader for one resolve (AC-WI-M3G-22.11, scope 1.33): a Genie Agent's serialized-space read (no
+    """The user reader for one resolve (scope 1.33): a Genie Agent's serialized-space read (no
     statements) is served from the cache for the same caller, scope and version, so each candidate is read once per
     version. A failed read is never cached; statements and dashboards pass through."""
 
@@ -1021,13 +1019,13 @@ def _engine_resolve(definition: dict, *, sp_client, settings: EvalSettings, user
 
 
 def _resolve_candidates(settings: EvalSettings) -> dict[str, list[str]]:
-    """AC-WI-M3G-22.11 (scope 1.33): the candidates for every scope, not only one with a domain: the reverse reach finds
+    """(scope 1.33): the candidates for every scope, not only one with a domain: the reverse reach finds
     the agents and dashboards that read a resolved table, so a catalog-only scope needs them too."""
     return _domain_candidates(settings)
 
 
 def _domain_candidates(settings: EvalSettings) -> dict[str, list[str]]:
-    """AC-WI-M3G-22.3: the entities a domain's tags are read against. Genie Agents: the signed-in user's own list (the
+    """The entities a domain's tags are read against. Genie Agents: the signed-in user's own list (the
     picker's). Dashboards: the app service principal's snapshot (the picker's; uc 1.33, 1.79), never the caller's
     token. A list that can't be read is empty, so its entities aren't candidates; nothing is guessed from it."""
     out: dict[str, list[str]] = {"genie_agent": [], "dashboard": []}
@@ -1048,7 +1046,7 @@ class UserTokenMissing(RuntimeError):
 
 
 def _domain_owners(definition: dict, user) -> list[dict] | None:
-    """ADR-117 Accepted Q1 (scope 1.37 resolution.domain_owners, lane Q26k): each scope domain's
+    """(scope 1.37 resolution.domain_owners): each scope domain's
     business_owner_ids and technical_owner_ids from the Domains list (GET /api/2.0/domains, the Beta Domains API) read
     with the resolving person's own token, matched by tag key, so the grade job names a fix's recipient as that person
     saw the domain. None (nothing recorded) with no domain or a list that can't be read; a domain the list doesn't
@@ -1092,7 +1090,7 @@ def resolve_scope(settings: EvalSettings, scope_id: str, caller: str) -> ScopeRe
     from genie_one_eval.generate.scope import readiness
     from genie_one_eval.generate.scope_check import scope_check
 
-    # Pre-walk review 2 A24 (lane Q26i, api 1.151): each missing piece is named in a code, never a generic 502.
+    # api 1.151: each missing piece is named in a code, never a generic 502.
     if not settings.warehouse_id:
         raise ScopeRefused(409, "warehouse_not_configured", WAREHOUSE_NOT_CONFIGURED_DETAIL)
     current = latest_row(settings, scope_id)
@@ -1101,7 +1099,7 @@ def resolve_scope(settings: EvalSettings, scope_id: str, caller: str) -> ScopeRe
     except UserTokenMissing:
         raise ScopeRefused(409, "user_token_missing", USER_TOKEN_MISSING_DETAIL) from None
     sp = _sp()
-    # uc and api 1.153 (lane M24j, the human's Q25): resolve updates the latest version in place and writes no version,
+    # uc and api 1.153: resolve updates the latest version in place and writes no version,
     # so a version counts saves. A generate run of the scope reads that version's resolution, so none may be live.
     if _held(settings, sp, scope_id):
         raise _running_refusal(settings, sp, scope_id)
@@ -1126,7 +1124,7 @@ def resolve_scope(settings: EvalSettings, scope_id: str, caller: str) -> ScopeRe
     from genie_one_eval.store.sql import StatementExecutionExecutor
 
     refused = route_refused_reads(StatementExecutionExecutor(sp, settings.warehouse_id), resolution)
-    resolution = without_unread(resolution, semantics, route_refused=refused)  # AC-WI-M3G-26.7: unread is listed, the rest plans
+    resolution = without_unread(resolution, semantics, route_refused=refused)  # Unread is listed, the rest plans
     resolved = dataclasses.replace(resolved, resolution=resolution)
     joins = read_join_inputs(sp, resolution, semantics)  # the join evidence's reads, as the plan read makes them
     inputs, _ = _plan_inputs(settings, scope_id, caller, resolution, semantics)  # an unread asset: no filtered cells
@@ -1136,16 +1134,16 @@ def resolve_scope(settings: EvalSettings, scope_id: str, caller: str) -> ScopeRe
     except PlanRefused as exc:
         refusal = exc.code
         logger.info("Genie One Eval scopes: no default plan for readiness (%s)", exc.code)
-    # Lane GR3 (scope 1.60): the request_access grants name the app's own service principal, which the app knows.
+    # scope 1.60: the request_access grants name the app's own service principal, which the app knows.
     check = scope_check(resolution, cells, refusal=refusal, semantics={s.asset_ref: s for s in semantics},
                         app_id=grants.app_sp_application_id(sp))
     ready = scope_contract.Readiness.model_validate(
         {**readiness(resolved, cells=cells), "scope_check": check}).model_dump(mode="json")
-    owners = _domain_owners(definition, user)  # ADR-117 Q1 (lane Q26k): as this person sees them
+    owners = _domain_owners(definition, user)  # As this person sees them
     if owners is not None:
         resolution = {**resolution, "domain_owners": owners}
     columns: dict[str, dict | None] = {"resolved_assets_json": resolution, "readiness_json": ready}
-    # Lane M24j follow-up: a saved plan is never silently kept against a resolution that changed under it.
+    # A saved plan is never silently kept against a resolution that changed under it.
     if current.plan is not None and not current.plan.get("needs_recheck") \
             and _reach_of(resolution) != _reach_of(current.resolution):
         columns["plan_json"] = {**current.plan, "needs_recheck": True}
@@ -1185,7 +1183,7 @@ def _recorded_group_id(config: dict, name: str) -> str | None:
 
 
 def _asking_identity(settings: EvalSettings, scope_id: str) -> tuple[str, AskingGroupRef | None, str | None]:
-    """X.next (ADR-118, ID-5 item 6): (identity, asking_group, principal) for a scope. The asking group is the scope's
+    """(identity, asking_group, principal) for a scope. The asking group is the scope's
     last-used one (the one a start picks). identity is observed when the newest finished run that asked as it
     recorded its group (principal is that group ID), not_yet_observed when no such run has recorded one, or unknown
     when the scope has no asking group yet or none can be read. A run of another kind, or an older run, never counts."""
@@ -1214,7 +1212,7 @@ def _asking_identity(settings: EvalSettings, scope_id: str) -> tuple[str, Asking
 
 
 def _app_snapshot_principal() -> str | None:
-    """DB1 (ADR-118, uc 1.79): the principal every identity listing is keyed by, the app service principal's application
+    """(uc 1.79): the principal every identity listing is keyed by, the app service principal's application
     ID. Prepare lists as the job's identity, which is the app service principal (the runner job's run_as), and writes the
     snapshot under that ID (pipeline._record_identity_listing). The asking group never writes one: its one-time run's
     child writes no table and can't call scim/Me. The picker's dashboards, a Genie Agent's status and a share's names
@@ -1302,7 +1300,7 @@ class IncompleteAnswer(ValueError):
 def effective_privileges(client, securable_type: str, full_name: str, principal: str | None = None, *,
                          deadline: float | None = None, clock: Callable[[], float] | None = None,
                          sleep: Callable[[float], None] | None = None) -> frozenset[str]:
-    """PX2: the one reader of effective privileges on a securable (GET .../effective-permissions, the paginated form,
+    """The one reader of effective privileges on a securable (GET .../effective-permissions, the paginated form,
     max_results=0), used by the persona Setup probe and the access and persona-access reads. ``principal``'s privileges,
     or every principal's with None (whether the app can see the grants there, L2 Bug B).
 
@@ -1386,7 +1384,7 @@ def _effective_reads(sp, principal: str, refs: list[str], *, clock: Callable[[],
                      sleep: Callable[[float], None] | None = None,
                      failures: dict | None = None) -> dict[tuple[str, str], frozenset[str] | None]:
     """Each distinct catalog, schema and asset of ``refs`` read once, a few at a time, within ACCESS_BUDGET_S: a
-    read not started by the deadline is None (cant_tell). PX2: each None's code goes in ``failures`` when one is passed
+    read not started by the deadline is None (cant_tell). Each None's code goes in ``failures`` when one is passed
     (read_timeout, or read_failed:<ErrorClass>)."""
     clock = _monotonic if clock is None else clock
     sleep = _pause if sleep is None else sleep
@@ -1423,19 +1421,19 @@ def _grant_sql(parts: list[str], missing: list[str], group: str | None) -> list[
 
 
 def statement_id(scope_id: str, version: int, sql: str) -> str:
-    """ADR-119 (lane H1d): a grant statement's ID, a hash of its scope, the scope's version and its text: 16 lower-case
+    """The statement's ID, a hash of its scope, the scope's version and its text: 16 lower-case
     hex digits. The run route takes these IDs and nothing else."""
     return hashlib.sha256(f"{scope_id}\n{version}\n{sql}".encode()).hexdigest()[:16]
 
 
 def _grant_statements(ref: str, parts: list[str], missing: list[str], group: str | None, scope_id: str,
                       version: int) -> list[GrantStatement]:
-    """ADR-119: the statements _grant_sql gives for one asset, each with its ID and parts. None without an asking group:
+    """The statements built for one asset, each with its ID and parts. None without an asking group:
     no statement can name its grantee, so none can run.
 
-    The one place the asking group's GRANT statements are built for the run. Lane FX-1 adds a shared GRANT generator in
+    The one place the asking group's GRANT statements are built for the run. A shared GRANT generator is planned for
     the engine (packages/genie-one-eval/src/genie_one_eval/recommend/levers/grant.py, used by the access fixes); when it
-    is merged, the lead swaps this function's SQL for that generator's, so both say the same GRANT. The app's own
+    is merged, the backend swaps this function's SQL for that generator's, so both say the same GRANT. The app's own
     service principal grants (_uc_grant, _reference_grant_sql) are not this function and stay as they are."""
     if not group:
         return []
@@ -1448,7 +1446,7 @@ def _grant_statements(ref: str, parts: list[str], missing: list[str], group: str
 
 
 def generated_grants(settings: EvalSettings, scope_id: str) -> tuple[ScopeAccess, dict[str, GrantStatement]]:
-    """ADR-119 (lane H1d): the access read as GET .../access reads it, uncached, and the statements it generated, by ID.
+    """The access read as GET .../access reads it, uncached, and the statements it generated, by ID.
     Read-only: nothing is granted, written or cached."""
     row = latest_row(settings, scope_id)
     if row.resolution is None:
@@ -1458,7 +1456,7 @@ def generated_grants(settings: EvalSettings, scope_id: str) -> tuple[ScopeAccess
 
 
 def access_after_run(settings: EvalSettings, scope_id: str) -> ScopeAccess:
-    """ADR-119 decision 5 (lane H1d): the access read again after a run: the cache is cleared first, so the read is the
+    """The access read again after a run: the cache is cleared first, so the read is the
     one GET .../access would make now, never an answer from before the statements ran."""
     _ACCESS_READS.clear()
     row = latest_row(settings, scope_id)
@@ -1550,7 +1548,7 @@ def unreadable_assets(assets: list[dict], group: str | None,
 
 def group_unreadable(settings: EvalSettings, scope_id: str, group: str, scope_version: int | None) -> list[AccessBlock]:
     """NIGHT-1 item 2a: what ``group`` (the asking group a start picked) can't read of the scope version the run is
-    pinned to (PV1: ``scope_version``, else the newest), read live and uncached as GET .../access reads it. [] when that
+    pinned to (``scope_version``, else the newest), read live and uncached as GET .../access reads it. [] when that
     version isn't resolved. Read-only."""
     row = pinned_row(settings, scope_id, scope_version)
     if row.resolution is None:
@@ -1605,7 +1603,7 @@ _ACCESS_READS = read_cache.ReadCache()
 @_contained
 def get_access(settings: EvalSettings, scope_id: str, caller: str | None = None) -> ScopeAccess:
     """api 1.41: what the scope's asking group can read of the latest resolved version, as the app service principal
-    (X.next, ADR-118: by the group's name, before any run). Read-only: nothing is granted, written or stored.
+    (By the group's name, before any run). Read-only: nothing is granted, written or stored.
 
     The version is read every time; with a ``caller``, a complete answer is kept for the cache's TTL
     under that caller, this scope and this version (an answer with a failed owners or grant read is
@@ -1613,7 +1611,7 @@ def get_access(settings: EvalSettings, scope_id: str, caller: str | None = None)
     row = latest_row(settings, scope_id)
     if row.resolution is None:
         raise ScopeRefused(409, "scope_not_resolved", ACCESS_NOT_RESOLVED_DETAIL)
-    # Lane M24j (Q25): a re-resolve updates a version in place, so the key names its resolution's time too.
+    # A re-resolve updates a version in place, so the key names its resolution's time too.
     key = ("access", caller, settings, scope_id, row.version, row.resolution.get("resolved_at")) if caller else None
     return _ACCESS_READS.read(key, lambda: _access_uncached(settings, scope_id, row))
 
@@ -1970,7 +1968,7 @@ def _plan_values(settings: EvalSettings, caller: str, resolution: dict,
 
     sem = {s.asset_ref: s for s in semantics}
     version = resolution.get("scope_version")
-    # Lane M24j (Q25): a re-resolve updates a version in place, so the key names its resolution's time too.
+    # A re-resolve updates a version in place, so the key names its resolution's time too.
     key = lambda ref: ("values", caller, settings, resolution.get("scope_id"), version, resolution.get("resolved_at"), ref)  # noqa: E731
     out: dict[str, dict[str, list[str]]] = {}
     todo: dict[str, list[str]] = {}
@@ -2059,16 +2057,16 @@ def get_plan(settings: EvalSettings, scope_id: str, caller: str) -> Plan:
 
     row = latest_row(settings, scope_id)
     resolution = _resolved(row)
-    stored = served_plan(row.plan)  # W76: the scope's read serves the same plan (a stale default is none)
+    stored = served_plan(row.plan)  # The scope's read serves the same plan (a stale default is none)
     try:
         sp = _sp()
         semantics = read_plan_semantics(sp, resolution)
-        joins = read_join_inputs(sp, resolution, semantics)  # AC-WI-M3G-31.3 (restated): the cross cells' join evidence
+        joins = read_join_inputs(sp, resolution, semantics)  # The cross cells' join evidence
         if stored is not None:  # scope 1.21: a cell whose asset reads nothing now is refused, as its estimate is
             try:
                 return Plan.model_validate(forecast_cells(stored, resolution, semantics, joins))
             except PlanRefused:
-                # api 1.153 (lane M24j follow-up): a plan a resolve changed under reads as saved, so it can be
+                # api 1.153: a plan a resolve changed under reads as saved, so it can be
                 # checked and saved again; a plan checked against this resolution is refused as before.
                 if stored.get("recheck_reason") != RESOLUTION_CHANGED:
                     raise
@@ -2081,7 +2079,7 @@ def get_plan(settings: EvalSettings, scope_id: str, caller: str) -> Plan:
     return _unsaved(result, unread)
 
 
-# Lane BR2: a brief's model calls end by this many seconds after the brief started. The planner makes at most two (one
+# A brief's model calls end by this many seconds after the brief started. The planner makes at most two (one
 # repair); each is one request of at most TIMEOUT_S (no inner retry), and a call after the first starts only when it can
 # end by the budget. The proposal's deadline (DEADLINE_S, 240 s) keeps TIMEOUT_S beyond it for the reads before the first.
 BRIEF_BUDGET_S = 150.0
@@ -2117,7 +2115,7 @@ def _completer(settings: EvalSettings, sp_client, scope_id: str = "", failures: 
     return complete
 
 
-# Lane W20: why a brief's model call failed, as BriefFailure codes (api 1.212).
+# api 1.212: why a brief's model call failed (BriefFailure codes).
 MODEL_TIMEOUT, MODEL_RATE_LIMITED, MODEL_UNAVAILABLE = "model_timeout", "model_rate_limited", "model_unavailable"
 BRIEF_CALL_FAILED = "brief_call_failed"
 _UNAVAILABLE_STATUSES = frozenset({404, 500, 502, 503, 504})
@@ -2249,7 +2247,7 @@ def get_estimate(settings: EvalSettings, scope_id: str, plan_version: int | None
         run_pace,
     )
 
-    # api 1.153 (lane M24j): a plan_version is the plan a generate run recorded for it first (a benchmark's repeats,
+    # api 1.153: a plan_version is the plan a generate run recorded for it first (a benchmark's repeats,
     # Settings' Repeats line, Run benchmark), then the scope's stored plans; neither is 404, never a guess.
     recorded = None if plan_version is None else _recorded_plan(settings, scope_id, plan_version)
     row = recorded if recorded is not None else _saved_plan(settings, scope_id, plan_version)
@@ -2319,7 +2317,7 @@ def _models_configured(parameters: dict[str, str]) -> bool:
             and round_trip is not None and phraser != round_trip)
 
 
-# The lead's stale rule (batch 5 review P1-1, P2-1, P2-2): Jobs decides whether a live (queued or
+# Jobs decides whether a live (queued or
 # running) generate_runs row's run is alive, whatever the row's status. A row with a job run holds
 # its scope until get_run reports a terminal life cycle or no such run. A row with none holds for
 # UNRECORDED_START_STALE_SECONDS (its start may be between the insert and run_now), then only while
@@ -2436,10 +2434,10 @@ def _cancel_own(settings: EvalSettings, generate_run_id: str) -> None:
                        error_class(exc))
 
 
-# uc 1.59 (lane M24j): columns the router writes only once store/ddl.py ensure_tables has added them. The uc DDL
+# uc 1.59: columns the router writes only once store/ddl.py ensure_tables has added them. The uc DDL
 # ownership rule gives ensure_tables alone the ALTER (the router never ALTERs), so a start never adds one: until the
 # column is there (the app's startup schema step and every prepare add it), the start writes the columns the table
-# has, and that run's plan reads as not recorded. uc 1.65 (ADR-118, AU-4 decision 1): config_json is the same kind of
+# has, and that run's plan reads as not recorded. uc 1.65: config_json is the same kind of
 # column; a start before it's there writes no asking groups for the run, and the job refuses its hand-off asks.
 _LATE_COLUMNS = ("plan_json", "config_json")
 
@@ -2551,7 +2549,7 @@ def start_generate(settings: EvalSettings, scope_id: str, plan_version: int,
     personas = registered_personas_of(settings, scope_id)  # scope 1.49 (W81): the start's estimate reads them too
     if not row.definition.get("user_timezone"):
         raise ScopeRefused(422, "user_timezone_missing", NO_TIMEZONE_DETAIL, field="definition.user_timezone")
-    # api and package scope 1.36 (lane M24j follow-up): a resolve changed what the plan was checked against; scope 1.46
+    # api and package scope 1.36: a resolve changed what the plan was checked against; scope 1.46
     # (GQ-5 D1): or an older planner built it. One view decides both (recheck_view).
     reason = recheck_view(row.plan).get("recheck_reason")
     if reason is not None:
@@ -2563,7 +2561,7 @@ def start_generate(settings: EvalSettings, scope_id: str, plan_version: int,
             raise ScopeRefused(409, "generate_not_configured", NOT_CONFIGURED_DETAIL)
         if not _models_configured(generate_parameters(settings, "", row)):
             raise ScopeRefused(409, "generate_not_configured", NOT_CONFIGURED_DETAIL)
-        # PR-1 (the human, 2026-12-07): the Prompt Registry is optional. A generate start is never refused for the preview
+        # The Prompt Registry is optional. A generate start is never refused for the preview
         # being off; the generate sends the package's pinned prompts (the Setup row says so).
         ws = get_service_principal_client()
         if _declared(ws, settings.generate_job_id) != set(GENERATE_JOB_KEYS):
@@ -2639,9 +2637,9 @@ def _start(settings: EvalSettings, ws, row: ScopeRow, caller: str,
         "generate_run_id": generate_run_id, "scope_id": row.scope_id, "scope_version": row.version,
         "plan_version": row.plan["plan_version"], "status": "queued", "triggered_by": caller,
         "started_at": _now(),
-        # uc 1.59 (lane M24j): the plan it starts from, as stored, since the scope's plan is saved in place.
+        # uc 1.59: the plan it starts from, as stored, since the scope's plan is saved in place.
         "plan_json": _json_or_none(row.plan),
-        # uc 1.65 (ADR-118, AU-4 decision 1): the group the hand-off asks are asked as, before run_now.
+        # uc 1.65: the group the hand-off asks are asked as, before run_now.
         "config_json": _asking_config(asking_groups),
     })
     # Two starts that both insert before either reads back each see the other and both back off.
@@ -2690,7 +2688,7 @@ def _summary(value: Any) -> GenerateSummary | None:
 def get_generate_run(settings: EvalSettings, scope_id: str, generate_run_id: str) -> GenerateRun:
     rows = store._rows_or_empty(
         settings,
-        # config_json (uc X.next) is the asking groups, read by the start and the job, never by this reply
+        # config_json is the asking groups, read by the start and the job, never by this reply
         f"SELECT {', '.join(c for c in _columns(GENERATE_RUNS) if c != 'config_json')} "
         f"FROM {settings.table('generate_runs')} "
         "WHERE generate_run_id = :generate_run_id AND scope_id = :scope_id",
@@ -2948,13 +2946,13 @@ def _domain_list(sp) -> list[dict]:
     raise TypeError("more Domains pages than the cap")
 
 
-# AC-WI-M3G-22.1 and 22.2: a tag key is assigned to an asset the SP can see when a table, schema or catalog carries it.
+# A tag key is assigned to an asset the SP can see when a table, schema or catalog carries it.
 _TAG_NAMES_SQL = ("SELECT DISTINCT tag_name FROM system.information_schema.table_tags "
                   "UNION SELECT DISTINCT tag_name FROM system.information_schema.schema_tags "
                   "UNION SELECT DISTINCT tag_name FROM system.information_schema.catalog_tags")
 
 
-UNNAMED_DOMAIN = "Unnamed domain"  # lane Q26: a tag key with no segment and no subtitle; never the resource path
+UNNAMED_DOMAIN = "Unnamed domain"  # A tag key with no segment and no subtitle; never the resource path
 
 
 def _domain_option(d: dict, parent_ref: str | None) -> ScopeAssetOption:
@@ -3481,7 +3479,7 @@ def list_assets_by_kind(settings: EvalSettings, kind: str | None, q: str | None,
         for got, failed in results:
             out += got
             unlisted += failed
-    out = [o for o in out if not is_engine_ref(settings, o.ref)]  # W79: never the engine's own schema or tables
+    out = [o for o in out if not is_engine_ref(settings, o.ref)]  # Never the engine's own schema or tables
     out.sort(key=lambda o: (LISTED_KINDS.index(o.kind), o.name, o.ref))
     shown = out[:limit]
     _enrich(settings, shown, caller)  # api 1.35: use_30d and child_count on what's shown, best-effort

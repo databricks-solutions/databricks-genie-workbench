@@ -1,4 +1,4 @@
-"""ADR-120 step 7: a Page with no visible owner falls back to the named privilege, MANAGE DISCOVER, with its
+"""A Page with no visible owner falls back to the named privilege, MANAGE DISCOVER, with its
 reason code (package/recommendation.yaml owner_fallback_reasons, 1.12). Synthetic data only."""
 
 from __future__ import annotations

@@ -44,7 +44,7 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many)
 export const awaitingText = (n: number): string => `${n} waiting for approval`
 
 /**
- * What the run covered of its benchmark version (3, L3-11: one count). The benchmark's questions are those
+ *  What the run covered of its benchmark version. The benchmark's questions are those
  * planned less those set aside when generated (`items_planned` includes them; the version line's count doesn't), so
  * "Asked 2 of the benchmark's 7 questions" agrees with "benchmark v1 (7 questions)". Then each of those the run didn't
  * ask, and why, and the set-aside count last; each only when not 0.

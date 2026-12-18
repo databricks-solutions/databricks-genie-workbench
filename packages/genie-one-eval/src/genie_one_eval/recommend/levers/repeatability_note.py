@@ -1,4 +1,4 @@
-"""The repeatability note (ADR-120 step 5; recommendation 1.12, lever ``repeatability_note``): a note for the agent's
+"""The repeatability note (5; recommendation 1.12, lever ``repeatability_note``): a note for the agent's
 author when a question's answer changes across its repeats with nothing changed (diagnosis ``ambiguous_repeatable``,
 diagnosis 1.22; FX-1 answer 2: the agent's author, unless the reference SQL admits two answers).
 

@@ -1,4 +1,4 @@
-"""Lane Q11 (observation 1.23; the human's live answer on dev, MVP Chat): real answers write a source block's heading
+"""(observation 1.23; live answer on dev, MVP Chat): real answers write a source block's heading
 with markdown escapes, may put other lines before its ``<TYPE>: <ref>`` line, and cite a knowledge page with the inline
 directive ``:citation[knowledge_page.<uuid>]``. Synthetic answers in exactly those shapes: every name and ID is made up.
 """
@@ -24,7 +24,7 @@ def test_an_escaped_heading_reads_unescaped_and_its_block_still_names_the_agent(
 
 
 def test_l3_54_an_entity_in_an_agents_title_reads_as_its_character_so_the_map_stores_plain_text():
-    # Walk 3 L3-54: dev run 5bfde345's map read "Airline Maintenance &amp; Engineering". Markdown decodes a
+    # dev run 5bfde345's map read "Airline Maintenance &amp; Engineering". Markdown decodes a
     # character entity (CommonMark 6.2), so the label is plain text and React escapes it once, on the screen.
     answer = (f"Checks were up [Synthetic Maintenance &amp; Engineering](#source-{ID2}).\n\n"
               f'<a id="source-{ID2}"></a> **Source 2: Synthetic Maintenance &amp; Engineering**\n'
@@ -37,7 +37,7 @@ def test_l3_54_an_entity_in_an_agents_title_reads_as_its_character_so_the_map_st
 
 
 def test_l3_36_a_bracketed_name_is_kept_whole_in_its_link_and_its_block():
-    # Walk 3 L3-36: an agent named "[dev …] Airline Commercial Revenue". CommonMark lets a link's text hold
+    # an agent named "[dev …] Airline Commercial Revenue". CommonMark lets a link's text hold
     # balanced brackets, so the link is a citation and its label is the whole name; its block names it whole too.
     answer = (f"Revenue rose [[dev team] Commercial Revenue](#source-{ID2}).\n\n"
               f'<a id="source-{ID2}"></a> **Source 2: [dev team] Commercial Revenue**\n'

@@ -33,7 +33,7 @@ async function renderWith(grant: GrantStatus) {
   await act(async () => root.render(<SetupChecklist config={cfg} loading={false} error={null} onRecheck={() => {}} />))
 }
 
-describe("FD-16 slice 4: a Setup row's stage label", () => {
+describe("a Setup row's stage label", () => {
   it("a Public Preview row shows the server's label beside its privilege", async () => {
     await renderWith(ROW({ stage: "public_preview", stage_label: "Public Preview" }))
     expect(q("g1e-setup-stage-user_authorization.scopes")?.textContent).toBe("Public Preview")

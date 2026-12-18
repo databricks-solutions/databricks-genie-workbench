@@ -4,7 +4,7 @@ conversation of origin generated, so each turn is mapped onto a conversation tur
 graded by the cascade a single question gets, the turn's key as its reference result.
 
 The rows are returned by turn here, for a routed follow_up at generate; a run grades a follow_up as every conversation
-is graded, ``scorers.conversation``, and stores the turn rows on the turn's scores key (uc scores.turn, ADR-113 SC-2).
+is graded, ``scorers.conversation``, and stores the turn rows on the turn's scores key (uc scores.turn).
 """
 
 from __future__ import annotations

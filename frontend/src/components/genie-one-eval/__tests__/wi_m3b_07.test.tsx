@@ -54,7 +54,7 @@ async function render(graph: OntologyGraph) {
 const drawn = () => host.querySelectorAll("[data-testid='g1e-estate-node']").length
 const drawnIds = () => new Set([...host.querySelectorAll<HTMLElement>("li[data-node-id]")].map((n) => n.dataset.nodeId))
 
-describe("wi_m3b_07 the Estate map's limits on the ladder (AC-WI-M3b-07.5, restated 2026-12-11, PC-1)", () => {
+describe("the Estate map's limits on the ladder (AC-, restated 2026-12-11)", () => {
   for (const count of [600, 601, 2000]) {
     it(`wi_m3b_07 draws every node at ${count} assets: none culled, none paged`, async () => {
       const graph = estate(count)

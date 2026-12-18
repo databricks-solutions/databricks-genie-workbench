@@ -1,5 +1,5 @@
 """Known(n) or Unknown(reason): a count a person reads is never a bare number (the slices file's "Make the bug
-classes impossible"; ADR-059 AD-1)."""
+classes impossible"; )."""
 
 from __future__ import annotations
 

@@ -14,7 +14,7 @@ T27 = "tests/unit/test_wi_m2_27_mlflow_allowlist.py::"
 PIPE = "src/genie_one_eval/pipeline.py"
 CONTRACT = "../../contracts/package/mlflow_conventions.yaml"
 
-# ADR-118 puts clearing in the asking run. Move it ahead of prepare's snapshot on the test target's in-memory API.
+# Clearing in the asking run: move it ahead of prepare's snapshot on the test target's in-memory API.
 SNAPSHOT = "        mlflow_errors, context = _snapshot_with_mlflow(run_id, config, s)\n"
 EARLY_CLEAR = (
     "        from genie_one_eval.history import clear_as_group\n"
@@ -61,7 +61,7 @@ PLANTS = [
           '    if found.lifecycle_stage != "active" or not found.experiment_id:',
           "    if not found.experiment_id:",
           T03 + "test_wi_m2_03_a_deleted_experiment_is_an_experiment_failure"),
-    # F-073 review r1 P1: a prepared snapshot with a folder set needs its MLflow binding.
+    # A prepared snapshot with a folder set needs its MLflow binding.
     Plant("a prepared snapshot reused with no MLflow binding (A-10's grandfathering)", PIPE,
           '    return _is_id(run.get("mlflow_experiment_id")) and _is_id(run.get("mlflow_run_id"))',
           "    return True",

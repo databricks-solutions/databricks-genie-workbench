@@ -1,7 +1,7 @@
 /**
  * A scope's Settings tab (a2; ux-spec Screen 14, prototype `#/scope/settings`): the scope's own
  * settings, on the screens built for them. Its name and definition, as its latest version holds them, with Edit
- * scope (the New scope wizard on this scope); its run settings the backend holds (RunSettings, lane Q27b: repeats and
+ * scope (the New scope wizard on this scope); its run settings the backend holds (RunSettings: repeats and
  * history clearing read only, the cost limit an admin edits); its owners (F-104's Owners section in scope mode); and its personas
  * (the one persona setup, PersonaSetup, fixed to this scope: no scope picker, as the wizard's Access step mounts it).
  */

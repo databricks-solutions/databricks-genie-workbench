@@ -1,8 +1,8 @@
-"""The "right tool" check (MF2 item 4): a deterministic MLflow ``@scorer`` over the TOOL spans of an ask trace.
+"""The "right tool" check (item 4): a deterministic MLflow ``@scorer`` over the TOOL spans of an ask trace.
 
 Membership by name: every tool Genie One called is one the question expects, and every expected tool was called.
 Order and efficiency are not judged here: they need a trace judge, which the audit defers. Exact checks stay
-code, so this is code, not a judge, and it is not a built-in ToolCall judge (blocked: ADR-020).
+code, so this is code, not a judge, and it is not a built-in ToolCall judge (blocked:).
 
 A question declares its expected tools as MLflow's own expectation, ``expected_tool_calls`` (a list of ``{name}``,
 genai/scorers/scorer_utils.py ``parse_tool_call_expectations``). No question can declare them yet: question_set

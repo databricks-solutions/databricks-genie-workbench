@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
 /**
- * AC-WI-UX2-10.1, 10.2, 10.6: the quality gate's offline legs, over every
+ * The quality gate's offline legs (UX2-10.1, 10.2, 10.6), tested over every
  * screen and state rendered from the fixture, and slice 1's New scope steps
- * and Benchmark (UX-v2-11, 13). The rules are `quality-rules.ts`'s, with
- * ADR-058's words. The deployed legs (10.3 axe and
+ * and Benchmark (UX-v2-11, 13). The rules are from `quality-rules.ts`. The deployed legs (10.3 axe and
  * Lighthouse, 10.4 speed, 10.5 the fidelity sheets) run on dev.
  *
  * A screen the build doesn't meet yet is a "not yet" test with its reason that
@@ -283,12 +282,12 @@ async function open(s: Screen): Promise<string> {
   return text
 }
 
-// ── AC-WI-UX2-10.1: no raw code, ID, JSON, Markdown source, HTML or placeholder ──
+// ── No raw code, ID, JSON, Markdown source, HTML or placeholder ──
 
 /** Screens that show raw text today: why, and exactly what the scan finds, so a change either way is seen. */
 const RAW_TEXT: Readonly<Record<string, { why: string; found: string[] }>> = {}
 
-describe("wi_ux2_10 the rendered text (AC-WI-UX2-10.1)", () => {
+describe("the rendered text", () => {
   it("wi_ux2_10 the scan catches each kind it looks for, and leaves code by design and asset names alone", () => {
     const el = document.createElement("div")
     el.innerHTML = [
@@ -315,7 +314,7 @@ describe("wi_ux2_10 the rendered text (AC-WI-UX2-10.1)", () => {
   }
 })
 
-// ── AC-WI-UX2-10.2: exactly one primary action ──
+// ── Exactly one primary action ──
 
 /** Screens without exactly one primary today: why, and the primaries they show (none, each). */
 const NOT_ONE_PRIMARY: Readonly<Record<string, string>> = {
@@ -332,7 +331,7 @@ const NOT_ONE_PRIMARY: Readonly<Record<string, string>> = {
   "new scope, plan": "the Plan grid the page mounts holds Generate, its primary",
 }
 
-describe("wi_ux2_10 one primary action (AC-WI-UX2-10.2)", () => {
+describe("one primary action", () => {
   it("wi_ux2_10 the primary is the shared Button's filled default, and only that", async () => {
     await render(setPage("overview", []), "scope overview")
     expect(primaries()).toEqual(["Run benchmark"])
@@ -356,7 +355,7 @@ describe("wi_ux2_10 one primary action (AC-WI-UX2-10.2)", () => {
   }
 })
 
-// ── AC-WI-UX2-10.6: type size, font family and radius only through the shared v2 components ──
+// ── Type size, font family and radius only through the shared v2 components ──
 
 /** The shared modules the Visual rules live in; every other v2 file is a screen to check. */
 const SHARED = ["shell/visual.tsx", "shell/visual-tokens.ts"]
@@ -384,7 +383,7 @@ function screenSources(): string[] {
     .map((f) => relative(here, f)).filter((f) => !SHARED.includes(f)).sort()
 }
 
-describe("wi_ux2_10 the Visual rules through shared components (AC-WI-UX2-10.6)", () => {
+describe("the Visual rules through shared components", () => {
   it("wi_ux2_10 the check flags a screen's own size, family and radius, never its colour or weight", () => {
     const planted = [
       `<p className="text-sm">`, `<p className="mt-1 text-[13px] text-muted">`, `<code className="font-mono">`,
@@ -414,7 +413,7 @@ describe("wi_ux2_10 the Visual rules through shared components (AC-WI-UX2-10.6)"
   })
 })
 
-// ── AC-WI-UX2-20.4, a lane: the result screens' source says no old level word ──
+// ── The result screens' source says no old level word ──
 
 /**
  * The result screens and the copy they read from `lib/`. The fixture's prototype text moves with the prototype
@@ -427,7 +426,7 @@ function oldWords(source: string): string[] {
   return source.split("\n").flatMap((line, i) => /^\s*(\/\/|\*|\/\*)/.test(line) || !OLD_WORDS.test(line) ? [] : [`${i + 1}: ${line.trim().slice(0, 100)}`])
 }
 
-describe("wi_ux2_20 the result screens use ADR-058's words (AC-WI-UX2-20.4)", () => {
+describe("the result screens use ADR-058's words", () => {
   it("wi_ux2_20 the check flags each old level word and leaves Governed tags and comments alone", () => {
     const planted = [`"governed or trusted right"`, `label: "Trusted"`, `"2 corroborated"`, `<span>Routing key</span>`, `"Draft"`]
     expect(planted.map((line) => oldWords(line).length)).toEqual(planted.map(() => 1))
@@ -452,9 +451,8 @@ describe("wi_ux2_20 the result screens use ADR-058's words (AC-WI-UX2-20.4)", ()
 /**
  * A line of text a state is meant to show, allowed for that state only, matched whole: a line that is exactly `line`
  * is left out of the check, and no other line is. Code is read too (`readAloud`), so an admin's Show SQL block or a
- * copyable GRANT statement (ADR-052 requires the exact statement) is allowed by its whole line here, never by a
- * rule. Each entry names why the text is shown; a new one needs its reason in `why`. Lane GR3 (a
- * 2026-12-12 walk: "Show SQL should be expanded already by default"): the Access step's owner SQL is open in the render.
+ * copyable GRANT statement (the exact statement is required) is allowed by its whole line here, never by a
+ * rule. Each entry names why the text is shown; a new one needs its reason in `why`. The Access step's owner SQL is open in the render.
  */
 const DISPLAY_ALLOW: readonly { screen: string; line: string; why: string }[] = [
   { screen: "new scope, access", line: "GRANT SELECT ON TABLE `main`.`demo`.`orders` TO `eval-identity`;",
@@ -469,7 +467,7 @@ function unallowedLines(text: string, screen: string, allow: typeof DISPLAY_ALLO
 /**
  * States that show a display problem today, as "name, theme" keys: the defect, and exactly what the guard finds, so a
  * fix or a new problem turns the test red. The rule is never weakened to pass one of these. These are the seam defects
- * of the parity gap (`.harness/reports/ux-v2-parity-gap.md`), found on the fixture's build; all twelve were fixed
+ * of the parity gap, found on the fixture's build; all twelve were fixed
  * the same day, so the list is empty. A new entry is a defect with its verbatim text, never a pass.
  */
 const DISPLAY_KNOWN_OPEN: Readonly<Record<string, { defect: string; found: string[] }>> = {
@@ -517,11 +515,11 @@ describe("the display guard (strategy §8, M21): every state, light and dark, re
   }
 })
 
-// ── Lane Q27f: the accessibility rules (a11y-rules.ts) on every state ──
+// ── Accessibility rules (a11y-rules.ts) on every state ──
 
 /**
  * States that break an a11y rule today: why, and exactly what the rules find, so a fix or a new finding turns the test
- * red. The path map's nodes are lane Q26's (their roving tabindex), so findings inside the map's canvas are left out.
+ * red. The path map's nodes have roving tabindex, so findings inside the map's canvas are left out.
  */
 const A11Y_KNOWN: Readonly<Record<string, { why: string; found: string[] }>> = {}
 

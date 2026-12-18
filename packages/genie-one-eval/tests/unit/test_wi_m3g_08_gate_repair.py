@@ -1,4 +1,4 @@
-"""WI-M3G-08 W-03: the gate's one repair pass (AC-08.5 of lanes/qualify/requirements.md, R-08, and the
+"""The gate's one repair pass
 lead's rulings R8 and R9 of 2026-11-08), and the port it runs on (``generate/ported/repair.py``)."""
 
 from __future__ import annotations

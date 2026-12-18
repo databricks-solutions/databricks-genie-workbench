@@ -177,7 +177,7 @@ export function GenieOneEval(props: GenieOneEvalProps) {
   const [face, chooseStoredFace, faceReady] = useFace()
   const localWizardGuard = useRef<WizardGuard>(null)
   const wizardGuard = props.wizardGuard ?? localWizardGuard
-  // W32 + W6: the address decides the face. A URL that names a Screens route shows Screens, whatever face was
+  // The address decides the face. A URL that names a Screens route shows Screens, whatever face was
   // remembered; a plain ?view=genie-one-eval shows the remembered face. Chat is never on screen under a Screens
   // route's address: choosing Chat there pushes the plain route (the App's own navigation), so Back returns to it.
   const onScreensRoute = namesScreensRoute(props)
@@ -222,7 +222,7 @@ export function GenieOneEval(props: GenieOneEvalProps) {
     chooseFace("screens")
     onOpenSetup?.()
   }, [chooseFace, onOpenSetup])
-  // Walk W8: Setup and access lives on Screens; its address (`?setup=1`) names a Screens route, so it shows Screens.
+  // Setup and access lives on Screens; its address (`?setup=1`) names a Screens route, so it shows Screens.
   const [denied, setDenied] = useState(false)
   const markDenied = useCallback(() => setDenied(true), [])
   // The no-access card carries no toggle: the page refused access, from its config or from a screen's 403.
@@ -686,7 +686,7 @@ function ScopePlanScreen({ scopeId, onForbidden, onBackToScope, onPlannedChange,
     setRechecking(true)
     setRecheckFailed(false)
     try {
-      // Walk W26: the resolution on screen, so a resolve whose reply is lost at the 30 s request limit is waited out by
+      // The resolution on screen, so a resolve whose reply is lost at the 30 s request limit is waited out by
       // reading the scope until it holds a newer one (lib/api), never left showing the old check.
       const shown = load.kind === "ready" ? load.scope.resolution?.resolved_at ?? null : null
       const reply = await resolveGenieOneEvalScope(scopeId, { resolvedAt: shown, isCurrent: () => checking.current })

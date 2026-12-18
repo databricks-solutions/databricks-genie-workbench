@@ -45,7 +45,7 @@ function tsFields(name: string): string[] | null {
   return [...match[1].matchAll(/^ {2}(\w+)(\?)?:/gm)].map((m) => m[1] + (m[2] ?? ""))
 }
 
-describe("wi_m1_15 types match the contract (AC-WI-M1-15.6)", () => {
+describe("types match the contract", () => {
   for (const [name, fields] of Object.entries(CONTRACT)) {
     it(`wi_m1_15 ${name} in types/index.ts has exactly the openapi.yaml@1 fields`, () => {
       expect(tsFields(name)).toEqual(fields)

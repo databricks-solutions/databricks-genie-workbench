@@ -194,7 +194,7 @@ describe("the Chat face's shell (Chat 1, H1)", () => {
     expect(localStorage.getItem(chatSessionKey(email))).toBe(fresh)
   })
 
-  it("chat-3ab (lane B19): the composer takes no more than the one question bound", async () => {
+  it("the composer takes no more than the one question bound", async () => {
     await act(async () => root.render(<ChatFace />))
 
     expect(byTestId("chat-input").getAttribute("maxlength")).toBe(String(QUESTION_MAX_CHARS))
@@ -485,7 +485,7 @@ describe("the Chat face's shell (Chat 1, H1)", () => {
     expect([...host.querySelectorAll<HTMLElement>('[data-testid="g1e-run-answer"]')].map((el) => el.dataset.questionId)).toEqual(["q1"])
   })
 
-  describe("chat-3ak (the human's walk): New chat, and the last one kept", () => {
+  describe("New chat, and the last one kept", () => {
     const C = "c".repeat(32)
     const held = (questions: unknown[] = []) => ({
       read: vi.fn(async () => ({ draft_id: "d0".repeat(16), name: "Chat questions", owner: "a", revision: 2, created_at: "", updated_at: "", questions })),
@@ -659,7 +659,7 @@ describe("the Chat face's shell (Chat 1, H1)", () => {
     expect(findings(screenText(host)).filter((f) => !/^an old answer-key word: .*\bdraft\b/i.test(f))).toEqual([])
   })
 
-  describe("CW4, CW5: the shared chat interface in the Chat face", () => {
+  describe(", : the shared chat interface in the Chat face", () => {
     function scripted() {
       const turns: { body: unknown; h: AgentStreamHandlers; abort: ReturnType<typeof vi.fn> }[] = []
       const stream: AgentStream = (body, h) => {
@@ -674,7 +674,7 @@ describe("the Chat face's shell (Chat 1, H1)", () => {
     const onClock = () => vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] })
     const advance = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms) })
 
-    it("chat-3v: a stream that goes quiet (no event, not even a heartbeat) ends in plain words with Retry, never a stuck spinner", async () => {
+    it("a stream that goes quiet (no event, not even a heartbeat) ends in plain words with Retry, never a stuck spinner", async () => {
       onClock()
       try {
       const { turns, stream } = scripted()
@@ -695,7 +695,7 @@ describe("the Chat face's shell (Chat 1, H1)", () => {
       } finally { vi.useRealTimers() }
     })
 
-    it("chat-3v: heartbeats keep a long turn alive", async () => {
+    it("heartbeats keep a long turn alive", async () => {
       onClock()
       try {
       const { turns, stream } = scripted()
@@ -716,7 +716,7 @@ describe("the Chat face's shell (Chat 1, H1)", () => {
       } finally { vi.useRealTimers() }
     })
 
-    it("chat-3v: a session that ended mid-chat (404) says so, and Retry goes on in a new session that keeps the draft", async () => {
+    it("a session that ended mid-chat (404) says so, and Retry goes on in a new session that keeps the draft", async () => {
       const DRAFT = "d0".repeat(16)
       const { turns, stream } = scripted()
       api.readQuestionSetDraft.mockResolvedValue({ draft_id: DRAFT, name: "Chat questions", owner: "a", revision: 2, created_at: "", updated_at: "", questions: [] })
@@ -743,7 +743,7 @@ describe("the Chat face's shell (Chat 1, H1)", () => {
       expect(retried.notes).toContainEqual(expect.objectContaining({ kind: "draft_opened", draft_id: DRAFT }))
     })
 
-    it("chat-3s: the first screen offers the three ways in, each one press, and sends nothing itself", async () => {
+    it("the first screen offers the three ways in, each one press, and sends nothing itself", async () => {
       const { turns, stream } = scripted()
       const drafts = { read: vi.fn(), edit: vi.fn(), save: vi.fn(), startRun: vi.fn(), benchmarks: vi.fn(async () => []),
         create: vi.fn(), importCsv: vi.fn() }
@@ -798,7 +798,7 @@ describe("the Chat face's shell (Chat 1, H1)", () => {
       expect(input.value).toBe("Unsent question")
     })
 
-    it("chat-3s: with no CSV import or no benchmarks to pick, those ways aren't offered", async () => {
+    it("with no CSV import or no benchmarks to pick, those ways aren't offered", async () => {
       const drafts = { read: vi.fn(), edit: vi.fn(), save: vi.fn(), startRun: vi.fn() }
       await act(async () => root.render(<ChatFace stream={scripted().stream} drafts={drafts as never} />))
 
@@ -807,7 +807,7 @@ describe("the Chat face's shell (Chat 1, H1)", () => {
       expect(host.querySelector('[data-testid="g1e-chat-way-benchmark"]')).toBeNull()
     })
 
-    it("chat-3s: a screen reader hears a reply once it's whole, never while it streams", async () => {
+    it("a screen reader hears a reply once it's whole, never while it streams", async () => {
       const { turns, stream } = scripted()
       await act(async () => root.render(<ChatFace stream={stream} />))
       await type("Check the runs")
@@ -859,7 +859,7 @@ describe("the Chat face's shell (Chat 1, H1)", () => {
       expect(host.querySelector('[data-testid="chat-send"]')).not.toBeNull()
     })
 
-    it("CW6: the agent's choices show as chips once its turn ends; one sends its words, and free text still works", async () => {
+    it("the agent's choices show as chips once its turn ends; one sends its words, and free text still works", async () => {
       const { turns, stream } = scripted()
       await act(async () => root.render(<ChatFace stream={stream} />))
       await type("Add a question about store openings")
@@ -988,7 +988,7 @@ describe("the Chat face's shell (Chat 1, H1)", () => {
       expect(byTestId("g1e-chat-choices-question").textContent).toBe("west?")
     })
 
-    it("chat-3n: the choices' one line, saying what the user is choosing, shows above them and names them", async () => {
+    it("the choices' one line, saying what the user is choosing, shows above them and names them", async () => {
       const { turns, stream } = scripted()
       await act(async () => root.render(<ChatFace stream={stream} />))
       await type("Add a question about store openings")
@@ -1056,7 +1056,7 @@ describe("the Chat face's shell (Chat 1, H1)", () => {
     })
   })
 
-  it("CW1: the stream scrolls in its own pane, the composer stays outside it, and a reader who scrolled up can jump back", async () => {
+  it("the stream scrolls in its own pane, the composer stays outside it, and a reader who scrolled up can jump back", async () => {
     let h: AgentStreamHandlers | null = null
     const stream: AgentStream = (_b, handlers) => { h = handlers; return () => {} }
     await act(async () => root.render(<ChatFace stream={stream} />))
@@ -1085,7 +1085,7 @@ describe("the Chat face's shell (Chat 1, H1)", () => {
   })
 })
 
-describe("ADR-112 BM3 and request v: a CSV of questions, and a draft the panel opens", () => {
+describe("and request v: a CSV of questions, and a draft the panel opens", () => {
   const D = "d0".repeat(16)
   const opened = { draft_id: D, name: "Chat questions", owner: "a", revision: 1, questions: [], created_at: "", updated_at: "", benchmark_id: null }
   const withRows: DraftCsvResult = { ...opened, revision: 2, questions: [{ id: "q1", question: "Revenue?", expected_answer: null, expected_facts: [], expected_sources: [] }],
@@ -1175,7 +1175,7 @@ describe("ADR-112 BM3 and request v: a CSV of questions, and a draft the panel o
     expect(report.textContent).toBe("The file has no question column.")
   })
 
-  it("chat-3aa: picking a benchmark in the empty tab's picker opens the draft from it and tells the chat at once", async () => {
+  it("picking a benchmark in the empty tab's picker opens the draft from it and tells the chat at once", async () => {
     const c = clientWith({ benchmarks: vi.fn(async () => [{ benchmark_id: "finance", name: "Finance questions", owner: "a", source: "authored", scope_id: null, latest_version: 2, created_at: "" }]) })
     await act(async () => root.render(<ChatFace stream={stream} drafts={c as never} />))
     await act(async () => { await new Promise((r) => setTimeout(r, 0)) })
@@ -1342,7 +1342,7 @@ describe("CH5: an action's button in the agent's message, the panel's own action
   const cards = () => [...host.querySelectorAll<HTMLElement>('[data-testid="chat-card"]')]
   const notesOf = (n: number) => (turns[n]?.body as { notes: unknown[] } | undefined)?.notes ?? "no such turn"
 
-  it("chat-3ac: a removal the agent asks for is the person's Remove, which calls the draft's edit route; nothing before the press", async () => {
+  it("a removal the agent asks for is the person's Remove, which calls the draft's edit route; nothing before the press", async () => {
     const drafts = { read: vi.fn(async () => ({ draft_id: DRAFT, name: "Chat questions", owner: "a", revision: 2, created_at: "", updated_at: "",
       questions: [{ id: "q1", question: "Revenue?", expected_answer: null, expected_facts: [], expected_sources: [] }] })),
     edit: vi.fn(async () => ({ draft_id: DRAFT, name: "Chat questions", owner: "a", revision: 3, created_at: "", updated_at: "", questions: [] })),
@@ -1358,7 +1358,7 @@ describe("CH5: an action's button in the agent's message, the panel's own action
     expect(notesOf(1)).toEqual([{ kind: "draft_edited", draft_id: DRAFT, revision: 3 }])  // The chat is told
   })
 
-  it("chat-3ac: many questions the agent asks to add are listed, and the person's Add adds them at the next free ids", async () => {
+  it("many questions the agent asks to add are listed, and the person's Add adds them at the next free ids", async () => {
     const drafts = { read: vi.fn(async () => ({ draft_id: DRAFT, name: "Chat questions", owner: "a", revision: 2, created_at: "", updated_at: "",
       questions: [{ id: "q1", question: "Revenue?", expected_answer: null, expected_facts: [], expected_sources: [] }] })),
     edit: vi.fn(async () => ({ draft_id: DRAFT, name: "Chat questions", owner: "a", revision: 3, created_at: "", updated_at: "", questions: [] })),
@@ -1379,7 +1379,7 @@ describe("CH5: an action's button in the agent's message, the panel's own action
     expect(cards()[0].textContent).toContain("Check the current draft")
   })
 
-  it("chat-3ak: a tool refused for no Lakebase shows one plain line with what to do and the Setup opener; the raw result stays folded", async () => {
+  it("a tool refused for no Lakebase shows one plain line with what to do and the Setup opener; the raw result stays folded", async () => {
     const onOpenSetup = vi.fn()
     await act(async () => root.render(<ChatFace onOpenSetup={onOpenSetup} />))
     await agentDid({ tool: "add_questions", args: { questions: [{ question: "Revenue?" }] },
@@ -1391,7 +1391,7 @@ describe("CH5: an action's button in the agent's message, the panel's own action
     expect(onOpenSetup).toHaveBeenCalledTimes(1)
   })
 
-  it("chat-3ak: a refusal the agent explains itself (a stale draft) gets no line of its own", async () => {
+  it("a refusal the agent explains itself (a stale draft) gets no line of its own", async () => {
     await act(async () => root.render(<ChatFace />))
     await agentDid({ tool: "edit_question", args: { question_id: "q1" }, result: { error: "stale_revision", message: "Read it again." } })
 
@@ -1552,7 +1552,7 @@ describe("CH5: an action's button in the agent's message, the panel's own action
     expect(cards()[0].textContent).toContain("Marked applied.")
   })
 
-  describe("chat-3ag (the human's walk): one live card, in the conversation", () => {
+  describe("one live card, in the conversation", () => {
     const twoQuestions = () => ({
       read: vi.fn(async () => ({ draft_id: DRAFT, name: "Chat questions", owner: "a", revision: 2, created_at: "", updated_at: "", questions: [
         { id: "q1", question: "Revenue?", expected_answer: null, expected_facts: [], expected_sources: [] },
@@ -1993,7 +1993,7 @@ describe("CH5: an action's button in the agent's message, the panel's own action
       expect(byTestId("g1e-run-answer").firstElementChild?.textContent).toContain("Wrong")  // yours, not the judges'
     })
 
-    it("RM1: once lane B9 lands, the saved grade is your grade and disagreement shows", async () => {
+    it("once lands, the saved grade is your grade and disagreement shows", async () => {
       const withGrade = detail()
       Object.assign(withGrade.questions[0], { saved_grade: { verdict: "wrong", graded_by_you: true }, disagrees: true })
       api.getGenieOneEvalRun.mockResolvedValue(withGrade)

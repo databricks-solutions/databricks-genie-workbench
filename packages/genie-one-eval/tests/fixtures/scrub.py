@@ -1,4 +1,4 @@
-"""Scrub recorded Genie One MCP fixtures so they're safe to commit to a public repo (ADR-019).
+"""Scrub recorded Genie One MCP fixtures so they're safe to commit to a public repo.
 
 Replaces:
 - every URL host with https://workspace.example.com (reserved example.* domains are kept);

@@ -95,13 +95,12 @@ def _owner_view(settings: EvalSettings, run_id: str, viewer: Viewer | None) -> t
 
 
 def _question_set_owner(settings: EvalSettings, run_id: str, viewer: Viewer) -> bool:
-    """AC-WI-M3-22.1 (ADR-039 source 1): a run with no scope is owned by its question set's ``owners``, read at this
-    view and never cached (AC-22.9).
-    - The human's OW-1 (uc 1.55): a run pinned to a YAML version's dataset (a dataset-pinned run, or a
-      file run whose prepare pinned one) reads that version's owners, recorded with the version at import.
-    - Lane Q16: a file run with no recorded version reads the file's owners, as the app service principal reads the
+    """A run with no scope is owned by its question set's ``owners``, read at this view and never cached.
+    - A run pinned to a YAML version's dataset (a dataset-pinned run, or a
+      file run whose prepare pinned one) reads that version's owners (uc 1.55), recorded with the version at import.
+    - A file run with no recorded version reads the file's owners, as the app service principal reads the
       volume.
-    A dataset no import recorded, or a file that can't be read, grants nothing: only admins see the run whole."""
+    A dataset with no import record, or a file that can't be read, grants nothing: only admins see the run whole."""
     import yaml
     from genie_one_eval.scope_ownership import may_see_unredacted, scope_owners
 
@@ -208,7 +207,7 @@ class Redactor:
     def question_detail(self, detail: QuestionDetail) -> QuestionDetail:
         if self.unredacted and (not isinstance(detail, QuestionRead) or detail.group_pins is None):
             return detail
-        # lane Q23 (ADR-113 increment 4): a conversation's citations are its turns', so they count too.
+        # A conversation's citations are its turns', so they count too.
         found = detail.redaction or self.redaction(chain(
             (c for r in detail.repeats for c in r.citations),
             (c for t in detail.turns or [] for r in t.repeats for c in r.citations)))
@@ -360,7 +359,7 @@ class Redactor:
         return recs.model_copy(update={"groups": groups, "agent_names": names, "review": review})
 
     def recommendation(self, rec: Recommendation, detail: RunDetail | None) -> Recommendation:
-        """Lane M24d (the pre-walk review's 1.3): one recommendation as the list shows it, for the routes that answer
+        """One recommendation as the list shows it, for the routes that answer
         with one (Mark applied): withheld when its expected effect names a redacted question, and with no run detail
         to read the redactions from (fail closed)."""
         if self.unredacted:

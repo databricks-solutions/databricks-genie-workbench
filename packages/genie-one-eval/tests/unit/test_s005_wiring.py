@@ -1,4 +1,4 @@
-"""Slice 005's pipeline wiring, first half (W-08, requirements AC-37, for F-038).
+"""Slice 005's pipeline wiring, first half (requirements for F-038).
 
 Each feature's own tests prove its rules; these prove grade calls them on what it just graded:
 diagnoses from the stored scores, one recommendation per diagnosis (or a leakage score), and a
@@ -501,7 +501,7 @@ def test_s005_r1_a_successful_snapshot_reaches_every_trace_through_prepare(fake_
 
 
 def test_wi_m3_18_prepare_keeps_the_zone_and_persona_mode_in_the_runs_record(fake_mlflow, monkeypatch):
-    """AC-WI-M3-18.1, .2 and 05.5 (found on dev): prepare's final config_json write keeps the zone it pinned
+    """, .2 and 05.5 (found on dev): prepare's final config_json write keeps the zone it pinned
     so the ask phase never stops a fresh run with ``user_timezone unrecorded``."""
     f, w, config, s, seen, run = _through_prepare(fake_mlflow, monkeypatch)
     recorded = json.loads(run["config_json"])

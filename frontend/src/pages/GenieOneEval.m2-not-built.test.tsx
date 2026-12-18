@@ -16,7 +16,7 @@ import type { QuestionSetInfo, RunSummary } from "@/types"
 import { GenieOneEval } from "./GenieOneEval"
 
 // The view through the real lib/api.ts, against a backend whose routes
-// are the WI-M2-28 stubs. The paths are the six x-milestone M2
+// stubs. The paths are the six x-milestone M2
 // operations of api/openapi.yaml 1.2.
 const M2_PATH = /\/api\/genie-one-eval\/(runs\/[^/?]+\/(questions\/|scorecard|recommendations|report|compare)|recommendations\/)/
 
@@ -103,9 +103,9 @@ describe("wi_m2_28 the M1 view with the M2 routes not built (AC-08)", () => {
   // Superseded twice: by WI-M2-14 (requirements 003 A-08), when Run detail
   // began asking for the scorecard, and by WI-M2-22 and WI-M2-26 (requirements
   // 004 A-14), when Recommendations and Report began asking for theirs.
-  // Superseded a third time by WI-UX2-04: a run without a headline (a backend
+  // A run without a headline (a backend
   // before 1.21) has a Summary that shows no results, so it asks for none.
-  // Superseded a fourth time by WI-UX2-07: the Recommendations tab is Fixes,
+  // The Recommendations tab is Fixes,
   // and its not-built state says so in its words.
   it("wi_m2_22 with the M2 routes not built, every tab of a run says so and asks only for its own route (requirements 004 A-14)", async () => {
     await render(RUN_ID)
@@ -128,7 +128,7 @@ describe("wi_m2_28 the M1 view with the M2 routes not built (AC-08)", () => {
   })
 
   // The drawer is the v2 panel now; the default sort puts misses first, so the row is picked by id.
-  it("wi_m2_22 with the question route not built, a row's question view says so (NIGHT-1: a row opens the full view)", async () => {
+  it("with the question route not built, a row's question view says so (NIGHT-1: a row opens the full view)", async () => {
     await render(RUN_ID)
     await click("g1e-summary-open-questions")
     const first = RUN_DETAIL_EXAMPLE.questions[0].question_id

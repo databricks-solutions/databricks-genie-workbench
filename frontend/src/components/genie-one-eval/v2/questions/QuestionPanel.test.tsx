@@ -57,7 +57,7 @@ const WRONG: QuestionDetail = {
   answer_outcome: "fail",
 }
 /** api 1.144: the server's answer_outcome for these reference-SQL questions is rows_match's. */
-describe("lane M24d (the pre-walk review's 2.2): the side panel takes the one rule", () => {
+describe("(the pre-walk review's 2.2): the side panel takes the one rule", () => {
   it("M24d your verdict on this run decides the panel's outcome; without one, the judges' does", async () => {
     await render(WRONG, { mine: "right" })
     expect(host.querySelector('[data-testid="g1e-panel-verdict"]')?.getAttribute("data-answer")).toBe("right")
@@ -105,7 +105,7 @@ const click = (el: Element | null) => act(async () => (el as HTMLElement).click(
 const press = (k: string, target: EventTarget = window) =>
   act(async () => { target.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true })) })
 
-describe("wi_ux2_06 the panel's order (AC-WI-UX2-06.1)", () => {
+describe("the panel's order", () => {
   it("does not infer an absent benchmark answer from a legacy check reason", async () => {
     await render(detail({
       reference: null, checks: [], diagnosis: null, ground_truth: null, review_findings: null,
@@ -232,7 +232,7 @@ describe("wi_ux2_06 the panel's order (AC-WI-UX2-06.1)", () => {
   })
 })
 
-describe("wi_ux2_06 the route strip (AC-WI-UX2-06.2)", () => {
+describe("the route strip", () => {
   it("wi_ux2_06 six stages with the API's statuses, the miss stage emphasised, labelled Path, as observed", async () => {
     await render()
     expect(q("g1e-panel-route")?.textContent).toContain(PATH_TITLE)
@@ -245,7 +245,7 @@ describe("wi_ux2_06 the route strip (AC-WI-UX2-06.2)", () => {
     expect(stages.filter((s) => s.getAttribute("data-emphasised")).map((s) => s.getAttribute("data-stage"))).toEqual(["queried"])
   })
 
-  it("wi_m3g_18 an off-route question with no diagnosis opens at the stage its path missed (AC-WI-M3G-18.2)", async () => {
+  it("an off-route question with no diagnosis opens at the stage its path missed (AC-WI-M3G-18.2)", async () => {
     const routed: RouteStage[] = STAGES.map((s) => s.stage === "queried" ? { ...s, status: "ok" } : s.stage === "found_sources" ? { ...s, status: "miss" } : s)
     await render({ ...WRONG, outcome: "pass", miss_stage: null, diagnosis: null, repeats: [obs(1, [], { route: routed })] })
     expect(qa("g1e-panel-stage").filter((s) => s.getAttribute("data-emphasised")).map((s) => s.getAttribute("data-stage"))).toEqual(["found_sources"])
@@ -279,7 +279,7 @@ describe("wi_ux2_06 the route strip (AC-WI-UX2-06.2)", () => {
   })
 })
 
-describe("wi_ux2_06 each variant's copy (AC-WI-UX2-06.3)", () => {
+describe("each variant's copy", () => {
   it("keeps the official result and calls out the limit of a passing calculation", async () => {
     await render(detail({ answer_outcome: "pass", diagnosis: null, recommendation_ids: [],
       checks: [{ check_id: "rows_match", outcome: "pass", reason: null }],
@@ -435,7 +435,7 @@ describe("wi_ux2_06 each variant's copy (AC-WI-UX2-06.3)", () => {
   })
 })
 
-describe("wi_ux2_06 What Genie One showed replays the stored response (AC-WI-UX2-06.4)", () => {
+describe("What Genie One showed replays the stored response", () => {
   it("wi_ux2_06 thinking, reads, SQL behind Show SQL, the result behind Show table, the answer and citations", async () => {
     await render()
     await act(async () => { (q("g1e-panel-showed") as HTMLDetailsElement).open = true })
@@ -540,7 +540,7 @@ const LINE = (over: Partial<InventoryLine>): InventoryLine => ({
   time_grain: null, behaviour: null, values: [], ...over,
 })
 
-describe("wi_ux2_21 the inventory replaces All checks (AC-WI-UX2-21.3)", () => {
+describe("the inventory replaces All checks", () => {
   it("wi_ux2_21 All checks is gone: each check's result sits on the line it graded, an AI judge's with no calibration pill", async () => {
     const inventory: InventoryRow[] = [
       { group: "said", kind: "behaviour", expected: LINE({ kind: "behaviour", behaviour: "answer" }), observed: LINE({ kind: "behaviour", behaviour: "answer" }),
@@ -560,7 +560,7 @@ describe("wi_ux2_21 the inventory replaces All checks (AC-WI-UX2-21.3)", () => {
   })
 })
 
-describe("wi_ux2_21 the answer beside the inventory (AC-WI-UX2-21.1)", () => {
+describe("the answer beside the inventory", () => {
   it("wi_ux2_21 on the full page the answer sits left and the inventory right; in the panel they stack", async () => {
     await render(WRONG, { page: true })
     expect(q("g1e-panel-split")?.getAttribute("data-page")).toBe("true")
@@ -584,7 +584,7 @@ describe("wi_ux2_21 the answer beside the inventory (AC-WI-UX2-21.1)", () => {
   })
 })
 
-describe("wi_ux2_06 keys and the page (AC-WI-UX2-06.6)", () => {
+describe("keys and the page", () => {
   it("wi_ux2_06 J and K move, Esc closes, ⤢ asks for the page", async () => {
     const h = await render()
     await press("j")
@@ -648,7 +648,7 @@ describe("wi_ux2_06 keys and the page (AC-WI-UX2-06.6)", () => {
   })
 })
 
-describe("wi_ux2_06 what isn't here yet (AC-WI-UX2-06.7)", () => {
+describe("what isn't here yet", () => {
   // NIGHT-1 item 7 (a) supersedes AC-WI-UX2-06.7's "no Open in Genie One": each repeat's link
   // is the header's one line (g1e-panel-genie-one, tested below); the collapsed sections still carry none.
   it("wi_ux2_06 no Replay on the map, and Open in Genie One only in the header", async () => {
@@ -662,7 +662,7 @@ describe("wi_ux2_06 what isn't here yet (AC-WI-UX2-06.7)", () => {
   })
 })
 
-describe("wi_ux2_06 what the panel says, in words (AC-WI-UX2-06.1, 06.4)", () => {
+describe("what the panel says, in words", () => {
   const MD = "## Flights\n\nThere were **12** flights. [Query Result](https://example.com/q)\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n<img src=x onerror=alert(1)>"
 
   it("wi_ux2_06 Genie One's answer is rendered, never its Markdown source, beside the expected and in What Genie One showed", async () => {
@@ -741,7 +741,7 @@ describe("wi_ux2_06 load states", () => {
     expect(q("g1e-panel-title")).not.toBeNull()
   })
 
-  it("lane Q10 the panel's upstream error names no exception class and no API path", async () => {
+  it("the panel's upstream error names no exception class and no API path", async () => {
     api.getGenieOneEvalRunQuestion.mockRejectedValueOnce(new ApiError("Reading the stored answer failed: RuntimeError", 502))
     await render()
     expect(text("g1e-panel-upstream-detail")).toContain("Reading the stored answer failed")
@@ -806,7 +806,7 @@ describe("the display guard (M21): the panel names its assets in words, never a 
 })
 
 // The panel names a readable asset from the run's scope resolution; with no scope, the question's own words only.
-describe("F-152 the panel names a readable asset from the run's scope resolution", () => {
+describe("the panel names a readable asset from the run's scope resolution", () => {
   const AGENT_ID = "0123456789abcdef0123456789abcdef"
   const RESOLUTION: Resolution = {
     ...RESOLUTION_EXAMPLE,
@@ -830,7 +830,7 @@ describe("F-152 the panel names a readable asset from the run's scope resolution
     api.listGenieOneEvalScopeAssets.mockResolvedValue({ built: true, data: [{ ref: AGENT_ID, name: "Airline Flight Operations" }] })
   })
 
-  it("F-152 with the run's scope, a readable Genie Agent is named by the scope's title", async () => {
+  it("with the run's scope, a readable Genie Agent is named by the scope's title", async () => {
     await render(AGENT_DETAIL, { scope: { id: SCOPE_ID, version: 2 } })
     await settle()
     expect(api.getGenieOneEvalScope).toHaveBeenCalledWith(SCOPE_ID, 2)
@@ -838,7 +838,7 @@ describe("F-152 the panel names a readable asset from the run's scope resolution
     expect(text("g1e-inventory-table")).not.toContain("a Genie Agent")
   })
 
-  it("F-152 with no scope, no scope is read and the scope's title never names the agent", async () => {
+  it("with no scope, no scope is read and the scope's title never names the agent", async () => {
     await render(AGENT_DETAIL, { scope: null })
     await settle()
     expect(api.getGenieOneEvalScope).not.toHaveBeenCalled()
@@ -846,8 +846,8 @@ describe("F-152 the panel names a readable asset from the run's scope resolution
   })
 })
 
-describe("NIGHT-1 item 6: a stored result table reads", () => {
-  it("NIGHT-1 headers keep one line with their name as the title; numbers sit right-aligned", async () => {
+describe("item 6: a stored result table reads", () => {
+  it("headers keep one line with their name as the title; numbers sit right-aligned", async () => {
     await render()
     await act(async () => { (q("g1e-panel-showed") as HTMLDetailsElement).open = true })
     await click(q("g1e-panel-show-table"))
@@ -861,13 +861,13 @@ describe("NIGHT-1 item 6: a stored result table reads", () => {
   })
 })
 
-describe("NIGHT-1 item 7: each repeat's Open in Genie One, in the panel", () => {
+describe("item 7: each repeat's Open in Genie One, in the panel", () => {
   const A = "https://workspace.example.com/one/chat/threads/00000000000000000000000000000041"
   const B = "https://workspace.example.com/one/chat/threads/00000000000000000000000000000042"
   const two = (over: Partial<QuestionDetail> = {}): QuestionDetail =>
     ({ ...WRONG, repeats: [obs(1, [ROWS_FAIL], { deep_link: A }), obs(2, [ROWS_FAIL], { deep_link: B })], ...over })
 
-  it("NIGHT-1 a live run shows one link per repeat, as the asking group", async () => {
+  it("a live run shows one link per repeat, as the asking group", async () => {
     await render(two({ deep_links: "live" }), { askingGroupId: "123" })
     const links = [...host.querySelectorAll<HTMLAnchorElement>("[data-testid='g1e-panel-genie-one']")]
     expect(links.map((a) => a.textContent)).toEqual(["Repeat 1", "Repeat 2"])
@@ -876,7 +876,7 @@ describe("NIGHT-1 item 7: each repeat's Open in Genie One, in the panel", () => 
     expect(links[0].target).toBe("_blank")
   })
 
-  it("NIGHT-1 an expired link says so instead of hiding it", async () => {
+  it("an expired link says so instead of hiding it", async () => {
     await render(two({ deep_links: "expired", deep_links_expired: true }))
     expect(q("g1e-panel-genie-one")).toBeNull()
     expect(text("g1e-panel-genie-one-expired")).toBe("Genie One link expired: a later run cleared this identity's history.")

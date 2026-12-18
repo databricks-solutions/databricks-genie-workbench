@@ -1,4 +1,4 @@
-"""CV3 (the lead's sandbox run of 2026-12-11): a conversation's follow-up turn and its ids.
+"""A conversation's follow-up turn and its ids.
 
 Live: a 2-turn conversation, repeats 2. Repeat 1's turn 2 errored with the MCP tool's text "response_id <X> not found in
 conversation <Y>", Y being turn 1's conversation. Two rules, both on a fake Genie One MCP server that keeps which

@@ -36,7 +36,7 @@ const asking = (over: Partial<RunProgress> = {}): RunProgress => runProgress({
   ...over,
 })
 
-describe("wi_ux2_09 the five stages (AC-WI-UX2-09.1)", () => {
+describe("the five stages", () => {
   it("wi_ux2_09 five stages in order, Clear history from the clearing record, each with its note", () => {
     expect(progressStages(asking())).toEqual([
       { key: "prepare", label: "Prepare", state: "done", note: "0:40" },
@@ -103,7 +103,7 @@ describe("wi_ux2_09 the five stages (AC-WI-UX2-09.1)", () => {
   })
 })
 
-describe("wi_ux2_09 the live list (AC-WI-UX2-09.2)", () => {
+describe("the live list", () => {
   const ask = (over: Partial<RecentAsk>): RecentAsk =>
     ({ question_id: "q1", question: "What was net revenue?", repeat: 1, status: "completed", latency_ms: 14_200, asked_at: at(60), graded: false, ...over })
 
@@ -122,7 +122,7 @@ describe("wi_ux2_09 the live list (AC-WI-UX2-09.2)", () => {
   })
 })
 
-describe("wi_ux2_09 the run states (AC-WI-UX2-09.3, 09.4)", () => {
+describe("the run states", () => {
   const stop = (status: RunProgress["status"], error: string | null, over: Partial<RunProgress> = {}, me: string | null = "dana@example.com") =>
     stopTextOf({ ...asking(over), status, error }, me)
 
@@ -215,7 +215,7 @@ describe("wi_ux2_09 the run states (AC-WI-UX2-09.3, 09.4)", () => {
     expect(title("failed", "grade: timed_out_soon")).toBe("Stopped while grading: an unexpected error.")
   })
 
-  it("wi_m2_29 a run stopped because another run of its identity was going reads in words, before or while asking (AC-WI-M2-29.8)", () => {
+  it("a run stopped because another run of its identity was going reads in words, before or while asking", () => {
     const unknown = { asks_done: null, asks_total: null, graded: null }
     const going = "another run on the same identity was still running, so their asks would have overlapped"
     expect(stopTextOf({ status: "failed", error: "prepare: run_in_progress", ...unknown }, null)?.title)

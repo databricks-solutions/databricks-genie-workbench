@@ -1,5 +1,5 @@
 /**
- * Lane Q26j (ADR-116 Q3; package/recommendation 1.10): a fix on a domain goes to the domain's own
+ * A fix on a domain (package/recommendation 1.10) goes to the domain's own
  * Business owner, then its Technical owner. With neither set, or the domain's owners unreadable, the fix says so and
  * names the privilege that curates the domain, MANAGE DOMAIN; it never reads as a guessed owner.
  */

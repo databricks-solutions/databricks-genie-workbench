@@ -188,7 +188,7 @@ describe("ADR-119: the ship guard", () => {
   })
 })
 
-describe("ADR-119: the confirmation comes first", () => {
+describe("the confirmation comes first", () => {
   it("lists each statement in words and SQL, and who will be able to do what, and runs nothing yet", async () => {
     await show(true)
     await openAllSql()
@@ -214,7 +214,7 @@ describe("ADR-119: the confirmation comes first", () => {
   })
 })
 
-describe("ADR-119: the run, its results, and the re-read", () => {
+describe("the run, its results, and the re-read", () => {
   it("sends statement IDs only, shows each result in words, and turns the row ready only from the read it returns", async () => {
     await show(true)
     await openAllSql()
@@ -296,7 +296,7 @@ describe("ADR-119: the run, its results, and the re-read", () => {
   })
 })
 
-describe("ADR-119: the words", () => {
+describe("the words", () => {
   it("names each statement and the group's afterwards in plain words", () => {
     expect(statementWordsOf(SELECT_ORDERS)).toBe(`Let ${GROUP} read main.demo.orders`)
     expect(statementWordsOf(USE_SCHEMA)).toBe(`Let ${GROUP} use schema main.demo`)

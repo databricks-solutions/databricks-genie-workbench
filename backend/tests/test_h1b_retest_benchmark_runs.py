@@ -51,7 +51,7 @@ def _set(wh, run_id: str, **columns) -> None:
         wh.db.commit()
 
 
-# ── L3-42: a benchmark run's fix can be retested ─────────────────────────────────────────────────────────────────
+# ── A benchmark run's fix can be retested ────────────────────────────────────────────────────────────────────────
 
 
 def test_h1b_a_fix_from_a_benchmark_run_plans_and_starts_its_retest_on_the_pinned_benchmark_version(fx):
@@ -121,7 +121,7 @@ def test_h1b_the_four_refusals_are_four_texts():
     assert len(texts) == 4
 
 
-# ── L3-42, L3-29: a run's reads carry the scope prepare recorded ─────────────────────────────────────────────────
+# ── A run's reads carry the scope prepare recorded ───────────────────────────────────────────────────────────────
 
 
 def test_h1b_a_runs_detail_and_the_runs_list_read_its_scope_and_benchmark_version(ux):

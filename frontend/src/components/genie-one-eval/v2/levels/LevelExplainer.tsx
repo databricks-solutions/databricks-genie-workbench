@@ -1,5 +1,5 @@
 /**
- * "What is this based on?" (AC-WI-UX2-22.1 to 22.4): one explainer, opened from one link on every screen that
+ * "What is this based on?": one explainer, opened from one link on every screen that
  * shows a level. Its words are the glossary's (`genie-one-eval-glossary.ts`), in three groups kept apart: the levels
  * of ground truth, the labels that aren't levels, and what can happen to a question.
  */

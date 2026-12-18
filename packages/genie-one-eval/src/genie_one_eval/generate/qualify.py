@@ -1,11 +1,11 @@
-"""Qualification's gate (WI-M3G-08, F-084, AC-WI-M3G-08.2, 08.5 and 08.7; package/benchmark.yaml 1.1 §4;
+"""Qualification's gate (WI-M3G-08,, 08.5 and 08.7; package/benchmark.yaml 1.1 §4;
 interfaces.md 3.3 and 4; lanes/qualify/requirements.md as the lead amended it on 2026-11-08).
 
 ``qualify`` runs ``deterministic_checks``, then each item's ``round_trip`` and ``quality``, then one bounded repair
 pass (``ported.repair``), and turns the checks into a ``Qualification``: ``qualified``, ``ambiguity_test`` or
 ``excluded``, one ``Qualified`` per candidate, in input order.
 
-The layering rule (AC-WI-M3G-08.7): each model call's payload is built by one function here, from an allow-list.
+The layering rule : each model call's payload is built by one function here, from an allow-list.
 - ``round_trip_input``: the question and the asset's metadata (its name, its kind, its columns' name, type and
   comment, a metric view's measure names, and each low-cardinality dimension's values);
 - ``quality_input``: the question and the same name and columns, without the values, and (JL-2) the route's measure
@@ -18,11 +18,11 @@ Fail closed (benchmark 1.1): a check passes only on a listed complete state. Wha
 ``fail`` ``undecidable`` with ``detail.undecidable`` naming why; it's never repaired and never an ambiguity test.
 ``round_trip``'s and ``quality``'s details hold models, families and prompt refs only (and a failed statement's
 error class, or the ``mv_lint`` codes of SQL it never sent): never a key value, SQL or model text. ``quality`` is a
-pick-one judge (F-128): its callable gives one of ``QUALITY_CHOICES``. A round trip whose answer isn't usable SQL,
+pick-one judge : its callable gives one of ``QUALITY_CHOICES``. A round trip whose answer isn't usable SQL,
 or whose SQL the warehouse refused, is undecidable: only a result that differs from the key is a definite miss
 (finding C: a metric view needs ``MEASURE()``, and a statement error says nothing about the question). SQL over a
-metric view that ``mv_lint`` flags is undecidable ``metric_view_misuse`` before it runs (ADR-055), and SQL over a
-table or view that ``table_lint`` flags is undecidable ``table_misuse`` (AC-WI-M3G-26.4, benchmark 1.12).
+metric view that ``mv_lint`` flags is undecidable ``metric_view_misuse`` before it runs , and SQL over a
+table or view that ``table_lint`` flags is undecidable ``table_misuse`` (, benchmark 1.12).
 A planned ambiguous, out-of-scope, follow-up or persona item fails both model checks undecidable ``kind_not_gated``, with
 no model call and so no repair: the gate records which checks don't apply to its kind, and it is excluded, never kept
 qualified (batch 4 review P1-1). Its key checks are not_run no_key, and its duplicate and leaks_context still run.
@@ -198,7 +198,7 @@ REPAIR_V1 = GraderPrompt(
 
 QUESTION_CHECKS = ("leaks_context", "round_trip", "quality")  # the only failures rewording can fix (A-08)
 GATED_KINDS = ("keyed",)  # the kinds whose question the model checks can judge
-# benchmark 1.61 §5b (F-082, the human's FL-1): a generated item of these kinds with no key is gated by its kind's own
+# benchmark 1.61 §5b (, the human's FL-1): a generated item of these kinds with no key is gated by its kind's own
 # quality rule, never repaired: the quality answer it qualifies on (an ambiguous question is meant to have two readings).
 SPECIAL_PASS = {"out_of_scope": "pass", "ambiguous": "judged_ambiguous"}
 NOT_AMBIGUOUS = "not_ambiguous"  # an ambiguous item the judge reads one way: the period's removal made it no question
@@ -400,7 +400,7 @@ def _round_trip(c: Candidate, *, metadata, execute: Executor, phraser_model, com
     if sql is None or _has_parameter(sql) or not reads_only(sql, allowed={c.asset_ref}, must=c.asset_ref):
         return undecidable("unusable_answer")  # the reader didn't write a usable query: nothing about the question
     asset = payload["asset"]
-    if asset["kind"] == "metric_view":  # SQL the warehouse refuses on a metric view is never sent (ADR-055)
+    if asset["kind"] == "metric_view":  # SQL the warehouse refuses on a metric view is never sent
         violations = mv_lint.lint(sql, asset_ref=c.asset_ref, measures=asset["measures"],
                                   dimensions=[col["name"] for col in asset["columns"]
                                               if col["name"] not in asset["measures"]])
@@ -565,7 +565,7 @@ def qualify(candidates: Sequence[Candidate], *, execute: Executor, contexts: Map
     on round_trip. ``max_repairs`` other than 1 is refused. ``carried`` holds the IDs of the items the new version
     carries: each is earlier than every candidate (benchmark 1.7 §5), so a candidate with one fails ``duplicate``
     and runs no other check; carried items collide by item_id only, never by pattern. ``about(c)`` is entered around
-    every model call made for ``c`` (F-134: the generate job records each call under its cell). ``checked(c, state)``
+    every model call made for ``c`` (: the generate job records each call under its cell). ``checked(c, state)``
     is told each candidate's final state as soon as it's known, and None after a first pass a repair will follow
     (benchmark 1.16 GenerateProgress); what it does or raises never changes the result."""
     if isinstance(max_repairs, bool) or not isinstance(max_repairs, int) or max_repairs != MAX_REPAIRS:
@@ -658,7 +658,7 @@ def qualify(candidates: Sequence[Candidate], *, execute: Executor, contexts: Map
 
 
 def duplicate_verdict(c: Candidate) -> Qualified:
-    """Lane M9: the verdict of a candidate whose item_id a carried item or an earlier candidate holds, as the gate gives
+    """the verdict of a candidate whose item_id a carried item or an earlier candidate holds, as the gate gives
     it (``_later_duplicate``): excluded as its own duplicate, no check run, no model call. The single-asset gate gives
     it itself; generate_entry gives it to a cross candidate, which qualify_cross checks apart from this gate."""
     checks = _later_duplicate(c)

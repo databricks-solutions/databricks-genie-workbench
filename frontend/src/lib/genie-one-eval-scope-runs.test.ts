@@ -17,7 +17,7 @@ function stubFetch(body: unknown) {
   return fetchMock
 }
 
-describe("wi_ux2_27 GET /runs by scope (AC-WI-UX2-27.2)", () => {
+describe("GET /runs by scope", () => {
   it("wi_ux2_27 a scope adds scope_id, encoded, beside question_set_ref", async () => {
     const fetchMock = stubFetch([])
     await listGenieOneEvalRuns(100, undefined, "synthetic scope")
@@ -35,7 +35,7 @@ describe("wi_ux2_27 GET /runs by scope (AC-WI-UX2-27.2)", () => {
   })
 })
 
-describe("wi_ux2_27 the scope page's Overview and Runs in the URL (AC-WI-UX2-27.3, 27.4)", () => {
+describe("the scope page's Overview and Runs in the URL", () => {
   const here = "https://app.example.com/?view=genie-one-eval"
 
   it("wi_ux2_27 (BH-1) a scope's Overview and Runs links open its benchmark's Overview and Runs", () => {

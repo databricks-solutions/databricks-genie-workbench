@@ -1,4 +1,4 @@
-"""WI-M3G-17, AC-WI-M3G-17.3 at generation: a rejected pattern isn't proposed again. Its fresh cells are
+"""WI-M3G-17: a rejected pattern isn't proposed again. Its fresh cells are
 excluded at route (``pattern_rejected``), and, benchmark 1.10, the items the next version would carry are retired
 ``rejected``: stored, in no dataset, never carried again. The decisions are read once, at route; the store step
 retires from that read, and a run that never read them stores nothing."""

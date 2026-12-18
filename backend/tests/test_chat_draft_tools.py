@@ -100,7 +100,7 @@ def _session(**over) -> ChatSession:
 
 
 def test_phase_2a_the_tool_and_the_prompt_say_an_expected_answer_is_graded():
-    """ADR-112 2a: the correctness judge grades an expected answer; nothing may tell the agent it's never graded."""
+    """The correctness judge grades an expected answer; nothing may tell the agent it's never graded."""
     from backend.services.genie_one_eval_chat.prompts import SYSTEM_PROMPT
 
     add = next(t for t in draft_tools.TOOL_DEFINITIONS if t["function"]["name"] == "add_questions")
@@ -201,7 +201,7 @@ def test_a_stale_revision_says_the_user_changed_it_and_never_retries(fake):
 
 
 def test_an_edit_names_the_question(fake):
-    """chat-3ac (lane M18 finding 2): a removal is offered as the person's card (test_chat_untrusted), never edited here."""
+    """A removal is offered as a draft card, never edited here."""
     fake.draft.questions = [_q("q1", "old")]
     s = _session(draft_id=DRAFT, draft_revision=1)
 
@@ -234,7 +234,7 @@ def test_without_lakebase_it_says_drafts_aren_t_available(fake):
 
 
 def test_3ak_no_lakebase_is_a_lasting_refusal_the_agent_never_offers_to_retry(fake):
-    """The human's walk: on an install without Lakebase the agent offered "Try again later"; waiting never clears it."""
+    """On an install without Lakebase the agent offered "Try again later"; waiting never clears it."""
     from backend.services.genie_one_eval_chat.prompts import LASTING_ERROR_RULE, SYSTEM_PROMPT
 
     fake.refuse = drafts.DraftsUnavailable()
@@ -298,7 +298,7 @@ def test_cd2_picked_sources_are_one_draft_edit_with_the_contract_s_kinds(fake):
 
 
 def test_b7a_a_picked_source_keeps_its_name_and_the_draft_listing_shows_it(fake):
-    """Lane B7a (api 1.108): the asset's name rides along for display; a source given none is as before."""
+    """api 1.108: the asset's name rides along for display; a source given none is as before."""
     fake.draft.questions = [_q("q1", "Revenue in October?")]
     s = _session(draft_id=DRAFT, draft_revision=1)
     agent_id = "01f1eecd" + "0" * 24

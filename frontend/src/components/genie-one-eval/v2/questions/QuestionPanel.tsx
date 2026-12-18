@@ -108,7 +108,7 @@ export interface QuestionPanelProps extends FixNavigation {
   onOpenMap?: (questionId: string) => void
   /** The scope the run ran; its resolution names the readable assets in the inventory. Null for a run with none. */
   scope?: RunScopeRef | null
-  /** Lane M24d (the your verdict on this question in this run, which decides where you gave
+  /** Your verdict on this question in this run, which decides where you gave
    *  one; null or absent until the run's verdicts are read. */
   mine?: YourVerdict | null
   /** The group the run asked as; each repeat's Open in Genie One carries it (NIGHT-1 item 7). */
@@ -560,7 +560,7 @@ function Showed({ observation }: { observation: ObservationView }) {
   const thinking = observation.path.filter((e) => e.kind === "step" && readableLabel(e.label) !== null)
   const reads = observation.path.filter((e) => (e.kind === "citation" || e.kind === "sql_table" || e.kind === "tool_call") && readableLabel(e.label) !== null)
   const results = observation.query_results ?? []
-  // Walk 3 L3-21: the answer's "Query Result" label opens this repeat's result table, shown just above it.
+  // The answer's "Query Result" label opens this repeat's result table, shown just above it.
   const resultRef = useRef<HTMLDivElement>(null)
   const hasResults = results.length > 0
   const openResult = useCallback(() => {
@@ -609,7 +609,7 @@ function Showed({ observation }: { observation: ObservationView }) {
 }
 
 function pathLabel(e: PathEvent): string {
-  // Lane Q27i (run 5bfde345): a cited snippet has no name of its own; it reads as the Sources list names it.
+  // A cited snippet has no name of its own; it reads as the Sources list names it.
   if (e.kind === "citation" && e.ref?.startsWith("snippet:")) return KNOWLEDGE_SNIPPET_TEXT
   return labelWords(e.label, e.ref)
 }
@@ -632,7 +632,7 @@ const isNumberCell = (value: unknown): boolean =>
   (typeof value === "number" && Number.isFinite(value)) || (typeof value === "string" && /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(value.trim()))
 
 function ResultTable({ result, testId }: { result: QueryResultView; testId: string }) {
-  // Lane Q27i (run 5bfde345): the first column (a year, a name) never wraps; it is as wide as its longest value.
+  // The first column (a year, a name) never wraps; it is as wide as its longest value.
   const texts = result.rows.map((row) => row.map((cell, j) => cellText(cell, result.columns[j] ?? null)))
   const firstWidth = Math.max(result.columns[0]?.length ?? 0, ...texts.map((row) => row[0]?.length ?? 0))
   const first = (j: number) => (j === 0 ? { className: "whitespace-nowrap", style: { minWidth: `${firstWidth}ch` } } : { className: "", style: undefined })

@@ -1,9 +1,9 @@
-"""CV2 (the lead's sandbox run 2026-12-11): every check of a conversation turn reads that turn's own expected
+"""Every check of a conversation turn reads that turn's own expected
 sources, answer and facts, never the conversation item's (empty by design, drafts._add_conversation). The one accessor
 is QuestionTurn.as_question: the run's grade passes it to every check (pipeline grade_turn). By design, and pinned
 here: source_exists checks only Unity Catalog kinds (an agent source is no_expected_sources), scope_match reads the
 run's scope (no_scope without one), route_match reads a golden or expected route (not_built without one). Synthetic
-run; recorded answers, as the ADR-113 conversation tests use."""
+run; recorded answers from conversation tests."""
 
 from __future__ import annotations
 

@@ -722,7 +722,7 @@ export function setAsideReasonText(key: string): string {
     const why = reason ? knownErrorClassWords(key.slice(check.length + 1)) : null
     return why ? `${ROUTE_ERROR_TEXT}: ${why}` : ROUTE_ERROR_TEXT
   }
-  // A check that couldn't finish, never a fault in the question; lane M24h (3 L3-27): which check, in words.
+  // A check that couldn't finish, never a fault in the question;
   if (reason === "undecidable") return Object.hasOwn(UNDECIDABLE_BY_CHECK, check) ? UNDECIDABLE_BY_CHECK[check] : UNDECIDABLE_TEXT
   return OTHER_REASON_TEXT
 }

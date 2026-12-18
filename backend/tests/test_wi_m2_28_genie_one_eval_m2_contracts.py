@@ -1,6 +1,6 @@
 """, app-backend's part: the route stubs and the backend models.
 
-Every route in design §5.3 returns 404 with the flag off and 403 for a
+Every route tested here returns 404 with the flag off and 403 for a
 non-admin outside the group, with the access check and the path validators first. The
 stubs answered 501 for an admin until them; now an admin reaches the
 route and none answers 501 ('s own tests cover the bodies). backend/models.py mirrors every response

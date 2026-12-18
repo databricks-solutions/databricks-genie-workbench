@@ -165,7 +165,7 @@ PLANTS = [
     Plant("traces given another experiment than the run's", GEN,
           "trace_items(experiment_id=run.experiment_id,", "trace_items(experiment_id=None,",
           TT + "test_wi_m3g_27_the_job_traces_each_stored_item_in_the_scopes_experiment"),
-    # review B P3-3: the step runs on a thread, so a raise is caught there and every item counted unwritten
+    # The step runs on a thread, so a raise is caught there and every item counted unwritten
     Plant("a trace step that raises counted as written", GEN,
           "            result.append(len(qualified))\n", "            result.append(0)\n",
           TT + "test_wi_m3g_27_a_trace_step_that_raises_never_changes_the_run"),

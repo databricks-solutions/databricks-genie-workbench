@@ -40,7 +40,7 @@ afterEach(() => {
   host.remove()
 })
 
-describe("FX-7 a source question reads as its own text", () => {
+describe("a source question reads as its own text", () => {
   const sources = (rec: Recommendation): SourceQuestion[] => (rec.expected_effect.question_ids as string[]).map((id, i) => ({
     question_id: id, text: `Which region sold the most in Q${i + 3}?`, run_id: rec.run_id, run_started_at: "2026-12-06T14:02:00Z",
   }))
@@ -71,7 +71,7 @@ describe("FX-7 a source question reads as its own text", () => {
   })
 })
 
-describe("FX-7 a long reference reads as its short name", () => {
+describe("a long reference reads as its short name", () => {
   it("a table's short name is in the title, the full name on hover", () => {
     mount({ ...fixture(1), target_ref: "table:main.finance.orders", action: "extend_comment" })
     const title = q("g1e-fix-title")!

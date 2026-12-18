@@ -35,7 +35,7 @@ async function type(value: string) {
   })
 }
 
-describe("wi_m2_14 Questions tab (WI-M2-14, AC-04, AC-05)", () => {
+describe("Questions tab", () => {
   it("wi_m2_14 an M2 run shows the Answer, Facts, Sources and Consistency columns", async () => {
     await render(M2_QUESTIONS)
     expect(headers()).toEqual(["Expand", "Question", "Outcome", "Answer", "Facts", "Sources", "Consistency", "Citations", "Genie One"])
@@ -46,7 +46,7 @@ describe("wi_m2_14 Questions tab (WI-M2-14, AC-04, AC-05)", () => {
     expect(headers()).toEqual(["Expand", "Question", "Outcome", "Answer", "Sources", "Citations", "Genie One"])
   })
 
-  it("wi_m2_14 every outcome cell says exactly pass, fail, not evaluable or uncalibrated, as text (AC-WI-M2-14.4)", async () => {
+  it("every outcome cell says exactly pass, fail, not evaluable or uncalibrated, as text", async () => {
     await render(M2_QUESTIONS)
     const labels = [...host.querySelectorAll("[data-testid='g1e-outcome']")].map((b) => b.textContent)
     expect(new Set(labels)).toEqual(new Set(["pass", "fail", "not evaluable"]))
@@ -62,7 +62,7 @@ describe("wi_m2_14 Questions tab (WI-M2-14, AC-04, AC-05)", () => {
     expect(host.textContent).not.toContain("uncalibrated")
   })
 
-  it("wi_m2_22 the facts check's four reasons read the ux-spec text in the table, never the code (AC-WI-M2-22.6)", async () => {
+  it("the facts check's four reasons read the ux-spec text in the table, never the code", async () => {
     const facts = (id: string, outcome: "fail" | "not_evaluable", reason: string): QuestionResult => ({
       ...m2Question(id, outcome, {}),
       checks: [{ check_id: "facts_match", outcome, reason }],
@@ -82,7 +82,7 @@ describe("wi_m2_14 Questions tab (WI-M2-14, AC-04, AC-05)", () => {
     expect(host.textContent).not.toMatch(/expected_value_missing|values_found|no_expected_values|no_expected_facts/)
   })
 
-  it("wi_m2_22 a row's question opens the drawer through onOpen, passing its button (AC-WI-M2-22.1)", async () => {
+  it("a row's question opens the drawer through onOpen, passing its button", async () => {
     const onOpen = vi.fn()
     await act(async () => root.render(<QuestionTable questions={M2_QUESTIONS} onOpen={onOpen} />))
     const button = host.querySelector("[data-question-id='q-19'] [data-testid='g1e-questions-open']") as HTMLButtonElement
@@ -115,7 +115,7 @@ describe("wi_m2_14 Questions tab (WI-M2-14, AC-04, AC-05)", () => {
     expect(rowIds()).toEqual(["q-19"])
   })
 
-  it("wi_m2_14 a tile or layer filter shows exactly its questions, named, and filters combine (AC-WI-M2-14.3)", async () => {
+  it("a tile or layer filter shows exactly its questions, named, and filters combine", async () => {
     await render(M2_QUESTIONS, { label: "Answer accuracy", questionIds: ["q-07", "q-19"] })
     expect(rowIds()).toEqual(["q-07", "q-19"])
     expect(q("g1e-questions-filter-chip")?.textContent).toBe("Answer accuracy: 2 questions")
@@ -123,7 +123,7 @@ describe("wi_m2_14 Questions tab (WI-M2-14, AC-04, AC-05)", () => {
     expect(rowIds()).toEqual(["q-19"])
   })
 
-  it("wi_m2_14 nothing matching says so with Clear filters, which resets every filter (ux-spec Questions, Empty)", async () => {
+  it("nothing matching says so with Clear filters, which resets every filter", async () => {
     const onClearFilter = await render(M2_QUESTIONS, { label: "Agent", questionIds: ["q-23"] })
     await click("g1e-questions-filter-misses")
     expect(q("g1e-questions-no-match")?.textContent).toContain("No questions match this filter.")
@@ -142,7 +142,7 @@ describe("wi_m2_14 Questions tab (WI-M2-14, AC-04, AC-05)", () => {
   })
 })
 
-describe("wi_m2_22 missing-grant reasons in the Questions table (ux-spec copy rules)", () => {
+describe("missing-grant reasons in the Questions table", () => {
   const GRANTS = [CONFIG_EXAMPLE.grants[0], AI_GATEWAY_GRANT]
   const question = (): QuestionResult => ({
     ...m2Question("q-07", "not_evaluable", { rows_match: "pass" }),
@@ -174,7 +174,7 @@ describe("wi_m2_22 missing-grant reasons in the Questions table (ux-spec copy ru
   })
 })
 
-describe("wi_m2_32 expired links and earlier conversations in the Questions table (AC-WI-M2-32.3, 32.4)", () => {
+describe("expired links and earlier conversations in the Questions table (AC-, 32.4)", () => {
   const EXPIRED = "Genie One link expired: a later run cleared this identity's history."
   const LINK = "https://workspace.example.com/one/chat/threads/00000000000000000000000000000041"
   const linked = (): QuestionResult => ({

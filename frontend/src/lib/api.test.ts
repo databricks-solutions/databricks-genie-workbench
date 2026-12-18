@@ -127,7 +127,7 @@ describe("streamAgentRounds (the one SSE reader, chat-lead-i)", () => {
     expect(dropped).toEqual([undefined])
   })
 
-  it("lane B16: a stream that closes without its done is a drop, after the events it did carry", async () => {
+  it("a stream that closes without its done is a drop, after the events it did carry", async () => {
     vi.stubGlobal("fetch", sseFetch(['event: session\ndata: {"session_id":"s1"}\n\nevent: message_delta\ndata: {"content":"hel"}\n\n']))
     const seen: string[] = []
     const dropped = await new Promise<unknown[]>((resolve) => {
@@ -140,7 +140,7 @@ describe("streamAgentRounds (the one SSE reader, chat-lead-i)", () => {
     expect(dropped[0]).toBeUndefined()  // a drop, not a refusal: no ApiError
   })
 
-  it("lane B16: a stream that ends with its done is never a drop", async () => {
+  it("a stream that ends with its done is never a drop", async () => {
     vi.stubGlobal("fetch", sseFetch(['event: done\ndata: {"needs_continuation":false}\n\n']))
     const onDrop = vi.fn()
     await new Promise<void>((resolve) => {
@@ -153,7 +153,7 @@ describe("streamAgentRounds (the one SSE reader, chat-lead-i)", () => {
     expect(onDrop).not.toHaveBeenCalled()
   })
 
-  it("lane B16: the server's keepalive comment reaches onEvent as a keepalive event, so a watchdog sees it", async () => {
+  it("the server's keepalive comment reaches onEvent as a keepalive event, so a watchdog sees it", async () => {
     vi.stubGlobal("fetch", sseFetch([": keepalive\n\n", 'event: done\ndata: {"needs_continuation":false}\n\n']))
     const events: AgentEvent[] = []
     await new Promise<void>((resolve) => {

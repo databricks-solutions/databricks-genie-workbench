@@ -1,4 +1,4 @@
-"""ADR-118 (ID-5 step A): a run's asks as its asking groups, through one-time asking runs.
+""" (ID-5 step A): a run's asks as its asking groups, through one-time asking runs.
 
 The ask task (the app service principal) is the submitter and the reader. For each asking group it submits one
 one-time run (``POST /api/2.2/jobs/runs/submit`` with ``run_as.group_name``), made of a clearing task and one task per
@@ -71,7 +71,7 @@ _CLEARING_WORDS = re.compile(r"genie_one_history (\w+) deleted=(\d+|unknown) fai
 
 
 def clearing_record(clear_output: dict | None, failure: str | None) -> dict:
-    """The asking run's history (asking_runs[].history, uc comment X.next): the clearing task's own record when it
+    """The asking run's history (asking_runs.history, uc comment): the clearing task's own record when it
     cleared, else the record its failure words name, else not_cleared with the reason error and unknown counts."""
     history = (clear_output or {}).get("history")
     if isinstance(history, dict) and history.get("status") == "cleared":
@@ -220,7 +220,7 @@ def _item_doc(item: Item) -> dict:
 def submit_body(*, run_id: str, group: AskingGroup, token: str, ctx: RunnerContext,
                 tasks: list[tuple[str, dict]], viewer: str | None = None) -> dict:
     """The one-time run: each task is a child notebook task on the job's own environment, chained in order. Its access
-    list gives CAN_VIEW to the group, and to the person who started the run (``runs.triggered_by``, ADR-118 step C): the
+    list gives CAN_VIEW to the group, and to the person who started the run (``runs.triggered_by``, step C): the
     asking run's page and error are theirs to read. No one else is added here."""
     specs = []
     previous = None
@@ -639,7 +639,7 @@ def reply_doc(reply) -> dict:
 
 
 def agent_child(params: Mapping[str, str], *, workspace_client, asker=None) -> dict:
-    """ADR-118 (AU-4 decision 2): one Genie Agent hand-off question, asked as the group with this task's own token (the
+    """ (AU-4 decision 2): one Genie Agent hand-off question, asked as the group with this task's own token (the
     group's identity, never the app's). Nothing is cleared, probed or written. A question the agent couldn't answer is
     that question's own answer, named by the route's class (AgentUnanswered, else other), so the task exits normally
     with it; the submitter raises it for the route. Only a missing parameter fails the task."""

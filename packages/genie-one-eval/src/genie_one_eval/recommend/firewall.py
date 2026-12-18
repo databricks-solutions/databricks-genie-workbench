@@ -1,5 +1,5 @@
 """The one gate (package/recommendation.yaml 1.3 ``gate``;
-AC-WI-M2-20.8): no text bound for Genie's context, for Genie One or for an asset
+AC-): no text bound for Genie's context, for Genie One or for an asset
 owner may carry a corpus value (``recommend/corpus.py``, the one list).
 
 ``gate`` checks every text by its lever's destination, read from the contract: one check, the same
@@ -7,8 +7,8 @@ for templates, AI drafts and the re-ask prompt, with no per-source or per-lever 
 text passes unchecked only for its destination's owner roles. Fail closed: any failure to decide is
 ``gate_error``.
 
-F-039's firewall (``check``, its ``Corpus`` and ``corpus_for``, the template-shape rule and the
-``leak_check`` echo, Auto-Optimize's is_benchmark_leak) is retired with F-049: ADR-110 lets gated
+'s firewall (``check``, its ``Corpus`` and ``corpus_for``, the template-shape rule and the
+``leak_check`` echo, Auto-Optimize's is_benchmark_leak) is retired with: lets gated
 drafts ship, and drops the echo step. ``leak_check.py`` stays only for its parity test (requirements
 A-24), with no caller in the run path.
 """
@@ -58,7 +58,7 @@ _NUMBER_BEFORE_LETTER = re.compile(r"(?<![0-9a-z_])(?:\d[\d,_]*(?:\.\d+)?|\.\d+)
 
 def normalize(text: str) -> str:
     """``gate.normalize`` for text: Unicode NFKC, casefold, every run of non-word characters
-    (underscore included, as slice 005's fold) to one space, trimmed."""
+    (underscore included, as 's fold) to one space, trimmed."""
     return " ".join(_GATE_NON_WORD.split(unicodedata.normalize("NFKC", text).casefold())).strip()
 
 
@@ -110,7 +110,7 @@ def _representations(current_text: str) -> tuple[str, ...]:
 
 
 def _minus_current(text: str, current_text: str | None, current_spans=()) -> str:
-    """A-25, R6: the target's current text carried over unchanged, blanked, and nothing else.
+    """A-25, the target's current text carried over unchanged, blanked, and nothing else.
 
     Given ``current_spans`` (where the lever wrote it, in its representation), exactly those spans.
     Given none, the first occurrence of ``current_text`` in its plain form, else in an SQL-string
@@ -265,7 +265,7 @@ def gate(text: str, corpus: "BenchmarkCorpus", *, lever: str | None, owner_role:
 
     Benchmark-owner text that ``benchmark_owner_passes`` returns None unchecked; every other text,
     whatever its lever or destination (missing and unknown included), is checked once over the
-    whole text minus the target's current text carried over unchanged (A-25, R6: ``current_spans``
+    whole text minus the target's current text carried over unchanged (A-25, ``current_spans``
     when given, else the first occurrence of ``current_text`` plain or as an SQL string): refused
     when any folded corpus text entry occurs as whole tokens, or any number written equals a corpus
     number. Each occurrence of an identifier-shaped ``identifiers`` value (``IDENTIFIER_SHAPES``)

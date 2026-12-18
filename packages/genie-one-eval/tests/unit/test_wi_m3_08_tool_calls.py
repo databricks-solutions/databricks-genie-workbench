@@ -277,7 +277,7 @@ def test_wi_m3_08_truncated_tool_read_records_nothing():
     assert out.genie_one_tool_calls is None and TOOL_CALLS_UNREAD in _reasons(out)
 
 
-# --- review r1 R2: never a markerless row across runs; R3: the ask's own interval ----------------
+# Never a markerless row across runs; the ask's own interval
 def test_wi_m3_08_overlapping_runs_of_one_principal_never_both_claim_a_row():
     a = _obs("q1", 0, run=RUN)
     b = _obs("q1", 0, conv="000000000000000000000000000000c2", run=RUN_B)  # another run, same identity, same time

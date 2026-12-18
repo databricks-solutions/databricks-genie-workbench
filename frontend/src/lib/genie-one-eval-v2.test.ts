@@ -64,7 +64,7 @@ describe("wi_ux2_03 Home's cards", () => {
     expect(groupOfRef(groups, "bad")).toBeNull()
   })
 
-  it("walk W11: a benchmark run's card is its scope and version, never its dataset's table name", () => {
+  it("a benchmark run's card is its scope and version, never its dataset's table name", () => {
     const ref = "main.genie_one_eval.benchmark_slice_2__b1"
     const run = runOf({ question_set_ref: ref, question_set_name: ref, scope_id: "slice-2", benchmark_version: 1 })
     const [g] = groupSets([], [run])
@@ -76,7 +76,7 @@ describe("wi_ux2_03 Home's cards", () => {
     expect(groupSets([], [{ ...authored, benchmark_id: null }])[0].name).toBe("q3_review · benchmark v4")
   })
 
-  it("walk W11: two cards of one name say what tells them apart", () => {
+  it("two cards of one name say what tells them apart", () => {
     const target = setOf({ ref: "/Volumes/demo/sets/ops.yaml", name: "ops", scope: "airline-ops", kind: "target" })
     const mnb = setOf({ ref: "/Volumes/demo/sets/ops_mnb.yaml", name: "ops_mnb", scope: "airline-ops", kind: "must_never_break" })
     expect(groupSets([target, mnb], []).map((g) => g.name)).toEqual(["airline-ops · Target", "airline-ops · Must never break"])
@@ -175,7 +175,7 @@ describe("wi_ux2_04 causes and fixes waiting", () => {
     expect(ownerShortText("agent_author", "Revenue agent")).toBe("Agent author")
   })
 
-  it("wi_ux2_04 fixes waiting read by owner role, most first, or none (walk W12: in words, never 'Curator 1')", () => {
+  it("fixes waiting read by owner role, most first, or none (walk W12: in words, never 'Curator 1')", () => {
     expect(fixesWaitingText(F.current.fixes_waiting!)).toBe("1 fix waiting for the agent author · 1 fix waiting for the curator")
     expect(fixesWaitingText({ curator: 2, agent_author: 1, source_owner: 0 })).toBe("2 fixes waiting for the curator · 1 fix waiting for the agent author")
     expect(fixesWaitingText({ curator: 1 })).toBe("1 fix waiting for the curator")
@@ -238,7 +238,7 @@ describe("wi_ux2_01 a run's set by its current name (batch C review P2)", () => 
 })
 
 describe("core harness: the frontend's Recommend cases", () => {
-  it("G-REC-10 the pipeline line counts cumulatively: a verified fix also counts as applied (AC-WI-UX2-07.2)", () => {
+  it("G-REC-10 the pipeline line counts cumulatively: a verified fix also counts as applied", () => {
     expect(fixCounts(F.fixStates.default))
       .toEqual({ proposed: 4, applied: 2, verified: 1, awaiting: 1, notEnough: 0, retesting: 0, noEffect: 0, regressed: 0 })
     for (const variant of FIX_STATE_VARIANTS) {
@@ -267,7 +267,7 @@ describe("core harness: the frontend's Recommend cases", () => {
         worse_reason: o.worse ?? null },
     },
   })
-  // Lane M24i (the only an action that exists: Retest now, once more runs have landed.
+  // Only an action that exists: Retest now, once more runs have landed.
   const retest = "Retest it once more runs have landed"
   const cases: [string, Recommendation, string, string][] = [
     ["a break wins whatever the fix did", rec({ result: "regressed", fix: 6, control: 6, recovered: 0, improved: 6, regressed: 0,

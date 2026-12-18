@@ -50,17 +50,17 @@ async function renderAnswers(load: Load<Scorecard>, opts: { headline?: RunHeadli
   return onOpen
 }
 
-// Ported from ScorecardTiles.test.tsx (WI-UX2-04 retired the tiles): the
+// Ported from ScorecardTiles.test.tsx: the
 // measures beside accuracy keep the tiles' figure, coverage and open rules.
-describe("wi_m2_14 Answer quality's measure rows (WI-M2-14, AC-01, AC-02, AC-WI-UX2-04.4)", () => {
+describe("Answer quality's measure rows", () => {
   it("wi_m2_14 each computed measure shows its percentage with its coverage beside it (copy rules; G-JDG-09)", async () => {
     await renderAnswers(ready(SCORECARD_EXAMPLE))
-    // Walk W21: a measure's fraction is the questions that passed of the evaluable ones, as Consistency's beside it.
+    // A measure's fraction is the questions that passed of the evaluable ones, as Consistency's beside it.
     expect(q("g1e-answers-source-quality")?.textContent).toBe("Source quality57% (20 of 35 evaluable)")
     expect(text("g1e-answers-consistent")).toBe("Consistent across repeats81% (30 of 37 evaluable)")
   })
 
-  it("walk W21: 0% Source quality over one evaluable question reads 0 of 1, never 1 of 1 beside 0%", async () => {
+  it("0% Source quality over one evaluable question reads 0 of 1, never 1 of 1 beside 0%", async () => {
     await renderAnswers(ready(withMeasures({ ...measure("source_quality"), value: 0, evaluable: 1, total: 1, failed_question_ids: ["q-1"] })))
     expect(q("g1e-answers-source-quality")?.textContent).toBe("Source quality0% (0 of 1 evaluable)")
   })
@@ -83,7 +83,7 @@ describe("wi_m2_14 Answer quality's measure rows (WI-M2-14, AC-01, AC-02, AC-WI-
     }
   })
 
-  it("wi_m2_14 a measure with 0 evaluable says No evaluable questions and shows no number (AC-WI-M2-14.2)", async () => {
+  it("a measure with 0 evaluable says No evaluable questions and shows no number", async () => {
     await renderAnswers(ready(withMeasures({ ...measure("source_quality"), value: 0, evaluable: 0 })))
     expect(q("g1e-answers-source-quality")?.textContent).toBe("Source qualityNo evaluable questions")
     expect(q("g1e-answers-source-quality-open")).toBeNull()
@@ -94,7 +94,7 @@ describe("wi_m2_14 Answer quality's measure rows (WI-M2-14, AC-01, AC-02, AC-WI-
     expect(text("g1e-answers-consistent")).toBe("Consistent across repeatsNo questions could be checked")
   })
 
-  it("wi_m2_14 a measure with failed questions opens them; one with none isn't a button (AC-WI-M2-14.3)", async () => {
+  it("a measure with failed questions opens them; one with none isn't a button", async () => {
     const onOpen = await renderAnswers(ready(SCORECARD_EXAMPLE))
     expect(q("g1e-answers-source-quality-open")?.getAttribute("aria-label")).toContain("failed")
     await act(async () => (q("g1e-answers-source-quality-open") as HTMLButtonElement).click())
@@ -120,7 +120,7 @@ describe("wi_m2_14 Answer quality's measure rows (WI-M2-14, AC-01, AC-02, AC-WI-
     expect(q("g1e-answers-uncalibrated")).toBeNull()
   })
 
-  it("wi_m2_14 loading shows a skeleton and no number (ux-spec Run detail, Loading)", async () => {
+  it("loading shows a skeleton and no number", async () => {
     await renderAnswers({ status: "loading" })
     expect(q("g1e-answers-loading")).not.toBeNull()
     expect(q("g1e-answers-source-quality")).toBeNull()
@@ -163,7 +163,7 @@ describe("wi_m2_14 Answer quality's measure rows (WI-M2-14, AC-01, AC-02, AC-WI-
   })
 })
 
-describe("wi_m2_14 what wasn't measured (AC-WI-M2-14.2, AC-WI-UX2-04.4)", () => {
+describe("what wasn't measured", () => {
   it("wi_m2_14 measures not run are named in words, with no number, then what M2 never measures", async () => {
     await render(<NotMeasured load={ready(SCORECARD_EXAMPLE)} />)
     expect(text("g1e-not-measured")).toBe("Not measured in this run: conversation quality, context readiness, from certified sources, judge agreement, safety.")
@@ -190,8 +190,8 @@ async function renderCauses(recs: Recommendation[] | Load<Recommendation[]>) {
   return { onOpen }
 }
 
-// Ported from MissesByLayer.test.tsx (WI-UX2-04 replaced layers with causes).
-describe("wi_ux2_04 where it goes wrong (AC-WI-UX2-04.2, WI-M2-14 AC-03)", () => {
+// Ported from MissesByLayer.test.tsx (layers were replaced with causes).
+describe("where it goes wrong", () => {
   it("wi_ux2_04 one row per cause, ranked by questions affected, each with its count and owner", async () => {
     const extra = recommendation({ recommendation_id: "r-2", evidence: { ...RECOMMENDATION_EXAMPLE.evidence, question_ids: ["q-a", "q-b"] } })
     await renderCauses([HIDDEN_RECOMMENDATION, RECOMMENDATION_EXAMPLE, extra])
@@ -202,7 +202,7 @@ describe("wi_ux2_04 where it goes wrong (AC-WI-UX2-04.2, WI-M2-14 AC-03)", () =>
     expect(q("g1e-causes-unplaced")).toBeNull()
   })
 
-  it("wi_ux2_04 a cause row opens its questions (AC-WI-M2-14.3)", async () => {
+  it("a cause row opens its questions", async () => {
     const { onOpen } = await renderCauses([RECOMMENDATION_EXAMPLE])
     await act(async () => (q("g1e-causes-row") as HTMLButtonElement).click())
     expect(onOpen).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ category: "conflicting_definitions", questionIds: ["q-net-revenue-last-q"] }))
@@ -240,7 +240,7 @@ describe("wi_ux2_04 where it goes wrong (AC-WI-UX2-04.2, WI-M2-14 AC-03)", () =>
   })
 })
 
-describe("wi_ux2_04 the headline (AC-WI-UX2-04.1, ADR-030)", () => {
+describe("the headline", () => {
   it("wi_ux2_04 the percentage, its count and the not-evaluable count, with the reasons behind Why", async () => {
     await render(<HeadlineCard headline={HEADLINE} points={null} />)
     expect(text("g1e-headline-pct")).toBe("70%")
@@ -279,7 +279,7 @@ const VS: ChangeSummary = {
   evaluable_in_both: 35, improved: 2, regressed: 0, unchanged: 33, delta_pts: 6,
 }
 
-describe("wi_ux2_04 changes since the baseline (AC-WI-UX2-04.3)", () => {
+describe("changes since the baseline", () => {
   it("wi_ux2_04 the counts over the questions evaluable in both; a count above 0 opens its questions, 0 doesn't", async () => {
     const onOpen = vi.fn()
     await render(<ChangesCard title="Changes from the baseline" vs={VS} baseline={null} onOpen={onOpen} />)
@@ -324,7 +324,7 @@ describe("wi_ux2_04 changes since the baseline (AC-WI-UX2-04.3)", () => {
   })
 })
 
-describe("wi_ux2_04 fixes waiting (AC-WI-UX2-04.5, openapi 1.21 fixes_waiting)", () => {
+describe("fixes waiting", () => {
   it("wi_ux2_04 the proposed fixes by owner role, most first; Open fixes opens them", async () => {
     const onOpen = vi.fn()
     await render(<FixesWaitingCard waiting={{ agent_author: 1, curator: 3, platform_admin: 0 }} onOpen={onOpen} />)

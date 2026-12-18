@@ -2,7 +2,7 @@
 
 One row per persona, one column per domain, a cross-domain cell per persona; each cell shows its value
 with evaluable and total; a cell with no evaluable question has no value; a persona with none is not evaluable. Plus
-the two plants the lead asked for: a persona row must never reach the base headline, and an access leak must never
+two plants: a persona row must never reach the base headline, and an access leak must never
 score as a pass (the scorer's rule is in packages/genie-one-eval/tests/unit/test_wi_m3_23_persona_outcome.py).
 """
 

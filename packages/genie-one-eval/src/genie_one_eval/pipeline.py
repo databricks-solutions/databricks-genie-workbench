@@ -80,8 +80,7 @@ if TYPE_CHECKING:
     from genie_one_eval.tracing.handoff import ConversationReader
 
 log = logging.getLogger("genie_one_eval.pipeline")
-# Once at engine start, for the process: MLflow's and the Databricks SDK's records are withheld at their
-# source, before any handler sees them (F-054 error-code review r2).
+# Once at engine start, for the process: MLflow's and the Databricks SDK's records are withheld at their source, before any handler sees them.
 diagnostics.install()
 
 RETRY_STATUSES = frozenset({"error"})  # a repeat that errored is asked again when ask re-runs
@@ -146,8 +145,7 @@ class Services:
     # 5.2 (serving/genie_one_api 1.2): the ask target for the run, the Genie One API pinned to the run's
     # warehouse and zone; set by bind in the ask phase. None: asks go to ``target`` (MCP, which can't pin them).
     ask_target: object | None = None
-    # ADR-118 (ID-5 step A): the asking runs' submitter and the runner's own settings, set by the ask task's entry point
-    # (jobs/entry.py) for a run with asking_groups; None for a run without them.
+    # The asking runs' submitter and the runner's own settings, set by the ask task's entry point for a run with asking_groups; None without them.
     group_jobs: object | None = None  # group_ask.JobsApi
     group_context: object | None = None  # group_ask.RunnerContext
     # The job's binder for the two above, called only when the run's recorded asking groups need them (the job's
@@ -269,7 +267,7 @@ def services_from_workspace(workspace_client, config: RunConfig, target: EvalTar
     return services
 
 
-EVAL_PRINCIPAL ="eval_principal"  # runs.config_json: the run's pinned evaluation identity (F-072 review r2)
+EVAL_PRINCIPAL ="eval_principal"  # The run's pinned evaluation identity
 # uc 1.36: its display name from the same confirmation read, written once beside the pin, never compared.
 EVAL_PRINCIPAL_NAME = "eval_principal_name"
 
@@ -547,7 +545,7 @@ def _taken_tokens(services: Services) -> dict:
 def _account(run_id: str, services: Services, phase: str | None = None) -> None:
     """The phase's warehouse statements and model requests added to the run's cost, failed phase or
     not (report/cost.py ``account``: its own read and write counted), and, when the ask phase
-    finishes, the run's asking window (review r2 R2-2: no other phase records or moves it; one that
+    finishes, the run's asking window (no other phase records or moves it; one that
     can't be computed is recorded as None, unknown, never kept stale). Nothing left to add (publish
     wrote its final count with the status) writes nothing. A count that can't be saved is logged and
     lost, never invented; the phase's outcome stands."""
@@ -652,8 +650,8 @@ def _prepare(run_id: str, config: RunConfig, s: Services) -> None:
                 "start a new run for the new set"
             )
         if config.experiment_folder and not _bound(run):
-            # ADR-111 has no exception for a snapshot prepared without its MLflow binding (an earlier
-            # YAML fallback at any step, or a no-folder snapshot retried with a folder; F-073 review
+            # has no exception for a snapshot prepared without its MLflow binding (an earlier
+            # YAML fallback at any step, or a no-folder snapshot retried with a folder; review
             # r1): it stops here, before any clear or ask, and keeps its questions: never re-pinned.
             raise PreflightError(f"{MLFLOW_UNAVAILABLE}:run {UNREGISTERED_SNAPSHOT}")
         if not (config.uses_dataset or run.get("mlflow_run_id")):
@@ -681,7 +679,7 @@ def _prepare(run_id: str, config: RunConfig, s: Services) -> None:
     # Saved with the history record if clearing stops the run, so a repair keeps the snapshot's context.
     snapshot = {**recorded_before, **context, **({"mlflow_errors": mlflow_errors} if mlflow_errors else {})}
     snapshot["user_timezone"] = _run_zone(run_id, config, s)  # AC-WI-M3-18.1, .2: the zone the run pins, or unset
-    # ADR-118 (ID-5 item 4): clearing moves into the asking run, as the group; nothing is cleared as the app, and the
+    # : clearing moves into the asking run, as the group; nothing is cleared as the app, and the
     # MCP probe is the group's too (the asking run's tasks record it in preflight.genie_one_mcp, not prepare).
     history = {"status": "skipped", "reason": "asking_run", "deleted": 0, "kept_recent": 0,
                "verify_attempts": None, "guard_at": None, "principal": None, "blocking_run_ids": []}
@@ -696,7 +694,7 @@ def _prepare(run_id: str, config: RunConfig, s: Services) -> None:
     # every fresh pinned run with "user_timezone unrecorded" (found on dev).
     for kept in ("user_timezone",):
         recorded[kept] = snapshot[kept]
-    # The pin (F-072 review r2), its display name (uc 1.36) and the router's retest record (uc 1.20).
+    # The pin , its display name (uc 1.36) and the router's retest record (uc 1.20).
     # asking_runs (uc 1.61): the asking runs the ask task made, so a repaired ask reads the run it made, never a second
     # PX2 (uc 1.81): the start's records prepare never writes: each persona's access and why none was read (grade derives
     # every persona's expectation from them; dropped here, every persona read access_unknown), and the benchmark key.
@@ -804,7 +802,7 @@ def _snapshot_yaml(run_id: str, loaded, s: Services) -> None:
 
 
 MLFLOW_UNAVAILABLE = "mlflow_unavailable"  # runs.error 'prepare: mlflow_unavailable:<step> <class>' (uc 1.11)
-# The class named for a prepared snapshot with a folder set and no MLflow binding (F-073 review r1).
+# The class named for a prepared snapshot with a folder set and no MLflow binding .
 UNREGISTERED_SNAPSHOT = "UnregisteredSnapshot"
 
 
@@ -887,7 +885,7 @@ def _snapshot_with_mlflow(run_id: str, config: RunConfig, s: Services) -> tuple[
         pinned = mlflow_uc.read_pinned(name)  # read once; the snapshot below is the pin
         if not pinned.questions:
             raise ValueError("the pinned dataset has no records")  # nothing to ask
-        # AC-WI-M3G-11.3 (uc 1.26): the items' scope, or a named refusal before anything is asked. A Delta read, not an
+        # (uc 1.26): the items' scope, or a named refusal before anything is asked. A Delta read, not an
         # MLflow step: step is None while it runs, so its own failure is raised as it is, never mlflow_unavailable.
         parts = benchmark_parts(name)
         step = None
@@ -909,7 +907,7 @@ def _snapshot_with_mlflow(run_id: str, config: RunConfig, s: Services) -> tuple[
             asked, awaiting = _awaiting_approval(benchmark, rows, asked, s)
             # benchmark 1.45: a follow_up is asked as a conversation (run_keys.with_stored_item), never held
             step = "dataset_pin"
-        # AC-WI-M3G-11.1, .2: before any snapshot. A benchmark version's keys are its stored items' routes, and each asked
+        #.2: before any snapshot. A benchmark version's keys are its stored items' routes, and each asked
         # question takes its stored item's route, level, pattern and held-out flag (12.1; run 6 on dev graded route_match
         # not_built when only the SQL was taken); a curated run's are its own questions' golden routes.
         stored = None
@@ -986,9 +984,9 @@ MIXED_ORIGIN = "benchmark_items mixed_origin"  # uc 1.45: a version mixing gener
 
 
 def _authored_version(questions: list[Question]) -> bool:
-    """ADR-112 §7 (mlflow_conventions datasets.benchmark origin): True when every record of a benchmark version came from
+    """ §7 (mlflow_conventions datasets.benchmark origin): True when every record of a benchmark version came from
     Chat or CSV, so prepare's benchmark-scope, rubric, approval and contamination steps don't apply; False when every one
-    is generated. A mix is refused (MIXED_ORIGIN) before anything is asked, until ADR-112 phase 2 builds it."""
+    is generated. A mix is refused (MIXED_ORIGIN) before anything is asked, until phase 2 builds it."""
     from genie_one_eval.datasets.mlflow_uc import AUTHORED_ORIGINS
 
     authored = [q for q in questions if q.provenance is not None and q.provenance.origin in AUTHORED_ORIGINS]
@@ -1005,7 +1003,7 @@ def _rule_item(row: dict) -> review_rule.Item:
 
 
 def _contamination(asked: list[Question], rows: list[dict], benchmark, s: Services) -> list[dict]:
-    """AC-WI-M3G-30.4 (uc 1.29, 1.32): each asked question found in one of its golden route's asset contexts, read now
+    """ (uc 1.29, 1.32): each asked question found in one of its golden route's asset contexts, read now
     as generate's gate reads them: a table's or view's comment and column comments (context_text), a hand-off agent's
     title and description (agent_context_text). A question's assets come from its benchmark item, since an MLflow-pinned
     question carries no golden route. A context that can't be read, or a check that can't decide, stops prepare as
@@ -1241,7 +1239,7 @@ def _scope_name(run_id: str, s: Services) -> str | None:
 
 
 def _scope_domains(run_id: str, s: Services) -> list:
-    """The domains' owners resolve recorded on the run's scope version (scope 1.37 resolution.domain_owners; ADR-117
+    """The domains' owners resolve recorded on the run's scope version (scope 1.37 resolution.domain_owners;
     Q1), as the resolving person saw them; none on a version resolved before."""
     row = _scope_row(run_id, s)
     owners = row[1].get("domain_owners") if row is not None and isinstance(row[1], dict) else None
@@ -1321,7 +1319,7 @@ def persona_asks(questions: list, repeats: int, registry: Mapping, stored: Mappi
 
 
 def _ask_as_groups(run_id: str, config: RunConfig, s: Services) -> None:
-    """ADR-118 (ID-5 step A): the run's asks as its asking groups. One group at a time: each group's asking run is
+    """ (ID-5 step A): the run's asks as its asking groups. One group at a time: each group's asking run is
     submitted, waited for and read by this task (the submitter and reader), and its observations are written here."""
     from genie_one_eval import group_ask
     from genie_one_eval.tracing.handoff import cited_agent
@@ -1439,7 +1437,7 @@ def _session_judge(s: Services):
 
 
 def _finish_group_session(run_id: str, q: Question, sess: dict, *, judge, tracer, s: Services) -> None:
-    """ADR-118 with ADR-113: one conversation asked as its group. The submitter writes the session's turn observations,
+    """ with: one conversation asked as its group. The submitter writes the session's turn observations,
     then does the parts that stay on the app's side: each turn's live trace, and the session's verdict from the two
     session judges, written once."""
     from genie_one_eval.simulate.session import Scenario, SessionTurns, finish_session
@@ -1455,7 +1453,7 @@ def _finish_group_session(run_id: str, q: Question, sess: dict, *, judge, tracer
 
 
 def _alone_groups(run_id: str, config: RunConfig, s: Services) -> None:
-    """ADR-118 (ID-5 item 4): no two in-progress runs share an asking group. The check reads each running run's
+    """ : no two in-progress runs share an asking group. The check reads each running run's
     ``config_json.asking_groups``; an unreadable run stops this one as ``runs_unread``, never as "nothing running"."""
     from datetime import timedelta
 
@@ -1887,7 +1885,7 @@ def _grade(run_id: str, config: RunConfig, s: Services) -> None:
         scores += grade_by_persona(q, by_question[q.id], reference, ctx)  # uc 1.41: each persona's rows are its own
     # Each conversation per turn, on the turn's own scores key, then its verdict
     turn_rows, verdicts, conversations = _grade_conversations(run_id, all_questions, ctx, s)
-    # Delta first, from Delta evidence alone: no MLflow call comes before this write (AC-WI-M2-24.5,
+    # Delta first, from Delta evidence alone: no MLflow call comes before this write (AC-.5,
     # review r2 #1). Everything MLflow does for the run follows, behind one boundary.
     _grade_io(s.store.upsert_scores, scores + turn_rows + verdicts)
     observations = list(ctx.run_observations)
@@ -2074,7 +2072,7 @@ def _map_the_run(run_id: str, questions: list[Question], s: Services, tags=None)
     except Exception as exc:  # noqa: BLE001 -- the map never fails grade
         _record_mlflow_errors(run_id, [f"grade.map: {type(exc).__name__}"], s)
         return
-    # F-162 (uc 1.49): the estate map beside it, for a run with a scope; its own boundary, so a failure keeps the run map.
+    # (uc 1.49): the estate map beside it, for a run with a scope; its own boundary, so a failure keeps the run map.
     try:
         assets = graph.scope_assets(s.store, run_id)
         if assets is not None:
@@ -2092,7 +2090,7 @@ def firewall_corpus(questions: list[Question], stored: list, graded: list, refer
     observations as saved (every retained result, a hand-off's included); ``graded`` are grade's
     copies, where ``_rehashed`` drops a stale hand-off result or a result whose fetch came back
     incomplete, and replaces a result with the one fetched again. A sample dropped or replaced on
-    one side is still on the other, so no sample leaves the protection. From F-049 it is
+    one side is still on the other, so no sample leaves the protection. From it is
     ``recommend/corpus.build_corpus``'s (the one list); one that can't be built is returned as its
     ``CorpusUnavailable``, which refuses every text of the run, never a narrower corpus."""
     from genie_one_eval.recommend.corpus import CorpusUnavailable, build_corpus
@@ -2230,7 +2228,7 @@ def _read_the_run(all_questions: list[Question], graded: list[Question], joined:
         fixes = generated_fix_evidence(key_verdicts(base_scores, all_questions), scope_id=run.get("scope_id"),
                                        scope_version=int(run["scope_version"]),
                                        benchmark_version=int(run["benchmark_version"]))
-    # uc 1.41, amended by ADR-120 P6: a persona's access diagnoses (grant, revoke) are recommended, one per
+    # uc 1.41, amended by P6: a persona's access diagnoses (grant, revoke) are recommended, one per
     # asking group and asset; its other categories stay out, so a persona's miss proposes no change to the agent.
     from genie_one_eval.recommend import recommendable
 
@@ -2371,7 +2369,7 @@ def _complete_earlier_joins(run_id: str, s: Services) -> None:
 
 def _other_runs(run_id: str, s: Services) -> list:
     """Every other run that asked as the run's own kind, and for a group run as one of its asking groups (ID-5
-    item 5): its agent conversations are listed with this run's (ADR-011 amendment). A start or finish that isn't a time
+    item 5): its agent conversations are listed with this run's (amendment). A start or finish that isn't a time
     is unknown."""
     from genie_one_eval.tracing.handoff import RunWindow
 
@@ -2544,7 +2542,7 @@ def _finish(
     supersede_prior: str | None = None,
 ) -> None:
     """The run's cost and its Markdown report, then one write of ``cost_json`` with the
-    status. The count is final (F-041 review r1 P1-1): after billing, count the remaining verification
+    status. The count is final : after billing, count the remaining verification
     and commit statements ahead so the report and ``cost_json`` carry the same value. A report that
     can't be written fails publish before that write (A-38), so a repair keeps the phase's counts."""
     from genie_one_eval.report import cost as costs

@@ -1,4 +1,4 @@
-"""planted faults (ADR-116 option C; package/diagnosis 1.19): run by path (see plantkit).
+"""planted faults (package/diagnosis 1.19): run by path (see plantkit).
 The L3-15 plant is the first: with scope_match's cause gone, the question handed to an out-of-scope agent is unplaced
 again (no_rule), as it was before this lane."""
 

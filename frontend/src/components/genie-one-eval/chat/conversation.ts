@@ -1,5 +1,5 @@
 /**
- * chat-3af (ADR-113 increment 4): a conversation's rules on Chat's side. The bounds are the one mirror's
+ * chat-3af: a conversation's rules on Chat's side. The bounds are the one mirror's
  * (lib/genie-one-eval-bounds.ts, for request aa).
  */
 import type { DraftQuestion, DraftTurn } from "@/types"

@@ -1,4 +1,4 @@
-"""WI-M3-05 and WI-M3-18 at 5.2, called directly and outside the pipeline: ``genie_one_eval.ask`` through the Genie One
+"""Called directly and outside the pipeline: ``genie_one_eval.ask`` through the Genie One
 API target with a fake transport. This is the path the app's interactive asks will take too, so it carries its own
 labelling and fail-closed record. No request leaves this process.
 

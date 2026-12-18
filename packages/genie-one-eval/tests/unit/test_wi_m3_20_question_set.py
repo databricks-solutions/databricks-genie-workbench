@@ -94,7 +94,7 @@ def test_wi_m3_20_persona_expect_outside_the_list_fails_naming_expect(expect):
 
 
 def test_wi_m3_20_personas_ref_is_a_scope_and_a_persona_key_a_persona_id():
-    # batch 3 review P2-5: personas_ref names a scope; a personas key, a persona_id (contracts/persona.py)
+    # Personas_ref names a scope; a personas key, a persona_id (contracts/persona.py)
     err = _fails({**BASE, "personas_ref": "Finance Revenue"})
     assert (err.path, err.problem) == ("personas_ref", "must match ^[a-z0-9][a-z0-9_-]{0,63}$")
     doc = copy.deepcopy(BASE)

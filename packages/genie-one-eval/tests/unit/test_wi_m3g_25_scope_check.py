@@ -1,4 +1,4 @@
-"""The scope check over a resolution and its default plan (AC-WI-M3G-25.1 to 25.4, 25.6), and
+"""The scope check over a resolution and its default plan, and
 AC-WI-M3G-26.7's count: an asset listed ``no_metadata_access`` is ``assets_unread``. Fakes only."""
 
 from __future__ import annotations
@@ -158,7 +158,7 @@ def test_wi_m3g_26_an_unread_asset_counts_under_assets_unread():
 
 
 def test_wi_m3g_26_a_pick_the_resolver_couldnt_expand_counts_under_assets_unread_never_ready():
-    """Review C P1-2: the resolver lists an agent, dashboard, catalog or schema it can't read, and a domain whose tag
+    """the resolver lists an agent, dashboard, catalog or schema it can't read, and a domain whose tag
     rows it can't read, in resolution.excluded, never in assets. Each is unread, so six certified views beside them
     aren't Ready. One the user left out isn't."""
     d = R.definition(

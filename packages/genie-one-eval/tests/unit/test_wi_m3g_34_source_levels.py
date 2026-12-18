@@ -1,4 +1,4 @@
-"""AC-WI-M3G-34.9 (package/benchmark.yaml 1.36): a key routed through a Genie Agent's or a
+"""AC-WI-M3G-34.9: a key routed through a Genie Agent's or a
 dashboard's curated statement is levelled by its source's standing, computed by levels.route_level alone.
 
 Domain standing (the source is in the scope's domain) is Defined. A source found only from a table, and not certified,

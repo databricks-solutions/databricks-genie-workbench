@@ -80,7 +80,7 @@ async function render(scopeStep: ScopeStep, onOpenBenchmarkTab = vi.fn(), onOpen
 }
 const lastProps = (stub: ReturnType<typeof vi.fn>) => stub.mock.calls.at(-1)![0] as Record<string, (...args: unknown[]) => void> & { tab?: string; scopeName?: string | null; access?: unknown }
 
-describe("wi_ux2_27 (BH-1) the Overview and Runs are the scope's benchmark's (AC-WI-UX2-27.3, 27.4, restated)", () => {
+describe(" the Overview and Runs are the scope's benchmark's", () => {
   it.each([["overview", "Overview"], ["runs", "Runs"]] as const)("wi_ux2_27 %s sits under the benchmark's tab row, its tab current, its crumb %s", async (step, label) => {
     await render(step)
     expect(crumbs()).toEqual(["Genie One Eval", NAME, label])
@@ -166,7 +166,7 @@ describe("A2 the Plan step's Resolve opens Choose, where the scope is saved and 
   })
 })
 
-describe("wi_ux2_27 (UI-2) from Benchmarks, a scope opens where its results are (the human, 2026-11-24 and 2026-12-08)", () => {
+describe(" from Benchmarks, a scope opens where its results are", () => {
   async function openHome() {
     const onOpenScope = vi.fn()
     const onOpenBenchmarkTab = vi.fn()
@@ -234,7 +234,7 @@ describe("wi_ux2_27 (UI-2) from Benchmarks, a scope opens where its results are 
   })
 })
 
-describe("wi_ux2_13 (BH-1) a scope's Benchmark is its benchmark's Questions (AC-WI-UX2-13.1, restated)", () => {
+describe(" a scope's Benchmark is its benchmark's Questions", () => {
   it("wi_ux2_13 the breadcrumb reads Genie One Eval › {Benchmark} › Questions", async () => {
     await render("benchmark")
     expect(crumbs()).toEqual(["Genie One Eval", NAME, "Questions"])
@@ -272,7 +272,7 @@ describe("wi_ux2_13 (BH-1) a scope's Benchmark is its benchmark's Questions (AC-
     expect(crumbs()).toEqual(["Genie One Eval", "Benchmarks", "Generate from a scope", name])
   })
 
-  it.each([[null, false], [SCOPE_EXAMPLE.plan, true]] as const)("lane Q26i (review 2 A16) the wizard's Run pill opens only with a plan (plan %#)", async (plan, opens) => {
+  it.each([[null, false], [SCOPE_EXAMPLE.plan, true]] as const)(" the wizard's Run pill opens only with a plan (plan %#)", async (plan, opens) => {
     api.getGenieOneEvalScope.mockResolvedValue(built({ ...SCOPE_EXAMPLE, plan }))
     await render("access")
     const run = [...host.querySelectorAll<HTMLElement>('[data-testid="g1e-wizard-step"]')].at(-1)!

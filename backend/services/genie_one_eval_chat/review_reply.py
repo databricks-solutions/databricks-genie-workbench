@@ -68,7 +68,7 @@ ALLOWED_ACTIVITY_LABELS: frozenset[str] = frozenset({
 _ALLOWED_DEST_KINDS: frozenset[str] = frozenset({"answer", "sources", "ground_truth", "suggestion"})
 _CANDIDATE_FIELDS = frozenset({
     "intent", "evidence_refs", "guide_refs", "publication_id", "next", "next_steps",
-    "summary", "clarification_question", "suggested_wording",
+    "summary", "clarification_question", "suggested_wording", "note",
 })
 _CLARIFICATION = "Which part of the saved result would you like to check?"
 _WORDING = "What is [measure] for [period], including [items to count] and excluding [exceptions]?"
@@ -116,6 +116,56 @@ _REASON_DESCRIPTIONS: dict[str, str] = {
     "narrow_requirements": "the benchmark expectations should be reviewed and narrowed",
     "check_expectation": "the saved benchmark expectation should be checked",
 }
+
+# A diagnosis category's cause, in words (package/diagnosis.yaml categories), for a fix and the questions it covers.
+_CAUSE_SENTENCES: dict[str, str] = {
+    "misunderstood_question": "Genie One misread what the question asked",
+    "hidden_from_identity": "the asking group couldn't see an asset the answer needed",
+    "missing_context": "the context Genie One needed for this answer was missing",
+    "uncertified_source": "the answer cited a less certified source than the expected one",
+    "stale_context": "a source the answer cited changed after the baseline run, so its context may be out of date",
+    "conflicting_definitions": "the sources define the measure in conflicting ways",
+    "vague_context": "the context for this question is too vague to answer it reliably",
+    "wrong_agent": "Genie One asked the wrong agent",
+    "wrong_query_in_agent": "the agent Genie One asked ran the wrong query",
+    "benchmark_fix": "the benchmark's own expectation needs fixing",
+    "unsupported_claim": "the answer states something its evidence doesn't support",
+    "lost_track": "Genie One lost track of the conversation",
+    "access_alert": "the run recorded an access alert",
+    "out_of_scope_source": "the answer used a source outside the scope",
+    "out_of_scope_agent": "Genie One handed the question to an agent outside the scope",
+    "too_much_access": "the asking group could see an asset outside its scope",
+    "ambiguous_repeatable": "Genie One gave different answers when asked again",
+}
+# A fix's title verb, by action, as the Fixes card words it (frontend lib/genie-one-eval.ts ACTION_TEXT).
+_ACTION_TEXT: dict[str, str] = {
+    "extend_comment": "Extend the comment on",
+    "add_comment": "Add a comment to",
+    "create_page": "Create a Page for",
+    "update_page": "Update the Page",
+    "consolidate_pages": "Consolidate the Pages behind",
+    "point_to_certified": "Point to the certified source for",
+    "assign_domain": "Assign a domain to",
+    "create_subdomain": "Create a subdomain for",
+    "grant_access": "Grant access to",
+    "confirm_intent": "Confirm access is intentional for",
+    "seed_benchmark": "Seed Auto-Optimize benchmarks for",
+    "fix_reference": "Fix the reference for",
+    "revoke_access": "Revoke access to",
+    "update_instruction_section": "Hand off the instructions of",
+    "review_repeatability": "Review the repeatability of",
+}
+_OWNER_WORDS: dict[str, str] = {
+    "curator": "a curator",
+    "metric_view_author": "the metric view's author",
+    "domain_curator": "the domain's curator",
+    "source_owner": "the source's owner",
+    "platform_admin": "a platform admin",
+    "agent_author": "the agent's author",
+    "question_set_author": "the benchmark's author",
+    "admin": "an admin",
+}
+_QUESTION_TEXT_MAX = 140
 
 _RETEST_RESULT_DESCRIPTIONS: dict[str, str] = {
     "verified": "the recorded answer-recovery check passed",
@@ -356,6 +406,43 @@ def _check_prose_contradictions(
     return reasons
 
 
+NOTE_MAX = 280
+_NOTE_INTENTS = frozenset({
+    "explain_run_summary", "explain_what_to_check_first", "explain_question_finding", "explain_suggested_fix",
+    "explain_no_fixes", "explain_retest_outcome",
+})
+_NOTE_SENTENCE_END = re.compile(r"[.!?](?:\s|$)")
+# A note names things only in words: no markup, links, code, identifiers (a.b, snake_case) or quoted text.
+_NOTE_REFUSED = re.compile(r"[`*_#<>{}\[\]|\\\"]|://|\w\.\w|\b\w+_\w+\b")
+_NOTE_QUESTION = re.compile(r"(?i)\bquestions?\s*#?\s*(\d+)")
+
+
+def _verified_note(note: object, *, intent: str, packet: AdvisorEvidencePacket,
+                   cited_entries: Sequence[EvidenceEntry]) -> str | None:
+    """The Agent's own note, kept only when it can't state anything the evidence doesn't: one or two plain sentences,
+    every number one of the run's own counts or a cited question's number, every question it names cited, no
+    identifier, code or markup, and no recorded fact contradicting it. Anything else drops the note, never the reply."""
+    if intent not in _NOTE_INTENTS or not isinstance(note, str):
+        return None
+    text = " ".join(note.split())
+    if not text or len(text) > NOTE_MAX or len(_NOTE_SENTENCE_END.findall(text)) > 2 or _NOTE_REFUSED.search(text):
+        return None
+    if _check_prose_contradictions(text, packet=packet, cited_entries=cited_entries):
+        return None
+    if packet.restricted_present and re.search(r"\d", text):
+        return None
+    cited_numbers = {m.group(1) for e in cited_entries for m in re.finditer(r"Question (\d+)", e.label)}
+    for m in _NOTE_QUESTION.finditer(text):
+        if m.group(1) not in cited_numbers:
+            return None
+    counts = {packet.correct_count, packet.evaluable_count, packet.total_questions, packet.review_question_count,
+              packet.fix_count, packet.known_incomplete_count}
+    allowed = {str(n) for n in counts if isinstance(n, int)} | cited_numbers
+    if any(n not in allowed for n in re.findall(r"\d+", text)):
+        return None
+    return text
+
+
 def _finding_codes(entry: EvidenceEntry) -> set[str]:
     """Both scopes support guidance, but only the selected scope describes the attempt."""
     return {
@@ -385,7 +472,34 @@ def _describe_reasons(reasons: Sequence[Mapping[str, Any]]) -> str:
     return "; ".join(phrases)
 
 
-def _describe_entry_facts(entry: EvidenceEntry) -> str:
+def _question_name(entry: EvidenceEntry) -> str:
+    """'Question 2 ("How many trips ...?")': the label, and the question's visible text when the read carried it."""
+    text = " ".join((entry.display.get("question_text") or "").split())
+    if not text or entry.is_holdout:
+        return entry.label
+    if len(text) > _QUESTION_TEXT_MAX:
+        text = text[:_QUESTION_TEXT_MAX - 1].rstrip() + "…"
+    return f'{entry.label} ("{text}")'
+
+
+def _fix_title(entry: EvidenceEntry) -> str | None:
+    """The Fixes card's title, for example 'Add a comment to trips'; None when the action or target is unknown."""
+    verb = _ACTION_TEXT.get(entry.display.get("action") or "")
+    target = entry.display.get("target_ref") or ""
+    name = target.split(":", 1)[-1].rsplit(".", 1)[-1] if target else ""
+    return f"{verb} {name}" if verb and name else None
+
+
+def _linked_fixes(entry: EvidenceEntry, packet: AdvisorEvidencePacket | None) -> list[EvidenceEntry]:
+    """The packet's suggested fixes whose expected effect names this question."""
+    if packet is None:
+        return []
+    qid = entry.facts.get("question_id")
+    return [e for e in packet.entries.values()
+            if e.kind == "fix" and qid and qid in (e.facts.get("question_ids") or ())]
+
+
+def _describe_entry_facts(entry: EvidenceEntry, packet: AdvisorEvidencePacket | None = None) -> str:
     """Server-render one authorized evidence entry strictly from official closed facts."""
     if entry.kind in ("review", "question"):
         reasons = entry.facts.get("reasons") or entry.facts.get("review_reasons") or ()
@@ -410,8 +524,15 @@ def _describe_entry_facts(entry: EvidenceEntry) -> str:
             parts.append("benchmark reference is disputed")
         if findings := _describe_reasons(reasons):
             parts.append(findings)
+        for fix in _linked_fixes(entry, packet):
+            cause = _CAUSE_SENTENCES.get(str(fix.facts.get("category") or ""))
+            title = _fix_title(fix)
+            if cause and title:
+                parts.append(f'suggested fix "{title}" covers it: {cause}')
+            elif cause:
+                parts.append(f"the suggested fix covers it: {cause}")
         detail_str = "; ".join(parts) if parts else "recorded review item"
-        description = f"{entry.label}: {detail_str}."
+        description = f"{_question_name(entry)}: {detail_str}."
         if question_level := _describe_reasons(entry.facts.get("question_level_reasons") or ()):
             description += f" Question-level findings: {question_level}."
         return description
@@ -423,7 +544,13 @@ def _describe_entry_facts(entry: EvidenceEntry) -> str:
         conf = str(entry.facts.get("confidence") or "recorded")
         status = str(entry.facts.get("outcome_status") or "proposed")
         ver = entry.facts.get("verification")
-        base = f"Suggested fix {rid} ({lever}, owner role: {owner}, confidence: {conf}, status: {status})"
+        title = _fix_title(entry)
+        cause = _CAUSE_SENTENCES.get(str(entry.facts.get("category") or ""))
+        who = _OWNER_WORDS.get(owner, owner)
+        base = (f'Suggested fix "{title}" for {who}' if title else f"Suggested fix {rid} ({lever}) for {who}")
+        if cause:
+            base += f": {cause}"
+        base += f" (confidence: {conf}, status: {status})"
         if isinstance(ver, Mapping) and ver.get("retest_run_id"):
             res = str(ver.get("result") or "unknown")
             res_desc = _RETEST_RESULT_DESCRIPTIONS.get(res, res)
@@ -472,6 +599,11 @@ def _headline_sentences(packet: AdvisorEvidencePacket) -> list[str]:
         parts.append("review count is unavailable")
 
     parts.append(fix_phrase)
+    if (packet.correct_count is not None and packet.evaluable_count and packet.correct_count == packet.evaluable_count
+            and packet.review_question_count and not packet.clean_confirmed):
+        # Every checked answer was right, yet questions are flagged: say why both are true.
+        flagged = "it" if packet.review_question_count == 1 else "them"
+        parts.append(f"The answers were correct, but other checks flagged {flagged} for review")
     if packet.known_incomplete_count is not None and packet.known_incomplete_count > 0:
         parts.append(f"{packet.known_incomplete_count} incomplete")
     if packet.review_state == "partial":
@@ -593,7 +725,15 @@ def _render_verified_content(
         elif sources:
             check_lines.append("Compare the recorded answer and cited sources against the expected sources.")
         else:
-            check_lines.append("Inspect the recorded answer evidence for each flagged question.")
+            flagged_fixes = [f for f in packet.entries.values() if f.kind == "fix" and any(
+                packet.entries[h].facts.get("question_id") in (f.facts.get("question_ids") or ()) for h in findings)]
+            title = _fix_title(flagged_fixes[0]) if len(flagged_fixes) == 1 else None
+            if title:
+                who = _OWNER_WORDS.get(str(flagged_fixes[0].facts.get("owner_role") or ""), "its owner")
+                check_lines.append(f'Start with the suggested fix "{title}" for {who}. Once it is applied, run the '
+                                   "benchmark again to see whether the flagged questions recover.")
+            else:
+                check_lines.append("Inspect the recorded answer evidence for each flagged question.")
 
         # A unique control need not support the first check. Resolve its finding
         # before narrowing the UI to one destination, independent of citation order.
@@ -616,7 +756,7 @@ def _render_verified_content(
     return _RenderedContent(
         headline=tuple(headline),
         run_handles=tuple(e.handle for e in cited_entries if e.kind == "run"),
-        findings=tuple((e.handle, _describe_entry_facts(e)) for e in non_run_entries),
+        findings=tuple((e.handle, _describe_entry_facts(e, packet)) for e in non_run_entries),
         checks=tuple(check_lines),
         binding=_binding(packet, supporting_handles, destinations),
         suggested_wording=wording if intent == "suggest_question_wording" else None,
@@ -645,6 +785,7 @@ def verify_advisor_reply(
     evidence_refs = candidate.get("evidence_refs")
     guide_refs = candidate.get("guide_refs", [])
     summary = candidate.get("summary")
+    note = candidate.get("note")
     next_kind = candidate.get("next")
     next_steps = candidate.get("next_steps", [])
     cand_pub_id = candidate.get("publication_id")
@@ -922,18 +1063,22 @@ def verify_advisor_reply(
         binding = rendered_content.binding
         ui_elements = [binding["destination"]] if binding else ui_elements[:1]
 
+    message = {
+        "role": "assistant",
+        "turn_id": turn_id,
+        "content": rendered_content.legacy(),
+        "verified": True,
+        "evidence_citations": evidence_citations,
+        "guide_citations": verified_guides,
+        "ui_elements": ui_elements,
+    }
+    kept_note = _verified_note(note, intent=intent, packet=packet, cited_entries=cited_entries)
+    if kept_note is not None:
+        message["note"] = kept_note
     return VerifiedReviewReply(
         verified=True,
         failure_reasons=(),
-        message={
-            "role": "assistant",
-            "turn_id": turn_id,
-            "content": rendered_content.legacy(),
-            "verified": True,
-            "evidence_citations": evidence_citations,
-            "guide_citations": verified_guides,
-            "ui_elements": ui_elements,
-        },
+        message=message,
         evidence_handles_used=tuple(valid_handles),
         # A clarification has no independent next check; never invent one for layout.
         parts=None if intent == "ask_clarification" else rendered_content,
@@ -978,6 +1123,7 @@ def filter_review_sse_event(
             "evidence_citations",
             "guide_citations",
             "ui_elements",
+            "note",
         }
         cleaned = {k: data[k] for k in allowed_fields if k in data}
         if cleaned.get("role") != "assistant" or "content" not in cleaned or "turn_id" not in cleaned:

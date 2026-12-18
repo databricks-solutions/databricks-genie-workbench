@@ -26,7 +26,7 @@ PLANTS = [
     Plant("the dataset holds items a run can't read", S, "    return [dataset_record(item) for item in items if _runnable(item)]",
           "    return [dataset_record(item) for item in items]",
           T + "test_wi_m3g_09_a_version_is_written_to_the_table_and_the_dataset"),
-    # The mapping's one home is contracts/source_kinds.py since lane R (Chat request r); generate imports it.
+    # The mapping's one home is contracts/source_kinds.py; generate imports it.
     Plant("a dashboard mapped to a question-set kind", "src/genie_one_eval/contracts/source_kinds.py",
           '    "genie_agent": "agent",\n})', '    "genie_agent": "agent",\n    "dashboard": "agent",\n})',
           T + "test_wi_m3g_09_dataset_records_are_the_contract_record"),
@@ -75,7 +75,7 @@ PLANTS = [
           T + "test_wi_m3g_09_a_concurrent_writer_is_caught_before_the_dataset"),
     # R-03
     Plant("an MLflow message kept", S,
-          '        except Exception:  # the code alone (mlflow_conventions 1.7): no message, and no reflection (WI-M2-27)\n'
+          '        except Exception:  # the code alone (mlflow_conventions 1.7): no message, and no reflection\n'
           '            raise store_refusal("mlflow_unavailable:dataset_write: the dataset write failed", "dataset_write_failed") from None',
           '        except Exception as exc:\n            raise store_refusal(f"mlflow_unavailable:dataset_write: {exc}", "dataset_write_failed") from None',
           T + "test_wi_m3g_09_dataset_failures_fail_closed"),
@@ -99,7 +99,7 @@ PLANTS = [
           T + "test_wi_m3g_09_a_failed_dataset_read_refuses_with_nothing_written"),
     Plant("any error code taken as not-found", D, "    return type(code) is str and code in NOT_FOUND_CODES",
           "    return True", T + "test_wi_m3g_09_a_failed_dataset_read_refuses_with_nothing_written"),
-    # batch 3 review P2-3: a fresh persona item's entry is its route's persona
+    # A fresh persona item's entry is its route's persona
     Plant("a fresh persona entry unchecked", S, "        if ({k: v.model_dump() for k, v in item.personas.items()}\n"
           "                != personas(item.item_kind, run_as, item.expect)):", "        if False:",
           T + "test_wi_m3g_09_a_persona_item_reads_back_with_its_route_persona"),
@@ -154,7 +154,7 @@ PLANTS = [
           T + "test_wi_m3g_09_carried_counts_the_last_versions_items_this_version_can_still_ask"),
     # the read-level logging boundary
     Plant("the store doesn't withhold the SDK's diagnostics", S,
-          "    diagnostics.install()  # before the first read (F-101 review r1 R1)\n", "",
+          "    diagnostics.install()  # before the first read\n", "",
           L + "test_wi_m3g_09_store_leaks_nothing_through_the_real_sdk"),
 ]
 

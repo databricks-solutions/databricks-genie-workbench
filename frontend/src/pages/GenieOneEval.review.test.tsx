@@ -123,7 +123,7 @@ describe("wi_m3g_17 the review is placed after the Plan (the M3-G assessment rev
   })
   // the Plan step has no way tobefore generating. Review is
   // step 4's, reached when Generate starts.
-  it("wi_m3g_17 the Plan step has no review shortcut; the review is step 4's (AC-WI-UX2-11.32)", async () => {
+  it("the Plan step has no review shortcut; the review is step 4's", async () => {
     await render("plan")
     expect(q("g1e-plan")).not.toBeNull()
     expect(q("g1e-review-start")).toBeNull()

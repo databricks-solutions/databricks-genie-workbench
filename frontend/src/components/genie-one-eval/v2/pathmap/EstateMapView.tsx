@@ -4,7 +4,7 @@
  * lazy chunk: the Path map tab imports it only when "The scope's estate" is chosen, and the scope page's Map tab only
  * when it opens. It reads `GET /runs/{run_id}/map?scope=estate`, an owner's of the scope or an admin's only: a
  * 403 here says so in place and never sends the page to its no-access state. HW-3: the map is the ladder of layers
- * (EstateLadder), top down, with zoom; the cap banner shows the counts. Lane Q26d: search narrows the map to the
+ * (EstateLadder), top down, with zoom; the cap banner shows the counts.
  * domains, sub-domains and assets that match (estate-search), which is how a capped map narrows to a sub-domain.
  *
  * Scope mode (ScopeEstateMapView): the scope's own map, read from its newest finished run that has one; a run

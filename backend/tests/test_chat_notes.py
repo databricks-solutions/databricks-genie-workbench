@@ -38,7 +38,7 @@ def store(monkeypatch):
     monkeypatch.setattr(notes.question_sets, "is_file_ref", lambda s, ref: seen["ref"].append(ref) or ref == REF)
     monkeypatch.setattr(notes.results, "run_progress", lambda s, run_id: seen["run"].append(run_id) or (
         SimpleNamespace(run_id=run_id, status=seen["status"]) if run_id == RUN else None))
-    # chat-3ac (lane M18 finding 4): the run's own question set, read to check a run_started note.
+    # The run's own question set, read to check a run_started note.
     monkeypatch.setattr(notes.results, "run_detail", lambda s, run_id: (
         SimpleNamespace(run=SimpleNamespace(run_id=run_id, question_set_ref=seen["run_ref"])) if run_id == RUN else None))
     return seen
@@ -118,7 +118,7 @@ def test_a_ref_that_isn_t_a_question_set_file_is_refused(store):
 
 
 def test_m18_a_save_into_a_benchmark_names_that_benchmark_s_own_dataset(store, monkeypatch):
-    """chat-3ac (lane M18 finding 4): a draft that saves into a benchmark links only that benchmark's dataset."""
+    """A draft that saves into a benchmark links only that benchmark's dataset."""
     monkeypatch.setattr(notes.question_sets, "is_benchmark_ref", lambda s, ref: ref.startswith("main.g1e.benchmark_"))
     monkeypatch.setattr(notes.question_sets, "benchmark_key_of", lambda ref: ref.split("benchmark_", 1)[1].split("__", 1)[0])
     store["draft"].benchmark_id = "q4_sales"
@@ -140,7 +140,7 @@ def test_m18_a_draft_that_saves_into_a_benchmark_never_links_a_yaml_file(store):
 
 
 def test_m18_a_started_run_must_ask_the_saved_version(store):
-    """chat-3ac (lane M18 finding 4): run_started links a run only if it asks the version the session saved."""
+    """run_started links a run only if it asks the version the session saved."""
     store["run_ref"] = "main.g1e.benchmark_other__v1"
     s = _session(saved_ref=REF)
 
@@ -164,7 +164,7 @@ def test_m18_a_save_and_its_run_in_one_turn_link_together(store):
 
 
 def test_3af_a_confirm_card_edit_is_told_with_its_revision_and_the_agent_reads_before_it_goes_on(store):
-    """ADR-113 inc. 4 (api 1.126): draft_edited, the person's own edit from the agent's card; the draft read
+    """api 1.126: draft_edited is the person's own edit from the agent's card; the draft read
     as its owner must have that revision."""
     s = _session()
 
@@ -297,7 +297,7 @@ def test_sources_corrected_on_someone_else_s_draft_or_a_later_revision_is_refuse
 
 
 def test_a_retest_note_is_the_only_one_told_as_a_retest(store, verdicts):
-    """Lane V's hazard: a kind notes.py didn't name fell through to "a retest started"."""
+    """A kind notes.py didn't name fell through to "a retest started"."""
     store["status"] = "succeeded"
     out = apply(_session(), [{"kind": "verdict_recorded", "observation_ref": ANSWER, "verdict": "right"},
                              {"kind": "sources_corrected", "draft_id": DRAFT, "question_id": "q1", "revision": 3},
@@ -346,7 +346,7 @@ def test_no_notes_change_nothing(store):
     assert (out.lines, out.events, s.run_ids, s.saved_ref) == ([], [], [], None)
 
 
-# ── chat-3ah (the human's walk): the live card's own events, told to the agent ─────────────────────────────────────
+# ── Live card events told to the agent ───────────────────────────────────────────────────────────────────────────
 
 @pytest.fixture
 def answers(monkeypatch):

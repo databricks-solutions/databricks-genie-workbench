@@ -145,7 +145,7 @@ def test_ui_journey_scope_generate_review_run_verdict_and_curated_edit(app):
                                                                                          "verdicts": verdicts},
                                "items": after.json()})
 
-    # 8. Lane B20: the same run, as a non-owner who can read none of its assets (the Redactor's view).
+    # 8. The same run, as a non-owner who can read none of its assets (the Redactor's view).
     _non_owners_view(app, run_id, one.json(), first)
 
 

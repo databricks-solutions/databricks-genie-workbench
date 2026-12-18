@@ -53,7 +53,7 @@ afterEach(async () => {
   vi.useRealTimers()
 })
 
-describe("GenerateStep (AC-WI-UX2-11.34, 11.35)", () => {
+describe("GenerateStep", () => {
   it("reviews the corrected version explicitly selected in Questions, not the previous generation", async () => {
     api.getGenieOneEvalLatestGenerateRun.mockResolvedValue({ built: true, data: run("succeeded", { summary: SUMMARY }) })
     api.listGenieOneEvalScopeBenchmarks.mockResolvedValue({ built: true, data: [

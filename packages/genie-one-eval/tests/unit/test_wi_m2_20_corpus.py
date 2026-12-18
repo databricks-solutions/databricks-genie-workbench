@@ -1,4 +1,4 @@
-"""WI-M2-20 AC-30: the benchmark corpus, the one list of secrets (recommendation.yaml 1.3
+""": the benchmark corpus, the one list of secrets (recommendation.yaml 1.3
 ``benchmark_corpus``, ``gate.normalize``). Synthetic questions, results and answers only."""
 
 from __future__ import annotations

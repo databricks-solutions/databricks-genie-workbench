@@ -98,7 +98,7 @@ describe("wi_ux2_01 the glossary is the spec's table, word for word", () => {
   })
 })
 
-describe("wi_ux2_01 the info icon (AC-WI-UX2-01.3)", () => {
+describe("the info icon", () => {
   const descOf = (icon: HTMLElement) => document.getElementById(icon.getAttribute("aria-describedby") ?? "")
   /** The open explanation: the one popover, rendered outside the screen's containers. */
   const tipOf = () => document.querySelector<HTMLElement>('[role="tooltip"]')
@@ -183,7 +183,7 @@ describe("wi_ux2_01 the info icon (AC-WI-UX2-01.3)", () => {
   })
 })
 
-describe("wi_ux2_01 an ⓘ on a term's first use only, at most 20 a screen (AC-WI-UX2-01.4)", () => {
+describe("an ⓘ on a term's first use only, at most 20 a screen", () => {
   it("wi_ux2_01 a term used three times gets one ⓘ, after its first use", async () => {
     await render(
       <TermScope>
@@ -260,7 +260,7 @@ describe("wi_ux2_01 an ⓘ on a term's first use only, at most 20 a screen (AC-W
   })
 })
 
-describe("wi_ux2_01 every status as an icon, a word and a colour (AC-WI-UX2-01.5)", () => {
+describe("every status as an icon, a word and a colour", () => {
   const ALL: V2Status[] = [
     // JUDGE-1: no Uncalibrated status
     "right", "wrong", "not_evaluable", "regressed", "improved", "running", "failed",
@@ -292,7 +292,7 @@ describe("wi_ux2_01 every status as an icon, a word and a colour (AC-WI-UX2-01.5
   })
 })
 
-describe("wi_ux2_01 who Genie One answered as (AC-WI-UX2-01.6)", () => {
+describe("who Genie One answered as", () => {
   it("wi_ux2_01 a group run names its asking group", async () => {
     await render(<TermScope><AnsweredAs evalIdentity="group" askingGroupName=" g1e-finance-eval " /></TermScope>)
     const line = q('[data-testid="g1e-answered-as"]')!
@@ -307,7 +307,7 @@ describe("wi_ux2_01 who Genie One answered as (AC-WI-UX2-01.6)", () => {
     expect(prose(q('[data-testid="g1e-answered-as"]')!)).toBe("Asked as the asking group")
   })
 
-  // Lane M24 (a), kept for history: a run of "app" asked as the app's own service principal, before
+  // A run of "app" asked as the app's own service principal, before
   // asking groups, so it says that, with ⚠, and never "quick start".
   it("wi_ux2_01 an app run reads as asked as the app, before asking groups, with ⚠", async () => {
     await render(<TermScope><AnsweredAs evalIdentity="app" /></TermScope>)
@@ -350,7 +350,7 @@ const cfg = (grants: GrantStatus[], over: Partial<GenieOneEvalConfig> = {}): Gen
   enabled: true, configured: true, catalog: "demo_catalog", schema: "genie_one_eval", job_id: 1, can_start: true, group_configured: true, grants, ...over,
 })
 
-describe("wi_ux2_01 the header's setup indicator (AC-WI-UX2-01.7)", () => {
+describe("the header's setup indicator", () => {
   const cases: [string, GenieOneEvalConfig | null, string, string][] = [
     ["every check ok", cfg([grant({}), grant({ required: false })]), "Setup: ✓", "ready"],
     ["a required check only a run can make", cfg([
@@ -401,7 +401,7 @@ describe("wi_ux2_01 the header's setup indicator (AC-WI-UX2-01.7)", () => {
   })
 })
 
-describe("wi_ux2_01 the breadcrumb (AC-WI-UX2-01.2)", () => {
+describe("the breadcrumb", () => {
   it("wi_ux2_01 Genie One Eval › scope › run › tab, the last one current", async () => {
     await render(<Breadcrumb crumbs={[{ label: "Genie One Eval", href: "/?view=genie-one-eval" }, { label: "Finance + Sales" }, { label: "Run of 6 Nov, 14:02" }, { label: "Questions" }]} />)
     const nav = q('[data-testid="g1e-breadcrumb"]')!
@@ -441,7 +441,7 @@ function ClaimsFocus() {
   return <><h1>Claimed</h1><input ref={input} data-testid="claimed" /></>
 }
 
-describe("wi_ux2_01 focus moves to the new view's heading (AC-WI-UX2-01.2)", () => {
+describe("focus moves to the new view's heading", () => {
   const shell = (key: string, body: ReactNode) => <Shell crumbs={[{ label: "Genie One Eval" }]} routeKey={key}>{body}</Shell>
 
   it("wi_ux2_01 not on the first view; on every route change after it", async () => {

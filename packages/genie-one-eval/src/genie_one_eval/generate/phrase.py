@@ -1,5 +1,5 @@
-"""The phraser: one question from a golden route's meaning, never its key (WI-M3G-06, F-081,
-AC-WI-M3G-06.1 to 06.3; package/benchmark.yaml 1.0 ``GoldenRoute``, the layering rules of section 4).
+"""The phraser: one question from a golden route's meaning, never its key (WI-M3G-06,
+to 06.3; package/benchmark.yaml 1.0 ``GoldenRoute``, the layering rules of section 4).
 
 One model call through an injected completer, ``complete(PHRASE_V1, payload)`` (interfaces.md
 section 3). The layering rule (lanes/semantics/requirements.md):
@@ -8,14 +8,14 @@ section 3). The layering rule (lanes/semantics/requirements.md):
   dimensions (``group_by``), the filters (dimension, op, values) and the time period (``time_grain``,
   ``as_of``, ``timezone``), plus up to ``MAX_EXAMPLES`` style examples from the scope's history. No
   other route field (its SQL, assets, agent) and no part of the key enters it.
-- The key is read only by the output gate, after the call. The gate matches as F-049's
+- The key is read only by the output gate, after the call. The gate matches as 's
   ``firewall.gate`` does (folded whole tokens, canonical numbers): the question is refused when it
   carries a key cell or the rows hash, or when it folds equal to a style example. Every complete key-value
   occurrence is found first; one is exempt only where a complete route literal (a filter value, a name,
   ``as_of``, the timezone) covers it entirely. A literal inside a key value, or a literal's digits inside a
   longer number, exempt nothing.
 
-The restatement is built from the route by ``restate``, with no model call (AC-WI-M3G-06.2). Fail
+The restatement is built from the route by ``restate``, with no model call . Fail
 closed: an incomplete route or key, a bad period, a completer error and an unusable or refused output
 are each a ``PhraseError`` whose ``args[0]`` is a code from ``CODES``; nothing is phrased on part of
 a key.
@@ -287,7 +287,7 @@ def _text_hits(folded: str, texts: set[str]) -> list[Span]:
 
 
 def _number_hits(folded: str, numbers: set) -> list[Span]:
-    """Each written number, as F-049's gate reads it (``_NUMBER``, its comma and underscore parts, and the
+    """Each written number, as 's gate reads it (``_NUMBER``, its comma and underscore parts, and the
     digits before a letter), whose canonical value is a key number."""
     hits = []
     for m in [*_NUMBER.finditer(folded), *_NUMBER_BEFORE_LETTER.finditer(folded)]:
@@ -298,7 +298,7 @@ def _number_hits(folded: str, numbers: set) -> list[Span]:
     return hits
 
 
-# A relative period (F-081): a closed list of period words. Named in a question, it reads its period from the route's
+# A relative period : a closed list of period words. Named in a question, it reads its period from the route's
 # as_of; with no as_of the period is unpinned and the question is refused in code, not left to the prompt.
 # A count is digits or a number word (the round 2 re-review: "the last three months" is as relative as "last 3").
 _PERIOD_COUNT = (r"(?:\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|eighteen|"
@@ -322,7 +322,7 @@ def _written(r: _Route) -> list[str]:
 
 
 def _unpinned_period(question: str, r: _Route) -> bool:
-    """True when the question names a relative period that the route's literals don't cover (F-081)."""
+    """True when the question names a relative period that the route's literals don't cover ."""
     folded = _fold(question)
     allowed = _literal_spans(folded, _written(r))
     return any(not any(a <= start and end <= b for a, b in allowed)
@@ -384,7 +384,7 @@ def gate_question(raw: Any, route: Any, *, key: Any, history: Sequence[str] = ()
     cells, rows_hash = _key_cells(key)
     examples = _examples(history)
     question = _question(raw)
-    if r.as_of is None and _unpinned_period(question, r):  # F-081: the period has no as_of to pin it
+    if r.as_of is None and _unpinned_period(question, r):  # The period has no as_of to pin it
         raise PhraseError("bad_as_of")
     verdict = _gate(question, cells, rows_hash, r, examples)
     if verdict:

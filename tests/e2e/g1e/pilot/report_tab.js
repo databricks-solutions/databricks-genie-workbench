@@ -27,7 +27,6 @@ async page => {
     out.text = await none.count() ? (await none.textContent()).trim() : null;
     return JSON.stringify(out);
   }
-  // F-119 (AC-WI-M2-26.1 as amended, UX2-09.5): the report is rendered Markdown under a lead, so what's read is the
   // rendered tree (its tag, the tags inside, its first heading, its text) and the lead's title and headline.
   const body = page.locator("[data-testid=g1e-report-text]");
   Object.assign(out, await body.evaluate(el => ({

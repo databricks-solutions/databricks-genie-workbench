@@ -173,7 +173,7 @@ def test_wi_m3g_05_trusted_route_curated_as_written(measure_spy):
 
 
 def test_wi_m3g_05_an_unplaceable_curated_statement_refuses_the_cell():
-    """Review r1 P1-3: a curated statement the parser can't place may read the asset, so the cell is refused, never
+    """A curated statement the parser can't place may read the asset, so the cell is refused, never
     routed to model SQL instead."""
     for sql in ("SELECT o.region FROM main.demo.orders o JOIN range(10) r ON true", 42):
         out, ex, ws = route("trusted", cur=[curated(sql=sql)])
@@ -380,7 +380,7 @@ def test_wi_m3g_05_writer_input_holds_no_key_value():
 
 
 def test_wi_m3g_05_executor_error_excluded_with_its_class():
-    """Review r1 P0-2: the shared allow-list's most specific class, else other; never collapsed to Exception."""
+    """The shared allow-list's most specific class, else other; never collapsed to Exception."""
     from databricks.sdk.errors import (
         DatabricksError,
         PermissionDenied,

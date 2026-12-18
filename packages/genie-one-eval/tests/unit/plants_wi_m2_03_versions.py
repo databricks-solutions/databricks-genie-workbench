@@ -1,5 +1,5 @@
-"""F-073 option (c)'s planted faults (AC-WI-M2-03.11 to 03.13; question_set 1.3, mlflow_conventions 1.4,
-uc 1.12; the human's conditions 1, 2, 4 and 6): run by path (see plantkit)."""
+"""F-073 option (c)'s planted faults (question_set 1.3, mlflow_conventions 1.4,
+uc 1.12): run by path (see plantkit)."""
 
 import sys
 from pathlib import Path

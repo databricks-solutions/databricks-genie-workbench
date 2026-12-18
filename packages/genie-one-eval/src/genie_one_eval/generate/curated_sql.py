@@ -1,4 +1,4 @@
-"""Curated SQL from a Genie Agent's benchmarks and a dashboard's datasets (F-076,
+"""Curated SQL from a Genie Agent's benchmarks and a dashboard's datasets (,
 AC-WI-M3G-03.3; package/benchmark.yaml 1.0 ``curated_sources``, ``GoldenRoute.curated``,
 ``Provenance.source``).
 

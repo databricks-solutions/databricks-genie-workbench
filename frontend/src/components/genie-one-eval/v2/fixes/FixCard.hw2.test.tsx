@@ -95,7 +95,7 @@ describe("HW-2 the fix card reads as one decision, top to bottom", () => {
     expect(url.searchParams.get("tab")).toBe("questions")
     expect(url.searchParams.get("q")).toBe(ids[0])
     expect(links[0]!.textContent).toBe(`Question ${shortId(ids[0]!)}`)
-    // W78 (F-120 10.3, Lighthouse target-size, WCAG 2.2 2.5.8): each link is at least 24 CSS px tall.
+    // W78: each link is at least 24 CSS px tall.
     expect(links.every((a) => a.classList.contains("min-h-6"))).toBe(true)
   })
 

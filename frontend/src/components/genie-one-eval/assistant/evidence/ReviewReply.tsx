@@ -110,6 +110,11 @@ export function ReviewReply({ message, ready, navigate }: {
             {message.content}
           </p>
         )}
+        {message.verified && message.note && (
+          <p className={cn(TYPE.chatDetail, "mt-3 border-l-2 border-default pl-3 text-secondary")} data-testid="g1e-assistant-note">
+            <span className="font-medium text-primary">In the Advisor's words: </span>{message.note}
+          </p>
+        )}
         {message.verified && count > 0 ? (
           <details className={cn(TYPE.chatDetail, "mt-2 text-secondary")}>
             <summary className="w-fit cursor-pointer py-1 hover:text-primary" data-testid="g1e-assistant-verified-badge">

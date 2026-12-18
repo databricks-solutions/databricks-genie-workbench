@@ -6,7 +6,7 @@ import { assetLineOf } from "./plan-view"
 
 const AGENT = "0123456789abcdef0123456789abcdef"
 
-describe("lane Q9: a plan row's name", () => {
+describe("a plan row's name", () => {
   it("names an agent ID of unknown kind as a Genie Agent, never by its ID", () => {
     const line = assetLineOf(AGENT, undefined)
     expect(line.name).not.toContain(AGENT)

@@ -4,7 +4,7 @@ import { startRefusalWords } from "@/lib/genie-one-eval-asking"
 
 const refusal = (code: string, detail: string) => ({ status: 409, body: { code, detail, missing_grants: [] } })
 
-describe("FD-7c a generate refused for its asking group reads the run start's words", () => {
+describe("c a generate refused for its asking group reads the run start's words", () => {
   it("no_asking_group is the run start's words, with its code, not the generic fallback", () => {
     const err = refusal("no_asking_group", "Name one, or ask an admin to set the default role.")
     const failure = actionFailureOf(err, "Generate fell back", "startGenerate")

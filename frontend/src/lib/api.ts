@@ -693,7 +693,7 @@ function reviewBlocks(value: unknown, handles: Set<string>, links: ReviewChatDes
 
 /** The same display boundary for stream and session readback. Never infer verification from a truthy field. */
 export function isReviewReply(value: unknown, request: ReviewChatTurnRequest): value is ReviewChatMessage {
-  if (!reviewFields(value, "role", "turn_id", "content", "verified", "evidence_citations", "guide_citations", "ui_elements", "blocks")
+  if (!reviewFields(value, "role", "turn_id", "content", "verified", "evidence_citations", "guide_citations", "ui_elements", "blocks", "note")
     || value.role !== "assistant" || value.turn_id !== request.turn_id || !reviewText(value.content, 65_536)) return false
   const { evidence_citations: evidence, guide_citations: guides, ui_elements: links } = value
   if (!Array.isArray(evidence) || !Array.isArray(guides) || !Array.isArray(links)
@@ -705,9 +705,11 @@ export function isReviewReply(value: unknown, request: ReviewChatTurnRequest): v
   const handles = new Set<string>(evidence.map(e => e.handle))
   if (handles.size !== evidence.length) return false
   if (value.verified === true) {
+    // api 1.229: a verified reply's optional note, the Advisor's own words, at most 280 characters.
+    if ("note" in value && !reviewText(value.note, 280)) return false
     return handles.size > 0 && (!("blocks" in value) || reviewBlocks(value.blocks, handles, links, request))
   }
-  return value.verified === false && !("blocks" in value) && !guides.length && links.length <= 1
+  return value.verified === false && !("blocks" in value) && !("note" in value) && !guides.length && links.length <= 1
     && (!links.length || (evidence.length > 0 && links[0].label === "View evidence"))
     && value.content === "I can show the recorded finding, but couldn't verify that explanation."
 }
@@ -1467,7 +1469,7 @@ export async function listQuestionSetDrafts(limit = 20): Promise<DraftSummary[]>
   return fetchWithTimeout<DraftSummary[]>(`${GENIE_ONE_EVAL_BASE}/question-sets/drafts?limit=${limit}`)
 }
 
-/** Applies the edits to the revision named in `request`; returns the draft at its next revision. ADR-112: an
+/** Applies the edits to the revision named in `request`; returns the draft at its next revision. An
  *  `accept_answer` edit keeps the answer the caller graded Right; `dropped_citations` names the sources it didn't keep. */
 export async function editQuestionSetDraft(draftId: string, request: DraftEditRequest): Promise<DraftEditResult> {
   return fetchWithTimeout<DraftEditResult>(`${draftPath(draftId)}/edits`, {
@@ -1525,7 +1527,7 @@ export async function retargetQuestionSetDraft(draftId: string, request: Retarge
   })
 }
 
-/** ADR-112 BM3: adds a CSV file's rows (question, optional expected_answer and expected_sources) to the draft at the
+/** Adds a CSV file's rows (question, optional expected_answer and expected_sources) to the draft at the
  *  revision the caller read. Each row is reported added or refused; a bad row refuses nothing else. A file that's too
  *  big, isn't UTF-8 or has no question column is 422; a stale revision is 409. */
 export async function importQuestionSetDraftCsv(draftId: string, revision: number, file: Blob | string): Promise<DraftCsvResult> {
@@ -1536,7 +1538,7 @@ export async function importQuestionSetDraftCsv(draftId: string, revision: numbe
   })
 }
 
-// ===== The top-level benchmark (ADR-112 phase 1a) =====
+// ===== The top-level benchmark =====
 
 const benchmarkPath = (benchmarkId: string) => `${GENIE_ONE_EVAL_BASE}/benchmarks/${encodeURIComponent(benchmarkId)}`
 
@@ -1624,7 +1626,7 @@ export async function getGenieOneEvalRunProgress(runId: string): Promise<RunProg
   return fetchWithTimeout<RunProgress>(`${runPath(runId)}/progress`)
 }
 
-// ----- routes. Each answers 501 NotBuilt until WI-M2-13 lands. -----
+// ----- routes. Each answers 501 NotBuilt until implemented. -----
 
 /**
  * An route's answer: its body, or "not built yet" for a 501. Any other
@@ -1704,7 +1706,7 @@ export async function downloadGenieOneEvalRecommendationArtifact(
   })
 }
 
-// ----- UX v2's routes (api 1.21). The WI-UX2-19 ones answer 501 NotBuilt until it lands. -----
+// ----- UX v2's routes (api 1.21). They answer 501 NotBuilt until implemented. -----
 
 /** getRunChanges: what changed against the set's baseline, or `withRunId`; never 409. */
 export async function getGenieOneEvalRunChanges(runId: string, withRunId?: string): Promise<RunChanges> {
@@ -1809,7 +1811,7 @@ export async function saveGenieOneEvalScope(scopeId: string, request: SaveScopeR
   return notBuiltOr(() => fetchWithTimeout<ScopeVersionRef>(scopePath(scopeId), jsonBody("PUT", request)))
 }
 
-/** Walk W26: after a lost resolve reply, how often the scope is read again, and how long from the resolve's start. */
+/** After a lost resolve reply, how often the scope is read again, and how long from the resolve's start. */
 export const RESOLVE_REREAD_MS = 5_000
 export const RESOLVE_WAIT_MS = 180_000
 
@@ -1817,7 +1819,7 @@ export const RESOLVE_WAIT_MS = 180_000
 const RESOLVE_FAILED_DETAIL = "Resolving the scope failed:"
 
 /**
- * Walk W26: a resolve reply that never reached the client, while the resolve may still be running: the client gave up
+ * A resolve reply that never reached the client, while the resolve may still be running: the client gave up
  * Or the Apps proxy answered for the app at its 30 s limit (504, or a 502 that isn't the route's own failure).
  */
 function resolveReplyLost(error: unknown): boolean {
@@ -1829,7 +1831,7 @@ function resolveReplyLost(error: unknown): boolean {
 /**
  * resolveScope: stored on the latest version in place; a 422 `scope_too_large` carries count and cap.
  *
- * Walk W26: a resolve can outlast the 30 s a request is held (the client's and the Apps proxy's), and its reply is then
+ * A resolve can outlast the 30 s a request is held (the client's and the Apps proxy's), and its reply is then
  * lost while the server finishes and stores the new check. With `shown` (the resolution the caller shows: its
  * `resolved_at`, or null for none), a lost reply reads the scope again every RESOLVE_REREAD_MS until it holds a
  * newer resolution. Stop when the screen leaves or the wait expires. Never repeat the POST.

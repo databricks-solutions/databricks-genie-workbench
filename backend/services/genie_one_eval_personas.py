@@ -1,6 +1,6 @@
 """The persona registry, starter suggestions and setup status.
 
-Design §6.17, api 1.16, uc 1.16 ``personas``. Admins write entries through
+api 1.16, uc 1.16 ``personas``. Admins write entries through
 ``PUT /scopes/{scope_id}/personas/{persona_id}``; the app never creates a group, never
 grants, and never runs the SQL it prints. Everything here reads, except the one MERGE that
 upserts a persona row.
@@ -16,8 +16,8 @@ Setup status is probed live, as the app service principal, on every read:
   the evaluation identity's secret, which only the job holds, so prepare
   mints and records it; this reads the row whose role_group is the persona's current one,
   with ``checked_at`` and ``reason``. With no such row, ``unknown``. Never SQL: Assume is
-  granted in the workspace's or the account's group settings. X.next: the evaluation
-  identity and its ``eval_identity_name`` are removed, so the status names no identity;
+  granted in the workspace's or the account's group settings. The evaluation identity and its
+  ``eval_identity_name`` are removed, so the status names no identity;
 - ``data_grant``: the role's effective ``USE CATALOG``, ``USE SCHEMA`` and ``SELECT`` on at
   least one in-scope asset of the scope's resolution.
 An unreadable probe is ``unknown``, never ``ok`` or ``missing``.
@@ -63,7 +63,7 @@ from backend.routers._validators import (
 from backend.services import genie_one_eval_store as store
 from backend.services.auth import bounded_read_client, get_service_principal_client
 from backend.services.genie_one_eval_diagnostics import contained
-# api 1.74: lane D's reader of the Domains list (the asset picker's), imported, never copied.
+# api 1.74: Reader of the Domains list (the asset picker's), imported, never copied.
 from backend.services.genie_one_eval_scopes import _domain_list, mark_plan_recheck, registered_personas_of
 # The one reader of a principal's effective privileges (the access and persona-access reads use it too).
 from backend.services.genie_one_eval_scopes import EFFECTIVE_PERMISSIONS, IncompleteAnswer, effective_privileges
@@ -97,7 +97,7 @@ def probe_client():
 
 
 class ScopeNotFound(LookupError):
-    """No ``scopes`` row for the scope (until F-095 writes them, every scope; Q-03)."""
+    """No ``scopes`` row for the scope."""
 
 
 class DomainOutsideScope(ValueError):
@@ -170,7 +170,7 @@ def _count(value) -> int | None:
 
 
 SCIM_ATTRIBUTES_NO_MEMBERS = "id,displayName,meta"  # The read again when the members can't be read
-# Lane M23 (walk W22): a SCIM id, the only shape put into the by-id read's path.
+# A SCIM id, the only shape put into the by-id read's path.
 _SCIM_ID = re.compile(r"[A-Za-z0-9_-]{1,128}")
 
 
@@ -182,12 +182,12 @@ def _kind_of(group) -> str | None:
 
 
 def _kind_by_id(ws, group: dict) -> tuple[str | None, str | None]:
-    """Lane M23 (walk W22): (the kind, None) from the group read by its id, or (None, the reason it stays unknown).
+    """Return (the kind, None) from the group read by its id, or (None, the reason it stays unknown).
 
-    The name lookup asks for a list of attributes, and its answer may leave ``meta`` out (the walk's account group
-    read as of no kind). The read by id (``GET .../Groups/{id}``, the SDK's ``groups.get``) asks for none, so SCIM
-    answers the full resource, ``meta`` with it. A read that fails names why; one that states no kind is
-    ``kind_unread``. Neither says the group isn't an account group."""
+    The name lookup asks for a list of attributes, and its answer may leave ``meta`` out. The read by id
+    (``GET .../Groups/{id}``, the SDK's ``groups.get``) asks for none, so SCIM answers the full resource,
+    ``meta`` with it. A read that fails names why; one that states no kind is ``kind_unread``. Neither says
+    the group isn't an account group."""
     group_id = group.get("id")
     if not isinstance(group_id, str) or not _SCIM_ID.fullmatch(group_id):
         return None, "kind_unread"
@@ -255,12 +255,12 @@ def _group_step(ws, role_group: str) -> tuple[PersonaSetupStep, str]:
     only a workspace-local group, which Unity Catalog can't grant to. The group's kind is
     its SCIM ``meta.resourceType`` (the SDK's ``iam.ResourceMeta``): ``Group``, an account
     group, can be ok; ``WorkspaceGroup`` is missing ``workspace_local`` (its members don't
-    matter: it's to be replaced); another stated kind is unknown ``unknown_kind``. Lane M23 (walk W22): a lookup
-    answer that states no kind is never read as either: the group is read again by its id (``_kind_by_id``).
+    matter: it's to be replaced); another stated kind is unknown ``unknown_kind``. A lookup answer that states no
+    kind is never read as either: the group is read again by its id (``_kind_by_id``).
 
-    Lane M22 (the human's walk): a read that asks for ``members`` and fails is read again without them, so a caller
-    who may not read members still finds the group; its membership is then unknown (reason members_unread), never
-    the group. Every unknown names its reason, a fixed code (api 1.129)."""
+    A read that asks for ``members`` and fails is read again without them, so a caller who may not read members still
+    finds the group; its membership is then unknown (reason members_unread), never the group. Every unknown names its
+    reason, a fixed code (api 1.129)."""
     unread_members = False
     try:
         groups = _scim_groups(ws, role_group)
@@ -280,7 +280,7 @@ def _group_step(ws, role_group: str) -> tuple[PersonaSetupStep, str]:
     if len(found) > 1:
         return PersonaSetupStep(step="group", status="unknown", sql=None, reason="ambiguous"), "unknown"
     kind = _kind_of(found[0])
-    if kind is None:  # lane M23 (walk W22): not stated by the lookup: read it from the group itself
+    if kind is None:  # Not stated by the lookup: read it from the group itself
         kind, why = _kind_by_id(ws, found[0])
         if kind is None:
             return PersonaSetupStep(step="group", status="unknown", sql=None, reason=why), "unknown"
@@ -342,8 +342,8 @@ def _data_grant_step(ws, role_group: str, resolution: Resolution | None) -> Pers
     failed, one whose name isn't a plain identifier (never put into a request path), or more assets than
     GRANT_PROBE_ASSETS (the rest are never read, so ok can't be said)."""
     assets = _in_scope_assets(resolution)
-    # lane M22 (api 1.129): an undecided step names why, the first reason met. Lane M23 (walk W23): too_many_assets
-    # (every asset read answered, none readable) only when no probe failed: a failed one names its own reason.
+    # api 1.129: An undecided step names why, the first reason met. too_many_assets (every asset read answered, none
+    # readable) only when no probe failed: a failed one names its own reason.
     reason = "no_assets" if not assets else None
     missing_ref = None  # the first probed asset the role can't read
     for ref in assets[:GRANT_PROBE_ASSETS]:
@@ -378,9 +378,8 @@ def _grant_sql_of(role_group: str, ref: str) -> str | None:
     return _grant_sql(role_group, catalog, schema)
 
 
-# The aggregate: the first of these that any input shows. Confirmed sharing
-# comes first; then missing, as AC-WI-M3-21.3 needs a group that doesn't exist to read
-# missing; then unknown; ok only when every step is ok and the membership is read as none.
+# The aggregate: the first of these that any input shows. Confirmed sharing comes first; then missing,
+# then unknown; ok only when every step is ok and the membership is read as none.
 PRECEDENCE = ("shared_role", "missing", "unknown", "ok")
 
 
@@ -403,7 +402,7 @@ def _assume_step(settings: EvalSettings | None, scope_id: str | None, persona_id
     shapes; never SQL: Assume is granted in the account console. No row, another group, a status this version
     doesn't name, or a read that fails: unknown, with nothing from the row."""
     unknown = PersonaSetupStep(step="assume", status="unknown", sql=None)
-    not_yet = PersonaSetupStep(step="assume", status="unknown", sql=None, reason="not_checked_yet")  # lane M22
+    not_yet = PersonaSetupStep(step="assume", status="unknown", sql=None, reason="not_checked_yet")
     if settings is None or scope_id is None or persona_id is None:
         return not_yet
     try:
@@ -477,8 +476,8 @@ def _rows(settings: EvalSettings, scope_id: str, persona_id: str | None = None) 
 
 @_contained
 def role_groups(settings: EvalSettings, scope_id: str) -> list[str]:
-    """ADR-118 (per persona): the role group of each of a scope's stored personas, in persona order, for the start's
-    asking groups. Read from the rows, never probed: a row that breaks the allow-list is left out, as list_personas does."""
+    """The role group of each of a scope's stored personas, in persona order, for the start's asking groups. Read from
+    the rows, never probed: a row that breaks the allow-list is left out, as list_personas does."""
     out: list[str] = []
     for row in _rows(settings, scope_id):
         role_group = row.get("role_group")
@@ -609,8 +608,8 @@ def _slug(text: str) -> str | None:
 def _listed_domains(ws) -> dict[str, str]:
     """tag_key -> name of every domain the Domains list returns, as the app service principal.
     Raises when the list can't be read in full (``_domain_list``) or an entry is off its shape
-    (a tag key, non-empty text, as the picker reads it). lane Q26: the name is the tag key's last segment (else the
-    subtitle), never the API's ``name``, which is a resource path."""
+    (a tag key, non-empty text, as the picker reads it). The name is the tag key's last segment (else the subtitle),
+    never the API's ``name``, which is a resource path."""
     out: dict[str, str] = {}
     for d in _domain_list(ws):
         key = d.get("tag_key")
@@ -644,7 +643,7 @@ def suggestions(settings: EvalSettings, scope_id: str) -> PersonaSuggestions:
     definition, resolution = scope(settings, scope_id)
     try:
         listed = _listed_domains(probe_client())
-    except Exception as exc:  # noqa: BLE001 - AC-WI-M3-21.2: a 200, never a 502
+    except Exception as exc:  # noqa: BLE001 - a 200, never a 502
         logger.warning("Genie One Eval personas: the Domains list unreadable (%s)", type(exc).__name__)
         return PersonaSuggestions(scope_id=scope_id, suggestions=[], reason="domains_unreadable")
     carried = _carried_keys(resolution)

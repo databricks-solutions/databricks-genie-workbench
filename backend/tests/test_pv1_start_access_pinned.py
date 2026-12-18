@@ -51,7 +51,7 @@ def test_pv1_the_start_refuses_with_the_pinned_versions_grant_not_the_newest_unr
     assert body["unreadable"][0]["asset"] == MV
     grant = f"GRANT SELECT ON TABLE `main`.`demo`.`mv_revenue` TO `{ASKING}`;"
     assert body["unreadable"][0]["grant_sql"] == [grant]
-    assert MV in body["detail"] and "GRANT" not in body["detail"]  # lane GR3 (api 1.214): the SQL is in the lists
+    assert MV in body["detail"] and "GRANT" not in body["detail"]  # api 1.214: the SQL is in the lists
     # the run grants name version 2 (the pinned version): the Genie Agent share's ID is the one for version 2
     assert [g["sql"] for g in body["run_grants"] if g["kind"] == "sql"] == [grant]
     assert [g["id"] for g in body["run_grants"] if g["kind"] == "genie_agent_share"] == [scopes.share_id(SCOPE, 2, AGENT)]

@@ -119,7 +119,7 @@ export function RetestSummary({ detail, onForbidden, onOpenRun, onOpenTab, onOpe
   const { run } = detail
   const before = run.retest_before_run_id || null
   const ids = [...new Set(run.retest_of ?? [])]
-  // Walk 3 L3-55: the date comes with the retest (api 1.148 retest_before_started_at); only a backend before that
+  // The date comes with the retest (api 1.148 retest_before_started_at); only a backend before that
   // field reads the before run's detail for it, and meanwhile the run is named by its short ID, never a bare phrase.
   const sentStart = run.retest_before_started_at ?? null
   const [beforeRun] = useLoad(before == null || sentStart != null ? null : `retest-before:${before}`, () => built(getGenieOneEvalRun(before!)), onForbidden)

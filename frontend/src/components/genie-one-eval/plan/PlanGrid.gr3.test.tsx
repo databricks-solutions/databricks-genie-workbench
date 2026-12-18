@@ -63,8 +63,8 @@ async function render(readiness: Readiness) {
 }
 const q = (id: string) => host.querySelector<HTMLElement>(`[data-testid="${id}"]`)
 
-describe("GR3 item 5: a scope the app can't read leads with the cause and the way out", () => {
-  it("GR3 says the app can't read the scope's 20 assets, first, with a button to the Access step's grants", async () => {
+describe("item 5: a scope the app can't read leads with the cause and the way out", () => {
+  it("says the app can't read the scope's 20 assets, first, with a button to the Access step's grants", async () => {
     await render(NONE_READABLE)
     const notice = q("g1e-plan-unreadable")!
     expect(notice.textContent).toContain(noReadableAssetsText(20))
@@ -78,25 +78,25 @@ describe("GR3 item 5: a scope the app can't read leads with the cause and the wa
     expect(onOpenAccess).toHaveBeenCalledTimes(1)
   })
 
-  it("GR3 Generate is off and says why, in words beside it", async () => {
+  it("Generate is off and says why, in words beside it", async () => {
     await render(NONE_READABLE)
     expect((q("g1e-plan-generate") as HTMLButtonElement).disabled).toBe(true)
     expect(q("g1e-plan-generate-why")?.textContent).toBe(NO_READABLE_ASSETS_GENERATE_TEXT)
   })
 
-  it("GR3 the keys notice doesn't show when the real problem is that nothing is readable", async () => {
+  it("the keys notice doesn't show when the real problem is that nothing is readable", async () => {
     await render(NONE_READABLE)
     expect(q("g1e-plan-banner")).toBeNull()
   })
 
-  it("GR3 a readable scope shows no unreadable notice", async () => {
+  it("a readable scope shows no unreadable notice", async () => {
     await render(WEAK)
     expect(q("g1e-plan-unreadable")).toBeNull()
   })
 })
 
-describe("GR3 item 5: the keys notice in plain words", () => {
-  it("GR3 names no unexplained term (keys, Inferred, Not scored) and says what makes it firmer", async () => {
+describe("item 5: the keys notice in plain words", () => {
+  it("names no unexplained term (keys, Inferred, Not scored) and says what makes it firmer", async () => {
     await render(WEAK)
     const banner = q("g1e-plan-banner")!
     expect(banner.textContent).toBe(WEAK_KEYS_BANNER_TEXT)

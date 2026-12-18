@@ -1,5 +1,5 @@
 """One MLflow trace per AI draft attempt (package/mlflow_conventions.yaml 1.6 ``draft_trace``;
-ADR-110).
+).
 
 ``recommend`` calls ``trace_draft`` after ``scorers.ai.draft_text`` returns and the gate has
 checked the draft; ``recommend/`` itself makes no MLflow call. Every span and tag goes through

@@ -56,8 +56,8 @@ afterEach(async () => {
   await tearDown()
 })
 
-describe("lane Q26 the By domain lens", () => {
-  it("lane Q26 a domain reads its tag key's last segment, sorted by name, never its resource path", async () => {
+describe("the By domain lens", () => {
+  it("a domain reads its tag key's last segment, sorted by name, never its resource path", async () => {
     wire()
     await render(<AssetPicker picked={new Set()} onPick={vi.fn()} onForbidden={vi.fn()} lens="domain" />)
     const roots = qa("g1e-scope-domain-node").filter((n) => n.dataset.depth === "0")
@@ -66,7 +66,7 @@ describe("lane Q26 the By domain lens", () => {
     expect(get("g1e-scope-domain-tree").textContent).not.toContain("domains/")
   })
 
-  it("lane Q26 a domain shows its subtitle and its description collapsed; it expands to sub-domains first, then assets", async () => {
+  it("a domain shows its subtitle and its description collapsed; it expands to sub-domains first, then assets", async () => {
     wire()
     await render(<AssetPicker picked={new Set()} onPick={vi.fn()} onForbidden={vi.fn()} lens="domain" />)
     const commercial = nodeAt("Example Airline Commercial")
@@ -82,7 +82,7 @@ describe("lane Q26 the By domain lens", () => {
     expect(q("g1e-scope-domain-path", nodeAt("Example Airline Commercial/Loyalty"))).toBeNull()
   })
 
-  it("lane Q26 search finds a sub-domain by its name and shows its path; the browse tree is hidden meanwhile", async () => {
+  it("search finds a sub-domain by its name and shows its path; the browse tree is hidden meanwhile", async () => {
     wire((needle) => (needle === "Loyalty" ? [LOYALTY] : []))
     await render(<AssetPicker picked={new Set()} onPick={vi.fn()} onForbidden={vi.fn()} lens="domain" />)
     await type("g1e-scope-domain-search", "Loyalty")
@@ -97,7 +97,7 @@ describe("lane Q26 the By domain lens", () => {
     expect(q("g1e-scope-domain-search-empty")).not.toBeNull()
   })
 
-  it("lane Q26 a search list cut at the page limit says so", async () => {
+  it("a search list cut at the page limit says so", async () => {
     const many = Array.from({ length: ASSET_PAGE_LIMIT }, (_, i): ScopeAssetOption => (
       { kind: "domain", ref: `Example Airline Commercial/Desk ${String(i).padStart(3, "0")}`, name: "x", parent_ref: null, source: "domains_api" }))
     wire(() => many)

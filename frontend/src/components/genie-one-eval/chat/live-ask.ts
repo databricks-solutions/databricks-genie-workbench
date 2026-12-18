@@ -1,5 +1,5 @@
 /**
- * Chat 3: the live ask's stream (api 1.90, lane L3: POST /api/genie-one-eval/ask/live, and
+ * The live ask's stream (api 1.90: POST /api/genie-one-eval/ask/live, and
  * POST /ask/{observation_ref}/verdict), through api.ts's streamGenieOneEvalLiveAsk and recordGenieOneEvalVerdict.
  *
  * The answer is built by replacing, never appending: `commentary` replaces its item's text, and `final_answer`
@@ -104,7 +104,7 @@ export interface LiveAnswer {
   error: string | null
   /** Request u: the status of a request refused before its stream began. */
   refusedStatus?: number
-  /** chat-3af (ADR-113 SC-5, request aa): the Genie One conversation the answer belongs to, from its done; a follow-up
+  /** chat-3af: the Genie One conversation the answer belongs to, from its done; a follow-up
    * continues it. Absent until the core sends it. */
   conversationId?: string | null
 }
@@ -179,7 +179,7 @@ export function citedSources(state: LiveAnswer): LiveAskCitation[] {
 }
 
 // W4-3 (a4): a snippet is never offered: its ref is the answer's own anchor, different on every answer,
-// and Genie One gives it no lasting ID (ADR-116 Q6), so a later run could never match it.
+// and Genie One gives it no lasting ID, so a later run could never match it.
 const DRAFT_SOURCE_KINDS = new Set<string>(["page", "table_or_metric_view", "agent"])
 
 /** A cited source a question can expect (question_set's kinds, with a lasting identity); a dashboard, a web page or a

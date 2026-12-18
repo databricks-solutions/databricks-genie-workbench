@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { fixCounts, retestAllLabel } from "./genie-one-eval-v2"
 import type { FixState } from "./genie-one-eval-fixes"
 
-describe("FX-15 W56: a retested fix short of evidence has its own count, never under To retest", () => {
+describe("W56: a retested fix short of evidence has its own count, never under To retest", () => {
   it("counts applied fixes under awaiting-to-retest and not-enough-evidence fixes on their own", () => {
     const states: FixState[] = ["proposed", "applied", "not_enough_evidence", "not_enough_evidence", "verified"]
     const counts = fixCounts(states)

@@ -137,7 +137,7 @@ def test_wi_m2_02_rows_match_runs_on_the_handoff_instead_of_no_sql():
 
 
 def test_wi_m2_02_consecutive_asks_each_claim_their_own_conversation():
-    # SPK-03's case: the listing for the second ask holds both conversations.
+    # 's case: the listing for the second ask holds both conversations.
     first, second = _obs("q1", at=0), _obs("q2", at=60)
     reader = FakeConversationReader({AGENT: [_conv("cv2", 80), _conv("cv1", 20)]},
                                     results={"cv1": RESULT, "cv2": RESULT})
@@ -286,7 +286,7 @@ def test_wi_m2_02_a_conversation_before_the_ask_is_never_claimed():
     assert out.handoff.agent_conversation_id == "cv1"  # "early" (at 5 s) is before the ask at 10 s
 
 
-# --- the identity's other runs (ADR-011 amendment): their conversations are listed with this run's --
+# --- the identity's other runs (): their conversations are listed with this run's --
 
 
 def _window(start, end):
@@ -348,7 +348,7 @@ def test_wi_m2_02_an_ask_is_in_flight_from_its_ask_to_its_answer_inclusive():
         assert out.handoff is None, at
 
 
-# --- where time can't tell, the answer's table (ADR-011 amendment 2026-11-10) --------------------
+# --- where time can't tell, the answer's table () --------------------
 # Two asks in flight together: q1's answer shows WEST_EAST, q2's shows NORTH_SOUTH.
 
 REGION = [{"name": "region", "type_text": "STRING"}, *COLUMNS]
@@ -474,7 +474,7 @@ def test_wi_m2_02_the_grant_reason_wins_whatever_order_the_conversations_come_in
         assert out[0].handoff is None and out[0].path_reasons == [NO_ACCESS], (cv1, cv2)
 
 
-# --- review r1 P0-1: a claim is a one-to-one account, never an inference from an answer's silence --
+# --- review r1 a claim is a one-to-one account, never an inference from an answer's silence --
 
 BY_NAME = {"columns": REGION, "rows": [["east", "1900000.00"], ["west", "2000000.00"]]}
 RANKED = {"columns": REGION, "rows": [["west", "2000000.00"], ["east", "1900000.00"], ["north", "400000.00"]]}

@@ -1,4 +1,4 @@
-"""ADR-059 AD-2: `genie_one_eval.rules`, and everything it imports inside `genie_one_eval`, imports only the
+""": `genie_one_eval.rules`, and everything it imports inside `genie_one_eval`, imports only the
 allow-list, and reaches no file, network or clock."""
 
 from __future__ import annotations

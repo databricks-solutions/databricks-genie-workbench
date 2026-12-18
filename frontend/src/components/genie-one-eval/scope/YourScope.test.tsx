@@ -22,7 +22,7 @@ afterEach(async () => {
   await tearDown()
 })
 
-describe("wi_ux2_11 Your scope's forecast is the scope check's (the human, 2026-11-13, 13:05, order 2)", () => {
+describe("Your scope's forecast is the scope check's", () => {
   it("wi_ux2_11 one forecast: Your scope and the scope check give the same share", async () => {
     await render(
       <>
@@ -140,17 +140,17 @@ describe("G3 Your scope: coverage and access stay in view", () => {
   })
 })
 
-describe("AC-WI-UX2-11.21 and 11.22 (F-147 N7, N8): Your scope's labels and undescribed tables", () => {
+describe("and 11.22: Your scope's labels and undescribed tables", () => {
   const label = (id: string) => q(`g1e-your-scope-${id}`)?.querySelector("dt")?.textContent
 
-  it("AC-WI-UX2-11.21 the app's read and the asking group's read are two figures, each saying whose it is, and the Pages figure Genie One Pages in this scope", async () => {
+  it("the app's read and the asking group's read are two figures, each saying whose it is, and the Pages figure Genie One Pages in this scope", async () => {
     await render(<YourScope figures={{ kind: "ready", resolution: RESOLUTION_EXAMPLE, readiness: READINESS }} routes={[]} access={{ readable: 8, total: 9 }} askingGroup="Finance Analysts" />)
     expect(label("app-read")).toBe("The app can read")
     expect(label("group-read")).toBe("Finance Analysts can read")
     expect(label("pages")).toBe("Genie One Pages in this scope")
   })
 
-  it("lane TIDY (P2-18) the asking group's figure is FX-5's, the group's read, with what the app can't read labelled beside it", async () => {
+  it("the asking group's figure is FX-5's, the group's read, with what the app can't read labelled beside it", async () => {
     await render(<YourScope figures={{ kind: "ready", resolution: RESOLUTION_EXAMPLE, readiness: READINESS }} routes={[]}
       access={{ readable: 2, total: 2, appUnread: 1 }} askingGroup="Finance Analysts" />)
     expect(label("group-read")).toBe("Finance Analysts can read")
@@ -168,7 +168,7 @@ describe("AC-WI-UX2-11.21 and 11.22 (F-147 N7, N8): Your scope's labels and unde
     expect(label("group-read")).toBe("Asking group can read")
   })
 
-  it("AC-WI-UX2-11.22 tables with no description read N tables have no description, in the warning colour", async () => {
+  it("tables with no description read N tables have no description, in the warning colour", async () => {
     const resolution = {
       ...RESOLUTION_EXAMPLE,
       assets: Array.from({ length: 6 }, (_, i) => ({ ...RESOLUTION_EXAMPLE.assets[1], ref: `main.demo.t${i}`, has_comment: false, status: "ok" })),
@@ -195,7 +195,7 @@ describe("wi_m3g_22 Your scope says a workspace with no domains", () => {
 })
 
 // the summary's "can read" and Every asset's Yes rows are one readable set, the resolution's rows.
-describe("F-147 W7 the summary's N of M is the Every asset list's Yes rows", () => {
+describe("the summary's N of M is the Every asset list's Yes rows", () => {
   const asset = (ref: string, status: "ok" | "no_metadata_access") => ({ ...RESOLUTION_EXAMPLE.assets[1], ref, status })
   // Three readable, two the app can't read. The readiness counter is stale (it says all five are unread): the summary
   // follows the rows, the list's own set, so both say three.
@@ -206,7 +206,7 @@ describe("F-147 W7 the summary's N of M is the Every asset list's Yes rows", () 
     excluded: [],
   }
 
-  it("F-147 the app's count is N of M with N the Yes rows, whatever the readiness counter says", async () => {
+  it("the app's count is N of M with N the Yes rows, whatever the readiness counter says", async () => {
     await render(
       <>
         <YourScope figures={{ kind: "ready", resolution: MIXED, readiness: { ...READINESS, assets: 5, no_metadata_access: 5 } }} routes={[]} />
@@ -219,7 +219,7 @@ describe("F-147 W7 the summary's N of M is the Every asset list's Yes rows", () 
     expect(qa("g1e-scope-resolved-asset-no-access")).toHaveLength(2)
   })
 
-  it("wi_ux2_11 F-147 the Assets line's can't-read count, the app's N of M and the per-asset labels are one readable set", async () => {
+  it("the Assets line's can't-read count, the app's N of M and the per-asset labels are one readable set", async () => {
     // FC-1 recheck: the Assets line counted only the resolve's excluded rows, so an asset it
     // listed as no_metadata_access was in "The app can read" (3 of 6) but not in "N the app can't read". One count,
     // readableCountsOf, gives all three.
@@ -237,7 +237,7 @@ describe("F-147 W7 the summary's N of M is the Every asset list's Yes rows", () 
     expect([yes, listedNo + mixed.excluded.length]).toEqual([3, 3])  // the labels: 3 readable, 3 the app can't read
   })
 
-  it("F-147 a scope the app reads in full says N of N, with no warning colour", async () => {
+  it("a scope the app reads in full says N of N, with no warning colour", async () => {
     const all: Resolution = { ...MIXED, assets: MIXED.assets.map((a) => ({ ...a, status: "ok" as const })) }
     await render(<YourScope figures={{ kind: "ready", resolution: all, readiness: { ...READINESS, no_metadata_access: 0 } }} routes={[]} />)
     expect(text("g1e-your-scope-app-read-value")).toBe("5 of 5")

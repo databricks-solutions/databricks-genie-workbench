@@ -19,7 +19,7 @@ type Operation = {
   "x-filled-by"?: string
   responses: Record<string, { content?: Record<string, { example?: unknown }> }>
 }
-// Null where .harness/ is stripped (upstream): the contract-driven suites skip,
+// Null where files are stripped (upstream): the contract-driven suites skip,
 // the rest still run. Throws where it is present but broken.
 const contract = loadContract<{ paths: Record<string, Record<string, Operation>> }>("api/openapi.yaml")
 
@@ -188,7 +188,7 @@ describe("wi_m2_28 listGenieOneEvalRuns question_set_ref (AC-05)", () => {
   })
 })
 
-// api 1.13 (F-073 option (c)): the version 409's example, from the contract.
+// api 1.13: the version 409's example, from the contract.
 type Conflict = { content?: Record<string, { "x-example-versions"?: { detail: string } }> }
 const compare409 = contract?.paths["/api/genie-one-eval/runs/{run_id}/compare"]?.get?.responses["409"] as Conflict | undefined
 const versionsExample = compare409?.content?.["application/json"]?.["x-example-versions"]

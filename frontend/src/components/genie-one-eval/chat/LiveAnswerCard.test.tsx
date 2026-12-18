@@ -96,7 +96,7 @@ async function typeInto(el: HTMLInputElement, text: string) {
   })
 }
 
-describe("chat-3x: a live answer that goes quiet is never a spinner left turning", () => {
+describe("a live answer that goes quiet is never a spinner left turning", () => {
   // chat-3ad: the watchdog runs on a fake clock the test moves itself, so no load on the machine races its arm and fire.
   beforeEach(() => { vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] }) })
   afterEach(() => { vi.useRealTimers() })
@@ -201,7 +201,7 @@ describe("a personal Genie One thread", () => {
   })
 })
 
-describe("chat-3r: a live card read back on reload", () => {
+describe("a live card read back on reload", () => {
 
   it("comes back with its recorded answer and sources, and its verdict read back, without asking again", async () => {
     const first = fakeLiveAsk(answerScript())
@@ -227,7 +227,7 @@ describe("chat-3r: a live card read back on reload", () => {
     expect(q("g1e-live-ask")).toBeNull()
   })
 
-  it("chat-3s: a screen reader hears the answer once, in plain words, when it's done; a card read back stays quiet", async () => {
+  it("a screen reader hears the answer once, in plain words, when it's done; a card read back stays quiet", async () => {
     const live = manual()
     await act(async () => root.render(<Harness live={live} />))
     await act(async () => q("g1e-live-ask")!.click())
@@ -247,7 +247,7 @@ describe("chat-3r: a live card read back on reload", () => {
     expect(q("g1e-live-announce")?.textContent).toBe("")
   })
 
-  it("chat-3aj (W7): it hears 'Genie One answered' and the headline only, never the sources footer or the rest", async () => {
+  it("it hears 'Genie One answered' and the headline only, never the sources footer or the rest", async () => {
     const live = manual()
     await act(async () => root.render(<Harness live={live} />))
     await act(async () => q("g1e-live-ask")!.click())
@@ -523,7 +523,7 @@ describe("asking (C2r, CH2)", () => {
     expect(live.asked).toHaveLength(2)
   })
 
-  it("chat-3r: an error whose message is the server's raised text shows plain words instead, with Ask again", async () => {
+  it("an error whose message is the server's raised text shows plain words instead, with Ask again", async () => {
     const live = manual()
     await act(async () => root.render(<Harness live={live} />))
     await act(async () => q("g1e-live-ask")!.click())
@@ -537,7 +537,7 @@ describe("asking (C2r, CH2)", () => {
     expect(q("g1e-live-ask-again")).not.toBeNull()
   })
 
-  it("CW8a: a request refused before its stream began (no started) is an error, never the answer stopping", async () => {
+  it("a: a request refused before its stream began (no started) is an error, never the answer stopping", async () => {
     const live = fakeLiveAsk([], { drop: true })
     await act(async () => root.render(<Harness live={live} />))
     await act(async () => q("g1e-live-ask")!.click())
@@ -570,7 +570,7 @@ describe("asking (C2r, CH2)", () => {
     expect(q("g1e-live-error")?.textContent).not.toBe("")
   })
 
-  it("chat-3ab: the route's 422 is said in plain words, never the framework's validation text", async () => {
+  it("the route's 422 is said in plain words, never the framework's validation text", async () => {
     const live = manual()
     await act(async () => root.render(<Harness live={live} />))
     await act(async () => q("g1e-live-ask")!.click())
@@ -581,7 +581,7 @@ describe("asking (C2r, CH2)", () => {
     expect(q("g1e-live-ask-again")).not.toBeNull()
   })
 
-  it("chat-3ab (lane B19): a question over the bound is refused in words with nothing sent", async () => {
+  it("a question over the bound is refused in words with nothing sent", async () => {
     const live = manual()
     await act(async () => root.render(<Harness live={live} question={"x".repeat(QUESTION_MAX_CHARS + 1)} />))
 
@@ -591,7 +591,7 @@ describe("asking (C2r, CH2)", () => {
     expect(q("g1e-live-error")?.textContent).toBe(LIVE_TOO_LONG_TEXT)
   })
 
-  it("chat-3ab: a question at the bound is asked", async () => {
+  it("a question at the bound is asked", async () => {
     const live = manual()
     await act(async () => root.render(<Harness live={live} question={"x".repeat(QUESTION_MAX_CHARS)} />))
 
@@ -704,7 +704,7 @@ describe("the user's verdict and corrections (CH4)", () => {
       { kind: "verdict_recorded", observation_ref: "obs-1", verdict: "wrong" }])
   })
 
-  it("chat-3ah (C4; on since api 1.130): the card tells the chat it asked, then that Genie One answered", async () => {
+  it("(; on since api 1.130): the card tells the chat it asked, then that Genie One answered", async () => {
     await answered()
 
     expect(notes).toEqual([
@@ -713,7 +713,7 @@ describe("the user's verdict and corrections (CH4)", () => {
     ])
   })
 
-  it("chat-3ah (C4): with the live notes switched off, the card sends none", async () => {
+  it(": with the live notes switched off, the card sends none", async () => {
     LIVE_NOTES.on = false
     try {
       await answered()
@@ -724,7 +724,7 @@ describe("the user's verdict and corrections (CH4)", () => {
     expect(notes.filter((n) => LIVE_NOTE_KINDS.has(n.kind))).toEqual([])
   })
 
-  it("chat-3ah (C3): a pressed verdict shows pending on that button only; the other stays pressable", async () => {
+  it(": a pressed verdict shows pending on that button only; the other stays pressable", async () => {
     const live = manual()
     live.verdict = vi.fn(() => new Promise(() => {})) as never  // the verdict never lands, as on dev
     await act(async () => root.render(<Harness live={live} />))
@@ -771,7 +771,7 @@ describe("the user's verdict and corrections (CH4)", () => {
       expect(buttonNotes()).toEqual([{ kind: "verdict_recorded", observation_ref: "obs-1", verdict }])
     })
 
-  it("ADR-112: a Right verdict keeps the answer (accept_answer) and says which cited sources it didn't keep", async () => {
+  it("a Right verdict keeps the answer (accept_answer) and says which cited sources it didn't keep", async () => {
     client.edit.mockImplementation(async (_id: string, revision: number) => ({ ...draft, revision: revision + 1,
       dropped_citations: [{ question_id: "q1", kind: "web", ref: "https://example.com/q" }] }))
     await answered()
@@ -782,7 +782,7 @@ describe("the user's verdict and corrections (CH4)", () => {
     expect(q("g1e-answer-kept")?.textContent).toContain("https://example.com/q")
   })
 
-  it("ADR-112: a Right verdict the server won't keep says why, in words", async () => {
+  it("a Right verdict the server won't keep says why, in words", async () => {
     client.edit.mockRejectedValueOnce(Object.assign(new Error("verdict_not_right"), { status: 409 }))
     await answered()
 
@@ -871,7 +871,7 @@ describe("the user's verdict and corrections (CH4)", () => {
     expect(q("g1e-answer-keep-retry")).toBeNull()
   })
 
-  it("ADR-112 (BM2): a Wrong verdict marks the question as waiting for facts, and it says so", async () => {
+  it("a Wrong verdict marks the question as waiting for facts, and it says so", async () => {
     client.edit.mockImplementation(async (_id: string, revision: number, edits: { needs_facts?: boolean }[]) => ({
       ...draft, revision: revision + 1, questions: [{ ...draft.questions[0], needs_facts: edits[0].needs_facts === true }] }))
     await answered()
@@ -893,7 +893,7 @@ describe("the user's verdict and corrections (CH4)", () => {
       expect(q("g1e-live-verdict-said")?.getAttribute("role")).toBe("alert")
     })
 
-  it("chat-3n: a verdict that can't be recorded yet (409) offers Ask again, which asks anew", async () => {
+  it("a verdict that can't be recorded yet (409) offers Ask again, which asks anew", async () => {
     const live = await answered()
     live.verdict = vi.fn(async () => { throw Object.assign(new Error("x"), { status: 409 }) })
 
@@ -904,7 +904,7 @@ describe("the user's verdict and corrections (CH4)", () => {
     expect(live.asked).toHaveLength(2)
   })
 
-  describe("chat-3ai (api 1.130, lane B25): a 409's reason, in words", () => {
+  describe("(api 1.130): a 409's reason, in words", () => {
     const refused = (code: string) => vi.fn(async () => {
       throw Object.assign(new Error(`answer_has_no_trace: ${code}: the core's words`), { status: 409 })
     })
@@ -955,7 +955,7 @@ describe("the user's verdict and corrections (CH4)", () => {
         expect(said).toBe(q("g1e-live-verdict-said")?.textContent)
       })
 
-    it("chat-3aj (W1b): the trace store out of reach names who can fix it and where, never 'try again'", async () => {
+    it("the trace store out of reach names who can fix it and where, never 'try again'", async () => {
       const live = await answered()
       live.verdict = refused("trace_store_unreachable")
 
@@ -966,7 +966,7 @@ describe("the user's verdict and corrections (CH4)", () => {
       expect(q("g1e-live-verdict-ask-again")).toBeNull()
     })
 
-    it("chat-3aj (W1b): with the page's Setup opener, the line links Setup and access; without it, the words alone", async () => {
+    it("with the page's Setup opener, the line links Setup and access; without it, the words alone", async () => {
       const onOpenSetup = vi.fn()
       const live = manual()
       live.verdict = refused("trace_store_unreachable")
@@ -979,7 +979,7 @@ describe("the user's verdict and corrections (CH4)", () => {
       expect(onOpenSetup).toHaveBeenCalledTimes(1)
     })
 
-    it("chat-3aj (W1b): without the page's Setup opener, the words alone say where", async () => {
+    it("without the page's Setup opener, the words alone say where", async () => {
       const live = await answered()
       live.verdict = refused("trace_store_unreachable")
 

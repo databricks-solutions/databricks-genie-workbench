@@ -1,4 +1,4 @@
-"""WI-M3-08 (MF2 item 4): planted faults in Genie One's tool spans, run by path (see plantkit). Each plant
+"""Planted faults in Genie One's tool spans, run by path (see plantkit). Each plant
 breaks one thing the ask trace must carry, and the named test must fail on its own assertion:
 
 - a poll (or SQL) step read as a TOOL span, so MLflow's judges count our polls as Genie One's tools;

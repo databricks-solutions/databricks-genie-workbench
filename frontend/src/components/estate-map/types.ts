@@ -1,4 +1,4 @@
-// Ported from frontend/src/ontology/types.ts at commit 49643e2a (ontology branch), ADR-026.
+// Ported from frontend/src/ontology/types.ts at commit 49643e2a (ontology branch).
 // Keep in sync: a read-only subset of the source. When the source changes, re-port it and
 // update this header. Local change: only the graph section (GraphState to OntologyGraph) is taken.
 
@@ -6,7 +6,7 @@
 // 1:1 with backend/ontology/models.py OntologyGraph*.
 export type GraphState = "fresh" | "stale" | "cold"
 
-// Provenance of a rollup node (MV-D74, Map v2 §3). `applied` = backed by a governed-tag
+// Provenance of a rollup node. `applied` = backed by a governed-tag
 // assignment (authoritative current state); `proposed` = a pure engine cluster (rendered
 // dashed + "Suggested"). Optional + defaulted server-side so older snapshots still parse.
 export type GraphOrigin = "applied" | "proposed"
@@ -23,13 +23,13 @@ export interface OntologyGraphNode {
   size: number
   cost?: number | null
   member_count?: number | null
-  // Map v2 §2.1/§2.4 (MV-D74): provenance marker threaded onto every rollup node.
+  // Map v2 §2.1/§2.4: provenance marker threaded onto every rollup node.
   origin?: string | null
   // Northstar Data Lane (MV-D82): containment attach point — "asset" | "subdomain" | "domain".
   attach_level?: string | null
   // Northstar gap-closure (MV-D86): plain-language description + a compact meta
   // bag (rows/format/freshness, measure count, expression, …) for the hover-snippet +
-  // inspector (MV-D85). Pre-seed carve: contract only; filled wheel-side by Lane D2.
+  // inspector. Pre-seed carve: contract only; filled wheel-side by
   // Optional so a pre-MV-D86 blob still parses and Lane P degrades to generic copy.
   description?: string | null
   meta?: Record<string, string> | null

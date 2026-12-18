@@ -188,7 +188,7 @@ def test_wi_m3g_04_a_planner_given_an_ok_asset_that_reads_nothing_refuses_naming
 
 
 def test_wi_m3g_04_a_saved_cell_on_an_unread_table_is_semantics_missing_naming_it():
-    """Review A P2-1: a saved plan's cell on an asset whose semantics don't read is refused, naming it, never saved on
+    """A saved plan's cell on an asset whose semantics don't read is refused, naming it, never saved on
     what the stored resolution says."""
     orders = next(c for c in default().plan["cells"] if c["asset_ref"] == "main.demo.orders")
     with pytest.raises(pl.PlanRefused) as e:
@@ -672,7 +672,7 @@ def test_wi_m3g_04_the_estimate_recomputes_the_forecast_and_never_trusts_a_saved
 
 
 def test_wi_m3g_04_an_estimate_with_an_unread_table_cell_is_refused_never_stated():
-    """Review A P2-2: a table cell whose semantics don't read has an Unknown forecast; the estimate is refused
+    """A table cell whose semantics don't read has an Unknown forecast; the estimate is refused
     semantics_missing naming it, never a count of 0 or of the saved word."""
     plan = default().plan
     sem = [s for s in semantics() if s.asset_ref != "main.demo.orders"]

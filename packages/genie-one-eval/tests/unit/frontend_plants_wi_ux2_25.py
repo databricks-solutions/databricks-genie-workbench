@@ -1,4 +1,4 @@
-"""F-156, the Scope check's decisions D4: the frontend's planted faults, run through vitest.
+"""The Scope check's decisions D4: the frontend's planted faults, run through vitest.
 
 Plantkit's runner is pytest-only, so this is its loop over vitest: copy ``frontend/`` (node_modules linked) into the
 scratch directory, change one line, run one named test, restore it, and give the same verdicts (caught, MISSED,

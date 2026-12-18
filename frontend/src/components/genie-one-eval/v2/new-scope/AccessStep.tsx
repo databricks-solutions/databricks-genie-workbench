@@ -43,7 +43,7 @@ interface AccessStepProps {
   focusPersonas?: boolean
   /** A7 (pre-walk review 2): GET /config's caller_is_admin. Only an admin edits personas (the PUT's rule); unknown reads only. */
   admin?: boolean
-  /** X.next (ADR-119 decision 7): GET /config's run_grants_as_me, the ship guard. False: no "Run these grants as me". */
+  /** X.next: GET /config's run_grants_as_me, the ship guard. False: no "Run these grants as me". */
   runAsMe?: boolean
   onForbidden: () => void
   /** The step's one Back, at the bottom. */
@@ -229,7 +229,7 @@ function ScopeAccessStep({ scopeId, onPlannedChange, onForbidden, onBack, onCont
     return next
   })
 
-  /** X.next (ADR-119 decision 5): the run's results, and the access it read after them, which the rows use. */
+  /** X.next: the run's results, and the access it read after them, which the rows use. */
   const runAs: RunContext | undefined = runAsMe ? {
     scopeId,
     onDone: (result, items) => {

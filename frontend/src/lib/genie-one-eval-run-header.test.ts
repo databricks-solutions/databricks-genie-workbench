@@ -6,7 +6,7 @@ import { versionText } from "./genie-one-eval-v2"
 const START = "2026-11-06T14:02:00Z"
 const after = (minutes: number) => Date.parse(START) + minutes * 60_000
 
-describe("lane Q9: the run header", () => {
+describe("the run header", () => {
   it("counts a long run in hours, and a very long one in days, never thousands of minutes", () => {
     expect(elapsedText(START, after(125))).not.toMatch(/\b\d{3,} min\b/)
     expect(elapsedText(START, after(40815))).not.toMatch(/\d{3,}/)

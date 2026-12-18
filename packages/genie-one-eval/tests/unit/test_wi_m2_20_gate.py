@@ -1,4 +1,4 @@
-"""WI-M2-20 AC-32: the one gate (recommendation.yaml 1.3 ``gate``, ``destinations``,
+""": the one gate (recommendation.yaml 1.3 ``gate``, ``destinations``,
 ``levers[].destination``, A-25), and the contract mirror it reads
 (``LEVER_DESTINATION``, ``DESTINATIONS``, ``DRAFT_REASONS``, ``evidence.draft``).
 
@@ -195,7 +195,7 @@ def test_wi_m2_20_a_current_text_not_carried_over_unchanged_is_checked_whole():
     assert g(CURRENT.lower() + " Net of returns.", current_text=CURRENT) == "corpus_text"
 
 
-# --- R6: the owner's text subtracted by its representation, once ---------------------
+# --- the owner's text subtracted by its representation, once ---------------------
 
 APOS = "O'Brien's orders in EMEA."  # a corpus value inside the owner's comment, with apostrophes
 NUMBERED = "Orders over 101 units."  # a corpus number inside the owner's comment
@@ -260,7 +260,7 @@ def test_wi_m2_20_r6_invalid_current_spans_are_gate_error(spans):
     assert g(CLEAN, current_spans=((0, 8), (8, 12))) is None  # the control: adjacent, in range
 
 
-# --- R2: only identifier-shaped values are exempt ------------------------------
+# --- only identifier-shaped values are exempt ------------------------------
 
 SHAPED = [  # each holds a corpus value read as text, and has an identifier's shape
     "main.emea_sales.orders",  # a Unity Catalog name, 3 parts
@@ -347,7 +347,7 @@ def test_wi_m2_20_any_failure_inside_the_gate_is_gate_error(monkeypatch):
 ECHO_RULES = (
     kit.ProtectedNames(
         label="benchmark echo", names=frozenset({"leak_check", "echoes", "is_benchmark_leak", "Benchmark"}),
-        in_modules=frozenset({"recommend/firewall.py"})),  # no site approved: F-039's echo is retired
+        in_modules=frozenset({"recommend/firewall.py"})),  # no site approved: echo is retired
 )
 
 

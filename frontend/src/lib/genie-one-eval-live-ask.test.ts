@@ -101,7 +101,7 @@ describe("streamGenieOneEvalLiveAsk (api 1.90: the typed events of the one SSE r
     expect(calls).toEqual([{ name: "error", payload: error }])
   })
 
-  it("lane B16: an ask's error is its end, never a drop as well", async () => {
+  it("an ask's error is its end, never a drop as well", async () => {
     const error = { observation_ref: REF, code: "conversation_busy", message: "Genie One is still answering an earlier question." }
     vi.stubGlobal("fetch", sseFetch([`event: error\ndata: ${JSON.stringify(error)}\n\n`]))
     const { calls, handlers, settled } = recorder()
@@ -111,7 +111,7 @@ describe("streamGenieOneEvalLiveAsk (api 1.90: the typed events of the one SSE r
     expect(calls.map((c) => c.name)).toEqual(["error"])
   })
 
-  it("lane B16: an ask's stream that closes after started, with no done or error, is a drop", async () => {
+  it("an ask's stream that closes after started, with no done or error, is a drop", async () => {
     const started = { run_id: REF.split(":")[0], observation_ref: REF, question_id: "ask-1",
       contamination: { possibly: false, marked_run_id: null } }
     vi.stubGlobal("fetch", sseFetch([`event: started\ndata: ${JSON.stringify(started)}\n\n`]))
@@ -121,7 +121,7 @@ describe("streamGenieOneEvalLiveAsk (api 1.90: the typed events of the one SSE r
     expect(calls.map((c) => c.name)).toEqual(["started", "drop"])
   })
 
-  it("lane B16: the 15-second keepalive while Genie One thinks reaches onKeepalive", async () => {
+  it("the 15-second keepalive while Genie One thinks reaches onKeepalive", async () => {
     vi.stubGlobal("fetch", sseFetch([": keepalive\n\n",
       `event: done\ndata: ${JSON.stringify({ observation_ref: REF, trace_id: null, status: "completed", trace_status: null })}\n\n`]))
     const { calls, handlers, settled } = recorder()

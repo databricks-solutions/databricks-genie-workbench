@@ -22,7 +22,7 @@ REPRESENTATIONS = r"""    return (current_text, current_text.replace("'", "''"),
 """
 
 PLANTS = [
-    # qa's M05 and M06, on the gate's own matching (F-039's carries_sample_value is retired)
+    # On the gate's own matching
     Plant("M05: a sampled text value next to a . isn't found", F,
           '_GATE_NON_WORD = re.compile(r"[\\W_]+")', '_GATE_NON_WORD = re.compile(r"[^\\w.]+")',
           "-k test_wi_m2_20_qa_m05_a_sampled_text_value_beside_a_dot_is_refused"),
@@ -145,7 +145,7 @@ PLANTS = [
           " or not isinstance(text, str) or not corpus.texts:\n", " or not isinstance(text, str):\n",
           T + "test_wi_m2_20_any_failure_inside_the_gate_is_gate_error"),
     # the mirror
-    # FX-1 (ADR-120 step 1): the lever destinations are read from the fix catalogue's mirror now.
+    # Lever destinations are read from the fix catalogue's mirror.
     Plant("a lever's destination drifts from the contract", "src/genie_one_eval/contracts/fix_catalogue.py",
           '    Lever("access", "asset_owner", "platform_admin", "built"),\n',
           '    Lever("access", "genie_context", "platform_admin", "built"),\n',

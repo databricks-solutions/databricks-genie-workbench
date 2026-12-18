@@ -314,7 +314,7 @@ def test_net_reply_against_the_retained_gross_calculation_tracks_the_actual_fix(
         assert retirements == {item.item_id: "key_wrong"}
         assert gs.key_wrong_retirements(store, SCOPE, version=4, carried=[item.item_id]) == {}
     else:
-        # Previously all five non-retirement picks blamed an agent. The human response agrees
+        # Previously all five non-retirement picks blamed an agent. Response confirms this
         # with the reply, and this observation has no agent hand-off. Neither side is proved.
         assert store.diagnoses(RUN_1) == []
         assert recs == []

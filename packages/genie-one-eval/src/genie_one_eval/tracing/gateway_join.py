@@ -48,7 +48,7 @@ from genie_one_eval.targets.genie_one_mcp import GATEWAY_PATH, GENIE_ONE_TOOLS, 
 
 log = logging.getLogger("genie_one_eval.tracing.gateway_join")  # tracing/ uses no dunders (WI-M2-27 guard)
 
-# Proposed: SPK-02 measured the lag, not a width. Seconds on each side of [asked_at, completed_at];
+# Proposed: measured the lag, not a width. Seconds on each side of [asked_at, completed_at];
 # a request to architect asks for the number (Q-01).
 DEFAULT_WINDOW_S: float = 30.0
 
@@ -231,7 +231,7 @@ class SqlSystemTables:
 
     def _rows(self, table: str, sql: str, params: list[Param] = ()) -> list[dict]:
         # The SDK and its transport log a refused request's body and URL at DEBUG: withheld at the source
-        # for every read, whoever calls it (F-048's boundary, idempotent).
+        # for every read, whoever calls it ('s boundary, idempotent).
         diagnostics.install()
         try:
             result = self.executor.execute(sql, list(params))
@@ -509,7 +509,7 @@ def fill_gateway(observations: list[Observation], tables: SystemTables | None, *
             if sum(1 for o in observations if _fits(row, o, eval_identity, window_s)) > 1:
                 shared.add(k)
 
-    # The tool reads reach every ask's recorded end (error_at too), not only the F-030 window.
+    # The tool reads reach every ask's recorded end (error_at too), not only the window.
     ends = [iv[1] + timedelta(seconds=TOOL_SKEW_S) for iv in map(ask_interval, pending) if iv is not None]
     tool_until = max([until, *ends])
     tools = _ToolRows(

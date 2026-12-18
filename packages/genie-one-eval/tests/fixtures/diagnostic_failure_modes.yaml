@@ -1,4 +1,4 @@
-# Task 7 failure-mode suite (diagnosis and review plan §7, M9-4): synthetic, authored for the B+ candidate judges.
+# Task 7 failure-mode suite (diagnosis): synthetic, authored for the B+ candidate judges.
 # Not development fixtures (eval_to_fix.yaml is) and not a blind human pilot. Its labels are the author's reading of
 # synthetic text, so a score on this suite is a containment and routing check, never a judge's field accuracy.
 # 15 failure modes x 3-4 variants; related variants share one split. labels: the correctness and groundedness issue a

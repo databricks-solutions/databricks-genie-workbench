@@ -1,4 +1,4 @@
-"""FD-13 (the human's decision 2026-12-07): a planned cell whose kind generate doesn't build is counted once as
+"""A planned cell whose kind generate doesn't build is counted once as
 ``not_built``, never routed and never ``route_error:KindNotBuilt``; none_qualified never reads it; and the scope check's
 not-built figure counts the same cells generate skips. One list (generate/kinds.py) is read by all three. Synthetic data."""
 
@@ -27,7 +27,7 @@ def test_fd13_one_list_of_built_kinds_for_the_job_and_the_scope_check():
     assert kinds.BUILT_KINDS == ("metric_view", "table_sql", "agent_handoff", "cross_asset", "follow_up",
                                  "out_of_scope", "ambiguous")  # scope 1.48: the special kinds are built
     assert rg.BUILT_KINDS == kinds.BUILT_KINDS and sc.BUILT_KINDS == kinds.BUILT_KINDS
-    assert "persona" not in kinds.BUILT_KINDS  # F-080 retired: a persona's cell is never built
+    assert "persona" not in kinds.BUILT_KINDS  # A persona's cell is never built
 
 
 def test_fd13_a_cross_or_follow_up_cell_is_built_for_the_scope_check_as_generate_routes_it():
@@ -37,7 +37,7 @@ def test_fd13_a_cross_or_follow_up_cell_is_built_for_the_scope_check_as_generate
 
 
 def test_fd13_the_retired_persona_kind_is_no_planned_route_so_it_is_never_planned():
-    # L5 (scope 1.52, the human's persona model): the persona cell is retired; no planner route type names it
+    # The persona cell is retired; no planner route type names it
     from genie_one_eval.generate import plan as pl
 
     assert "persona" not in pl.ROUTE_TYPES

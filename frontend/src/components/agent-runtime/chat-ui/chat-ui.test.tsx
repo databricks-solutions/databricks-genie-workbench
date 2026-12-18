@@ -132,7 +132,7 @@ describe("the transcript", () => {
     expect(q("chat-tool-json")).toBeNull()
   })
 
-  it("chat-3ak: a refused step shows the face's plain line at once; its raw input and result only behind the disclosure", async () => {
+  it("a refused step shows the face's plain line at once; its raw input and result only behind the disclosure", async () => {
     const refused = item("2", "tool", "", { tool: "list_runs", args: { limit: 5 }, result: { error: "unavailable", message: "raw words" } })
     await act(async () => root.render(<ChatTranscript toolLabel={label} items={[item("1", "user", "x"), refused]}
       renderToolError={(i) => (i.tool === "list_runs" ? <span>The face's own line.</span> : null)} />))
@@ -143,7 +143,7 @@ describe("the transcript", () => {
     expect(all("chat-tool-json")).toHaveLength(2)
   })
 
-  it("chat-3al: a refused step reads as tried; a done one keeps its label", async () => {
+  it("a refused step reads as tried; a done one keeps its label", async () => {
     const words = (tool: string) => ({ add_questions: "Added questions to the draft", list_runs: "Read the runs" })[tool] ?? tool
     await act(async () => root.render(<ChatTranscript toolLabel={words} items={[item("1", "user", "x"),
       item("2", "tool", "", { tool: "add_questions", result: { error: "unavailable" } }),
@@ -163,7 +163,7 @@ describe("the transcript", () => {
     expect(triedLabel(done)).toBe(tried)
   })
 
-  it("chat-3ak: a face with no line for a refused step shows none (Create's behaviour stays)", async () => {
+  it("a face with no line for a refused step shows none (Create's behaviour stays)", async () => {
     await act(async () => root.render(<ChatTranscript toolLabel={label} items={[item("1", "user", "x"),
       item("2", "tool", "", { tool: "list_runs", result: { error: "unavailable" } })]} />))
 
@@ -367,7 +367,7 @@ describe("the composer", () => {
     expect((q("chat-send") as HTMLButtonElement).disabled).toBe(true)
   })
 
-  it("chat-3ab: a capped composer takes no more than its limit and shows its count only once the text is near it", async () => {
+  it("a capped composer takes no more than its limit and shows its count only once the text is near it", async () => {
     const max = 100
     await composer({ value: "x".repeat(max / 2), maxLength: max })
     expect(q("chat-input")?.getAttribute("maxlength")).toBe(String(max))
@@ -378,7 +378,7 @@ describe("the composer", () => {
     expect((q("chat-send") as HTMLButtonElement).disabled).toBe(false)
   })
 
-  it("chat-3ab: text over the cap (set from outside the box) can't be sent", async () => {
+  it("text over the cap (set from outside the box) can't be sent", async () => {
     const { onSend, box } = await composer({ value: "x".repeat(101), maxLength: 100 })
 
     await press(box(), "Enter")

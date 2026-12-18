@@ -73,7 +73,7 @@ async function advance(ms: number) {
   await settleLazyTabs()
 }
 
-describe("wi_ux2_09 Run in progress (AC-WI-UX2-09.1, 09.2)", () => {
+describe("Run in progress", () => {
   it("wi_ux2_09 five stages with their notes, the asks in one unit, the time left, started by you", async () => {
     api.getGenieOneEvalRun.mockResolvedValue(RUNNING)
     api.getGenieOneEvalRunProgress.mockResolvedValue(asking())
@@ -113,7 +113,7 @@ describe("wi_ux2_09 Run in progress (AC-WI-UX2-09.1, 09.2)", () => {
   })
 })
 
-describe("wi_ux2_09 the run states (AC-WI-UX2-09.3)", () => {
+describe("the run states", () => {
   it("wi_ux2_09 waiting to start: no bar yet", async () => {
     api.getGenieOneEvalRun.mockResolvedValue(runDetail({ questions: [], asks_failed: 0 }, { status: "queued", phase: null, finished_at: null, started_at: STARTED }))
     api.getGenieOneEvalRunProgress.mockResolvedValue(runProgress({ status: "queued", phase: null, asks_done: 0, asks_failed: 0, phases: [phase("prepare", "pending"), phase("ask", "pending"), phase("grade", "pending"), phase("publish", "pending")] }))
@@ -172,7 +172,7 @@ describe("wi_ux2_09 the run states (AC-WI-UX2-09.3)", () => {
   })
 })
 
-describe("wi_ux2_09 Cancel run (AC-WI-UX2-09.4)", () => {
+describe("Cancel run", () => {
   it("wi_ux2_09 cancels through the API, then reads Cancelled by you at n of total asks. Nothing was graded.", async () => {
     const cancelled = runDetail({ questions: [], asks_failed: 0, error: `cancel: ${ME}` }, { status: "cancelled", started_at: STARTED, triggered_by: ME })
     api.getGenieOneEvalRun.mockResolvedValueOnce(RUNNING).mockResolvedValue(cancelled)

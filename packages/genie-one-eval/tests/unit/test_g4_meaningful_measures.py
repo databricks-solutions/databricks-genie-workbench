@@ -1,4 +1,4 @@
-"""G4 (the lead's walk): generate's questions for a table were a count of records per identifier, and a cross
+""": generate's questions for a table were a count of records per identifier, and a cross
 question was a count per count. From first principles: a table's measures are its numeric columns (SUM, or AVG for a rate),
 agreed by two writers; identifiers (ids, codes, numbers, tickets) are never summed or grouped by; a ratio is planned only
 where its parts make a quantity a business user asks for (never the same measure, two counts, or an average). The judge and

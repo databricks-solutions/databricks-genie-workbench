@@ -1,5 +1,5 @@
-"""WI-M2-29 against a listing that lags its deletes by minutes (the lead's walk on dev), on the
-asking run's clearing (history.clear_as_group, ADR-118 C3a).
+"""against a listing that lags its deletes by minutes on the
+asking run's clearing (history.clear_as_group, ).
 
 On dev, a run deleted all 4 listed conversations, each acknowledged, and three verification listings in 30 s still
 showed some: ``not_cleared`` / ``delete_failed``. The verification waits out minutes of lag, backing off, within
@@ -159,7 +159,7 @@ def test_the_walks_lag_clears_inside_the_bound(clock):
 
 
 def test_past_the_bound_with_only_acknowledged_ids_listed_stops(clock):
-    """The human's F-065 condition 2 ("it never goes on with old history in place"): still listed when the bound runs
+    """The human's condition 2 ("it never goes on with old history in place"): still listed when the bound runs
     out, the clearing stops before any ask, delete_failed with every delete counted, and never pauses past the bound."""
     api = _LagsDeletes(_convs(4), clock=clock, lag_s=20 * 60.0)
     waited = []

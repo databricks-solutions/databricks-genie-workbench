@@ -1,4 +1,4 @@
-"""Lane M (question-workspace-notes.md section 4): every node on a run's map carries its real
+"""(question-workspace-notes.md section 4): every node on a run's map carries its real
 name. A Genie Agent or dashboard the run only handed off to or expected is named from the evaluation identity's
 listing that the run's prepare recorded (uc 1.33); a node nothing named says why in ``meta.unnamed`` instead of
 leaving its opaque ID to be read as a name.
@@ -91,7 +91,7 @@ def test_with_no_complete_listing_for_the_run_an_agent_is_unnamed_because_it_was
 
 
 def test_l3_36_the_listings_title_names_an_agent_before_a_citations_cut_label():
-    # Walk 3 L3-36: Genie One cuts a bracketed name at its first "]" ("[dev team"); the title read by the
+    # Genie One cuts a bracketed name at its first "]" ("[dev team"); the title read by the
     # ref is the one name, the citation's text only where the listing has none.
     store = _store()
     _record(store, FakeClient(pages={None: ([(AGENT, "[dev team] Listed title")], None)}, dashboards=[]))

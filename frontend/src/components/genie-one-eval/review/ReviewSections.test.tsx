@@ -174,7 +174,7 @@ describe("ReviewByPattern filters (api 1.63)", () => {
     })
   }
 
-  it("NIGHT-1 the asset filter is one dropdown, Any asset first, in place of the chip group", async () => {
+  it("the asset filter is one dropdown, Any asset first, in place of the chip group", async () => {
     api.listGenieOneEvalScopePatterns.mockResolvedValue({ built: true, data: list([READY, CROSS, NEEDS]) })
     await render(<ReviewByPattern {...props()} />)
     expect(q("g1e-review-asset-filters")).toBeNull()

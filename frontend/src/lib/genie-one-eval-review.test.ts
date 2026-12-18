@@ -246,7 +246,7 @@ describe("wi_ux2_21 the inventory's reasons in words", () => {
   })
 })
 
-// Lane M24h (3 L3-24): one rule (package/benchmark.yaml approval): a pattern that waits for approval is left
+// One rule (package/benchmark.yaml approval): a pattern that waits for approval is left
 // out of every run until approved. The page says so wherever it speaks of review, never "auto-qualified" for it.
 describe("M24h review says what a run does with a waiting pattern", () => {
   it("M24h a waiting card reads as waiting and left out of runs; a ready one as auto-qualified", () => {
@@ -268,7 +268,7 @@ describe("M24h review says what a run does with a waiting pattern", () => {
     expect(startReviewLineText(0)).toBe("Review by pattern (optional) · nothing waits for approval")
   })
 
-  // Lane M24h (3 L3-25): a pattern named by its measure and grouping, never a folded path.
+  // A pattern named by its measure and grouping, never a folded path.
   it("M24h a pattern whose measure folded a whole path is named by its key's measure and grouping", () => {
     const slug = "commercial_financials.dev_demo_dataset.commercial_gold.commercial_financials.passenger_revenue_usd_000s_per_catalog:aggregation"
     const path = [{ kind: "table" as const, ref: "dev.commercial_gold.commercial_financials" }]

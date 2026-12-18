@@ -102,7 +102,7 @@ PAGES_SQL = (
 )
 STATEMENTS = {"audit": AUDIT_SQL, "usage": USAGE_SQL, "billing": BILLING_SQL, "pages": PAGES_SQL}
 
-# Each used with fullmatch, so a trailing newline never passes (F-101 review r1 N1).
+# Each used with fullmatch, so a trailing newline never passes (review r1 N1).
 _ID = re.compile(r"[A-Za-z0-9_-]{1,128}")
 _SERVICE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,254}")
 _TOOL = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}")
@@ -210,7 +210,7 @@ def _read(executor: SqlExecutor, source: str, since: datetime, until: datetime) 
     if source == "usage":
         params.append(Param("service_name", SERVICE_NAME))
     # The SDK and its transport log a refused request's body and URL at DEBUG: withheld at the source
-    # (F-048's boundary, idempotent; F-101 review r1 R1).
+    # ('s boundary, idempotent; review r1 R1).
     diagnostics.install()
     try:
         result = executor.execute(STATEMENTS[source], params)

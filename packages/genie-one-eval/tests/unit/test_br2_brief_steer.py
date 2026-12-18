@@ -1,4 +1,4 @@
-"""Lane BR2 (the lead's dev re-walk, build 644cfe3f6): on a 20-metric-view scope's Plan step, the brief
+"""On a 20-metric-view scope's Plan step, the brief
 "Focus more on work orders and defects; fewer questions on reliability." ran ~3 minutes and failed brief_invalid
 ("Couldn't turn that brief into a plan.").
 

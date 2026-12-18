@@ -1,6 +1,6 @@
-"""Lane M4 (dev, scope slice-2: 28 of 34 cells route_error:other after the generator moved to Opus 5.5; benchmark
+"""(dev, scope slice-2: 28 of 34 cells route_error:other after the generator moved to Opus 5.5; benchmark
 1.38): an exclusion names why. Each class that can reach the route's exclusion or qualify's route_error is named
-from the explicit allow-list (the lead's Q-08 ruling: no reflection, never the message), and a wrapper names what it
+from the explicit allow-list (Q-08 ruling: no reflection, never the message), and a wrapper names what it
 wraps, outer then inner.
 
 Fakes only: the route's own executor double, and the installed OpenAI client over httpx.MockTransport. Synthetic

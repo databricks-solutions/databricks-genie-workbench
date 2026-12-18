@@ -1,4 +1,4 @@
-"""Lane M9 (item 1: generate on Opus 5.5 qualified 1 of 34; 17 cells route_error:...Exhausted:NoText): a generate
+"""(item 1: generate on Opus 5.5 qualified 1 of 34; 17 cells route_error:...Exhausted:NoText): a generate
 completer reads each reply shape a Databricks chat endpoint answers with, and a reply it can't use names why.
 
 The installed OpenAI client, as Auto-Optimize builds it, over httpx.MockTransport: each body is one candidate shape of

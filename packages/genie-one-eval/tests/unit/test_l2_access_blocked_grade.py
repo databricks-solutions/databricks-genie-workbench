@@ -1,4 +1,4 @@
-"""L2 step 3 (engine half): a repeat whose answer is a denial (rules.access_blocked) with no rows is graded at rows_match as
+"""L2 a repeat whose answer is a denial (rules.access_blocked) with no rows is graded at rows_match as
 not_evaluable with reason access_blocked; its evidence names the denied assets from the answer's citations or the
 reference's own object, never free text. A denial with rows, or a plain no-answer, is graded as before."""
 

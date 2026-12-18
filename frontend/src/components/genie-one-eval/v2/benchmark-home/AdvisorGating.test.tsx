@@ -541,6 +541,24 @@ describe("Section 9: Advisor gating & displayed-run binding", () => {
     expect(apiMock.getGenieOneEvalRun).not.toHaveBeenCalled()
   })
 
+  it.each(["fixes"] as const)(
+    "offers the Advisor on a Chat-written benchmark's %s, whose runs carry the version only in the dataset name",
+    async (tab) => {
+      // The runner records benchmark_version only for a scope's generated benchmark; a Chat-written one's run names
+      // its version in question_set_ref (benchmark_<key>__b<N>), as the backend's review context reads it.
+      const recorded = { ...RUN_AUTH_V2, benchmark_version: null }
+      mockState.runs = [recorded, RUN_IMPORTED]
+      await act(async () => root.render(<BenchmarkPage {...basePageProps} benchmarkId={AUTHORED.benchmark_id} tab={tab} advisorEnabled />))
+      const opener = await waitForSelector(host, "[data-testid='g1e-benchmark-ask-about-run']")
+      await act(async () => opener.click())
+      const starter = await waitForSelector(host, "[data-testid='g1e-assistant-starter']")
+      await act(async () => starter.click())
+      await act(async () => host.querySelector<HTMLElement>("[data-testid='g1e-assistant-send']")!.click())
+      expect(apiMock.streamGenieOneEvalReviewTurn).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+        run_id: recorded.run_id, benchmark_id: AUTHORED.benchmark_id, benchmark_version: 2,
+      }), expect.anything())
+    })
+
   it("cannot borrow Overview focus from another version or a different publication source", async () => {
     mockState.scopeShownRun = { ...RUN_GEN_V3, benchmark_version: 2 }
     await act(async () => root.render(<BenchmarkPage {...basePageProps} benchmarkId={GENERATED.benchmark_id} tab="overview" advisorEnabled />))

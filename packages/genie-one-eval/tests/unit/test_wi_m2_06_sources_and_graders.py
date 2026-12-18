@@ -1,4 +1,4 @@
-"""Sources, sufficiency and groundedness (AI graders; JUDGE-1: the verdict is the outcome), ADR-028.
+"""Sources, sufficiency and groundedness (AI graders; JUDGE-1: the verdict is the outcome), .
 
 Synthetic data only. No test calls a model: the checks run on FakeGrader, and the judges on a
 recording stand-in for ``mlflow.genai.make_judge`` over a fake Prompt Registry.
@@ -56,7 +56,7 @@ def _ctx(grader=None, endpoint="databricks-claude-sonnet-4-5", metadata=None):
     return SlotContext(run_id=RUN, llm_endpoint=endpoint, grader=grader, metadata=metadata if metadata is not None else _reader())
 
 
-# --- AC-WI-M2-06.1: the exact source check resolves table or metric view ---------------
+# --- : the exact source check resolves table or metric view ---------------
 
 
 def test_wi_m2_06_citation_match_resolves_each_cited_ref_and_passes_on_a_match():
@@ -92,7 +92,7 @@ def test_wi_m2_06_expected_source_cited_on_one_repeat_fails_the_question_and_is_
     assert combined.evidence["inconsistent"] is True and combined.evidence["outcomes"] == {"1": "pass", "2": "fail"}
 
 
-# --- AC-WI-M2-06.2: no citation for the defined term, then sufficiency ----------------------
+# --- : no citation for the defined term, then sufficiency ----------------------
 
 
 def test_wi_m2_06_a_defined_term_with_no_citation_at_all_fails():
@@ -177,7 +177,7 @@ def test_wi_m2_06_the_cascade_writes_each_checks_row_once_per_repeat():
     assert {r for c, r in keys if c == "route_match"} == {0, 1, 2}
 
 
-# --- AC-WI-M2-06.3: groundedness ------------------------------------------------------------
+# --- : groundedness ------------------------------------------------------------
 
 
 def test_wi_m2_06_groundedness_runs_on_the_descriptions_and_result_rows():
@@ -210,7 +210,7 @@ def test_wi_m2_06_a_cited_table_with_no_description_is_unreadable_and_no_reader_
     assert s.reason == "no_metadata_access"
 
 
-# --- AC-WI-M2-06.4: every call goes through scorers/ai.py, the route helper and llm_endpoint ----
+# --- : every call goes through scorers/ai.py, the route helper and llm_endpoint ----
 # The AI checks are MLflow judges: make_judge on the gateway route, the registry's text.
 
 

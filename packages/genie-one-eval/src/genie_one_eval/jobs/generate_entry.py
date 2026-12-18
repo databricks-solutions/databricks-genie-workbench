@@ -1,4 +1,4 @@
-"""What the generate job's notebook, jobs/run_generate.py, runs (WI-M3G-10, F-086; interfaces.md §3.5; W-05).
+"""What the generate job's notebook, jobs/run_generate.py, runs (WI-M3G-10; interfaces.md §3.5; W-05).
 
 ``main`` reads job_params 1.5's ``generate_job`` parameters, runs ``GENERATE_PHASES`` in order (resolve, plan,
 route, phrase, qualify, store), and writes each phase and status to ``generate_runs``, ending with a
@@ -19,7 +19,7 @@ Fail closed:
   fixed allow-list, else ``other`` (no message, and no reflection). The version lookup and every row write are
   inside that boundary, so a run never stays ``running`` on them.
 - A failed or partial run publishes the version it wrote rows for, else null (benchmark 1.3 §7).
-- Every statement passes the schema guard (ADR-008), as the runner's do.
+- Every statement passes the schema guard , as the runner's do.
 - ``round_trip_endpoint`` empty, or of the phraser's model family (benchmark 1.1 ``model_families``), fails qualify
   with ``round_trip_model_missing``, and ``llm_endpoint`` empty fails phrase with ``no_llm_endpoint``. Neither is
   skipped.
@@ -27,12 +27,12 @@ Fail closed:
   lead's Q-W5-01 ruling), and the store puts only the runnable ones in the dataset. A version none of whose items a
   run could read is stored without a dataset and fails ``store: none_qualified``.
 - Production completers are built here only, as counted ``GenerateCompleter``s through ``_route_completion``, each
-  sending its prompt's text from the Prompt Registry (F-109); the quality check's is a judge (``GenerateJudge``,
+  sending its prompt's text from the Prompt Registry ; the quality check's is a judge (``GenerateJudge``,
   F-128). Resolve first finds or registers every pin the job sends (``GENERATE_PROMPTS``): a registry that can't
   give one fails ``resolve`` with its code, before any model call. There is no planning completer: the job reads
   the saved plan, and the plan's estimate already counts its brief's call.
 
-The phase modules come in through the ``Phases`` seam; production uses ``GeneratePhases`` (F-086), as the app
+The phase modules come in through the ``Phases`` seam; production uses ``GeneratePhases`` , as the app
 service principal, which holds no user token:
 - resolve never re-resolves. It reads the ``scopes`` row at (scope_id, scope_version) and returns its stored
   Resolution, keeping the definition on the run. No row, a second row, or a row off its contract or of another
@@ -44,13 +44,13 @@ service principal, which holds no user token:
   predicted or actual pattern was rejected ``route_error:PatternRejected``, both with no SQL and no model call
   before the decision. Any route error or undecidable check makes a finished run ``partial``, except a rejected
   pattern, which was the user's decision.
-- route asks a hand-off cell's Genie Agent (F-079 1.6b, the human's 2026-11-13 06:30 decision, benchmark 1.18) as
-  the run's asking group (ADR-118, AU-4 decision 2): one one-time asking run per question, through
+- route asks a hand-off cell's Genie Agent (1.6b, the human's 2026-11-13 06:30 decision, benchmark 1.18) as
+  the run's asking group (, AU-4 decision 2): one one-time asking run per question, through
   ``group_ask.GroupAgentAsker``, the group read from generate_runs.config_json (``route_error:no_eval_identity``
   when it names none). The question is ``agent_questions.handoff_question``'s: the agent's own, read from its
-  serialized space as the app service principal (Can Edit, SPK-39), else one ``handoff_question@1`` call from its
+  serialized space as the app service principal (Can Edit), else one ``handoff_question@1`` call from its
   title and description. The agent is asked only when no run asking as the group is ``running`` within
-  ``history.GUARD_WINDOW_S`` (F-144's guard), checked just before each ask: one going is ``RunInProgress``, runs
+  ``history.GUARD_WINDOW_S`` ('s guard), checked just before each ask: one going is ``RunInProgress``, runs
   that can't be read ``RunsUnread``.
 - phrase builds one item per routed cell: a hand-off cell's asked question, else its first seed's question,
   through the phrase gate (no call), else one phrasing call. A refused question drops the cell as an excluded
@@ -162,7 +162,7 @@ from genie_one_eval.tracing.generate import trace_items
 
 # --- the parameters: job_params 1.5 generate_job ------------------------------------------------------
 REQUIRED = ("generate_run_id", "catalog", "schema", "scope_id", "scope_version", "plan_version", "warehouse_id")
-# job_params 1.7 (ADR-118, AU-4 decision 4): eval_secret_scope is retired from generate_job. The generate run's hand-off
+# job_params 1.7 (, AU-4 decision 4): eval_secret_scope is retired from generate_job. The generate run's hand-off
 # asks are asked as its asking group (generate_runs.config_json), so no job parameter names a secret scope; an old
 # router's key is an unknown job parameter.
 OPTIONAL = ("llm_endpoint", "round_trip_endpoint", "experiment_folder", "holdout_seed", "holdout_share")
@@ -176,7 +176,7 @@ PATTERNS = {  # each fullmatched; job_params' anchors are implied
     "holdout_seed": re.compile(r"[0-9]+"),
     "holdout_share": re.compile(r"0(\.[0-9]+)?"),
 }
-# An exception's class, named from this list only (no reflection: the WI-M2-27 and WI-M2-29 guards). First match wins.
+# An exception's class, named from this list only (no reflection: the and guards). First match wins.
 ERROR_CLASSES = ((StoreError, "StoreError"), (GenerateCallError, "GenerateCallError"), (SqlError, "SqlError"),
                  (TimeoutError, "TimeoutError"), (PermissionError, "PermissionError"), (OSError, "OSError"),
                  (KeyError, "KeyError"), (ValueError, "ValueError"), (TypeError, "TypeError"),
@@ -356,7 +356,7 @@ class Phases(Protocol):
     def qualify(self, run: Run) -> list: ...  # Qualified
 
 
-# --- the production phases (F-086) --------------------------------------------------------------------
+# --- the production phases  --------------------------------------------------------------------
 def _utc_now() -> datetime:
     return datetime.now(timezone.utc)
 
@@ -444,7 +444,7 @@ def table_records(sp_client, resolution: Mapping, cells, semantics: Mapping, cer
 class RouteExecutor:
     """interfaces.md §3.1's ``execute(sql, *, run_as) -> Key``, the one route and qualify share. Any identity but
     the app service principal is refused before a statement. Each statement runs through the job's store executor,
-    so the schema guard (ADR-008) sees it as it sees the runner's reference SQL: one read-only query may read a
+    so the schema guard  sees it as it sees the runner's reference SQL: one read-only query may read a
     user asset, and anything else is refused."""
 
     def __init__(self, executor: SqlExecutor, now: Callable[[], datetime]):
@@ -484,13 +484,13 @@ class ValuesExecutor:
 
 
 class GeneratePhases:
-    """The production seam (F-086), as the app service principal ``workspace_client``. It never resolves: the scope
+    """The production seam , as the app service principal ``workspace_client``. It never resolves: the scope
     row the backend approved holds the resolution and the plan."""
 
     def __init__(self, workspace_client, *, now: Callable[[], datetime] | None = None, group_jobs=None,
                  group_context=None):
         self.w, self.now = workspace_client, now or _utc_now
-        # ADR-118 (AU-4 decision 2): the asking runs' submitter and the job's own settings; None reads them from the job's
+        # (AU-4 decision 2): the asking runs' submitter and the job's own settings; None reads them from the job's
         # notebook context (jobs/entry.group_bindings), as the runner's ask task does. Tests pass fakes.
         self.group_jobs, self.group_context = group_jobs, group_context
 
@@ -521,7 +521,7 @@ class GeneratePhases:
 
     def plan(self, run: Run) -> tuple[Any, CostEstimate]:
         p = run.params
-        # uc 1.59 (lane M24j): the scopes row's plan is saved in place, so the plan this run was started from is the
+        # uc 1.59 : the scopes row's plan is saved in place, so the plan this run was started from is the
         # copy on its own row; a row from before uc 1.59 has none, and the scopes row holds it as before.
         recorded = run.run_row if run.run_row is not None and run.run_row.get("plan_json") is not None else None
         plan = _document(recorded if recorded is not None else run.scope_row, "plan_json", parse_plan)
@@ -560,7 +560,7 @@ class GeneratePhases:
         certifications = {a.ref: a.certification.status for a in run.resolution.assets}
         run.tables = table_records(self.w, resolution, run.plan.cells, run.semantics, certifications)
         if any(c.target_count >= 1 and c.route_type == CROSS_ROUTE_TYPE for c in run.plan.cells):
-            # AC-WI-M3G-31.3 (restated) and decision (b): the join evidence's reads, once per run, as the plan's
+            # (restated) and decision (b): the join evidence's reads, once per run, as the plan's
             # forecast reads them (backend get_plan), so the route's level and the forecast can't disagree
             run.joins = read_join_inputs(self.w, resolution, list(run.semantics.values()))
         for cell in run.plan.cells:
@@ -621,7 +621,7 @@ class GeneratePhases:
         return RouteOutcome(cell.cell_id, None, None, draft, None)
 
     def _follow_up_outcome(self, run: Run, cell, args: dict):
-        """benchmark 1.44 (lane M14, F-082): every turn routed by route_cell's rules (generate.follow_up), with the
+        """benchmark 1.44 (): every turn routed by route_cell's rules (generate.follow_up), with the
         keyed cells' route arguments; the cell's outcome is turn 1's, at the weakest turn's level, the whole route kept
         in ``run.follow_ups`` for phrase. A turn the route excludes excludes the cell with its reason."""
         routed = follow_up.route_follow_up(cell, **args)
@@ -634,7 +634,7 @@ class GeneratePhases:
     def _handoff(self, run: Run, cell, timezone_name: str):
         """A hand-off cell's routing key: the asking group first (generate_runs.config_json, written at start), then the
         question (no ask yet), then the guard, just before the one ask. Any refusal excludes the cell by class, before
-        the agent is asked. The question is read as the app service principal; the ask is the group's (ADR-118,
+        the agent is asked. The question is read as the app service principal; the ask is the group's (,
         AU-4 decision 2): one asking run per question, never the evaluation identity."""
         try:
             group = self._asking_group(run)
@@ -652,7 +652,7 @@ class GeneratePhases:
 
     def _asking_group(self, run: Run) -> AskingGroup:
         """The group the run's hand-off asks are asked as: the first of generate_runs.config_json.asking_groups (the
-        start writes it, ADR-118 AU-4 decision 1). A row that names none refuses its hand-off cells: no_eval_identity,
+        start writes it, AU-4 decision 1). A row that names none refuses its hand-off cells: no_eval_identity,
         the route's code for a cell with no one to ask as."""
         row = read_row(run.store, run.params.generate_run_id)
         try:
@@ -676,7 +676,7 @@ class GeneratePhases:
                                record=lambda entry: _record_asking(run, entry), now=self.now, base=base)
 
     def _alone(self, run: Run, group: AskingGroup) -> None:
-        """F-144's guard, keyed on the group (ADR-118): no run asking as this group is ``running`` and started within the
+        """'s guard, keyed on the group : no run asking as this group is ``running`` and started within the
         job's longest possible run. Unknown is never "nothing running"."""
         from genie_one_eval.history import GUARD_WINDOW_S
 
@@ -812,7 +812,7 @@ class GeneratePhases:
         single = [c for c in run.candidates if (c.route is None or c.route.kind != "cross_asset")
                   and c.item_kind != "follow_up"]
         verdicts = self._qualify_single(run, single) if single else []
-        # benchmark 1.44 (lane M14, F-082): a follow_up is gated turn by turn, never repaired, its duplicate among
+        # benchmark 1.44 (): a follow_up is gated turn by turn, never repaired, its duplicate among
         # follow_ups and carried items by item_id only, so it never collides with its turn 1's keyed item by pattern.
         held_follow_ups = set(run.carried or ())
         for c in run.candidates:
@@ -829,7 +829,7 @@ class GeneratePhases:
                 except Exception:  # noqa: BLE001 - progress is told, never asked
                     pass
             verdicts.append(verdict)
-        # lane M9 (listed_twice on dev): the gate's duplicate rule holds for a cross candidate too. One whose item_id
+        # (listed_twice on dev): the gate's duplicate rule holds for a cross candidate too. One whose item_id
         # the version carries, or an earlier candidate holds, is its own duplicate, checked no further, so the store
         # keeps the one row its ID has.
         held = set(run.carried or ()) | {c.item_id for c in single}
@@ -894,7 +894,7 @@ class GeneratePhases:
         use = kind == "metric_view" and ref in semantics
         measures = [f.name for f in semantics[ref].measures] if use else []
         # A table's or view's values only for the dimensions its semantics name, never every string column; it has
-        # no measures to mark (AC-WI-M3G-26.5).
+        # no measures to mark .
         use = use or (kind in ("table", "view") and ref in semantics and semantics[ref].kind == "table")
         # scope 1.29: the shared per-asset reader, its STRING plain dimensions in one statement, with no budget.
         dimensions = [d for d in candidate_dimensions(semantics[ref]) if d in names] if use else []
@@ -1036,7 +1036,7 @@ def _record_prompts(run: Run, pins: dict) -> None:
 
 
 def _record_asking(run: Run, entry: dict) -> None:
-    """generate_runs.config_json.asking_runs (ADR-118, AU-4 decision 2): this asking run's entry, replaced by its
+    """generate_runs.config_json.asking_runs (, AU-4 decision 2): this asking run's entry, replaced by its
     (group, run) key, written while the row is live (update_row never writes a finished row)."""
     doc = json.loads(read_row(run.store, run.params.generate_run_id).get("config_json") or "{}")
     update_row(run.store, run.params.generate_run_id,
@@ -1096,7 +1096,7 @@ def _excluded_detail(run: Run) -> list[dict]:
         detail = dict(outcome.excluded_detail or {})
         key = (outcome.excluded, *sorted(detail.items()))
         counts[key] += targets[outcome.cell_id]
-    # GQ4 (benchmark X.next): each item qualify excluded counts once under its first reason, as excluded_by_reason counts
+    # GQ4 (benchmark): each item qualify excluded counts once under its first reason, as excluded_by_reason counts
     # it, with the closed statement detail of the check that gave that reason when it is a re-run's route_error
     for q in run.qualified or []:
         if q.qualification.state != "excluded" or not q.qualification.reasons:
@@ -1269,7 +1269,7 @@ def generate(params: GenerateParams, store: Store, phases: Phases, completers: C
             failed_phase, reason = exc.args
             return _finish(store, params, run, "failed", now, error=f"{failed_phase}: {reason}")
         except Exception as exc:  # never the message: the phase, a code and the class
-            # uc 1.46 (lane M3): a store refusal also names its refusal, a fixed code with no value in it
+            # uc 1.46 : a store refusal also names its refusal, a fixed code with no value in it
             refusal = f" {exc.refusal}" if isinstance(exc, StoreError) else ""
             return _finish(store, params, run, "partial" if run.stored is not None else "failed", now,
                            error=f"{phase}: phase_error {error_class(exc)}{refusal}")

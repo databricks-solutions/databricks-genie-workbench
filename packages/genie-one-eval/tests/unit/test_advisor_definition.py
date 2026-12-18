@@ -50,7 +50,8 @@ def test_definition_requests_only_a_closed_server_selection() -> None:
     for term in ("JSON", "required_output_schema.intent", "publication_id", "evidence_packet",
                  "evidence_refs", "guide_refs", "allowed_guide_sections"):
         assert term in instructions
-    assert "no prose" in instructions.lower()
+    # The Agent selects; the server renders every fact. Its only prose is an optional note the server checks.
+    assert "no summary" in instructions.lower() and "the server checks it" in instructions.lower()
     assert "retrieved this turn" in instructions.lower()
     examples = json.dumps(definition["paired_examples"])
     intents = set(re.findall(r"\b(?:explain|ask|suggest)_\w+", instructions + examples))

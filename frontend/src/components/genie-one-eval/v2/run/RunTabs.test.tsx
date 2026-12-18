@@ -89,8 +89,8 @@ async function openOtherChecks() {
   expect(details.open).toBe(true)
 }
 
-describe("wi_m2_14 Run detail tabs (WI-M2-14, AC-01, AC-08)", () => {
-  it("wi_m2_14 a finished run opens on Summary with the headline and suggested changes under it (AC-WI-M2-14.1, AC-WI-UX2-04.1)", async () => {
+describe("Run detail tabs", () => {
+  it("a finished run opens on Summary with the headline and suggested changes under it", async () => {
     await render()
     expect(tab("overview").getAttribute("aria-selected")).toBe("true")
     expect(visiblePanel()?.id).toBe("g1e-detail-panel-overview")
@@ -108,9 +108,9 @@ describe("wi_m2_14 Run detail tabs (WI-M2-14, AC-01, AC-08)", () => {
     expect(causes.compareDocumentPosition(answers) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
-  // Superseded by WI-UX2-07: the third tab reads Fixes (ux-spec Screen 10); its route stays `recommendations`.
-  // Superseded by F-161: Path map (ux-spec Screen 9) sits between Questions and Fixes, as frame 09-pathmap has it.
-  it("wi_m2_14 the tabs are Summary, Questions, Path map, Fixes and Report in a tablist, with aria-selected (AC-WI-M2-14.1)", async () => {
+  // The third tab reads Fixes (ux-spec Screen 10); its route stays `recommendations`.
+  // Path map (ux-spec Screen 9) sits between Questions and Fixes, as frame 09-pathmap has it.
+  it("the tabs are Summary, Questions, Path map, Fixes and Report in a tablist, with aria-selected", async () => {
     await render()
     const list = host.querySelector("[role='tablist']")!
     const tabs = [...list.querySelectorAll("[role='tab']")]
@@ -169,9 +169,9 @@ describe("wi_m2_14 Run detail tabs (WI-M2-14, AC-01, AC-08)", () => {
   })
 })
 
-// Part I, R2: published counts open the exact IDs they count, independently of mutable filters.
-describe("wi_m2_14 a measure or cause opens Questions filtered (WI-M2-14, AC-03)", () => {
-  it("wi_m2_14 the headline's wrong count opens Questions on the wrong answers (AC-WI-M2-14.3)", async () => {
+// Published counts open the exact IDs they count, independently of mutable filters.
+describe("a measure or cause opens Questions filtered", () => {
+  it("the headline's wrong count opens Questions on the wrong answers", async () => {
     // The headline counts rows_match only (ANSWER_CHECKS); HEADLINE's 40 of 42 needs q-19's rows to fail too,
     // which M2_QUESTIONS' facts-only miss doesn't give.
     api.getGenieOneEvalRun.mockResolvedValue(runDetail({
@@ -218,14 +218,14 @@ describe("wi_m2_14 a measure or cause opens Questions filtered (WI-M2-14, AC-03)
     expect(q("g1e-q-row")?.textContent).toContain("You marked Wrong · This run: Calculation matched")
   })
 
-  it("wi_m2_14 a measure row opens Questions on its failed questions (AC-WI-M2-14.3)", async () => {
+  it("a measure row opens Questions on its failed questions", async () => {
     await render()
     await openOtherChecks()
     await click("g1e-answers-source-quality-open")
     expectCohort("Source quality", ["q-net-revenue-last-q"])
   })
 
-  it("wi_m2_14 a cause opens Questions on its questions (AC-WI-M2-14.3)", async () => {
+  it("a cause opens Questions on its questions", async () => {
     await render()
     const row = host.querySelector("[data-testid='g1e-causes-row']") as HTMLButtonElement
     expect(row.getAttribute("data-category")).toBe("conflicting_definitions")
@@ -273,7 +273,7 @@ describe("wi_m2_14 a measure or cause opens Questions filtered (WI-M2-14, AC-03)
   })
 })
 
-describe("wi_m2_14 Run detail states (WI-M2-14, AC-06, AC-07, ux-spec Run detail)", () => {
+describe("Run detail states", () => {
   it("wi_m2_14 loading shows a header skeleton and the Summary's skeleton", async () => {
     api.getGenieOneEvalRun.mockReturnValue(new Promise(() => {}))
     await render()
@@ -289,7 +289,7 @@ describe("wi_m2_14 Run detail states (WI-M2-14, AC-06, AC-07, ux-spec Run detail
     expect(visiblePanel()?.querySelector("[data-testid='g1e-answers-loading']")).not.toBeNull()
   })
 
-  it("wi_m2_14 running: every tab is disabled with Results appear when grading finishes, and no scorecard is asked for (AC-WI-M2-14.5)", async () => {
+  it("running: every tab is disabled with Results appear when grading finishes, and no scorecard is asked for", async () => {
     vi.useFakeTimers()
     api.getGenieOneEvalRun.mockResolvedValue(RUNNING)
     api.getGenieOneEvalRunProgress.mockResolvedValue(runProgress())
@@ -302,7 +302,7 @@ describe("wi_m2_14 Run detail states (WI-M2-14, AC-06, AC-07, ux-spec Run detail
     expect(api.getGenieOneEvalRunScorecard).not.toHaveBeenCalled()
   })
 
-  it("wi_m2_14 running, with the route on Questions: that panel says Results appear when grading finishes too (AC-WI-M2-14.5)", async () => {
+  it("running, with the route on Questions: that panel says Results appear when grading finishes too", async () => {
     vi.useFakeTimers()
     api.getGenieOneEvalRun.mockResolvedValue(RUNNING)
     api.getGenieOneEvalRunProgress.mockResolvedValue(runProgress())
@@ -311,7 +311,7 @@ describe("wi_m2_14 Run detail states (WI-M2-14, AC-06, AC-07, ux-spec Run detail
     expect(visiblePanel()?.textContent).toBe("Results appear when grading finishes")
   })
 
-  it("wi_m2_14 partial: the amber banner above the tabs, and the headline still renders, tagged partial (AC-WI-M2-14.5)", async () => {
+  it("partial: the amber banner above the tabs, and the headline still renders, tagged partial", async () => {
     api.getGenieOneEvalRun.mockResolvedValue(runDetail({ questions: M2_QUESTIONS, asks_failed: 2 }, { status: "partial", headline: { ...HEADLINE, partial: true } }))
     api.getGenieOneEvalRunScorecard.mockResolvedValue({ built: true, data: scorecard({ status: "partial" }) })
     await render()
@@ -349,7 +349,7 @@ describe("wi_m2_14 Run detail states (WI-M2-14, AC-06, AC-07, ux-spec Run detail
   })
 
   // api 1.21 headline() is null unless the run succeeded or is partial, so a failed run never shows one.
-  it("wi_m2_14 failed: the error card heads the screen above the tabs, and no headline (AC-WI-M2-14.5)", async () => {
+  it("failed: the error card heads the screen above the tabs, and no headline", async () => {
     api.getGenieOneEvalRun.mockResolvedValue(runDetail({ questions: M2_QUESTIONS, asks_failed: 0, error: "grade failed: timeout" }, { status: "failed", headline: null }))
     await render()
     const card = q("g1e-detail-failed")!
@@ -377,7 +377,7 @@ describe("wi_m2_14 Run detail states (WI-M2-14, AC-06, AC-07, ux-spec Run detail
     expect(q("g1e-summary-open-questions")).toBeNull()
   })
 
-  it("wi_m2_14 failed with question results but no headline: the error card, never No results were published (review r1 P2)", async () => {
+  it("failed with question results but no headline: the error card, never No results were published", async () => {
     api.getGenieOneEvalRun.mockResolvedValue(runDetail({ questions: M2_QUESTIONS, asks_failed: 0, error: "publish failed" }, { status: "failed" }))
     await render()
     expect(q("g1e-detail-failed")?.textContent).not.toContain("publish failed")
@@ -387,7 +387,7 @@ describe("wi_m2_14 Run detail states (WI-M2-14, AC-06, AC-07, ux-spec Run detail
     expect(rowIds()).toHaveLength(M2_QUESTIONS.length)
   })
 
-  it("wi_m2_14 progress ends, then the results fetch fails: Summary shows the load error with Try again, and the retry shows the headline (review r1 P1)", async () => {
+  it("progress ends, then the results fetch fails: Summary shows the load error with Try again, and the retry shows the headline", async () => {
     vi.useFakeTimers()
     api.getGenieOneEvalRun
       .mockResolvedValueOnce(RUNNING)

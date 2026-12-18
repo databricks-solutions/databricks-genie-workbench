@@ -60,7 +60,7 @@ describe("wi_m3g_18 a benchmark run's trend point is its by-level headline, neve
   })
 })
 
-describe("wi_ux2_03 the sparkline (AC-WI-UX2-03.1)", () => {
+describe("the sparkline", () => {
   it("wi_ux2_03 one run is no trend: nothing is drawn", async () => {
     await act(async () => root.render(<Sparkline runs={[run("r-1", 1, 20)]} />))
     expect(host.querySelector("[data-testid='g1e-sparkline']")).toBeNull()
@@ -73,7 +73,7 @@ describe("wi_ux2_03 the sparkline (AC-WI-UX2-03.1)", () => {
   })
 })
 
-describe("wi_ux2_08 the trend chart (AC-WI-UX2-08.1)", () => {
+describe("the trend chart", () => {
   it("wi_ux2_08 a dot per run, the baseline as ★, and a caption naming the span", async () => {
     await act(async () => root.render(<TrendChart runs={[run("r-1", 1, 20), run("r-2", 3, 26), run("r-3", 5, 30)]} baselineId="r-1" />))
     expect(host.querySelectorAll("[data-testid='g1e-trend-point']")).toHaveLength(2)
@@ -88,7 +88,7 @@ describe("wi_ux2_08 the trend chart (AC-WI-UX2-08.1)", () => {
   })
 })
 
-describe("wi_ux2_10 the trend chart matches the frame (AC-WI-UX2-10.5: gridlines and dates)", () => {
+describe("the trend chart matches the frame", () => {
   const labels = (selector: string) => [...host.querySelectorAll(selector)].map((el) => el.textContent)
 
   it("wi_ux2_10 a labelled gridline every 10 points spans the plotted range", async () => {

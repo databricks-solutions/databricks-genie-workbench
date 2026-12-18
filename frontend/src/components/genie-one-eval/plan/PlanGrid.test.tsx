@@ -55,7 +55,7 @@ function costEstimate(overrides: Partial<CostEstimate> = {}): CostEstimate {
     model_calls: { ...exampleEstimate().model_calls, rubric: 0 }, ...overrides })
 }
 
-/** The fixture's model calls, so a kind the estimate gains (repair, at F-141 step d) moves these pins with it. */
+/** The fixture's model calls, so a kind the estimate gains (repair) moves these pins with it. */
 function fixtureCalls(): number {
   const total = modelCallTotal(costEstimate())
   if (total.kind !== "known") throw new Error("the fixture's model calls aren't all counted")
@@ -465,7 +465,7 @@ describe("G4 Plan preview: the selected targets, not the largest cell or the sav
 })
 
 describe("wi_m3g_16 Plan grid: the grid and saving it (AC-08)", () => {
-  it("wi_m3g_16 the grid has a row per asset and a column per shape, never a route column (AC-WI-UX2-11.28)", async () => {
+  it("the grid has a row per asset and a column per shape, never a route column", async () => {
     await render()
     expect(api.getGenieOneEvalScopePlan).toHaveBeenCalledWith(SCOPE_ID)
     expect(qa("g1e-plan-row-asset").map((el) => el.querySelector("span")?.textContent)).toEqual(["mv_revenue", "Via a Genie Agent"])
@@ -480,7 +480,7 @@ describe("wi_m3g_16 Plan grid: the grid and saving it (AC-08)", () => {
     expect(api.getGenieOneEvalScopeEstimate).toHaveBeenCalledWith(SCOPE_ID, 1)
   })
 
-  it("wi_ux2_11 one plain line says what the numbers are, between the summary and the grid (AC-WI-UX2-11.28)", async () => {
+  it("one plain line says what the numbers are, between the summary and the grid", async () => {
     await render()
     expect(text("g1e-plan-explainer")).toBe(GRID_EXPLAINER_TEXT)
     const summary = q("g1e-plan-summary")!
@@ -496,13 +496,13 @@ describe("wi_m3g_16 Plan grid: the grid and saving it (AC-08)", () => {
       .toEqual(["shape_lookup", "shape_aggregation", "shape_comparison", "shape_top_n", "shape_time_filter"])
   })
 
-  it("wi_ux2_11 the coverage line leads the grid and counts only the assets in the plan (AC-WI-UX2-11.28)", async () => {
+  it("the coverage line leads the grid and counts only the assets in the plan", async () => {
     await render()
     expect(text("g1e-plan-coverage")).toBe("Covers all 2 assets in this plan.")
     expect(q("g1e-plan-coverage")!.compareDocumentPosition(q("g1e-plan-grid")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
-  it("wi_ux2_11 a count set to 0 moves its asset out of coverage, live, with the one line naming it (AC-WI-UX2-11.28)", async () => {
+  it("a count set to 0 moves its asset out of coverage, live, with the one line naming it", async () => {
     await render()
     await typeInto(MV.count, "0")
     expect(text("g1e-plan-coverage")).toBe("Covers 1 of 2 assets in this plan.")
@@ -510,7 +510,7 @@ describe("wi_m3g_16 Plan grid: the grid and saving it (AC-08)", () => {
     expect(q("g1e-plan-gap")?.closest("details")).toBeNull()
   })
 
-  it("wi_ux2_11 a zero asset in All other assets is covered by the line, which names Show them until it is shown (AC-WI-UX2-11.28)", async () => {
+  it("a zero asset in All other assets is covered by the line, which names Show them until it is shown", async () => {
     // Nine assets: the grid itemises eight, so the ninth, at 0, is in All other assets.
     const cells = Array.from({ length: 9 }, (_, i) => ({ ...PLAN_CELLS[0], cell_id: `c-t${i}`, asset_ref: `main.demo.t${i}`, target_count: i < 8 ? 5 : 0 }))
     api.getGenieOneEvalScopePlan.mockResolvedValue(built(plan({ cells })))
@@ -590,7 +590,7 @@ describe("wi_m3g_16 Plan grid: the grid and saving it (AC-08)", () => {
     expect(api.getGenieOneEvalScopePlan).toHaveBeenCalledTimes(1)
   })
 
-  it("wi_ux2_11 one filled button, Generate questions, saved or not; unsaved, it says it saves and starts (AC-WI-UX2-11.32)", async () => {
+  it("one filled button, Generate questions, saved or not; unsaved, it says it saves and starts", async () => {
     await render()
     expect(primaries(host)).toEqual(["Generate questions"])
     expect(q("g1e-plan-generate-label")).toBeNull()
@@ -834,7 +834,7 @@ describe("wi_m3g_16 R-07 getScopePlan (AC-08, AC-10, AC-12, AC-13)", () => {
 })
 
 describe("wi_m3g_16 R-08 planFromBrief (AC-09, AC-13)", () => {
-  it("wi_m3g_16 a described change applied to the plan is unsaved until Generate saves it (AC-WI-UX2-11.29)", async () => {
+  it("a described change applied to the plan is unsaved until Generate saves it", async () => {
     api.proposeGenieOneEvalScopePlanFromBrief.mockImplementation(async (_id: string, brief: string) =>
       built(plan({ plan_version: null, source: "brief", brief, cells: plan().cells.map((c) => (c.cell_id === MV_CELL ? { ...c, target_count: 9 } : c)) })))
     await render()
@@ -862,7 +862,7 @@ describe("wi_m3g_16 R-08 planFromBrief (AC-09, AC-13)", () => {
   it("wi_m3g_16 a brief error keeps the shown plan", async () => {
     const cases: [unknown, () => void][] = [
       [scopeError(422, "asset_outside_scope", { asset: "main.other.t" }), () => expect(text("g1e-plan-brief-error")).toBe("main.other.t isn't in this scope.")],
-      // Review r1 P1-5: a 422 is a length error only on verified evidence (loc body.brief, type string_too_long).
+      // A 422 is a length error only on verified evidence (loc body.brief, type string_too_long).
       [apiError(422, { detail: [{ msg: SECRET_DETAIL }] }), () => expect(text("g1e-plan-brief-error")).toBe(BRIEF_ERROR_TEXT)],
       [apiError(422, { detail: [{ type: "string_too_long", loc: ["body", "brief"], msg: SECRET_DETAIL }] }), () => expect(text("g1e-plan-brief-error")).toBe(BRIEF_TOO_LONG_TEXT)],
       [apiError(422, { detail: [{ type: "string_too_long", loc: ["body", "other"], msg: SECRET_DETAIL }] }), () => expect(text("g1e-plan-brief-error")).toBe(BRIEF_ERROR_TEXT)],
@@ -872,7 +872,7 @@ describe("wi_m3g_16 R-08 planFromBrief (AC-09, AC-13)", () => {
       }],
       [apiError(502), () => expect(q("g1e-plan-brief-error-upstream")).not.toBeNull()],
       [apiError(500), () => expect(text("g1e-plan-brief-error")).toBe(BRIEF_ERROR_TEXT)],
-      // Review r1 P1-5: an unknown code, and a known code the brief route doesn't document, are the generic copy.
+      // An unknown code, and a known code the brief route doesn't document, are the generic copy.
       [scopeError(422, "not_a_code"), () => expect(text("g1e-plan-brief-error")).toBe(BRIEF_ERROR_TEXT)],
       [scopeError(422, "filtered_dimension_grouped", { cell_id: MV_CELL }), () => expect(text("g1e-plan-brief-error")).toBe(BRIEF_ERROR_TEXT)],
       [scopeError(409, "over_cost_cap", { asks: 1, model_calls: 1 }), () => expect(text("g1e-plan-brief-error")).toBe(BRIEF_ERROR_TEXT)],
@@ -1392,7 +1392,7 @@ describe("wi_m3g_16 R-10 getScopeEstimate (AC-11, AC-13)", () => {
   })
 })
 
-describe("lane M24j follow-up: a plan a re-resolve changed under is checked again before it generates", () => {
+describe("follow-up: a plan a re-resolve changed under is checked again before it generates", () => {
   it("says the scope changed, and Generate saves it (the recheck) before it starts the saved plan", async () => {
     api.getGenieOneEvalScopePlan.mockResolvedValue(built(plan({ needs_recheck: true })))
     await render()
@@ -1510,7 +1510,7 @@ describe("wi_m3g_16 R-11 startGenerate (AC-11, AC-13)", () => {
     expect(api.startGenieOneEvalGenerate).toHaveBeenCalledTimes(1)
     expect(api.startGenieOneEvalGenerate).toHaveBeenCalledWith(SCOPE_ID, 1)
     expect(q("g1e-plan-generate-started")?.textContent).toContain(GENERATION_STARTED_TEXT)
-    // Smoke P8: the run is linked, never its number; and the wizard is told, to open step 4.
+    // The run is linked, never its number; and the wizard is told to open step 4.
     const link = q("g1e-plan-generate-job-run") as HTMLAnchorElement
     expect([link.tagName, link.getAttribute("href"), link.textContent]).toEqual(["A", GENERATE_STARTED_EXAMPLE.job_run_url, JOB_RUN_TEXT])
     expect(q("g1e-plan-generate-started")!.textContent).not.toContain(String(GENERATE_STARTED_EXAMPLE.job_run_id))
@@ -1640,7 +1640,7 @@ describe("wi_m3g_16 R-11 startGenerate (AC-11, AC-13)", () => {
 // Review r1's proposed check, on the screen: at every response boundary, a reply with one identity or one
 // field sent mismatched is refused whole. Its content stays hidden, the error card shows, and Save, the
 // brief and Generate stay closed until the plan is read again. The values are the reviewer's probes.
-describe("wi_m3g_16 every boundary refuses a mismatched reply: hidden content, closed actions (review r1)", () => {
+describe("every boundary refuses a mismatched reply: hidden content, closed actions (review r1)", () => {
   const MARK = "main.other.leaked_asset"
   const edited = [{ ...PLAN_CELLS[0], target_count: 7 }, PLAN_CELLS[1]]
   const savedAs = (overrides: Partial<Plan>) => plan({ scope_version: 2, plan_version: 2, source: "edited", cells: edited, ...overrides })
@@ -1910,7 +1910,7 @@ describe("wi_m3g_16 api 1.17's planner codes on the Plan grid", () => {
   })
 })
 
-describe("wi_m3g_04 Plan grid: a cell that can't be planned says why (F-077, api 1.28)", () => {
+describe("Plan grid: a cell that can't be planned says why (api 1.28)", () => {
   const NOT_PLANNED: NotPlannedCell = {
     asset_ref: "main.demo.mv_revenue", shape: "aggregation", route_type: "metric_view", measure: "net_revenue",
     group_by: ["region"], filters: [{ dimension: "region", op: "eq", values: ["EMEA"] }], time_grain: null,
@@ -1985,7 +1985,7 @@ describe("wi_m3g_04 Plan grid: a cell that can't be planned says why (F-077, api
   })
 })
 
-describe("wi_ux2_11 Plan step: what the plan holds, at a glance (AC-WI-UX2-11.7)", () => {
+describe("Plan step: what the plan holds, at a glance", () => {
   const cellFor = (i: number, over: Partial<PlanCell> = {}): PlanCell => ({
     ...PLAN_CELLS[0], cell_id: `c-${String(i).padStart(16, "0")}`, asset_ref: `main.demo.t${i}`, target_count: i + 1, ...over,
   })
@@ -2044,7 +2044,7 @@ describe("wi_ux2_11 Plan step: what the plan holds, at a glance (AC-WI-UX2-11.7)
     expect(findings(screenText(host))).toEqual([])
   })
 
-  it("lane Q10 a count's spoken name is its asset's name, not the asset's three-part path", async () => {
+  it("a count's spoken name is its asset's name, not the asset's three-part path", async () => {
     await render()
     const name = q(MV.count)?.getAttribute("aria-label") ?? ""
     expect(name).toContain("mv_revenue")
@@ -2121,7 +2121,7 @@ describe("wi_ux2_11 Plan step: what the plan holds, at a glance (AC-WI-UX2-11.7)
   it("wi_ux2_11 set-aside reasons read as words; a check this screen doesn't know is other", () => {
     expect(setAsideReasonText("phrase:one_per_cell")).toBe("a hand-off to a Genie Agent asks one question")
     expect(setAsideReasonText("route_error:SomeError")).toBe("couldn't be answered")
-    // Lane M24h (3 L3-27): an undecidable check says which check couldn't finish, never a bare "couldn't be checked".
+    // An undecidable check says which check couldn't finish, never a bare "couldn't be checked".
     expect(setAsideReasonText("deterministic:undecidable")).toBe("couldn't be run twice to compare")
     expect(setAsideReasonText("quality:undecidable")).toBe("the quality judge couldn't decide")
     expect(setAsideReasonText("degenerate_key:undecidable")).toBe("its answer's columns couldn't be read")
@@ -2225,7 +2225,7 @@ describe("wi_ux2_11 Plan step: what the plan holds, at a glance (AC-WI-UX2-11.7)
     expect(text("g1e-plan-label")).toBe("Plan v2")
   })
 
-  it("wi_ux2_11 Describe a change applies its counts as unsaved, with Undo, and Generate saves them (AC-WI-UX2-11.29)", async () => {
+  it("Describe a change applies its counts as unsaved, with Undo, and Generate saves them", async () => {
     api.proposeGenieOneEvalScopePlanFromBrief.mockResolvedValue(built(plan({
       plan_version: null, source: "brief", brief: "More comparisons",
       cells: [{ ...PLAN_CELLS[0], target_count: 6 }, PLAN_CELLS[1]],
@@ -2272,7 +2272,7 @@ describe("wi_ux2_11 Plan step: what the plan holds, at a glance (AC-WI-UX2-11.7)
     expect(text("g1e-plan-estimate-time")).toBe(NO_TIME_HOW_TEXT)
   })
 
-  /** The lead's estimate change (2026-11-15 01:10): estimated_minutes, generate and run. */
+  /** Estimate change tracking: estimated_minutes, generate and run. */
   const withMinutes = (generate: number | null, run: number | null) =>
     api.getGenieOneEvalScopeEstimate.mockImplementation(async (_id: string, planVersion: number) =>
       built({ ...costEstimate({ scope_version: planVersion + 1, plan_version: planVersion }), estimated_minutes: { generate, run } }))
@@ -2315,7 +2315,7 @@ describe("wi_ux2_11 Plan step: what the plan holds, at a glance (AC-WI-UX2-11.7)
   })
 })
 
-describe("wi_ux2_11 Plan grid: one count per asset per shape, and the Also line (AC-WI-UX2-11.28, 11.30)", () => {
+describe("Plan grid: one count per asset per shape, and the Also line (11.30)", () => {
   const MV_ASSET = "main.demo.mv_revenue"
   const cellOf = (over: Partial<PlanCell>): PlanCell => ({ ...PLAN_CELLS[0], ...over })
   /** mv_revenue's comparison slot: a metric view, a table and a cross-asset; the agent's aggregation. */
@@ -2388,12 +2388,12 @@ describe("wi_ux2_11 Plan grid: one count per asset per shape, and the Also line 
     expect(countValue("g1e-plan-also-ambiguous")).toBe("3")
     expect(countValue("g1e-plan-also-follow_up")).toBe("1")
     expect(q("g1e-plan-also-persona")).toBeNull()
-    // Walk W18: one total. The summary's count is the grid's Total; the Also line's are said apart.
+    // One total. The summary's count is the grid's Total; the Also line's are said apart.
     expect(text("g1e-plan-total")).toBe("7")
     expect(text("g1e-plan-summary")).toBe("A plan of 7 questions, with your changes. 6 more under Also, separate from the grid.")
   })
 
-  it("walk W18: the summary never adds the Also kinds into its total", () => {
+  it("the summary never adds the Also kinds into its total", () => {
     expect(planSummaryText("default", false, 1, 0, "Quarterly sales")).toBe("1 question from Quarterly sales, based on how often the data is used.")
     expect(planSummaryText("brief", false, 3, 0, "Quarterly sales")).toBe("3 questions from Quarterly sales, based on your description.")
     expect(planSummaryText("default", false, 27, 3)).toBe("A default plan of 27 questions, weighted by how often each asset is used. 3 more under Also, separate from the grid.")
@@ -2607,7 +2607,7 @@ describe("G4 confirmation and recovery", () => {
   })
 })
 
-describe("wi_ux2_11 the Plan step while a generate run is queued or running (AC-WI-UX2-11.32)", () => {
+describe("the Plan step while a generate run is queued or running", () => {
   it.each(["queued", "running"] as const)("a %s run on mount: Generate reads Generating now and is off; See progress opens step 4", async (status) => {
     api.getGenieOneEvalLatestGenerateRun.mockResolvedValue(built(runOf(status)))
     await render()

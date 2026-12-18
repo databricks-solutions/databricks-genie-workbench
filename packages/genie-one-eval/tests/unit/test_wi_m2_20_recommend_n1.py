@@ -1,4 +1,4 @@
-"""WI-M2-20 review r2 N1, decided past the cap: a Page or domain plan keeps its required
+"""review r2 N1, decided past the cap: a Page or domain plan keeps its required
 structure outside model text.
 
 For each of the five actions (``create_page``, ``update_page``, ``consolidate_pages``,

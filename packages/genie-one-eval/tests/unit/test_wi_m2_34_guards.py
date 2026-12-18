@@ -1,4 +1,4 @@
-"""WI-M2-34 AC-WI-M2-34.2 and .4: data for the shared guard kit (tests/unit/guardkit.py).
+"""and .4: data for the shared guard kit (tests/unit/guardkit.py).
 
 Every MLflow name comes from the mirror (contracts/mlflow_conventions.py), by construction:
 - **no literal spells one**: a string starting ``g1e.``, ``poll.``, ``sql.``, ``genie_one.``,
@@ -46,7 +46,7 @@ NOT_USED_IN_MLFLOW_MODULES = frozenset({"align", "start", "register"})  # regist
 EMIT = "tracing/emit.py"
 # W-08 part 2 review r2 #2: MLflow's trace deletion (and the client that reaches it) only in the
 # one owner check, which retires a trace only once its run, question and repeat tags are the
-# observation's own, like F-065's deleter (test_wi_m2_29_guard).
+# observation's own, like deleter (test_wi_m2_29_guard).
 RETIRE_SITE = ("tracing/build.py", "replace_trace")
 TRACE_RETIREMENT = frozenset({"delete_traces", "delete_trace"})
 REGISTRY = "scorers/prompts/registry.py"

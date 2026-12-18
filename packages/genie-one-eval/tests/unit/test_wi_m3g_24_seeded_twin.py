@@ -1,4 +1,4 @@
-"""WI-M3G-24 offline (package/seeded_defects.yaml twin): the twin's plant-and-reset statements and the checker,
+"""WI-M3G-24 offline: the twin's plant-and-reset statements and the checker,
 before the twin's grants. The script only prints statements a person runs; the checker scores a run's evidence. Both
 are tested here on synthetic plans and evidence: no workspace is called. Every name below is made up."""
 

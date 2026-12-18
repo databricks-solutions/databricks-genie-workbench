@@ -1,4 +1,4 @@
-"""CW9 (the human's walk): a run's answer cited a table, and the run said it cited no sources.
+"""A run's answer cited a table, and the run said it cited no sources.
 
 Two faults, each pinned here:
 - the API target's run ask (``ApiAskTarget.ask``) built its observation without parsing the answer's citations, so a

@@ -36,7 +36,7 @@ const WIZARD = "src/components/genie-one-eval/v2/new-scope/NewScopeWizard.tsx"
 const PICKER = "src/components/genie-one-eval/scope/ScopePicker.tsx"
 const ASSET_PICKER = "src/components/genie-one-eval/scope/AssetPicker.tsx"
 const NAV = "src/lib/navigation.ts"
-// Every F-092 test file runs for every plant.
+// Every test file runs for every plant.
 const TEST = [
   "src/lib/genie-one-eval-scope.test.ts",
   "src/lib/navigation.test.ts",
@@ -56,10 +56,10 @@ const PLANTS = [
   // R-05 and R-06, wrong owner and late
   ["R-05 late: readiness of another version accepted", LIB, "&& matches(readiness, { scope_id: scopeId, scope_version: version })", "&& matches(readiness, { scope_id: scopeId })"],
   ["R-06 wrong owner: the plan step mounts another scope's grid", PAGE, "if (!adoptScope(scope, scopeId) || !Array.isArray(list.data))", "if (!Array.isArray(list.data))"],
-  // Review r1 P1-1: an existing scope saves its whole definition
+  // An existing scope saves its whole definition
   ["P1-1 save: the PUT sends only name, domains and assets", PICKER, "scopeInputFrom(baseDefinition as ScopeDefinition, screen)", "({ name, ...screen })"],
   ["P1-1 save: one input field (cost_cap) isn't carried", LIB, "\"asset_cap\", \"cost_cap\"] as const", "\"asset_cap\"] as const"],
-  // Review r1 P1-2: every version identity, exactly
+  // Every version identity, exactly
   ["P1-2 version: an estimate's scope_version ignored (the probe's 999)", LIB, "matches(estimate, { scope_id, scope_version, plan_version })", "matches(estimate, { scope_id, plan_version })"],
   ["P1-2 version: a brief plan's scope_version ignored", LIB, "matches(plan, { scope_id: scopeId, scope_version: scopeVersion, plan_version: null, source: \"brief\", brief })", "matches(plan, { scope_id: scopeId, plan_version: null, source: \"brief\", brief })"],
   ["P1-2 version: the brief sent not compared", LIB, "plan_version: null, source: \"brief\", brief })", "plan_version: null, source: \"brief\" })"],
@@ -67,15 +67,15 @@ const PLANTS = [
   ["P1-2 version: a save reply's version only above, not exactly next", LIB, "return matches(ref, { scope_id: scopeId, version })", "return ref != null && ref.scope_id === scopeId && (ref.version as number) >= version"],
   ["P1-2 version: a resolve's version not checked", LIB, "return matches(reply, { scope_id: scopeId, version }) &&", "return matches(reply, { scope_id: scopeId }) &&"],
   ["P1-2 version: a plan save's pinned scope version not checked", LIB, "scope_id: scopeId, scope_version: scopeVersion, plan_version: planVersion,", "scope_id: scopeId, plan_version: planVersion,"],
-  // Review r1 P1-3: saved cells compared whole
+  // Saved cells compared whole
   ["P1-3 cells: only cell_id and target_count compared", LIB, "return sent.every((cell) => byId.has(cell.cell_id) && same(byId.get(cell.cell_id), cell))", "return sent.every((cell) => byId.has(cell.cell_id) && byId.get(cell.cell_id)!.target_count === cell.target_count)"],
   // The refusal itself: an error card, and the actions closed
   ["refusal: Generate opens despite a refused reply", LIB, "|| refusedOverCap || started || rejected) return false", "|| refusedOverCap || started) return false"],
-  // Review r1 P1-4: creation is its own route state
+  // Creation is its own route state
   ["P1-4 route: the ID new parses as creation", NAV, "if (scopeId) {", "if (scopeId && scopeId !== \"new\") {"],
   ["P1-4 page: the ID new opens the creation picker", PAGE, "scopeId={scopeId ?? null}", "scopeId={scopeId === \"new\" ? null : scopeId ?? null}"],
   ["P1-4 page: the ID new never plans", WIZARD, "{current.step === \"plan\" && scopeId != null && (", "{current.step === \"plan\" && scopeId != null && scopeId !== \"new\" && ("],
-  // Review r1 P1-5: error copy from an allow-list
+  // Error copy from an allow-list
   ["P1-5 copy: any 422 reads as the brief's length", LIB, "return type === \"string_too_long\" && Array.isArray(loc)", "return true || Array.isArray(loc)"],
   ["P1-5 copy: an unverified 422 on the brief reads as its length", GRID, "if (isBriefTooLong(err)) {", "if (isBriefTooLong(err) || (err as { status?: number }).status === 422) {"],
   ["P1-5 copy: the allow-list ignored", LIB, "return allowed?.includes(read.code) ? read : null", "return read"],

@@ -1,4 +1,4 @@
-"""qa's oracle for Answer accuracy (the human's CD2f and CD2g).
+"""An independent oracle for Answer accuracy.
 
 The fixture has the shape of the first dev run (terminal path, before the reference-data grant):
 every question passed on `citation_match` while `rows_match` was `not_evaluable` (`reference_failed`),
@@ -76,7 +76,7 @@ def _verdict(check: str | None, rows: dict[str, dict], counts: bool) -> str | No
     if check == "rows_match":  # reference SQL: graded by rows_match alone, whatever the judge's trust
         row = rows.get("rows_match")
         return row["outcome"] if row and row["outcome"] in ("pass", "fail") else None
-    # Lane B8 (amends CD2g): the ADR-030 chain grades human ground truth, so it counts whatever the judge's trust.
+    # The chat check chain grades human ground truth, so it counts whatever the judge's trust.
     facts = rows.get("facts_match")
     if facts is None:
         return None
@@ -139,7 +139,7 @@ VALUES_FOUND_PASS = [("facts_match", "not_evaluable", "values_found", None),
 VALUES_FOUND_FAIL = [("facts_match", "not_evaluable", "values_found", None),
                      ("correctness", "uncalibrated", None, {"verdicts": {"1": "fail", "2": "pass"}})]
 
-# AC-WI-M1-19.1's second case: 4 questions with an evaluable rows_match, 3 of them passing.
+# The second case: 4 questions with an evaluable rows_match, 3 of them passing.
 FOUR_EVALUABLE = {"q-01": "pass", "q-02": "pass", "q-03": "pass", "q-04": "fail"}
 
 
@@ -226,7 +226,7 @@ def _summaries(monkeypatch, doc: dict) -> list[dict]:
 
 
 def test_wi_m1_19_oracle_matches_the_ac_text():
-    """The oracle itself, against AC-WI-M1-19.1's literal values (runs today; not xfail)."""
+    """The oracle itself, against hand-computed literal values (runs today; not xfail)."""
     base = _fixture()
     assert oracle(base) == {"value": None, "evaluable": 0, "total": 5}
     four = _set(base, "rows_match", FOUR_EVALUABLE)
@@ -252,7 +252,7 @@ def test_wi_m1_19_accuracy_needs_an_evaluable_answer_verdict(monkeypatch, case):
         "m1_run_as_recorded": base,
         "four_evaluable_three_pass": four,
         "citation_fail_changes_nothing": _set(four, "citation_match", {f"q-0{i}": "fail" for i in range(1, 6)}),
-        # CD2g: the ADR-030 chain on a chat question with confirmed facts and no SQL.
+        # The chat check chain on a chat question with confirmed facts and no SQL.
         "cd2g_chat_facts_fail_is_wrong_when_trusted": _with_question(four, "q-05", FACTS, FACTS_FAIL, CALIBRATED),
         "cd2g_values_found_judged_pass_counts": _with_question(four, "q-05", FACTS, VALUES_FOUND_PASS, CALIBRATED),
         "cd2g_values_found_judged_fail_counts": _with_question(four, "q-05", FACTS, VALUES_FOUND_FAIL, CALIBRATED),
@@ -282,5 +282,5 @@ def test_wi_m1_19_accuracy_needs_an_evaluable_answer_verdict(monkeypatch, case):
         assert "answer_accuracy" in summary, "RunSummary has no answer_accuracy field"
         assert summary["answer_accuracy"] == want, f"{case}: {summary['answer_accuracy']} != {want}"
         if case == "m1_run_as_recorded":
-            # ADR-030 keeps these as the outcome over every check; they're never accuracy.
+            # These stay the outcome over every check; they're never accuracy.
             assert (summary["questions_passed"], summary["questions_evaluable"]) == (5, 5)

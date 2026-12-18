@@ -1,4 +1,4 @@
-"""WI-M2-34 AC-WI-M2-34.1: contracts/mlflow_conventions.py mirrors
+""": contracts/mlflow_conventions.py mirrors
 package/mlflow_conventions.yaml, name for name. A key added to or removed from either side fails,
 naming the key.
 

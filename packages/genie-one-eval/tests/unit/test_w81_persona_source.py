@@ -1,4 +1,4 @@
-"""W81 (scope.yaml 1.49), restated by L5 (scope 1.52, the human's persona model): a scope's personas are its
+"""W81 (scope.yaml 1.49), restated by L5 (scope 1.52, persona model): a scope's personas are its
 personas table's rows, and they never shape the plan. The planner's persona cell is retired: a default plan carries no
 persona cell, and the estimate's persona factor counts the base beside the registered personas (asks = questions x
 repeats x (1 + personas)), so a persona is asked per question as its asking group, not planned as a cell."""

@@ -77,7 +77,7 @@ export function RunSettings({ scope, admin, message, onMessage, onSaved, part = 
   const [estimateLoad] = useLoad(planVersion == null ? null : `settings-estimate:${scopeId}:${planVersion}`,
     () => getGenieOneEvalScopeEstimate(scopeId, planVersion!), NO_FORBIDDEN)
   const repeats = repeatsOf(estimateLoad.status === "ready" ? estimateLoad.data ?? null : null)
-  // Lane H1b (3 L3-32): what a run of this scope actually asks. With no plan of its own (a curated version), or a
+  // What a run of this scope actually asks. With no plan of its own (a curated version), or a
   // plan that sets none, Run benchmark sends no repeats and the run takes the default (POST /runs, DEFAULT_REPEATS).
   const asked = (n: number) => `Each question is asked ${n} ${n === 1 ? "time" : "times"} in a run`
   const repeatsText = versionsLoad.status !== "ready" ? "Not read yet."

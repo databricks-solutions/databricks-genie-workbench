@@ -132,7 +132,7 @@ def test_l3_a_conversation_quoted_in_a_question_is_not_the_span_of_that_conversa
 
 
 def test_l3_the_engines_own_gateway_spans_never_join_or_establish_calls():
-    """Observation 1.33 (review of lane L3): genie_ask, genie_poll_response and genie_get_query_result are the engine's
+    """Observation 1.33: genie_ask, genie_poll_response and genie_get_query_result are the engine's
     own calls to the Genie One MCP server, not tools Genie One called. With no turn span the join stays pending inside
     the grace, and no trace call is established."""
     out = fill_trace([_obs(MCP_CONV, MCP_RESP)], _reader(), eval_identity=IDENTITY,

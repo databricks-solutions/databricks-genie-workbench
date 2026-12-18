@@ -347,7 +347,7 @@ def _persona_item(n, persona="finance-analyst", route_persona="finance-analyst")
 
 
 def test_wi_m3g_09_a_persona_item_reads_back_with_its_route_persona(engine, mlf):
-    # batch 3 review P2-3: benchmark_items has no personas column; the reader derives the entry before validating
+    # Benchmark_items has no personas column; the reader derives the entry before validating
     item = BenchmarkItem.model_validate(_persona_item(1))
     assert gs.item_from_row(gs.item_row(item, version=1, holdout=False)) == item
     row = gs.item_row(item, version=1, holdout=False)

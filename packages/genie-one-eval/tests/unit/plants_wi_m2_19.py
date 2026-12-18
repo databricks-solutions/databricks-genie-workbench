@@ -1,4 +1,4 @@
-"""WI-M2-19 owner lookup: planted faults, run by path (see plantkit)."""
+"""Planted faults for owner lookup, run by path (see plantkit)."""
 
 import sys
 from pathlib import Path
@@ -16,7 +16,7 @@ J = "tests/unit/test_wi_m2_01_gateway_join.py::"
 
 PLANTS = [
     Plant("a lookup error escapes and fails the run", O,
-          "        except Exception:  # noqa: BLE001 -- no lookup error fails the run (AC-WI-M2-19.4)\n"
+          "        except Exception:  # noqa: BLE001 -- no lookup error fails the run\n"
           '            log.warning("owner of a %s: %s", kind, LOOKUP_ERROR)\n'
           "            return fallback(LOOKUP_ERROR)\n", "",
           "-k test_wi_m2_19_any_lookup_error_is_the_platform_admin_and_never_raises"),

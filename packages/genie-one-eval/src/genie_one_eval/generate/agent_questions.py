@@ -1,4 +1,4 @@
-"""A hand-off cell's question (F-079 1.6b, 2026-11-13 06:30; benchmark 1.18 GoldenRoute.agent).
+"""A hand-off cell's question (1.6b, 2026-11-13 06:30; benchmark 1.18 GoldenRoute.agent).
 
 The agent's own questions come first. ``handoff_question`` reads the agent's serialized space as the app service
 principal, the job's run_as: reading a space's definition needs Can Edit, which the app service principal holds on

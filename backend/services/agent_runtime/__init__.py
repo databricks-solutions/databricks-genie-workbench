@@ -1,4 +1,4 @@
-"""The shared agent runtime (contract f, the and §10): the loop, the LLM client, the session
+"""The shared agent runtime: the loop, the LLM client, the session
 store and the SSE pump that Create Agent and the Genie One Eval chat both run on. An agent supplies an AgentSpec;
 nothing agent-specific lives here."""
 

@@ -1,4 +1,4 @@
-"""Lane B27 (the lead's walk W2; observation 1.26): Genie One's real block for a knowledge snippet has no type line.
+"""Genie One's real block for a knowledge snippet has no type line.
 
 "Source <N>: Knowledge snippet" and then the snippet's text is a snippet, ref = the anchor's id after "source-", so the
 answer's "Sources:" line and its kept sources include it. Synthetic text, IDs and host only."""

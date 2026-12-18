@@ -1,4 +1,4 @@
-"""The engine's whole-tree guards (F-056 MLflow allowlist and route guard, F-020 layering) refuse each
+"""The engine's whole-tree guards (the MLflow allowlist and route guard, the layering rules) refuse each
 named form, planted in each module (learned-mutation-checks step 8).
 
 Rebuilt in slice 004 from .harness/sprints/003/qa/evidence/F-056-g1.md and g1-r15.txt, after the slice-003

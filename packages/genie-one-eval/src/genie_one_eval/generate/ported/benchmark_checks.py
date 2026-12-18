@@ -21,7 +21,7 @@ ported, matching rewritten:
   clock. So a typed literal holds an ISO date or timestamp; no string literal, adjacent ones and ones joined by ||
   read as one, starts with a special value (a dimension value that does is excluded too: fail closed); and a call
   whose brackets hold a string and no column is an ISO conversion, never a string built from constants.
-ADR-001 forbids importing the source module.
+forbids importing the source module.
 """
 
 from __future__ import annotations

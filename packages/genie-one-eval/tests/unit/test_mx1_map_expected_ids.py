@@ -1,4 +1,4 @@
-"""Lane MX1 (the lead's walk): a question whose sources all matched drew every table it read as "Extra,
+"""a question whose sources all matched drew every table it read as "Extra,
 scope not known" on its Path map, because the run map's question entry named only the expected sources it missed
 (missing_ids), so the map had no expected set for a question that missed nothing. The entry now carries expected_ids:
 each expected source's node ID, reached or not, first each, from the same reach as the run-wide expected set (api

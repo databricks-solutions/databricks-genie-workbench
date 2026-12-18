@@ -1,4 +1,4 @@
-"""Lane N (Chat MVP): the sources check, one rule for every reader.
+"""Lane N: the sources check, one rule for every reader.
 
 - a citation matches an expected source when its kind names a source (rules/citations.py) and equals the expected
   kind, and its ref is equal (case and backticks ignored);
@@ -200,8 +200,8 @@ def test_a_question_with_neither_answer_nor_facts_has_no_answer_check_and_is_not
 
 
 def test_confirmed_facts_or_an_expected_answer_make_the_answer_checked_by_the_trusted_judge():
-    # CD2d (and CD2g): the answer is graded through its confirmed facts, by the one rule. ADR-112 phase 2a: a text answer
-    # alone (MLflow's expected_response) is graded by the Correctness judge. Lane B8: either reads checked,
+    # the answer is graded through its confirmed facts, by the one rule. a text answer
+    # alone (MLflow's expected_response) is graded by the Correctness judge. either reads checked,
     # calibrated or not (human ground truth decides).
     for trusted in (True, False):
         assert answer_status({"expected_facts": ["net revenue was about 3.9 million"]}, trusted=trusted) == "checked"

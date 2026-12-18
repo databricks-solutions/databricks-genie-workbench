@@ -95,7 +95,7 @@ describe("question-set draft routes (api 1.86)", () => {
     expect(JSON.parse(String(init?.body))).toEqual({ revision: 2 })
   })
 
-  it("lane B22 (request y): retargets the draft by POSTing the revision and the benchmark, or null for a new one", async () => {
+  it("(request y): retargets the draft by POSTing the revision and the benchmark, or null for a new one", async () => {
     const fetchMock = stubFetch(200, { ...draft, revision: 3, benchmark_id: "finance_checks", base_version: 1 })
     const moved = await retargetQuestionSetDraft(DRAFT_ID, { revision: 2, benchmark_id: "finance_checks" })
     expect((moved as Draft).benchmark_id).toBe("finance_checks")

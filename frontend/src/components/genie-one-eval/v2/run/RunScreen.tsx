@@ -319,7 +319,7 @@ export function RunScreen({
   const openId = tab === "questions" && !expiredSelection
     ? questions.question ?? (externalReviewReturn ? initialSelection!.filter.questionIds[0] : null)
     : null
-  // Lane M24d (the your verdicts on this run, read once while the Questions tab shows, so
+  // Your verdicts on this run, read once while the Questions tab shows, so
   // the table and the panel take the one rule (yours decides where you gave one). Unread, the judges' show.
   const [verdictsLoad, retryVerdicts] = useLoad((tab === "questions" || returnTo) && loadedRun != null && isTerminalStatus(loadedRun.status) ? `verdicts:${runId}` : null,
     () => built(listGenieOneEvalRunVerdicts(runId)), onForbidden)
@@ -548,7 +548,7 @@ export function RunScreen({
   const runHead = tab === "overview" || running
   const isBaseline = run.baseline?.run_id === run.run_id
   const jobRunUrl = detail.job_run_url ?? progress?.job_run_url ?? null
-  // Lane H1b (3 L3-29): a benchmark run names its version as the breadcrumb does, from benchmark_version
+  // A benchmark run names its version as the breadcrumb does, from benchmark_version
   // alone; a run with no version yet shows none, never a dash.
   const headVersion = run.benchmark_version != null ? `benchmark v${run.benchmark_version}`
     : versionText(run) === "–" ? null : versionText(run)

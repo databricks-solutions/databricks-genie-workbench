@@ -1,4 +1,4 @@
-"""WI-M2-20 R10, the no-application guard (test_wi_m2_20_levers_guard): planted faults, run by path
+"""Planted faults for the no-application guard, run by path
 (see plantkit). Each src plant appends one forbidden form to a real recommend/ module; each test
 plant weakens the guard itself (a wider approved site, an emptied protected list)."""
 

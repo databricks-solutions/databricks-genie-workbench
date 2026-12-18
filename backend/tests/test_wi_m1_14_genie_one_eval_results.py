@@ -170,8 +170,8 @@ def test_wi_m1_14_warehouse_error_is_reported_not_hidden(g1e):
 
     response = g1e.get("/runs")
 
-# Reported by its step and class; the warehouse's message never reaches the reply (the human,
-    # 2026-11-11, the 502 leak).
+    # Reported by its step and class; the warehouse's message never reaches the reply (a 502 once
+    # leaked it).
     assert response.status_code == 502
     assert response.json()["detail"] == "Reading runs failed: StatementError"
 

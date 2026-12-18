@@ -1,4 +1,4 @@
-"""The grading cascade (design §6.3): the M1 exact checks, then the M2 step slots.
+"""The grading cascade: the M1 exact checks, then the M2 step slots.
 
 A built M2 check is bound to its slot in ``BUILT`` by ``check_id``; the rest stay
 ``not_built``. Repeats are combined once, over the M1 checks and every built slot,
@@ -50,12 +50,12 @@ BUILT: dict[str, SlotRun] = {
     "definition_agreement": definition_agreement,  # WI-M2-08
     "consistency": consistency,  # WI-M2-08: repeat 0 only, written by combine over every check
     "source_exists": source_exists,  # WI-M2-18
-    "route_match": route_match,  # WI-M3G-12: a generated item's route; a curated question's stays not_built
+    "route_match": route_match,  # A generated item's route; a curated question's stays not_built
     EARLIER_CONVERSATION: earlier_conversation,  # WI-M2-30: a flag, kept out of inconsistency (combine.FLAG_CHECKS)
     "scope_match": scope_match,  # lane Q26j (ADR-116 option C): the answer's agents and sources against the scope
     "source_certified": source_certified_run,  # WI-M3G-12: the cited assets' certification (ctx.tags)
-    "deprecated_cited": deprecated_cited_run,  # WI-M3G-12: a deprecated cited asset (ctx.tags)
-    "relay_match": relay_run,  # WI-M3G-13: a routing key's relay (no row for any other key)
+    "deprecated_cited": deprecated_cited_run,  # A deprecated cited asset (ctx.tags)
+    "relay_match": relay_run,  # A routing key's relay (no row for any other key)
     "right_tool": right_tool_run,  # TL1: a question's expected tools (no row for a question without them)
     "data_unavailable": data_unavailable_run,  # WI-M3G-07.1: an out_of_scope item (expect no_data) only
     "intent_clarify": intent_clarify_run,  # WI-M3G-07.2: an ambiguous item (expect clarify) only, the intent judge
@@ -93,7 +93,7 @@ def grade_by_persona(
     ctx: SlotContext | None = None,
     slots: tuple[Slot, ...] | None = None,
 ) -> list[Score]:
-    """grade_question once per persona (uc 1.41, AC-WI-M3-21.6): each persona's observations are graded as their own
+    """grade_question once per persona (uc 1.41, AC-): each persona's observations are graded as their own
     group, so combined verdicts never mix a persona's repeats with the base's, and every row carries its persona. A
     null persona (a row from before 5.2) is base's."""
     groups: dict[str, list[Observation]] = {}
@@ -101,10 +101,10 @@ def grade_by_persona(
         groups.setdefault(o.persona or "base", []).append(o)
     out: list[Score] = []
     for persona, group in groups.items():
-        # F-105 (question_set 1.21): a persona's own expected answer, facts and sources, where it has any.
+        # (question_set 1.21): a persona's own expected answer, facts and sources, where it has any.
         rows = grade_question(for_persona(question, persona), group, reference, ctx, slots)
         out += [row.model_copy(update={"persona": persona}) for row in rows]
-        # WI-M3-23 (L5): the persona's expectation is derived from its group's access (ctx.persona_access, benchmark 1.68)
+        #: the persona's expectation is derived from its group's access (ctx.persona_access, benchmark 1.68)
         # and judged by the one rule in scorers/persona.py
         access = (ctx.persona_access or {}).get(persona) if ctx is not None else None
         # PX2 (benchmark 1.72): a persona with no record reads the start's run-level code, else not_recorded
@@ -130,7 +130,7 @@ def grade_question(
     per_repeat = m1_scores(question, observations, reference, ctx)
     slot_rows = run_slots(question, observations, slots, ctx)
     built = {s.check_id for s in slots if s.run is not None}  # unbuilt slots carry their own repeat 0
-    # The rubric judges (WI-M3G-13): one per item of the scope, none when the context carries no items.
+    # The rubric judges: one per item of the scope, none when the context carries no items.
     rubric_rows = rubric_scores(question, observations, list(ctx.rubric_items), ctx) if ctx.rubric_items else []
     evaluated = per_repeat + [s for s in slot_rows if s.check_id in built and s.repeat > 0] + rubric_rows
     if CONSISTENCY in built:

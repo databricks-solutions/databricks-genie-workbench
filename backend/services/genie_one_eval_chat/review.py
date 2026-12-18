@@ -91,7 +91,7 @@ class CitedReviewResult(AdvisorStreamResult):
 class ReviewRuntimeDeps:
     """Injectable dependencies for the Eval Advisor review service.
 
-In production before admin provisioning (`M9-6/M9-9`), `client` and `reservation_store`
+In production before admin provisioning, `client` and `reservation_store`
     are None so Advisor routes fail closed cleanly (`503`) with zero hidden fallback.
     """
 
@@ -152,6 +152,9 @@ def _compose_upstream_input(user_message: str, packet: AdvisorEvidencePacket) ->
             "next": "optional primary destination kind: answer | sources | ground_truth | suggestion",
             "clarification_question": "optional non-factual clarifying prompt ONLY for intent=ask_clarification",
             "suggested_wording": "optional non-factual question rewrite ONLY for intent=suggest_question_wording",
+            "note": ("optional: one or two plain sentences (at most 280 characters) on how the selected evidence fits "
+                     "together. Name questions only as 'Question N' from the packet and use only its counts; no "
+                     "identifiers, codes, links or Markdown. The server drops a note that doesn't match the evidence."),
         },
         "evidence_packet": packet.prompt_payload,
     }
@@ -322,6 +325,8 @@ def _reproduce(
         "evidence_refs": [citation.handle for citation in reply.evidence_citations],
         "guide_refs": [],
         "next": reply.ui_elements[0].kind if reply.ui_elements else None,
+        # A saved note is checked again by the same rules; it's kept only if it still matches the evidence.
+        **({"note": reply.note} if reply.note is not None else {}),
     }
     # The intent isn't stored. Only accept an exact output of the current closed renderer,
     # including the verified flag, labels and ordered destinations. No model call or text parsing.

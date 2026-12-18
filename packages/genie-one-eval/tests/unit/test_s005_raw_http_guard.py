@@ -3,7 +3,7 @@ data for the shared guard kit (tests/unit/guardkit.py).
 
 qa's survivor: a function appended to pipeline.py that calls
 ``w.api_client.do("POST", "/api/2.0/mlflow/traces/delete-traces", ...)`` passed every test, because
-the guards matched only MLflow's own names. So, by construction, as for F-065's deleter and
+the guards matched only MLflow's own names. So, by construction, as for deleter and
 replace_trace:
 - **raw HTTP only at listed sites**: the engine sends raw HTTP only from the two httpx transports
   (the Genie One API client's and the MCP target's). Importing an HTTP module (httpx, requests,
@@ -38,7 +38,7 @@ RAW_HTTP_MODULES = frozenset({"httpx", "requests", "urllib3", "aiohttp", "http",
 RAW_CALL_NAMES = frozenset({"api_client", "_api", "ApiClient", "do", "urlopen", "build_opener", "install_opener",
                             "urlretrieve"})
 MLFLOW_PATH = re.compile(r"(?i)/mlflow(/|\?|#|$)|^mlflow/")
-# F-048 review r1 P1: diagnostics.py imports http.client at module level only to shadow the module's
+# : diagnostics.py imports http.client at module level only to shadow the module's
 # print (its debug output path) with a fixed notice. It sends nothing: there, every other HTTP module
 # and every HTTP client class or request name stays refused (the two rules after this one).
 DIAGNOSTICS = "diagnostics.py"

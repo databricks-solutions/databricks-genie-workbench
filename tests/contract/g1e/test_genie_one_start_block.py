@@ -1,7 +1,7 @@
 """qa's oracle across F-063 and F-064 (ADR-035 amendment, api 1.6; architect's Q-01 notice to qa).
 
 A recorded Genie One `missing` no longer blocks Start. The guarantee that decision rests on (moved to the
-asking run by ADR-118): the MCP probe is the asking group's, made by each asking run's task before anything is asked.
+asking run by: the MCP probe is the asking group's, made by each asking run's task before anything is asked.
 With access still missing, that task fails with `genie_one_mcp missing` and asks nothing, and the run records `missing`
 for the next checklist read. This chains the engine and the backend on the same runs rows: the engine's asking run
 writes the record, the backend's checklist reads it (its runs read replaced by those rows), and the next run checks again.

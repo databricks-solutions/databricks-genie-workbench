@@ -81,8 +81,8 @@ const q = (id: string) => host.querySelector<HTMLElement>(`[data-testid="${id}"]
 const qa = (id: string) => [...host.querySelectorAll<HTMLElement>(`[data-testid="${id}"]`)]
 const click = async (id: string) => { await act(async () => q(id)!.click()) }
 
-describe("GR3 Access: the owner's grant SQL is open by default", () => {
-  it("GR3 shows the owner's statements without a click, with Copy, and Hide SQL folds them", async () => {
+describe("Access: the owner's grant SQL is open by default", () => {
+  it("shows the owner's statements without a click, with Copy, and Hide SQL folds them", async () => {
     await show()
     expect(q("g1e-access-sql")?.textContent).toBe(grant("orders"))
     expect(q("g1e-access-group-sql")?.textContent).toBe("Hide SQL")
@@ -93,7 +93,7 @@ describe("GR3 Access: the owner's grant SQL is open by default", () => {
     expect(q("g1e-access-group-sql")?.textContent).toBe("Show SQL (1)")
   })
 
-  it("GR3 Show all SQL shows the one combined block in place of the owners' blocks, never both", async () => {
+  it("Show all SQL shows the one combined block in place of the owners' blocks, never both", async () => {
     await show()
     await click("g1e-access-show-all-sql")
     expect(qa("g1e-access-sql")).toHaveLength(1)
@@ -102,8 +102,8 @@ describe("GR3 Access: the owner's grant SQL is open by default", () => {
   })
 })
 
-describe("GR3 Access: the app's own read is its block here, the one place", () => {
-  it("GR3 lists the scope check's request_access grants once, each USE CATALOG and USE SCHEMA once, at its anchor", async () => {
+describe("Access: the app's own read is its block here, the one place", () => {
+  it("lists the scope check's request_access grants once, each USE CATALOG and USE SCHEMA once, at its anchor", async () => {
     api.getGenieOneEvalScope.mockResolvedValue({ built: true, data: withAppUnread([
       requestAccess("main.sales.orders", appGrant("sales", "orders")),
       requestAccess("main.sales.lines", appGrant("sales", "lines")),
@@ -125,7 +125,7 @@ describe("GR3 Access: the app's own read is its block here, the one place", () =
     expect(sql.join("\n")).not.toContain("<app-sp-application-id>")
   })
 
-  it("GR3 shows no app block when the app reads everything", async () => {
+  it("shows no app block when the app reads everything", async () => {
     await show()
     expect(q("g1e-access-app-read")).toBeNull()
   })
@@ -209,7 +209,7 @@ describe("GR3 Access: the app's own read is its block here, the one place", () =
     expect(q("g1e-access-app-read")).toBeNull()
   })
 
-  it("GR3 opened from the Plan step, the app's block is scrolled into view and focused once", async () => {
+  it("opened from the Plan step, the app's block is scrolled into view and focused once", async () => {
     const scrolled = vi.fn()
     Element.prototype.scrollIntoView = scrolled
     api.getGenieOneEvalScope.mockResolvedValue({ built: true, data: withAppUnread([

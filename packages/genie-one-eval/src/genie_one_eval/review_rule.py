@@ -167,7 +167,7 @@ def pending(item: Item, decision: Decision | None) -> bool:
 
 def approval_reasons(key_strength: str, failed_before: Iterable[str]) -> list[str]:
     """Why a card needs approval, in contract order, each once: ``inferred`` when its level is Inferred, then
-    ``repaired:<check>`` per check that failed before its one repair pass. Empty: no approval needed. Lane SK2 (the
+    ``repaired:<check>`` per check that failed before its one repair pass. Empty: no approval needed. (the
     human's EV-2; benchmark 1.62): approval vets an answer key, so an item with no key has none, even when a repair was
     tried before qualify settled it (dev evaluation 22: an ambiguity_test's failed round trip held its pattern)."""
     if key_strength == KEYLESS:

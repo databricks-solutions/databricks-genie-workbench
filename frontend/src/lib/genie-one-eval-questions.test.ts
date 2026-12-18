@@ -19,7 +19,7 @@ const score = (over: Partial<CheckScore>): CheckScore => ({ ...OBS.scores[0], ..
 const obs = (repeat: number, scores: CheckScore[], over: Partial<ObservationView> = {}): ObservationView =>
   ({ ...OBS, ...over, repeat, scores: scores.map((s) => ({ ...s, repeat })) })
 
-describe("wi_ux2_05 the answer state is the headline's rule (AC-WI-UX2-05.1, G-JDG-10)", () => {
+describe("the answer state is the headline's rule", () => {
   it("wi_ux2_05 the answer check decides: pass is right, fail is wrong, anything else not evaluable", () => {
     expect(ROWS.map((r) => r.state)).toEqual(["wrong", "right", "right", "not_evaluable", "right"])
   })
@@ -28,7 +28,7 @@ describe("wi_ux2_05 the answer state is the headline's rule (AC-WI-UX2-05.1, G-J
     expect(answerStateOf(m2Question("q", "fail", { rows_match: "pass", facts_match: "fail" }), false)).toBe("right")
   })
 
-  // Lane M24d (the the screen reads the server's one answer verdict.
+  // The screen reads the server's one answer verdict.
   it("M24d a facts-only question reads its answer verdict, never Not evaluable for want of rows_match", () => {
     const facts = { ...m2Question("q-f", "fail", { facts_match: "not_evaluable" }), answer_outcome: "pass" as const }
     expect(facts.checks.some((c) => c.check_id === "rows_match")).toBe(false)
@@ -70,7 +70,7 @@ describe("wi_ux2_05 the answer state is the headline's rule (AC-WI-UX2-05.1, G-J
   })
 })
 
-describe("wi_ux2_05 filters are tokens that combine with AND (AC-WI-UX2-05.2)", () => {
+describe("filters are tokens that combine with AND", () => {
   it("wi_ux2_05 a chip's token round-trips, and only a chip's", () => {
     expect(chipOfToken(chipToken("wrong"))).toBe("wrong")
     expect(chipOfToken("is:not_asked")).toBe("not_asked")
@@ -97,7 +97,7 @@ describe("wi_ux2_05 filters are tokens that combine with AND (AC-WI-UX2-05.2)", 
     expect(ids(filterRows(ROWS, ["measure:no_such"], sources))).toEqual([])
   })
 
-  it("wi_m3g_18 a route token keeps the questions whose route check gave that reason (AC-WI-M3G-18.2)", () => {
+  it("a route token keeps the questions whose route check gave that reason", () => {
     const routed = (question: QuestionResult, reason: string): QuestionResult =>
       ({ ...question, checks: [...question.checks, { check_id: "route_match", outcome: "fail", reason } as CheckOutcome] })
     const rows = [rowOf(routed(ROWS[0].question, "off_route")), rowOf(routed(ROWS[1].question, "deprecated_cited")), ROWS[2]]
@@ -105,7 +105,7 @@ describe("wi_ux2_05 filters are tokens that combine with AND (AC-WI-UX2-05.2)", 
     expect(ids(filterRows(rows, ["route:deprecated_cited"], NONE))).toEqual([ROWS[1].question.question_id])
   })
 
-  it("wi_m3g_18 the question opens at the step where its path diverged: the diagnosis's stage, else the repeat's first missed stage (AC-WI-M3G-18.2)", () => {
+  it("the question opens at the step where its path diverged: the diagnosis's stage, else the repeat's first missed stage", () => {
     const route = (missAt: string | null): ObservationView["route"] => (["question", "understood", "found_sources", "routed", "queried", "answered"] as const)
       .map((stage) => ({ stage, status: stage === missAt ? "miss" as const : "ok" as const, labels: [] }))
     const repeat = (missAt: string | null) => ({ ...OBS, route: route(missAt) })
@@ -156,7 +156,7 @@ describe("wi_ux2_05 filters are tokens that combine with AND (AC-WI-UX2-05.2)", 
   })
 })
 
-describe("wi_ux2_05 the default sort (AC-WI-UX2-05.3)", () => {
+describe("the default sort", () => {
   it("wi_ux2_05 Regressed, then Wrong, then Not evaluable, then the rest; ties by question ID", () => {
     const rows = [
       rowOf(m2Question("q-a", "pass", { rows_match: "pass" })),
@@ -178,7 +178,7 @@ describe("wi_ux2_05 the default sort (AC-WI-UX2-05.3)", () => {
   })
 })
 
-describe("wi_ux2_05 Why is one plain line from the deciding check (AC-WI-UX2-05.4)", () => {
+describe("Why is one plain line from the deciding check", () => {
   it("names a personal disagreement without claiming a reference comparison", () => {
     const pass = rowOf(m2Question("q", "pass", { rows_match: "pass" }))
     const fail = rowOf(m2Question("q", "fail", { rows_match: "fail" }))
@@ -214,7 +214,7 @@ describe("wi_ux2_05 Why is one plain line from the deciding check (AC-WI-UX2-05.
   })
 })
 
-describe("wi_ux2_06 the panel's plain words (AC-WI-UX2-06.2, 06.3)", () => {
+describe("the panel's plain words", () => {
   it("wi_ux2_06 the deciding score is the first failing repeat's, else the first passing, else the first", () => {
     const pass = score({ outcome: "pass" })
     const fail = score({ outcome: "fail", reason: "rows_differ" })

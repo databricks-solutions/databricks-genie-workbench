@@ -1,6 +1,6 @@
-"""The one GRANT and REVOKE generator (ADR-120 step 2): the statements a person runs and a lever drafts.
+"""The one GRANT and REVOKE generator (2): the statements a person runs and a lever drafts.
 
-ADR-119's "Run these grants as me" step runs the statements this module writes, and the access lever (``levers/access``)
+'s "Run these grants as me" step runs the statements this module writes, and the access lever (``levers/access``)
 and the too-much-access lever (``levers/revoke``) draft them. One generator, so the GRANT a lever drafts and the GRANT a
 person runs are the same text. Nothing here runs a statement or touches a workspace: it writes SQL text and names the
 identifiers the gate compares whole (recommendation 1.2).

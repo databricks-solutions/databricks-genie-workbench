@@ -1,4 +1,4 @@
-"""WI-M2-11 AC-WI-M2-11.5, .6: report/scorecard.py computes the 6 measures from scores, diagnoses
+""", .6: report/scorecard.py computes the 6 measures from scores, diagnoses
 and recommendations rows only (package/diagnosis.yaml@1.3, api/openapi.yaml Measure). Synthetic data only."""
 
 import ast
@@ -172,7 +172,7 @@ def test_wi_m2_11_a_question_passes_a_measure_only_when_every_evaluable_check_pa
 FACTS_ROWS = [_s("q-1", "rows_match", "pass"), _s("q-1", "facts_match", "fail"),
               _s("q-2", "rows_match", "not_evaluable"), _s("q-2", "facts_match", "fail"),
               _s("q-3", "rows_match", "fail"), _s("q-3", "facts_match", "not_evaluable")]
-# As F-038 places them: a facts-only miss at step 5 (Unsupported claim), q-3's row miss elsewhere.
+# As places them: a facts-only miss at (Unsupported claim), q-3's row miss elsewhere.
 FACTS_DIAGNOSES = [_diag("q-1", "unsupported_claim"), _diag("q-2", "unsupported_claim"), _diag("q-3")]
 FACTS_CHECKS = _checks({**_EXPECT, "q-2": _FACTS})  # CD2f: q-2 is a facts-only question (no reference SQL)
 
@@ -239,7 +239,7 @@ def test_wi_m2_11_not_run_measures_stay_not_run_even_with_their_checks_scored():
 
 
 def test_wi_m2_11_fix_confidence_is_the_share_of_misses_with_a_likely_recommendation():
-    # AC-WI-M2-11.6 (diagnosis.yaml 1.3): a miss is a question with a diagnoses row, a Benchmark fix
+    # (diagnosis.yaml 1.3): a miss is a question with a diagnoses row, a Benchmark fix
     # included; the link is expected_effect.question_ids, never evidence.question_ids.
     rows = [_s(q, "rows_match", "fail") for q in ("q-1", "q-2", "q-3", "q-4", "q-6")] + [_s("q-5", "rows_match", "pass")]
     diagnoses = [_diag("q-1"), _diag("q-2").to_row(), _diag("q-3"), _diag("q-4", "benchmark_fix")]  # q-6: no rule placed it

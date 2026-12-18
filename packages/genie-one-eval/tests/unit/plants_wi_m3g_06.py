@@ -1,4 +1,4 @@
-"""WI-M3G-06 W-06, the phraser: planted faults, run by path (see plantkit). The layering rule's
+"""The phraser: planted faults, run by path (see plantkit). The layering rule's
 plants put a key cell, the rows, the rows hash or the route's SQL into the phrasing input, each by
 another way in; the gate's plants let a key value or a copied example through; the rest break pinned
 time, the restatement's no-call rule and the fail-closed reads."""
@@ -143,9 +143,9 @@ PLANTS = [
     Plant("the question folded without NFKC", P,
           '    return unicodedata.normalize("NFKC", text).casefold()', "    return text.casefold()",
           T + "r2_a_key_value_is_found_in_the_nfkc_folded_question"),
-    # F-081 (review A P1): a relative period with no as_of is refused in code, whatever the prompt says
+    # A relative period with no as_of is refused in code, whatever the prompt says
     Plant("a relative period with no as_of passes", P,
-          "    if r.as_of is None and _unpinned_period(question, r):  # F-081: the period has no as_of to pin it\n"
+          "    if r.as_of is None and _unpinned_period(question, r):  # The period has no as_of to pin it\n"
           "        raise PhraseError(\"bad_as_of\")\n",
           "",
           T + "f081_a_relative_period_with_no_as_of_is_refused_in_code"),

@@ -1,4 +1,4 @@
-"""Lane M4 (dev, slice-2 after the generator moved to Opus 5.5): a newer model's reply shapes are read as what they
+"""a newer model's reply shapes are read as what they
 are. A model may wrap its JSON in one fenced block, with or without leading newlines, and end its one statement with
 a semicolon. Those are the same answer, so the parsers read them. Anything else they refused still refuses: two
 blocks, text beside the block, or a second statement.

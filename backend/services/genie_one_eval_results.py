@@ -199,7 +199,7 @@ MEASURE_CHECKS: dict[str, frozenset[str]] = {
     for measure in dict.fromkeys(m for m, _ in CHECK_MEASURES.values())
 }
 # Answer accuracy (RunSummary, the scorecard, the measures, the route strip's answered stage) reads the one rule
-# (genie_one_eval.rules.answer, lane N's CD2f): each question's answer check is the rule's, from its expectations, so
+# Each question's answer check is the rule's, from its expectations, so
 # MEASURE_CHECKS' in_measure table isn't the accuracy rule. citation_match feeds Source quality, never accuracy.
 
 
@@ -238,7 +238,7 @@ LEVERS: dict[str, tuple[str, str]] = {
     "access": ("application/sql", "sql"),
     "auto_optimize_seeds": ("application/json", "json"),
     "benchmark_fix": ("text/markdown", "md"),
-    "access_removal": ("application/sql", "sql"),  # FX-1 (ADR-120 step 2): too_much_access's drafted REVOKE
+    "access_removal": ("application/sql", "sql"),  # too_much_access's drafted REVOKE
     "repeatability_note": ("text/markdown", "md"),  # recommendation 1.12: the note for the agent's author
     "gso_handoff": ("application/json", "json"),  # recommendation 1.12: the GSO levers, shape only
 }
@@ -250,7 +250,7 @@ _SUBLAYER_BY_REF_KIND: dict[str, str] = {
     "domain": "domains", "view": "comments",  # diagnosis 1.19: view
 }
 LIKELY = "Likely"  # the label that counts toward Fix confidence, matched exactly
-# Grading has finished and results are published (ADR-105 statuses).
+# Grading has finished and results are published.
 READY_STATUSES = frozenset({"succeeded", "partial"})
 _GRADING_UNFINISHED = frozenset({"queued", "running"})
 REFERENCE_NO_ACCESS = "reference_no_access"  # the row check's reason when the app SP can't read
@@ -279,7 +279,7 @@ def version_label(settings: EvalSettings, row: dict) -> str | None:
     ``<s>`` is the run's scope key. On a YAML run the config must also hold its experiment
     folder; on a dataset-set run the pin must be its own ``question_set_ref``. Its
     ``question_set_version`` is the pin's version (question_set 1.8), never the file's SHA-256,
-    so it plays no part (F-073 review r1 P1-1). A YAML run with no folder and no pin is labelled from
+    so it plays no part. A YAML run with no folder and no pin is labelled from
     its ``question_set_version``, the file's SHA-256. Anything else is unlabelled, never a
     guess: an unlabelled run never compares like for like with a labelled one."""
     ref, version, scope = (row.get("question_set_ref"), row.get("question_set_version"),
@@ -369,9 +369,9 @@ def _submitted_at(value: Any) -> datetime | None:
 
 
 def _asking_runs(row: dict) -> list[dict]:
-    """ADR-118 (api 1.158 RunDetail.asking_runs): the asking runs the ask task recorded in config_json.asking_runs, in
-    the order submitted, each with the contract's fields only; an entry without a group name is left out. FX-4: each
-    carries its own clearing (history, api), null when absent or of a wrong shape. W40: the ID and the time
+    """api 1.158: the asking runs the ask task recorded in config_json.asking_runs, in
+    the order submitted, each with the contract's fields only; an entry without a group name is left out. Each
+    carries its own clearing (history, api), null when absent or of a wrong shape. The ID and the time
     are read as the contract types them, whatever the record's form."""
     runs = _json(row.get("config_json")).get("asking_runs")
     if not isinstance(runs, list):
@@ -469,7 +469,7 @@ CONVERSATION_KIND = "conversation"  # uc 1.56: a question's kind, in a target se
 
 def api_kind(kind: str) -> str:
     """A questions row's kind as the api names a question's (target | must_never_break): a conversation is its target
-    set's question until the conversation view names it (ADR-113 increment 4)."""
+    set's question until the conversation view names it."""
     return "target" if kind == CONVERSATION_KIND else kind
 
 
@@ -761,10 +761,10 @@ _EPOCH = datetime.min.replace(tzinfo=UTC)
 
 
 def list_runs_per_set(settings: EvalSettings) -> list[RunSummary]:
-    """Lane PERF-1 (api GET /runs ``per_set``): the Benchmarks tab's runs for every question set in
-    one read (store.newest_runs_per_question_set), each set's newest run and its newest finished runs. A set's baseline run
-    is added when those don't hold it, so its card's change against the baseline reads as before. Summaries are
-    _run_summaries', the same rule as list_runs, in one batch."""
+    """Get the Benchmarks tab's runs for every question set in one read (store.newest_runs_per_question_set),
+    each set's newest run and its newest finished runs. A set's baseline run is added when those don't hold it,
+    so its card's change against the baseline reads as before. Summaries are _run_summaries', the same rule as
+    list_runs, in one batch."""
     rows = store.newest_runs_per_question_set(settings)
     if not rows:
         return []
@@ -863,7 +863,7 @@ def _apply_published_to_summary(
 
 
 def _run_summaries(settings: EvalSettings, rows: list[dict]) -> list[RunSummary]:
-    """RunSummary of each runs row, in order: every read is one statement for all the rows. Lane W64: each row's status
+    """RunSummary of each runs row, in order: every read is one statement for all the rows. Each row's status
     through run_end.ended_rows, the one rule for a run whose job run ended unrecorded."""
     rows = run_end.ended_rows(settings, rows)
     run_ids = [row["run_id"] for row in rows]
@@ -895,9 +895,9 @@ def _run_summaries(settings: EvalSettings, rows: list[dict]) -> list[RunSummary]
 
 
 def with_before_starts(settings: EvalSettings, runs: list[RunSummary]) -> list[RunSummary]:
-    """Lane Q27h (api 1.148 RunSummary.retest_before_started_at): each retest's before run's start, read
-    for every listed retest at once, so a screen names that run by its date without reading its detail. A before run
-    that can't be read, or isn't found, leaves it null; the list still answers."""
+    """api 1.148: Each retest's before run's start, read for every listed retest at once, so a screen names that run
+    by its date without reading its detail. A before run that can't be read, or isn't found, leaves it null;
+    the list still answers."""
     befores = sorted({r.retest_before_run_id for r in runs if r.retest_before_run_id})
     if not befores:
         return runs
@@ -913,7 +913,7 @@ def with_before_starts(settings: EvalSettings, runs: list[RunSummary]) -> list[R
 
 # ── UX v2's set (api 1.21, uc 1.19) ─────────────────────────────────
 # A question set is the run's scope key with its set kind, as compareRuns reads it. A run's
-# identity is app (before asking groups), group (the asking group's ID, X.next ADR-118) or
+# identity is app (before asking groups), group (the asking group's ID) or
 # eval_sp (history: the old evaluation principal, pinned at prepare). A run with no known principal
 # has no identity, so it compares with nothing. A group run only ever compares with a run of the
 # same group; never with an app or eval_sp run, and the reverse. Right and wrong are Answer
@@ -997,9 +997,9 @@ def is_benchmark_run(settings: EvalSettings, row: dict) -> bool:
 
 
 def run_strengths(settings: EvalSettings, rows: list[dict]) -> dict | None:
-    """Lane B28d (api 1.138, the pre-walk review 3.1): the by-level figures of the ready benchmark runs among ``rows``,
-    read for all of them at once (genie_one_eval_scorecard.level_strengths); None when they couldn't be read, so no
-    benchmark run's headline falls back to the blend."""
+    """api 1.138: The by-level figures of the ready benchmark runs among ``rows``, read for all of them at once
+    (genie_one_eval_scorecard.level_strengths); None when they couldn't be read, so no benchmark run's headline
+    falls back to the blend."""
     wanted = sorted({r["run_id"] for r in rows if r["status"] in READY_STATUSES and is_benchmark_run(settings, r)})
     if not wanted:
         return {}
@@ -1170,8 +1170,8 @@ class _Facts:
 
 def _same_version(settings: EvalSettings, row: dict, other: dict) -> bool:
     """api 1.13's like-for-like version test: equal labels, or neither labelled and equal
-    question_set_version. Lane B28d (api 1.138, the pre-walk review's live item): two benchmark runs are the same
-    version when they pinned the same benchmark dataset (benchmark_<s>__b<N>), whatever their question_set_version."""
+    question_set_version. api 1.138: Two benchmark runs are the same version when they pinned the same benchmark
+    dataset (benchmark_<s>__b<N>), whatever their question_set_version."""
     if is_benchmark_run(settings, row) and is_benchmark_run(settings, other):
         return row.get("question_set_ref") == other.get("question_set_ref")
     labels = [version_label(settings, r) for r in (row, other)]
@@ -1202,7 +1202,7 @@ def _points(net: int, of: int) -> float | None:
 
 def changes_between(settings: EvalSettings, run: _Facts,
                     other: _Facts | None) -> tuple[ChangeSummary, dict]:
-    """AC-WI-UX2-18.2 and 18.4, GET /runs/{run_id}/changes's rule, in the contract's order.
+    """Get /runs/{run_id}/changes's rule, in the contract's order.
     Returns the summary and the five ID lists (each None when not comparable)."""
     if other is None:
         return _not_comparable(None, "no_baseline")
@@ -1349,7 +1349,7 @@ def baseline_views(settings: EvalSettings, rows: list[dict], totals: dict[str, i
     # The baselines' facts and the rows' by-level figures need nothing of each other, so they're read at once.
     facts, strengths = store.together(
         lambda: _facts_for(settings, rows, kinds, score_rows, baselines, reads.question_ids, reads.candidates, publications),
-        lambda: run_strengths(settings, rows))  # lane B28d (api 1.138): the benchmark runs' one figure
+        lambda: run_strengths(settings, rows))  # api 1.138: the benchmark runs' one figure
     figures = {row["run_id"]: run_headline(settings, row, totals.get(row["run_id"]), score_rows, strengths,
                                            facts[row["run_id"]].publication)
                for row in rows}
@@ -1949,10 +1949,10 @@ ACCESS_BLOCKED_REASON = "access_blocked"  # the engine's rows_match reason (pack
 
 
 def access_block_of(rows: list[dict], access: Any, group: str | None) -> AccessBlock | None:
-    """L2 step 3 (backend): the AccessBlock of a question blocked for its asking group, or None. Blocked when no
-    evaluable repeat (rows_match pass or fail) escaped the denial and some repeat was graded access_blocked with
-    evidence naming its denied assets; then the first denied asset the scope's Access result (``access``, for the run's
-    asking group) reads as missing gives the block and its GRANT (scopes._grant_sql, the one source). Else None."""
+    """The AccessBlock of a question blocked for its asking group, or None. Blocked when no evaluable repeat
+    (rows_match pass or fail) escaped the denial and some repeat was graded access_blocked with evidence naming its
+    denied assets; then the first denied asset the scope's Access result (``access``, for the run's asking group)
+    reads as missing gives the block and its GRANT (scopes._grant_sql, the one source). Else None."""
     if access is None or not group or access.asking_group is None or access.asking_group.name != group:
         return None
     repeats = [r for r in rows if r.get("check_id") == "rows_match" and int(r.get("repeat") or 0) != 0]
@@ -2461,7 +2461,7 @@ def run_detail(settings: EvalSettings, run_id: str, caller_id: Callable[[], str 
 
     # Each question's saved grade, read once for the run, beside its answer verdict.
     grades = saved_grades(settings, row, caller_id) if question_rows else {}
-    access_for = access_reader(settings, row)  # L2 step 3: the run's Access result, read only for a blocked question
+    access_for = access_reader(settings, row)  # The run's Access result, read only for a blocked question
     questions = []
     for question in question_rows:
         qid = question["question_id"]
@@ -2472,7 +2472,7 @@ def run_detail(settings: EvalSettings, run_id: str, caller_id: Callable[[], str 
         q_checks = own_checks[qid]
         q_repeats = own_repeats[qid]
         grade = grades.get(qid)
-        # Lane M24d (review P0 2.1, 2.10): the question's one answer verdict, from its own asker's rows, as the detail
+        # The question's one answer verdict, from its own asker's rows, as the detail
         # reads it; disagrees compares the saved grade with that same verdict, so the list and the detail agree.
         if pub.info.source == "published":
             pub_q = pub_by_pair.get((qid, _asker_ref(question.get("persona"))))
@@ -2499,7 +2499,7 @@ def run_detail(settings: EvalSettings, run_id: str, caller_id: Callable[[], str 
             repeats=q_repeats,
             personas=_persona_verdicts(checks.get(qid, []), question),
             conversation=conversation_verdict(question, q_checks),  # api 1.128
-            access_blocked=access_for(q_checks, question.get("persona")),  # L2 step 3 (api 1.198); L2b step 4
+            access_blocked=access_for(q_checks, question.get("persona")),  # api 1.198
         ))
 
     total_for_summary = len(question_rows) or None
@@ -2531,7 +2531,7 @@ def run_detail(settings: EvalSettings, run_id: str, caller_id: Callable[[], str 
         deep_links_expired=links == EXPIRED,  # 1.9 readers: true only when confirmed
         deep_links=links,
         baseline_run=views[run_id].baseline_run,
-        asking_runs=_asking_runs(row),  # ADR-118 (api 1.158)
+        asking_runs=_asking_runs(row),  # api 1.158
         # api 1.15: the same values as run.scope_id, run.scope_version and run.benchmark_version, from the one row.
         scope_id=summary.scope_id,
         scope_version=summary.scope_version,
@@ -2573,7 +2573,7 @@ def run_progress(settings: EvalSettings, run_id: str) -> RunProgress | None:
 
 
 # Each clearing status's reasons, as the engine writes them (mirrored by a test): history.py's, the pipeline's
-# run_in_progress guard, and opted_out on a run from before ADR-118. A group run's preflight record is skipped with
+# run_in_progress guard, and opted_out on a run before asking groups. A group run's preflight record is skipped with
 # reason asking_run: the app cleared nothing, and each asking run clears as its group (asking_runs[].history, uc
 # 1.65), so the run-level record reads as none.
 ASKING_RUN_CLEARS = "asking_run"
@@ -2853,10 +2853,9 @@ def _diagnosis(row: dict) -> Diagnosis:
 
 
 def open_asset_url(target_ref: str, host: str | None) -> str | None:
-    """A workspace link to the target asset, from the runtime host (never stored), in
-    the workspace link forms design §6.1 lists: Catalog Explorer for tables, columns and
-    metric views, the Genie room for an agent, /one/discover/pages/<id> for a Page.
-    Domains and questions have no documented link, so none."""
+    """A workspace link to the target asset, from the runtime host (never stored). Supported targets: tables and
+    columns (Catalog Explorer), metric views, Genie agents, and Pages (/one/discover/pages/<id>).
+    Domains and questions have no supported link."""
     if not host or ":" not in target_ref:
         return None
     kind, ref = target_ref.split(":", 1)
@@ -4029,9 +4028,9 @@ def question_detail(settings: EvalSettings, run_id: str, question_id: str,
                for o in observation_rows]
     # The grade saved with the pinned version, and whether the question's answer verdict differs from it.
     grade = saved_grades(settings, run or {}, caller_id).get(question_id)
-    # Lane M24d (review P0 2.1): the one answer verdict, always, by the same rule the list and the figures read.
+    # The one answer verdict, always, by the same rule the list and the figures read.
     combined_verdict = answer_verdict(checked, combined_rows, trusted=trusted)
-    # api 1.128: a conversation's turns; lane CV2: its sources are its turns' own.
+    # api 1.128: a conversation's turns; its sources are its turns' own.
     turns, turn_score_rows, turn_obs_rows = _conversation_turns_with_rows(
         settings, run_id, question, score_rows, grade, trusted=trusted,
         published=published if pub.info.source != "legacy" else None,
@@ -4119,7 +4118,7 @@ def question_detail(settings: EvalSettings, run_id: str, question_id: str,
         held_out=held_out,
         # api 1.128: a conversation's verdict and its turns.
         conversation=conversation_verdict(question, score_rows),
-        access_blocked=access_reader(settings, run)(score_rows, question.get("persona")),  # L2 step 3; L2b step 4
+        access_blocked=access_reader(settings, run)(score_rows, question.get("persona")),
         turns=turns,
         review_findings=review_findings_list,
         publication=pub.info,
@@ -4246,7 +4245,7 @@ def _conversation_turns_with_rows(
         out.append(ConversationTurn(
             turn=n, question=t.get("question") if isinstance(t.get("question"), str) else "",
             outcome=outcome,
-            # Lane M24i (2.14; api 1.149): the questions' rule, on this turn's own outcome.
+            # api 1.149: The questions' rule, on this turn's own outcome.
             disagrees=disagrees(turn_grade, outcome if outcome in ("pass", "fail") else None),
             checks=[_check_outcome(r) for r in own],
             repeats=sorted((_turn_repeat(o) for o in answers if int(o.get("turn") or 0) == n), key=lambda r: r.repeat),
@@ -4260,10 +4259,10 @@ def _conversation_turns_with_rows(
 
 def conversation_turns(settings: EvalSettings, run_id: str, question: dict, rows: list[dict],
                        grade: SavedGrade | None, *, trusted: bool = False) -> list[ConversationTurn] | None:
-    """api 1.128: each turn of a conversation, as a single answer shows: its checks are
-    its repeat-0 rows (uc 1.56 scores.turn, the engine's turn_scores), its answers each session's (observations.turn),
-    its outcome the verdict's reading of it, and its ground truth the run's own. None for a single question. HG1: a
-    Right saved grade is every turn's (the record's graded_by is set only when one person's Right kept every turn)."""
+    """api 1.128: Each turn of a conversation, as a single answer shows: its checks are its repeat-0 rows
+    (uc 1.56 scores.turn, the engine's turn_scores), its answers each session's (observations.turn), its outcome
+    the verdict's reading of it, and its ground truth the run's own. None for a single question. A Right saved
+    grade is every turn's (the record's graded_by is set only when one person's Right kept every turn)."""
     turns, _, _ = _conversation_turns_with_rows(settings, run_id, question, rows, grade, trusted=trusted)
     return turns
 

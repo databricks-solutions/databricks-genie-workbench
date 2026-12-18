@@ -13,7 +13,7 @@ Rules (contract package/diagnosis.yaml@1.3):
 - An ai- or decision-tier check counts in no exact measure here; an AI judge's verdict (JUDGE-1: pass or fail, no
   calibration gate) counts where its own figure reads it, and the answer rule reads correctness's.
 - A check whose contract entry has ``in_measure: false`` counts in no measure. In 1.2 and later
-  that's ``facts_match``: it can fail or abstain but never pass (ADR-030 option A), so in Answer
+  that's ``facts_match``: it can fail or abstain but never pass (option A), so in Answer
   accuracy it would add failures and never passes. Answer accuracy is then evaluable only
   through ``rows_match``.
 - A measure the contract marks ``m2: not_run`` is ``not_run``: no value, 0 evaluable.

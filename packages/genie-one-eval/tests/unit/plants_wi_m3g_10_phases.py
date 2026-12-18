@@ -1,5 +1,5 @@
-"""WI-M3G-10, the production phases: planted faults, run by path (see plantkit). One plant per fail-open
-decision of the lead's D1 to D8 ("Plants"): the scope
+"""Planted faults for the production phases, run by path (see plantkit). One per fail-open
+decision: the scope
 row read, the plan's versions, the rejected patterns, the kinds routed, the executor's identity, the seed gate, a
 refused phrasing, the values bound, an unread asset, and the item ID's meaning."""
 
@@ -61,7 +61,7 @@ PLANTS = [
           "as_of=None,\n                                timezone=timezone_name, certification=",
           'as_of=None,\n                                timezone="UTC", certification=',
           T + "route_routes_built_kinds_as_app_sp_in_the_scopes_timezone"),
-    # F-141 step b: routing reads each cell's certification as the resolution holds it, and one it can't find is unknown
+    # Routing reads each cell's certification as the resolution holds it, and one it can't find is unknown
     Plant("every cell routed as over a certified asset", E,
           "timezone=timezone_name, certification=certification, tables=run.tables,",
           'timezone=timezone_name, certification="certified", tables=run.tables,',
@@ -93,7 +93,7 @@ PLANTS = [
     Plant("a dimension above the bound sent to the round trip", V,
           "            if len(vals) <= LOW_CARDINALITY and", "            if len(vals) <= LOW_CARDINALITY + 1 and",
           T + "a_dimension_reaches_the_round_trip_only_up_to_50_values"),
-    # batch 5 review P2-3: a failed or partial values read is undecidable, never a dimension quietly missing
+    # A failed or partial values read is undecidable, never a dimension quietly missing
     # (scope 1.29: the shared per-asset reader, read_asset_values, so a failed read leaves the whole asset out)
     Plant("a failed values read omitting only its dimension", V,
           "        raise ValuesUnread from exc\n", "        return {}\n",
@@ -109,7 +109,7 @@ PLANTS = [
           "        except ValuesUnread:\n            return None  # benchmark.yaml §4",
           "        except ValuesUnread:\n            values = {}  # benchmark.yaml §4",
           T + "a_failed_values_read_leaves_the_asset_out"),
-    # batch 5 review P3-5, AC-WI-M3G-26.5: a table reads values only for the dimensions its semantics name
+    # A table reads values only for the dimensions its semantics names
     Plant("a table's string columns read as dimensions", E,
           "dimensions = [d for d in candidate_dimensions(semantics[ref]) if d in names] if use else []",
           "dimensions = ([d for d in candidate_dimensions(semantics[ref]) if d in names] if use\n"
@@ -125,7 +125,7 @@ PLANTS = [
           'isinstance(col["name"], str) and isinstance(col["type_text"], str) for col in columns)',
           'isinstance(col["type_text"], str) for col in columns)',
           T + "metadata_off_its_type_leaves_the_asset_out[name-missing]"),
-    # the item ID holds the route's meaning only (benchmark.yaml §5)
+    # the item ID holds the route's meaning only (benchmark.yaml)
     Plant("as_of hashed into the item ID", ID,
           '        "run_as": route.run_as,\n    }\n',
           '        "run_as": route.run_as,\n        "as_of": str(route.as_of),\n    }\n',
@@ -152,7 +152,7 @@ PLANTS += [
           C + "a_cap_during_qualify_stores_what_qualified_and_ends_partial"),
 ]
 
-# WI-M3G-36 (decision 6): generate routes with the statements resolve stored, never with none
+# Generate routes with the statements resolve stored, never with none
 PLANTS += [
     Plant("generate routes with no curated statements despite the stored ones", E,
           "curated=sources_of(run.resolution.curated),", "curated=(),",

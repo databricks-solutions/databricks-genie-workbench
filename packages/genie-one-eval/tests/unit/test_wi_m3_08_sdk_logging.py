@@ -1,4 +1,4 @@
-"""WI-M3-08 review r1 R1: the tool-call reads leak nothing through any logger or stream, through the
+"""The tool-call reads leak nothing through any logger or stream, through the
 real SDK and transport, on a success and on a 403.
 
 As F-048's certifying check (test_wi_m2_19_owner_privacy.py): a real ``WorkspaceClient`` and the real

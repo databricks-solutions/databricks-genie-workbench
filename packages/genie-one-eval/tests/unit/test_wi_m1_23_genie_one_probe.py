@@ -1,4 +1,4 @@
-"""The read-only Genie One probe in prepare, recorded on the run (ADR-035,
+"""The read-only Genie One probe in prepare, recorded on the run (,
 serving/genie_one_mcp.yaml@1, uc/genie_one_eval.yaml@1.4 runs.config_json)."""
 
 import json
@@ -48,7 +48,7 @@ def _preflight(s):
     return json.loads(s.store.get_run(RUN_1)["config_json"])["preflight"]["genie_one_mcp"]
 
 
-# --- AC-WI-M1-23.1 -------------------------------------------------------------------------------
+# --- -------------------------------------------------------------------------------
 
 
 ASKING = {"probed_by": "asking_run"}  # The probe is the asking group's; prepare records it as not yet probed
@@ -67,7 +67,7 @@ def test_wi_m1_23_prepare_never_probes_and_the_asking_run_records_ok_from_initia
     assert s.store.get_run(RUN_1)["error"] is None
 
 
-# --- AC-WI-M1-23.2 -------------------------------------------------------------------------------
+# --- -------------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("server, http", [

@@ -4,7 +4,7 @@
 COMMENT '…'`` for a column. The current comment, read from Unity Catalog through
 ``ctx.metadata``, is kept whole at the start of the new text (``extend_comment``); with none, or
 one that can't be read, the action is ``add_comment``. ``current_spans`` is where the current text
-sits in ``content``, in the escaped form the SQL literal writes it (F-049 r2). A column
+sits in ``content``, in the escaped form the SQL literal writes it . A column
 comment carries A-34's keep-existing-text warning as a prerequisite, which no draft rewrites.
 The ``comment_diff`` evidence item is built from the text that ships (``diff_item``). Every
 statement parses with the engine's tokenizer (``sqlcheck``); ``valid`` is the check, bound to the

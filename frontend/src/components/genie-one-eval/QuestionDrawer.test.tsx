@@ -66,8 +66,8 @@ const score = (overrides: Partial<CheckScore>): CheckScore => ({
   ...overrides,
 })
 
-describe("wi_m2_22 Question drawer (WI-M2-22)", () => {
-  it("wi_m2_22 shows the diagnosis (layer, sublayer, label), its reason, and the path as observed with its missing source (AC-WI-M2-22.1)", async () => {
+describe("Question drawer", () => {
+  it("shows the diagnosis (layer, sublayer, label), its reason, and the path as observed with its missing source", async () => {
     await renderDrawer()
     expect(api.getGenieOneEvalRunQuestion).toHaveBeenCalledWith(RUN_ID, "q-net-revenue-last-q")
     expect(q("g1e-drawer-title")?.textContent).toBe("What was net revenue last quarter?")
@@ -82,13 +82,13 @@ describe("wi_m2_22 Question drawer (WI-M2-22)", () => {
     expect(host.textContent).not.toMatch(/reasoning|thought process/i)
   })
 
-  it("wi_m2_22 path events show in seq order, whatever order they arrive in (AC-WI-M2-22.1)", async () => {
+  it("path events show in seq order, whatever order they arrive in", async () => {
     const path = [...QUESTION_DETAIL_EXAMPLE.repeats[0].path].reverse()
     await renderDrawer(questionDetail({ repeats: [repeat({ path })] }))
     expect(qa("g1e-drawer-event").map((e) => e.getAttribute("data-kind"))).toEqual(["step", "handoff", "sql_table", "citation", "answer"])
   })
 
-  it("wi_m2_22 a toggle per repeat switches the timeline, aria-pressed on the selected one (AC-WI-M2-22.1)", async () => {
+  it("a toggle per repeat switches the timeline, aria-pressed on the selected one", async () => {
     const second = repeat({ repeat: 2, path: [{ seq: 1, kind: "answer", ref: null, label: "About $4M", at: null }], missing: [], scores: [] })
     await renderDrawer(questionDetail({ repeats: [QUESTION_DETAIL_EXAMPLE.repeats[0], second] }))
     expect(texts("g1e-drawer-repeat-1").concat(texts("g1e-drawer-repeat-2"))).toEqual(["Repeat 1", "Repeat 2"])
@@ -109,7 +109,7 @@ describe("wi_m2_22 Question drawer (WI-M2-22)", () => {
     expect(q("g1e-drawer-label")?.textContent).toBe("Possible")
   })
 
-  it("wi_m2_22 an errored repeat shows Repeat errored and every one of its checks not evaluable (AC-WI-M2-22.2)", async () => {
+  it("an errored repeat shows Repeat errored and every one of its checks not evaluable", async () => {
     const errored = repeat({
       repeat: 2, status: "error", error: { code: "timeout", message: "Timed out", retryable: true }, path: [], missing: [], final_answer: null, deep_link: null,
       scores: [score({ repeat: 2, outcome: "pass" }), score({ repeat: 2, check_id: "citation_match", outcome: "fail" })],
@@ -123,14 +123,14 @@ describe("wi_m2_22 Question drawer (WI-M2-22)", () => {
     expect(texts("g1e-drawer-repeat-check-reason")).toEqual(["The repeat errored before the check could run", "The repeat errored before the check could run"])
   })
 
-  it("wi_m2_22 an errored repeat with no scores lists the question's checks, not evaluable (AC-WI-M2-22.2)", async () => {
+  it("an errored repeat with no scores lists the question's checks, not evaluable", async () => {
     const errored = repeat({ status: "failed", path: [], missing: [], scores: [] })
     await renderDrawer(questionDetail({ repeats: [errored] }))
     expect(qa("g1e-drawer-repeat-check").map((c) => c.querySelector("[data-testid='g1e-outcome']")?.textContent))
       .toEqual(["not evaluable", "not evaluable", "not evaluable"])
   })
 
-  it("wi_m2_22 focus starts on Close and Tab wraps inside the drawer both ways (AC-WI-M2-22.2)", async () => {
+  it("focus starts on Close and Tab wraps inside the drawer both ways", async () => {
     await renderDrawer()
     const drawer = q("g1e-drawer")!
     const focusable = [...drawer.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")]
@@ -147,7 +147,7 @@ describe("wi_m2_22 Question drawer (WI-M2-22)", () => {
     expect(drawer.getAttribute("aria-modal")).toBe("true")
   })
 
-  it("wi_m2_22 Escape and the close button both close it (AC-WI-M2-22.2)", async () => {
+  it("Escape and the close button both close it", async () => {
     const { onClose } = await renderDrawer()
     await key(q("g1e-drawer-close")!, "Escape")
     expect(onClose).toHaveBeenCalledTimes(1)
@@ -155,7 +155,7 @@ describe("wi_m2_22 Question drawer (WI-M2-22)", () => {
     expect(onClose).toHaveBeenCalledTimes(2)
   })
 
-  it("wi_m2_22 the deep link opens in a new tab with noopener noreferrer (ux-spec copy rules)", async () => {
+  it("the deep link opens in a new tab with noopener noreferrer", async () => {
     await renderDrawer()
     const link = q("g1e-drawer-deep-link") as HTMLAnchorElement
     expect(link.textContent).toBe("Open in Genie One (new tab)")
@@ -164,7 +164,7 @@ describe("wi_m2_22 Question drawer (WI-M2-22)", () => {
     expect(link.getAttribute("rel")).toBe("noopener noreferrer")
   })
 
-  it("wi_m2_22 while the question loads, a skeleton with timeline placeholders shows (ux-spec Question drawer, Loading)", async () => {
+  it("while the question loads, a skeleton with timeline placeholders shows", async () => {
     api.getGenieOneEvalRunQuestion.mockReturnValue(new Promise(() => {}))
     await act(async () => root.render(<QuestionDrawer runId={RUN_ID} questionId="q-07" onClose={vi.fn()} onForbidden={vi.fn()} />))
     expect(q("g1e-drawer")?.getAttribute("data-state")).toBe("loading")
@@ -172,7 +172,7 @@ describe("wi_m2_22 Question drawer (WI-M2-22)", () => {
     expect(qa("g1e-drawer-loading-event")).toHaveLength(5)
   })
 
-  it("wi_m2_22 a failed fetch shows the error card, and Try again fetches again (ux-spec Question drawer, Failed)", async () => {
+  it("a failed fetch shows the error card, and Try again fetches again", async () => {
     api.getGenieOneEvalRunQuestion.mockRejectedValueOnce(new ApiError("Internal error", 500))
     await act(async () => root.render(<QuestionDrawer runId={RUN_ID} questionId="q-07" onClose={vi.fn()} onForbidden={vi.fn()} />))
     expect(q("g1e-drawer-error")?.textContent).toContain("Couldn't load this question.")
@@ -198,7 +198,7 @@ describe("wi_m2_22 Question drawer (WI-M2-22)", () => {
     expect(q("g1e-drawer-not-built")?.textContent).toBe("Question details aren't in this version yet.")
   })
 
-  it("wi_m2_22 a 403 shows the no-access page (ux-spec shared states)", async () => {
+  it("a 403 shows the no-access page", async () => {
     api.getGenieOneEvalRunQuestion.mockRejectedValueOnce(new ApiError("Forbidden", 403))
     const onForbidden = vi.fn()
     await act(async () => root.render(<QuestionDrawer runId={RUN_ID} questionId="q-07" onClose={vi.fn()} onForbidden={onForbidden} />))
@@ -218,7 +218,7 @@ describe("wi_m2_22 Question drawer (WI-M2-22)", () => {
   })
 })
 
-describe("wi_m3_08 Genie One's tool calls on the drawer's path (AC-WI-M3-08.6, F-110)", () => {
+describe("Genie One's tool calls on the drawer's path", () => {
   // api 1.17 PathEvent: a tool_call's ref is <service>:<tool>, its label observed, its at null when untimed.
   const TOOL_PATH: PathEvent[] = [
     { seq: 1, kind: "step", ref: null, label: "Searching", at: "2026-10-30T10:01:05Z" },
@@ -334,7 +334,7 @@ describe("wi_m1_15 the shown-complete not-evaluable codes in the drawer (design 
   }
 })
 
-describe("wi_m2_22 the facts check and Correctness in the drawer (AC-WI-M2-22.6)", () => {
+describe("the facts check and Correctness in the drawer", () => {
   const FACTS: Record<string, string> = {
     expected_value_missing: "The answer doesn't state a value the expected facts name.",
     values_found: "Every expected value appears in the answer. That alone doesn't show the facts are right, so the Correctness judge decides.",
@@ -343,7 +343,7 @@ describe("wi_m2_22 the facts check and Correctness in the drawer (AC-WI-M2-22.6)
   }
 
   for (const [reason, text] of Object.entries(FACTS)) {
-    it(`wi_m2_22 facts reason ${reason} reads its ux-spec text in the drawer's rows, never the code`, async () => {
+    it(`facts reason ${reason} reads its ux-spec text in the drawer's rows, never the code`, async () => {
       const outcome = reason === "expected_value_missing" ? "fail" : "not_evaluable"
       await renderDrawer(questionDetail({
         checks: [{ check_id: "facts_match", outcome, reason }],
@@ -410,7 +410,7 @@ describe("wi_m2_22 the facts check and Correctness in the drawer (AC-WI-M2-22.6)
     ["grader_error", "The AI grader didn't give a usable answer, so this check didn't run"],
   ]
   for (const [state, text] of SKIPPED) {
-    it(`wi_m2_22 a Correctness check not run (${state}) reads not evaluable with its reason, never uncalibrated (review slice-004 r1)`, async () => {
+    it(`a Correctness check not run (${state}) reads not evaluable with its reason, never uncalibrated (review slice-004 r1)`, async () => {
       await renderDrawer(correctnessDetail(state))
       for (const testId of ["g1e-drawer-check", "g1e-drawer-repeat-check"]) {
         const row = correctnessRow(testId)
@@ -442,7 +442,7 @@ describe("wi_m2_22 the facts check and Correctness in the drawer (AC-WI-M2-22.6)
   })
 })
 
-describe("wi_m2_22 every stored outcome is kept in combined and completed-repeat rows (review slice-004 r2 P2)", () => {
+describe("every stored outcome is kept in combined and completed-repeat rows (review slice-004 P2)", () => {
   // One score per outcome, as the engine writes it on a completed repeat: scorers/exact.py
   // (pass), scorers/sources.py (fail), scorers/facts.py (not evaluable, values_found) and
   // scorers/ai.py (JUDGE-1: the verdict as the outcome, and in the evidence).
@@ -480,7 +480,7 @@ describe("wi_m2_22 every stored outcome is kept in combined and completed-repeat
   })
 })
 
-describe("wi_m2_22 missing-grant reasons in the drawer (ux-spec copy rules)", () => {
+describe("missing-grant reasons in the drawer", () => {
   const GRANTS = [CONFIG_EXAMPLE.grants[0], AI_GATEWAY_GRANT]
   const TEXT = "Not evaluable: no access to system.ai_gateway.usage"
   const noAccess = (): QuestionDetail => questionDetail({
@@ -524,7 +524,7 @@ describe("wi_m2_22 missing-grant reasons in the drawer (ux-spec copy rules)", ()
   })
 })
 
-describe("wi_m2_22 the drawer from Run detail (AC-WI-M2-22.1, .2)", () => {
+describe("the drawer from Run detail (AC-, .2)", () => {
   // NIGHT-1: a row now opens its question's full view; the panel opens from a link (?q= without the page), so these
   // keep the panel's open, close and focus contract by routing RunScreen to it.
   let openPanel: (id: string) => void = () => {}
@@ -569,7 +569,7 @@ describe("wi_m2_22 the drawer from Run detail (AC-WI-M2-22.1, .2)", () => {
   })
 })
 
-describe("wi_m2_32 expired links and earlier conversations in the drawer (AC-WI-M2-32.3, 32.4)", () => {
+describe("expired links and earlier conversations in the drawer (AC-, 32.4)", () => {
   const EXPIRED = "Genie One link expired: a later run cleared this identity's history."
   const CONVERSATION = {
     kind: "conversation" as const,
@@ -620,7 +620,7 @@ describe("wi_m2_32 expired links and earlier conversations in the drawer (AC-WI-
     expect(items[0].querySelector("a")?.href).toBe(QUESTION_DETAIL_EXAMPLE.repeats[0].citations[0].url)
   })
 
-  it("EL-1 (lane Q22): a table cited off the workspace's host is no link, and a web source names its host, external", async () => {
+  it("a table cited off the workspace's host is no link, and a web source names its host, external", async () => {
     const off = { kind: "table_or_metric_view" as const, ref: "main.a.b", label: "orders", url: "https://lookalike.example.test/explore/data/main/a/b" }
     const web = { kind: "web" as const, ref: "https://docs.example.org/x", label: "The guide", url: "https://docs.example.org/x" }
     await renderDrawer(questionDetail({ repeats: [repeat({ citations: [off, web] })] }))
@@ -637,7 +637,7 @@ describe("wi_m2_32 expired links and earlier conversations in the drawer (AC-WI-
     expect(host.textContent).not.toContain("Query Result")
   })
 
-  it("wi_m2_32 a failing earlier_conversation check reads Earlier conversation, fail, and the ux-spec text", async () => {
+  it("a failing earlier_conversation check reads Earlier conversation, fail, and the ux-spec text", async () => {
     await renderDrawer(questionDetail({
       repeats: [repeat({ scores: [score({ check_id: "earlier_conversation", outcome: "fail", reason: "earlier_conversation_cited" })] })],
     }))

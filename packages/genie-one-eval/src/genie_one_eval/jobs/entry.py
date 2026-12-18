@@ -29,7 +29,7 @@ def widget_params() -> dict[str, str]:
 
 
 def group_bindings(workspace_client) -> tuple[object, object]:
-    """ADR-118 (ID-5 step A): the asking runs' submitter and the runner's own settings, from the job's notebook context
+    """ (ID-5 step A): the asking runs' submitter and the runner's own settings, from the job's notebook context
     (the job's ID and this notebook's path) and the job itself. Only the ask task of a run with asking groups needs them."""
     from databricks.sdk.runtime import dbutils
 

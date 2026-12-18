@@ -18,7 +18,7 @@ import { listBenchmarkVersionItems, listBenchmarkVersions, listBenchmarks } from
 import { BACK_TO_SCOPES_TEXT } from "@/lib/genie-one-eval-scope"
 import { scopeBenchmarkId, type BenchmarkTab, type ScopeStep, type ScopeTab } from "@/lib/navigation"
 import { cn } from "@/lib/utils"
-import { groupOfRef, runLabel, shownRunOf, type SetGroup } from "@/lib/genie-one-eval-v2"
+import { groupOfRef, runBenchmarkVersion, runLabel, shownRunOf, type SetGroup } from "@/lib/genie-one-eval-v2"
 import type { Benchmark, BenchmarkVersionEntry, QuestionSetInfo, RunSummary } from "@/types"
 import { BenchmarkScreen } from "../benchmark/BenchmarkScreen"
 import { BenchmarksLoadError } from "../benchmarks/BenchmarksLoadError"
@@ -203,7 +203,7 @@ function Page({ benchmark: b, benchmarks, access, tab, version, onTabChange, onO
   const scopeId = b.scope_id
   const showReview = advisorEnabled && (active === "overview" || active === "fixes")
   // Imported files have one registry version, not a generated dataset version.
-  const shownVersion = b.source === "imported" ? 1 : finishedShownRun?.benchmark_version
+  const shownVersion = b.source === "imported" ? 1 : finishedShownRun && runBenchmarkVersion(finishedShownRun)
   const canAskAboutRun = showReview && finishedShownRun != null && (scopeId == null || finishedShownRun.scope_id === scopeId)
     && (b.source === "imported" ? finishedShownRun.question_set_ref === b.question_set_ref && !finishedShownRun.benchmark_id
       && finishedShownRun.benchmark_version == null : finishedShownRun.benchmark_id === b.benchmark_id)

@@ -64,7 +64,7 @@ def test_expected_answer_is_text_kept_on_the_question_and_never_graded():
     qs = parse_question_set(doc(expected_answer="Net revenue was about 3.9 million dollars."))
     question = qs.questions[0]
     assert question.expected_answer == "Net revenue was about 3.9 million dollars."
-    # lane N (CD2d): kept on the run's record for display, in expectations_json; graded only through its facts.
+    # kept on the run's record for display, in expectations_json; graded only through its facts.
     assert question.expectations()["expected_answer"] == "Net revenue was about 3.9 million dollars."
     # Absent, it stays out of the record (null-when-absent reads as absent: no digest or record moves for an old set).
     assert "expected_answer" not in parse_question_set(doc()).questions[0].expectations()

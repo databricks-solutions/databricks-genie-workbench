@@ -1,5 +1,5 @@
-// Ported from frontend/src/ontology/ontologyTreeLayout.test.ts at commit 49643e2a (ontology branch), ADR-026.
-// Keep in sync: the ported test subset (WI-M3b-04). Local changes: imports point at the port and
+// Ported from frontend/src/ontology/ontologyTreeLayout.test.ts at commit 49643e2a (ontology branch).
+// Keep in sync: the ported test subset. Local changes: imports point at the port and
 // the suite is wrapped in a `wi_m3b_04` describe; every case is kept.
 import { describe, expect, it } from "vitest"
 import { buildEstateModel } from "../estateGraphModel"
@@ -593,7 +593,7 @@ describe("minimap + camera math (P1-a, R26)", () => {
   })
 })
 
-// ── Visual encoding: popularity → radius, join strength → CrossLink.weight (MV-D97 §6) ──
+// ── Visual encoding: popularity → radius, join strength → CrossLink.weight ──
 describe("scaleRadius — popularity → radius (MV-D97 §6)", () => {
   it("no size ⇒ base radius EXACTLY (degrade, MV-D43)", () => {
     expect(scaleRadius(20, undefined)).toBe(20)

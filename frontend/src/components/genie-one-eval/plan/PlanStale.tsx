@@ -20,7 +20,7 @@ export function UnsavedEditsList({ edits, testId }: { edits: readonly UnsavedEdi
 export type PlanRefusal = "plan" | "estimate" | "estimate-before-start"
 
 /**
- * The plan step's stale state (F-092-6): a reply was refused, so
+ * The plan step's stale state: a reply was refused, so
  * the plan on screen may not be the scope's latest. "Load the latest" is the
  * only action: the parent reloads the whole context and validates it as a first
  * load. Unsaved changes are listed and kept, never sent.

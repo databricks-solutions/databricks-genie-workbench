@@ -477,13 +477,13 @@ describe("Review one answer", () => {
   })
 })
 
-describe("lane Q10 RM1: the grade given at save, in the workspace", () => {
+describe("the grade given at save, in the workspace", () => {
   const withGrade = (q: QuestionResult, verdict: "right" | "wrong", disagrees: boolean): QuestionResult =>
     ({ ...q, saved_grade: { verdict, graded_by_you: true }, disagrees })
   const GRADED = [withGrade(LIST[0], "wrong", true), withGrade(LIST[1], "right", true), LIST[2]]
   const rowOf = (id: string) => $(`[data-testid='g1e-ws-list-row'][data-question-id='${id}']`)
 
-  it("lane Q10 each listed question shows its grade at save and marks a disagreement; one with none shows nothing", async () => {
+  it("each listed question shows its grade at save and marks a disagreement; one with none shows nothing", async () => {
     await render(detail(), { questions: GRADED })
     expect(rowOf("q-a")?.querySelector<HTMLElement>("[data-testid='g1e-ws-saved-grade']")?.dataset.verdict).toBe("wrong")
     expect(rowOf("q-a")?.querySelector("[data-testid='g1e-ws-disagrees']")).not.toBeNull()
@@ -491,14 +491,14 @@ describe("lane Q10 RM1: the grade given at save, in the workspace", () => {
     expect(rowOf("q-c")?.querySelector("[data-testid='g1e-ws-disagrees']")).toBeNull()
   })
 
-  it("lane Q10 the header shows the open question's grade at save beside its outcome, with the disagreement marked", async () => {
+  it("the header shows the open question's grade at save beside its outcome, with the disagreement marked", async () => {
     await render(detail(), { questions: GRADED })
     const header = $("header")!
     expect(header.querySelector<HTMLElement>("[data-testid='g1e-ws-saved-grade']")?.dataset.verdict).toBe("right")
     expect(header.querySelector("[data-testid='g1e-ws-disagrees']")).not.toBeNull()
   })
 
-  // Lane M24d (the "The judges disagree: confirm it" is a way on, to the answer's verdict.
+  // "The judges disagree: confirm it" is a path to the answer's verdict.
   it("M24d confirm it takes you to the answer's verdict", async () => {
     await render(detail(), { questions: GRADED })
     const confirm = $("header")!.querySelector<HTMLButtonElement>("[data-testid='g1e-ws-confirm']")
@@ -514,14 +514,14 @@ describe("lane Q10 RM1: the grade given at save, in the workspace", () => {
     expect($("[data-testid='g1e-ws-verdicts-retry']")).not.toBeNull()
   })
 
-  it("lane Q10 a run from before saved grades shows nothing of them", async () => {
+  it("a run from before saved grades shows nothing of them", async () => {
     await render(detail())
     expect($$("[data-testid='g1e-ws-saved-grade']")).toHaveLength(0)
     expect($$("[data-testid='g1e-ws-disagrees']")).toHaveLength(0)
   })
 })
 
-describe("F-105: a persona graded against its own ground truth", () => {
+describe("a persona graded against its own ground truth", () => {
   const EMEA_REF = "syn_cat.syn_fin.mv_revenue_emea"
   const withPersonas: QuestionResult[] = LIST.map((q) => q.question_id !== Q ? q : {
     ...q,
@@ -720,7 +720,7 @@ describe("lane Q: the question workspace", () => {
     expect(mine).toEqual({ "q-a": "right", [Q]: "varied", "q-c": "none" })
   })
 
-  it("lane B8 (HG1) takes your verdict as the answer's outcome where you gave one, with the judges' beside it", async () => {
+  it("(HG1) takes your verdict as the answer's outcome where you gave one, with the judges' beside it", async () => {
     api.listGenieOneEvalRunVerdicts.mockResolvedValue({ run_id: RUN_ID, verdicts: [
       { ref: `${RUN_ID}:q-a:1`, verdict: "wrong" },
       { ref: `${RUN_ID}:${Q}:1`, verdict: "right" }, { ref: `${RUN_ID}:${Q}:2`, verdict: "right" },
@@ -758,7 +758,7 @@ describe("lane Q: the question workspace", () => {
     expect(row().dataset.yourVerdict).toBe("wrong")
   })
 
-  it("NIGHT-1 your verdict shows nothing until you give one, then reads Your verdict: Wrong", async () => {
+  it("your verdict shows nothing until you give one, then reads Your verdict: Wrong", async () => {
     await render(detail())
     const row = () => $$("[data-testid='g1e-ws-list-row']").find((r) => r.dataset.questionId === Q)!
     expect(row().querySelector("[data-testid='g1e-ws-list-verdict']")).toBeNull()
@@ -841,7 +841,7 @@ describe("lane Q: the question workspace", () => {
     expect($("[data-testid='g1e-ws-title']")).not.toBeNull()
   })
 
-  it("lane M8 the load error never shows a URL or an API path, the upstream card included", async () => {
+  it("the load error never shows a URL or an API path, the upstream card included", async () => {
     const url = "https://synthetic.example/api/2.0/genie/x failed"
     await render(new ApiError(url, 500))
     expect($("[data-testid='g1e-ws-error']")).not.toBeNull()
@@ -851,7 +851,7 @@ describe("lane Q: the question workspace", () => {
     expect(host.textContent).not.toContain("synthetic.example")
   })
 
-  it("lane M7 the Back button reads the host's label when one is given, and goes back either way", async () => {
+  it("the Back button reads the host's label when one is given, and goes back either way", async () => {
     const screens = await render(detail())
     const standard = $("[data-testid='g1e-ws-back']")!.textContent
     await act(async () => $("[data-testid='g1e-ws-back']")!.click())
@@ -864,7 +864,7 @@ describe("lane Q: the question workspace", () => {
   })
 })
 
-describe("lane Q26i (pre-walk review 2 M10): the header speaks one outcome vocabulary", () => {
+describe("(pre-walk review 2 M10): the header speaks one outcome vocabulary", () => {
   it("the header shows the answer, Right or Wrong, never Overall's Pass or Fail beside it", async () => {
     await render(detail())
     const header = $("[data-testid='g1e-ws-title']")!.closest("header")!
@@ -881,7 +881,7 @@ describe("lane Q26i (pre-walk review 2 M10): the header speaks one outcome vocab
   })
 })
 
-describe("lane Q26i (walk 3 W3-3): a check the reference query's rows made unnecessary says so", () => {
+describe("(walk 3 W3-3): a check the reference query's rows made unnecessary says so", () => {
   const NOT_NEEDED = "Not needed: the reference query's rows decided this answer"
   const checkLine = (id: string) => $(`[data-testid='g1e-ws-check'][data-check='${id}']`)
 
@@ -907,8 +907,8 @@ describe("lane Q26i (walk 3 W3-3): a check the reference query's rows made unnec
   })
 })
 
-describe("NIGHT-1 item 6: Genie One's answer, readable in the full view", () => {
-  it("NIGHT-1 a long answer shows its first blocks with Show all; a table's figures group their thousands", async () => {
+describe("item 6: Genie One's answer, readable in the full view", () => {
+  it("a long answer shows its first blocks with Show all; a table's figures group their thousands", async () => {
     const long = ["Intro.", "| Region | Trips |\n| --- | --- |\n| North | 12500 |", "Third.", "Fourth.", "Fifth.", "Sixth."].join("\n\n")
     await render(detail({ repeats: [repeat(1, { final_answer: long })] }))
     const answer = $("[data-testid='g1e-ws-repeat'][data-repeat='1']")!
@@ -917,10 +917,10 @@ describe("NIGHT-1 item 6: Genie One's answer, readable in the full view", () => 
   })
 })
 
-describe("NIGHT-1 item 7: each repeat's Open in Genie One, in the full view", () => {
+describe("item 7: each repeat's Open in Genie One, in the full view", () => {
   const B = "https://workspace.example.com/one/chat/threads/00000000000000000000000000000042"
 
-  it("NIGHT-1 each repeat with a conversation links to it, in a new tab, as the asking group", async () => {
+  it("each repeat with a conversation links to it, in a new tab, as the asking group", async () => {
     await render(detail({ deep_links: "live", repeats: [repeat(1), repeat(2, { deep_link: B }), repeat(3, { deep_link: null })] }),
       { askingGroupId: "123" })
     const linkOf = (n: number) => $(`[data-testid='g1e-ws-repeat'][data-repeat='${n}'] [data-testid='g1e-ws-genie-one']`) as HTMLAnchorElement | null
@@ -930,7 +930,7 @@ describe("NIGHT-1 item 7: each repeat's Open in Genie One, in the full view", ()
     expect(linkOf(3)).toBeNull()
   })
 
-  it("NIGHT-1 an expired link says so on each repeat instead of hiding it", async () => {
+  it("an expired link says so on each repeat instead of hiding it", async () => {
     await render(detail({ deep_links: "expired", deep_links_expired: true }))
     expect($$("[data-testid='g1e-ws-genie-one']")).toHaveLength(0)
     expect($$("[data-testid='g1e-ws-genie-one-expired']").map((e) => e.textContent))

@@ -1,4 +1,4 @@
-"""WI-M2-20 lever generators, AC-25 to AC-29: planted faults, run by path (see plantkit)."""
+"""Lever generators, AC-25 to AC-29: planted faults, run by path (see plantkit)."""
 
 import sys
 from pathlib import Path
@@ -43,7 +43,7 @@ PLANTS = [
     Plant("AC-27: pages that stop while a next token is named taken as every page", L + "readers.py",
           "    if token is not None:  # the last page read still points at another\n        return {}\n", "",
           "-k test_wi_m2_20_domain_names_fail_closed_to_tag_names"),
-    # FX-1 (ADR-120 step 2): the GRANT text and its securables are the one generator's, levers/grant.py.
+    # GRANT text and its securables: the one generator's, levers/grant.py.
     Plant("AC-28: a grant with a different privilege", L + "grant_sql.py",
           '    return f"{verb} {key} ON {securable} {target} {word} {principal_sql};", ids\n',
           '    return f"{verb} ALL PRIVILEGES ON {securable} {target} {word} {principal_sql};", ids\n',
@@ -63,7 +63,7 @@ PLANTS = [
           "identifiers=_identifiers(asset, key, value), prerequisites",
           "identifiers=_identifiers(asset, value), prerequisites",
           T + "test_wi_m2_20_levers_every_value_copied_from_metadata_is_in_identifiers"),
-    # F-049 review r1 (round 2), R-36: the shipped artifact's invariants.
+    # Shipped artifact's invariants.
     Plant("R5: a group's seeds from members[0] only", L + "auto_optimize_seeds.py",
           "    found = [ctx.questions.get(d.question_id) for d in members]\n",
           "    found = [ctx.questions.get(d.question_id) for d in members[:1]]\n",

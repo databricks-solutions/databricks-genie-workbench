@@ -1,6 +1,5 @@
-"""WI-M3G-01 and the store DDL of WI-M3-20: planted faults, run by path (see plantkit). Each plant
-breaks one allow-list or one fail-closed row of lanes/contracts/requirements.md R-01, and the named test
-must fail on its own assertion."""
+"""Planted faults, run by path (see plantkit). Each plant
+breaks one allow-list or one fail-closed rule, and the named test must fail on its own assertion."""
 
 import sys
 from pathlib import Path
@@ -155,7 +154,7 @@ PLANTS = [
           '("golden_route", True)):', TC + "test_wi_m3g_01_benchmark_item_rules_fail_closed"),
     Plant("item: any key strength", BENCH, "        if self.key_strength not in strengths_of(kind, self.golden_route):",
           "        if False:", TC + "test_wi_m3g_01_benchmark_item_rules_fail_closed"),
-    # 1.19 (F-141 step a): the levels
+    # 1.19: the levels
     Plant("item: routing and draft take a level", BENCH,
           "    if strength in NOT_LEVELS or route.kind == \"cross_asset\":  # 1.31: a cross route holds exactly its computed level\n        return (strength,)\n",
           "    if False:\n        return (strength,)\n",

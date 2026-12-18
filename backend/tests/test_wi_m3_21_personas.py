@@ -3,7 +3,7 @@
 requirements-f098.md AC-01 to AC-07 and its failure-modes rows. The fake warehouse is
 SQLite, so the one Delta MERGE (``_write_row``) is faked at its function, with its own test
 of the exact statement. The probes' client is a fake directory: SCIM groups, Unity Catalog
-effective permissions and (api 1.74, AC-WI-M3-21.1 and 21.2 restated) the Domains list.
+effective permissions and api 1.74: the Domains list.
 """
 
 from __future__ import annotations
@@ -56,8 +56,8 @@ THREE = (("finance", "Finance"), ("sales", "Sales"), ("ops", "Operations"))
 
 
 def _listed(domains=THREE):
-    """The Domains list's entries (synthetic IDs) for (tag_key, subtitle) pairs. lane Q26: the recorded shape, where
-    ``name`` is the resource path (``domains/<id>``), never a display name; a person reads the tag key."""
+    """The Domains list's entries (synthetic IDs) for (tag_key, subtitle) pairs. The recorded shape: ``name``
+    is the resource path (``domains/<id>``), never a display name; a person reads the tag key."""
     return [{"domain_id": f"d-{i:03d}", "tag_key": k, "name": f"domains/d-{i:03d}", "subtitle": n or "",
              "parent_domain_id": None} for i, (k, n) in enumerate(domains)]
 
@@ -83,7 +83,7 @@ class Directory:
     page token ("" for the first, then each page's token). A value that's an exception is
     raised.
 
-    api 1.74: the Domains list (``GET /api/2.0/domains``, SPK-33's shape) answers
+    api 1.74: the Domains list (``GET /api/2.0/domains``) answers
     ``domain_rows`` (each a {tag_key, name} entry) in one page, or ``domain_pages`` by page
     token ("" for the first); an exception is raised.
 
@@ -384,7 +384,7 @@ def test_wi_m3_21_suggestions_are_allow_listed(rig):
     rig.directory.domain_rows = _listed(domains)
     body = rig.get(f"/scopes/{SCOPE}/persona-suggestions").json()
     domain_rows = [s for s in body["suggestions"] if s["kind"] == "domain"]
-    # Only the allow-listed key is suggested, under its slug; lane Q26: named by its tag path's last segment.
+    # Only the allow-listed key is suggested, under its slug, named by its tag path's last segment.
     assert [(s["persona_id"], s["name"], s["domains"]) for s in domain_rows] == [
         ("network-planning-route", "Route", ["Network Planning/Route"])]
     text = json.dumps(body)
@@ -435,8 +435,8 @@ def test_wi_m3_21_missing_group_names_no_sql(rig):
 @pytest.mark.parametrize(("kind", "status", "reason", "membership"), [
     ("Group", "ok", None, "none"),
     ("WorkspaceGroup", "missing", "workspace_local", "none"),
-    # api 1.129: an unknown kind names why. Lane M23 (walk W22): no stated kind, even read again by id,
-    # is kind_unread, never unknown_kind (a stated kind that is neither).
+    # api 1.129: an unknown kind names why. No stated kind is recorded, even when read again by id,
+    # it is kind_unread, never unknown_kind (a stated kind that is neither).
     (OMIT, "unknown", "kind_unread", "unknown"),
     (None, "unknown", "kind_unread", "unknown"),
     ("", "unknown", "kind_unread", "unknown"),
@@ -470,7 +470,7 @@ def test_wi_m3_21_the_group_read_asks_for_meta(rig):
 
 
 def test_wi_m3_21_a_workspace_local_group_is_missing_never_ok(rig):
-    """The human's report: a workspace-local group of the persona's name is
+    """A workspace-local group of the persona's name is
     missing workspace_local, never ok and never shared_role, even with members; the data
     grant reads nothing (Unity Catalog can't grant to it) and carries its SQL, for the
     account group of the same name."""
@@ -617,7 +617,7 @@ def test_wi_m3_21_all_privileges_counts(rig):
     assert _put(rig).json()["setup"]["steps"][2]["status"] == "ok"
 
 
-# ── review r1 P1-2: completeness by allow-list ───────────────────────────────────
+# ── Completeness by allow-list ───────────────────────────────────────────────────
 
 def _probe(rig, resolution=None) -> tuple:
     setup = personas.probe_setup(rig.directory, GROUP, models.Resolution.model_validate(
@@ -646,7 +646,7 @@ ACCOUNT = {"resourceType": "Group"}  # api 1.79: an account group's SCIM meta
 MATCH = {"id": "1", "displayName": GROUP, "members": [], "meta": ACCOUNT}
 
 
-# Review r2 P1-2: each of these, read the old way, gave a definite state (ok or missing).
+# Each of these, read the old way, gave a definite state (ok or missing).
 @pytest.mark.parametrize("pages", [
     [{"totalResults": 1, "Resources": [{"id": "1", "members": []}]}],  # no displayName
     [{"totalResults": 1, "Resources": [{"id": "1", "displayName": None, "members": []}]}],
@@ -745,7 +745,7 @@ def test_wi_m3_21_an_incomplete_grant_answer_is_unknown(rig, page):
 USE_CATALOG = {"principal": GROUP, "privileges": [{"privilege": "USE_CATALOG"}]}
 
 
-# Review r2 P1-2: with every other securable readable, the old reading gave ok or missing.
+# With every other securable readable, the old reading gave ok or missing.
 @pytest.mark.parametrize("page", [
     {"privilege_assignments": [USE_CATALOG], "next_page_token": 0},
     {"privilege_assignments": [USE_CATALOG], "next_page_token": False},
@@ -819,7 +819,7 @@ def test_wi_m3_21_a_confirmed_missing_grant_is_missing_whatever_the_others_say(r
     assert _probe(rig, _resolution((TABLE, other)))[1]["data_grant"] == "missing"
 
 
-# ── review r1 P1-3: one precedence for the aggregate ─────────────────────────────
+# ── One precedence for the aggregate ─────────────────────────────────────────────
 
 STATUSES = ("ok", "missing", "unknown")
 MEMBERSHIPS = ("none", "shared", "unknown")
@@ -853,7 +853,7 @@ def test_wi_m3_21_ok_only_when_everything_is_ok():
     assert personas.aggregate(ok, "shared") == "shared_role"
 
 
-# ── review r1 P1-4: every missing step carries its SQL when the scope gives a target ─
+# ── Every missing step carries its SQL when the scope gives a target ────────────────
 
 GRANT_SQL = (f"GRANT USE CATALOG ON CATALOG `main` TO `{GROUP}`;\n"
              f"GRANT USE SCHEMA, SELECT ON SCHEMA `main`.`gold_finance` TO `{GROUP}`;")
@@ -895,7 +895,7 @@ def test_wi_m3_21_the_printed_sql_is_never_run(rig):
     assert "CREATE" not in ran and "GRANT" not in ran
 
 
-# ── review r1 P1-5: write, then probe, then return what was observed ─────────────
+# ── Write, then probe, then return what was observed ────────────────────────────────
 
 def test_wi_m3_21_upsert_writes_then_probes_then_records(rig):
     _save_scope(rig, resolution=_resolution())
@@ -1258,7 +1258,7 @@ def test_wi_m3_21_write_row_is_one_parameterised_merge():
     assert SECRET_NAME not in sql and params == row
 
 
-# ── AC-WI-M3-21.4 restated (Q-01, uc 1.37, api 1.76): the evaluation job's Assume check ──────────
+# ── The evaluation job's Assume check (api 1.76) ────────────────────────────────────
 
 CHECKED_AT = "2026-11-24T09:00:00+00:00"
 

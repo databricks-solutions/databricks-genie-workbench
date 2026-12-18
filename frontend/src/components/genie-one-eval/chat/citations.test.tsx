@@ -38,7 +38,7 @@ const script: LiveAskEvent[] = [
   { event: "done", data: { observation_ref: "obs-1", trace_id: "tr-1", status: "completed", trace_status: "ok" } },
 ] as LiveAskEvent[]
 
-it("chat-3ai (lane B25, C1): the answer's own source footer links a Page by the answer's citation, under EL-1", async () => {
+it(": the answer's own source footer links a Page by the answer's citation, under", async () => {
   const PAGE = "7a1b2c3d-0000-4000-8000-f63af1abb502"
   const text = ["Each leg counts as one flight [Flight-Count Disambiguation](#source-b7-0-3).", "",
     '<a id="source-b7-0-3"></a> **Source 3: Flight-Count Disambiguation**', `KNOWLEDGE_PAGE: ${PAGE}`].join("\n")

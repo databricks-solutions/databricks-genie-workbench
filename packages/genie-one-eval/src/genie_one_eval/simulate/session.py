@@ -1,4 +1,4 @@
-"""One scripted conversation, one session (AC-WI-M3-06.1 to .4).
+"""One scripted conversation, one session (AC- to .4).
 
 A session asks its turns through ``ask.ask_question`` with the route its persona resolved once: no second client, and
 no role switch between turns. Its first ask opens a Genie One conversation; every later turn of the

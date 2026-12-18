@@ -1,4 +1,4 @@
-"""Lane K (benchmark 1.29, uc 1.30; the human's decision 4 and choice 3): planted faults, run by path (see plantkit).
+"""Planted faults for approval (benchmark 1.29, uc 1.30): run by path (see plantkit).
 
 One plant per decision that would fail open: prepare asks a waiting pattern's items, an approved pattern's items are
 kept out, the all-waiting run isn't refused, a re-run drops what prepare recorded, the representative is the wrong

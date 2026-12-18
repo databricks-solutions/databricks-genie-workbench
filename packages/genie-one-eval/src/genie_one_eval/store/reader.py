@@ -134,7 +134,7 @@ class StoreReader:
         run with no start time is never a baseline, and neither is anything when this run has none.
         Nor is a retest (uc 1.20), or a run whose config_json can't show it isn't one.
 
-        ADR-118 (ID-5 item 5): the baseline keys on the run's kind (``eval_identity``), so a group run never compares
+        : the baseline keys on the run's kind (``eval_identity``), so a group run never compares
         with an app or eval_sp run; a group run's baseline also asked as the same asking groups (the same group IDs)."""
         run = self.get_run(run_id)
         if not run or not run.get("question_set_ref") or run.get("started_at") is None:
@@ -151,7 +151,7 @@ class StoreReader:
         return max(earlier, key=lambda r: r["started_at"], default=None)
 
     def runs_sharing_asker(self, run: dict) -> list[dict]:
-        """ADR-118 (ID-5 item 5): the other runs whose conversations this run's joins read: the same kind, and for a group
+        """: the other runs whose conversations this run's joins read: the same kind, and for a group
         run, a run that asked as one of the same asking groups (a conversation belongs to one group). A group run with no
         readable asking group shares with none. Each ``runs`` row, by run ID."""
         kind = run.get("eval_identity")
@@ -193,7 +193,7 @@ class StoreReader:
         )
 
     def runs_in_progress_for_groups(self, group_ids, *, since: datetime, exclude_run_id: str) -> list[dict]:
-        """ADR-118 (ID-5 item 4): the ``runs`` rows with status ``running``, ``started_at >= since`` and other than
+        """: the ``runs`` rows with status ``running``, ``started_at >= since`` and other than
         ``exclude_run_id``, that ask as one of ``group_ids``. The asking groups are read from each row's
         ``config_json.asking_groups``, so a row that names no group (or whose config can't be read) never matches
         a group, and an unreadable row is refused by the caller's ``except``, never read as "nothing running"."""

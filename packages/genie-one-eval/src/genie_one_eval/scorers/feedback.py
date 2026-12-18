@@ -1,5 +1,5 @@
 """The cascade's scorers for ``mlflow.genai.evaluate``: Feedback built from the Delta scores
-(MLflow practices §5, AC-WI-M2-24.2 to .4).
+(MLflow practices §5, AC- to .4).
 
 Grading stays Delta-first. The cascade (``scorers.grade_question``) computes every ``scores`` row
 before evaluate runs; each scorer here only turns the row for its check on a trace's repeat into

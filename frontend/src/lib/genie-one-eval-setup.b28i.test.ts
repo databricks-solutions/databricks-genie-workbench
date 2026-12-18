@@ -1,4 +1,4 @@
-// Lane B28i (a3; api 1.146 NotUsedCheck.why runs_trace_as_app): the evaluation identity's
+// api 1.146: NotUsedCheck.why runs_trace_as_app - the evaluation identity's
 // trace-tables row is never a setup gap, because a run writes its traces as the app's service principal.
 import { describe, expect, it } from "vitest"
 import { notUsedText } from "./genie-one-eval-setup"

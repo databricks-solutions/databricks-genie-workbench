@@ -1,8 +1,8 @@
-"""The too-much-access lever (ADR-116 section 5.5 row, ADR-120 section 2.2; FX-1 step 2).
+"""The too-much-access lever (5.5 row, 2.2; step 2).
 
 A persona's answer used an asset its scope or expectations say it shouldn't see (persona_outcome's ``access_leak``).
 The fix is a drafted ``REVOKE SELECT ON TABLE <asset> FROM <the persona's asking group>`` for the asset's owner to apply.
-The app never runs it: ADR-119 excludes REVOKE from the person's grants, and the app's service principal never grants or
+The app never runs it: excludes REVOKE from the person's grants, and the app's service principal never grants or
 revokes. So this lever writes text and names identifiers, and ``valid`` checks the text is only that shape.
 
 Destination ``asset_owner`` (gated, never AI-drafted). A persona with no asset the answer used gets a confirmation that

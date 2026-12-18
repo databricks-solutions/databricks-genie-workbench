@@ -1742,7 +1742,7 @@ def test_genie_llm_route_reaches_every_task_base_parameters():
 
 
 # ---------------------------------------------------------------------------
-# Genie One Eval job (WI-M1-10 bundle, WI-M1-11 notebook installer).
+# Genie One Eval job setup.
 # The job-parameter contract (package/job_params.yaml 1.3): these keys, these
 # defaults, in this order; then the three optional keys and clear_history.
 # ---------------------------------------------------------------------------
@@ -2424,8 +2424,7 @@ _G1E_GROUPS_REFUSED = [
     "a\tb", "a\nb", "a\x7fb", "a\x01b", "\x1fadmins", "a\x85b",
     "__GSO_JOB_ID__", "x__G1E_JOB_ID__y",
 ]
-# Accepted now, each rendered exactly as typed on both paths: what F-069's
-# allow-list refused, the human's example first.
+# Accepted now, each rendered exactly as typed on both paths: examples that were previously refused.
 _G1E_GROUPS_NOW_ACCEPTED = [
     "data-eng/finance (eu)", 'a"b', "a\\b", "a|b", "a&b", "a$b", "a`b", "a,b", "a'b", "a;b", "a#b",
     "a*b", "a<b", "a%b", "$(id)", "a: b", "- a", "'quoted'", '"q"', "a\\nb", "__", "a__b", "x__y__",
@@ -2583,7 +2582,7 @@ class _G1eInstallRig:
             "ensure_g1e_generate_job": G1eJobInfo(job_id=3, job_name="eg", notebooks_path="/n", wheel_path="/w"),
             "patch_app_resources": {}, "deploy_app_from_workspace": {}, "require_successful_deployment": {},
             "optionally_grant_genie_spaces": 0, "verify_app_deployment": {},
-            # WI-M2-15's folder and scope steps: no problems to report.
+            # Folder and scope steps: no problems to report.
             "ensure_g1e_experiment_folder": [],
             # The access steps, with no trace table and no group to report.
             "run_g1e_access_steps": SimpleNamespace(trace_app_value=""),
@@ -2652,7 +2651,7 @@ def _g1e_cfg_kwargs(enabled, group) -> dict:
     return kwargs
 
 
-# ── AC-WI-M2-33.1: the terminal path ─────────────────────────────────────────
+# ── Terminal path ─────────────────────────────────────────────────────────────
 
 def test_wi_m2_33_terminal_defaults_render_on_and_no_group(tmp_path):
     proc, env, summary = _g1e_terminal_render(tmp_path, None, None)
@@ -2839,7 +2838,7 @@ def test_wi_m2_33_both_installers_render_the_same_values(tmp_path, monkeypatch, 
     assert (notebook["GENIE_ONE_EVAL_ENABLED"], notebook["GENIE_ONE_EVAL_GROUP"]) == want
 
 
-# ── AC-WI-M2-33.3: refused before any workspace change, on both paths ───────
+# ── Refusal before any workspace change ────────────────────────────────────────
 
 def _g1e_refusals():
     return ([("GENIE_ONE_EVAL_ENABLED", flag, None) for flag in _G1E_FLAGS_REFUSED]
@@ -2963,7 +2962,7 @@ def test_wi_m2_33_only_true_or_unset_renders_true(value):
             cfg.validate()
 
 
-# ── AC-WI-M2-33.4: deployed without an installer ────────────────────────────
+# ── Deploy without an installer ───────────────────────────────────────────────
 
 @pytest.mark.parametrize(("method", "path", "body"), _G1E_ROUTES, ids=[f"{m} {p}" for m, p, _ in _G1E_ROUTES])
 def test_wi_m2_33_unresolved_flag_reads_as_off_and_every_route_404s(g1e, method, path, body):
@@ -2991,7 +2990,7 @@ def test_wi_m2_33_both_installers_leave_no_genie_one_eval_placeholder(tmp_path, 
     assert "__GENIE_ONE_EVAL_" not in rig.rendered
 
 
-# ── AC-WI-M2-33.5: the redeploy warning ─────────────────────────────────────
+# ── Redeploy warning ──────────────────────────────────────────────────────────
 
 def _g1e_terminal_redeploy(tmp_path, deployed, enabled):
     root = _g1e_terminal_repo(tmp_path)
@@ -3157,7 +3156,7 @@ def test_wi_m2_15_bundle_and_installer_declare_the_contract_keys_and_defaults():
     props = _contract("package/job_params.yaml")["schema"]["properties"]
     bundle = {p["name"]: p["default"] for p in _load_bundle_job(_repo_root() / "databricks.yml", _ROOT_G1E_JOB)["parameters"]}
 
-    # ADR-118 (job_params 1.6): no eval_identity, no eval_secret_scope; the two optional keys stay.
+    # job_params 1.6: no eval_identity, no eval_secret_scope; the optional keys remain.
     assert set(bundle) == set(props)
     for name in ("llm_endpoint", "experiment_folder"):
         assert bundle[name] == props[name]["default"] == "", name
@@ -3196,7 +3195,7 @@ def test_wi_m2_15_deploy_sh_resolves_one_folder_for_provisioning_and_app_yaml():
     assert deploy_sh.index(resolve) < deploy_sh.index('--g1e-experiment-folder="$G1E_EXPERIMENT_FOLDER"')
     assert deploy_sh.index(resolve) < deploy_sh.index(_RENDER)
     assert deploy_sh.count("G1E_EXPERIMENT_FOLDER=$(") == 1
-    assert "--g1e-eval-secret-scope" not in deploy_sh  # ADR-118
+    assert "--g1e-eval-secret-scope" not in deploy_sh  # Removed in job_params 1.6
     assert '--g1e-group="$G1E_GROUP"' in deploy_sh
     # One render of every placeholder, never sed, so nothing scans an inserted
     # value again; then the leftover check.
@@ -3487,7 +3486,7 @@ def _run_offline_install(monkeypatch, w, **cfg_kwargs):
         "ensure_g1e_job": lambda w, cfg, sp, user: SimpleNamespace(job_id=22, run_as_bound=True),
         "ensure_g1e_generate_job": lambda w, cfg, sp, user: SimpleNamespace(job_id=33, run_as_bound=True),
         "render_app_yaml": _render,
-        # ADR-118's access steps are tested on their own; here they're faked.
+        # Access steps are tested separately; faked here.
         "run_g1e_access_steps": lambda *a, **k: SimpleNamespace(trace_app_value=""),
         "setup_advisor": lambda *a, **k: False,
         "patch_app_resources": lambda w, cfg, lakebase: {},
@@ -3741,7 +3740,7 @@ def test_wi_m2_15_person_sql_is_exactly_the_m2_human_rows_of_permissions_md():
     from scripts.deploy_lib.uc import genie_one_eval_m2_person_sql
 
     lines = genie_one_eval_m2_person_sql("app-sp")
-    # permissions.md §4's statements for the human rows, in §4's order.
+    # permissions.md §4: statements in §4's order.
     # No evaluation service principal, so no persona grants to it.
     assert _m2_statements(lines) == [
         "GRANT BROWSE ON CATALOG `<scope-catalog>` TO `app-sp`;",
@@ -3749,7 +3748,7 @@ def test_wi_m2_15_person_sql_is_exactly_the_m2_human_rows_of_permissions_md():
     ]
     text = "\n".join(lines)
     # Domain membership needs no grant. The effective-permissions grant
-    # carries §4's comment on what it exposes, and says it's optional.
+    # Effective permissions grant carries §4's comment and optional flag.
     assert "table_tags" in text
     assert "grants, row filters, column masks and ABAC policies in the catalog, and no data" in text
     assert "Optional" in text and "AC-WI-M2-18.4" in text
@@ -3860,7 +3859,7 @@ def test_wi_m2_15_an_accepted_folder_round_trips_through_every_terminal_step(fol
     assert re.findall(r"__[A-Z0-9_]+__", rendered) == []
     rendered_env = {e["name"]: e.get("value") for e in yaml.safe_load(rendered)["env"]}
     assert rendered_env["G1E_EXPERIMENT_FOLDER"] == folder
-    assert "G1E_EVAL_SECRET_SCOPE" not in rendered_env  # ADR-118
+    assert "G1E_EVAL_SECRET_SCOPE" not in rendered_env  # Removed in job_params 1.6
 
     # Provisioning (grant_permissions.main) gets the value as one argument;
     # the printed repair commands split back to exactly the same arguments.
@@ -3921,7 +3920,7 @@ def test_wi_m2_15_a_refused_folder_stops_the_terminal_path_before_provisioning(f
     assert called == []
 
 
-# ── ADR-118: the install-time access steps ────────
+# ── Install-time access steps ────────────────────
 
 ACCOUNT_ID = "8f3a1c2e-1111-4222-8333-944455566677"
 ASK_NAME = "Genie One Eval tester"

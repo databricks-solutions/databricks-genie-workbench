@@ -1,4 +1,4 @@
-"""F-162, the Estate map's limits: the frontend's planted faults, run through vitest.
+"""The Estate map's limits: the frontend's planted faults, run through vitest.
 
 Plantkit's runner is pytest-only, so this is its loop over vitest (the same loop as frontend_plants_wi_ux2_25.py): copy
 ``frontend/`` (node_modules linked) into the scratch directory, change one line, run one named test, restore it, and

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Lane B28f (the header tab shows when /availability fails, since the page renders
+// The header tab shows when /availability fails, since the page renders
 // its error and retry; and an earlier /config answer never replaces a later one. Synthetic data only.
 import { act, useEffect } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"

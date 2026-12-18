@@ -1,4 +1,4 @@
-"""Lane M9 (item 3): a trace build that fails says why in the log, by class, never by message. record_trace's warning
+"""(item 3): a trace build that fails says why in the log, by class, never by message. record_trace's warning
 carries the failure's allow-listed class (the route_error rule: an explicit list, else ``other``): a TraceBuildError by
 its code, an MLflow error by its class and listed ErrorCode, a listed built-in by its name. No message, URL or path
 reaches the log. Synthetic data only; nothing reaches MLflow.

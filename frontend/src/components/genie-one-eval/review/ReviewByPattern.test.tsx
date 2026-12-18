@@ -107,7 +107,7 @@ describe("M24h the review step says that waiting questions stay out of every run
   })
 })
 
-describe("ReviewByPattern (WI-M3G-17.1, ux-spec Step 4)", () => {
+describe("ReviewByPattern", () => {
   it("wi_m3g_17 one card per pattern, in the Ready section, with Skip review and Continue with the Ready count", async () => {
     api.listGenieOneEvalScopePatterns.mockResolvedValue({ built: true, data: patternList() })
     const p = props()

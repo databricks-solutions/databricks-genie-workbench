@@ -2,8 +2,8 @@
 fixes and what changed.
 
 Each calls one public reader of the eval core, the one Screens' routes call (``genie_one_eval_results``), so
-redaction (F-104) and every rule of the read apply to what the agent's LLM is shown. None writes: marking a fix
-applied and retesting it are the panel's buttons on the REST routes (the human's D2). Failures follow the router's
+redaction and every rule of the read apply to what the agent's LLM is shown. None writes: marking a fix
+applied and retesting it are the panel's buttons on the REST routes. Failures follow the router's
 rule: the unknown is ``not_found``, and an upstream failure names its class only, never its message.
 """
 
@@ -26,7 +26,7 @@ MAX_RUNS = 20
 CONTENT_CHARS = 1500   # of a fix's proposed content shown to the LLM; the panel shows all of it
 EVIDENCE_ITEMS = 5
 MAX_QUESTIONS = 50     # of a run's questions shown to the LLM at once; ask for one by question_id for the rest
-MAX_DETAILED = 10      # CW9: questions whose answers and sources lists are read too (one read each)
+MAX_DETAILED = 10      # Questions whose answers and sources lists are read too (one read each).
 ANSWER_CHARS = 1500    # of Genie One's answer text shown to the LLM
 
 _RUN_ID = {"type": "string", "description": "A run's run_id, as list_runs gives it."}
@@ -106,7 +106,7 @@ def _read(what: str, fn: Callable, *args, **kwargs):
 
 
 def _redactor(run_id: str, viewer):
-    """Lane M16's finding: this read's one redaction, the routes' own (``genie_one_eval_redaction.Redactor``), with the
+    """This read's one redaction, the routes' own (``genie_one_eval_redaction.Redactor``), with the
     chat's caller as viewer. No viewer is a non-owner. A failed owner check refuses the read (fail closed), as the
     routes answer it."""
     try:
@@ -230,7 +230,7 @@ def _cited(question) -> list[dict]:
 
 
 def _result(question) -> dict:
-    if question.redaction is not None:  # F-104: the question cites an asset the caller can't read
+    if question.redaction is not None:  # The question cites an asset the caller can't read
         return {"question_id": question.question_id, "redacted": question.redaction.reason}
     return {"question_id": question.question_id, "question": question.question, "inconsistent": question.inconsistent,
             "checks": {c.check_id: c.outcome for c in question.checks},
@@ -250,13 +250,13 @@ def _answer(text: str | None) -> dict:
 
 
 def _question_detail(run_id: str, question_id: str, viewer=None, redactor=None) -> dict:
-    """CW9: a question's answers and its sources check, through the reader Screens' question view calls
+    """A question's answers and its sources check, through the reader Screens' question view calls
     (``results.question_detail``): what Genie One answered in each ask, the cited, missing and extra sources (each
     repeat's too), the expected answer and facts as the run asked them, and whether a reference query exists. A read
     that fails says so by itself, and names only its class in the log."""
     try:
         d = results.question_detail(load_settings(), run_id, question_id)
-        # Lane M16's finding: the route's one redaction (its answers, sources and ground truth go for a non-owner).
+        # The route's one redaction (its answers, sources and ground truth go for a non-owner).
         if d is not None:
             d = (redactor or redaction.Redactor(load_settings(), run_id, viewer)).question_detail(d)
     except Exception as exc:  # noqa: BLE001 - the class only
@@ -307,7 +307,7 @@ def _question_detail(run_id: str, question_id: str, viewer=None, redactor=None) 
 def _run_results(args: dict, viewer=None) -> dict:
     run_id = _run_id(args.get("run_id"))
     detail = _read("Reading the run", results.run_detail, run_id)
-    # Lane M16's finding: the route's one redaction, the owner check read once for the whole read.
+    # The route's one redaction, the owner check read once for the whole read.
     redactor = _redactor(run_id, viewer)
     detail = redactor.run_detail(detail)
     questions = detail.questions
@@ -317,7 +317,7 @@ def _run_results(args: dict, viewer=None) -> dict:
     shown = []
     for i, q in enumerate(questions[:MAX_QUESTIONS]):
         row = _result(q)
-        if q.redaction is None and i < MAX_DETAILED:  # CW9: the answers of the first few, each its own read
+        if q.redaction is None and i < MAX_DETAILED:  # The answers of the first few, each its own read.
             row.update(_question_detail(detail.run.run_id, q.question_id, viewer, redactor))
         shown.append(row)
     out = {"run_id": detail.run.run_id, "status": detail.run.status, "questions": shown}
@@ -373,7 +373,7 @@ _TOOLS: dict[str, Callable[[dict], dict]] = {
     "list_runs": _list_runs,
     "run_changes": _run_changes,
 }
-# Lane M16's finding: the reads that show a run's questions, answers or fixes take the caller, for the one redaction.
+# The reads that show a run's questions, answers or fixes take the caller, for the one redaction.
 _VIEWED: dict[str, Callable[..., dict]] = {
     "run_fixes": _run_fixes,
     "run_results": _run_results,
@@ -387,7 +387,7 @@ def run(name: str, args: dict, viewer=None) -> dict:
     args = args if isinstance(args, dict) else {}
     try:
         if name in _VIEWED:
-            # chat-3ac (lane M18 finding 2): Genie One's answers and a fix's content are named as quoted data.
+            # Genie One's answers and a fix's content are named as quoted data.
             return quoted.label(_VIEWED[name](args, viewer), _QUOTED.get(name, ()))
         tool = _TOOLS.get(name)
         if tool is None:

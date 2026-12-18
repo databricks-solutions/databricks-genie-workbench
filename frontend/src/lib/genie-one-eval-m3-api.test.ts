@@ -44,7 +44,7 @@ type Operation = {
   requestBody?: { content: Record<string, { example?: unknown }> }
   responses: Record<string, { content?: Record<string, { example?: unknown }> }>
 }
-// Null where .harness/ is stripped (upstream): the contract-driven suites skip,
+// Null where files are stripped (upstream): the contract-driven suites skip,
 // the rest still run. Throws where it is present but broken.
 const contract = loadContract<{ paths: Record<string, Record<string, Operation>> }>("api/openapi.yaml")
 

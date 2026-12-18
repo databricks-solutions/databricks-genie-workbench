@@ -1,4 +1,4 @@
-"""F-095, batch 4 review P1-2: the per-scope generate start lock and the
+"""The per-scope generate start lock and the
 round-trip endpoint check on POST /scopes/{scope_id}/generate (api 1.17).
 
 In order: the cost cap, the configuration (the job, the two model endpoints, the job's
@@ -202,7 +202,7 @@ def test_wi_m3g_19_a_live_row_with_no_job_run_that_jobs_still_runs_blocks_at_any
 
 
 def test_wi_m3g_19_an_unrecorded_start_still_queued_in_jobs_after_15_minutes_blocks(rig):  # noqa: F811
-    # Batch 5 review P2-2: a start that launched its job but didn't record the job run, its run
+    # A start that launched its job but didn't record the job run, its run
     # still queued in Jobs 20 minutes on. A second start would race it.
     rig.saved_plan()
     live = _seed(rig, status="queued", age=timedelta(minutes=20))
@@ -280,7 +280,7 @@ def test_wi_m3g_19_a_live_row_whose_job_ended_is_stale_and_doesnt_block(rig, lif
 @pytest.mark.parametrize("age", [timedelta(minutes=16), timedelta(hours=6)])
 def test_wi_m3g_19_a_live_row_with_no_job_run_over_15_minutes_and_no_active_job_run_is_stale(
         rig, status, age):  # noqa: F811
-    # Batch 5 review P2-1: queued, the start crashed or never launched; running, the job died
+    # Queued, the start crashed or never launched; running, the job died
     # before writing its terminal status.
     rig.saved_plan()
     stale = _seed(rig, status=status, age=age)
@@ -290,7 +290,7 @@ def test_wi_m3g_19_a_live_row_with_no_job_run_over_15_minutes_and_no_active_job_
 
 @pytest.mark.parametrize("age", [timedelta(hours=1), timedelta(days=90)])
 def test_wi_m3g_19_a_live_row_whose_job_run_jobs_doesnt_have_is_stale(rig, age):  # noqa: F811
-    # Batch 5 review P1-1: purged after Jobs' 60-day retention, or the job re-created.
+    # Purged after Jobs' 60-day retention, or the job re-created.
     rig.saved_plan()
     stale = _seed(rig, status="running", job_run_id=LIVE_JOB_RUN, age=age)
     _get_run_raises(rig, ResourceDoesNotExist("Run 424242001 does not exist."))
@@ -423,7 +423,7 @@ def test_wi_m3g_19_a_failed_cancel_still_refuses(rig, caplog):  # noqa: F811
 
 @pytest.mark.parametrize("order", ["read_backs_together", "one_start_then_the_other"])
 def test_wi_m3g_19_two_interleaved_starts_call_run_now_at_most_once(rig, order):  # noqa: F811
-    """Batch 5 review P3-6: two real start_generate calls on one scope, through the rig's store.
+    """Two real start_generate calls on one scope, through the rig's store.
     Both read before either inserts and both insert before either reads back. Then either both
     read back before either cancels, or one finishes its start before the other reads back."""
     rig.saved_plan()

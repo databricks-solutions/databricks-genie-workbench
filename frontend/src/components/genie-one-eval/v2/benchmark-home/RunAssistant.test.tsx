@@ -173,6 +173,22 @@ describe("Negotiated Advisor replies", () => {
     expect(navigate).toHaveBeenCalledExactlyOnceWith(target, expect.objectContaining({ publicationId: PIN.publicationId }))
   })
 
+  it("shows a verified reply's note apart from the facts, as the Advisor's words", async () => {
+    const { reply, finish } = await projected()
+    reply.note = "Both flagged questions need a closer look before anything changes."
+    await finish()
+    const note = get("note")!
+    expect(note.textContent).toBe("In the Advisor's words: Both flagged questions need a closer look before anything changes.")
+    expect(host.textContent).toContain("Partial review.")
+  })
+
+  it("never shows a note on an unverified reply", async () => {
+    const { reply, finish } = await projected()
+    Object.assign(reply, { verified: false, blocks: undefined, note: "Not checked." })
+    await finish()
+    expect(get("note")).toBeNull()
+  })
+
   it("does not manufacture a source badge for a clarification with no visible evidence", async () => {
     const { reply, finish } = await projected()
     reply.blocks = { lead: "Please clarify.", this_run: [], next: { text: "Choose a result." }, clarifying_question: "Which result?" }

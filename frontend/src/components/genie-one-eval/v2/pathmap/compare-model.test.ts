@@ -1,5 +1,4 @@
 /**
- * Lane Q27l (CM-5 (a)): Compare's model. Each row is an inventory row, graded by its own grade, placed in the
  * layer order; a snippet is listed, never judged; wrong order is judged by the layers only; domains and
  * sub-domains are rows only when the run's map places the assets. Synthetic data only.
  */
@@ -30,7 +29,7 @@ const graphOf = (domains: OntologyGraphNode[], assets: OntologyGraphNode[]): Ont
 const MV = "metric_view:finance.mv_revenue"
 const FCT = "table:finance.fct_refunds"
 
-describe("lane Q27l CM-5 (a): Compare's rows and grades", () => {
+describe("(a): Compare's rows and grades", () => {
   it("grades each row by its inventory grade and scope, in its layer's band", () => {
     const model = compareOf(observation([
       row({ expected: line({ ref: MV, asset_kind: "metric_view" }), observed: line({ ref: MV, asset_kind: "metric_view" }), grade: "matched" }),

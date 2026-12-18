@@ -34,7 +34,7 @@ async function draw(props: Parameters<typeof AnswerSources>[0]) {
   await act(async () => root.render(<AnswerSources {...props} />))
 }
 
-describe("lane M7 AnswerSources", () => {
+describe("AnswerSources", () => {
   it.each([true, false])("only claims no expected sources with an explicit empty list (lists=%s)", async (lists) => {
     const unchecked = sources({ outcome: "not_evaluable" })
     await draw({ sources: { ...unchecked, expected: [item] }, lists })
@@ -56,7 +56,7 @@ describe("lane M7 AnswerSources", () => {
     expect(id("missing")?.textContent).not.toContain("Not used")
   })
 
-  it("lane M7 states the answer rule's status, only the one the API returned", async () => {
+  it("states the answer rule's status, only the one the API returned", async () => {
     const words = new Set<string>()
     for (const status of STATUSES) {
       await draw({ sources: sources({ answer_status: status }) })
@@ -76,13 +76,13 @@ describe("lane M7 AnswerSources", () => {
     expect(id("answer-uncalibrated")?.textContent).not.toMatch(/uncalibrated/i)
   })
 
-  it("lane M7 describes an unscored answer without denying incidental checks or assuming absent ground truth", async () => {
+  it("describes an unscored answer without denying incidental checks or assuming absent ground truth", async () => {
     await draw({ sources: sources({ answer_status: "not_checked" }) })
     expect(id("answer-not-checked")?.textContent).toMatch(/expected answer/i)
     expect(id("answer-not-checked")?.textContent).toBe("This run didn't score the answer. Checks against a calculation, facts or an expected answer don't count here.")
   })
 
-  it("lane M7 states the sources rule's outcome as the API returned it", async () => {
+  it("states the sources rule's outcome as the API returned it", async () => {
     await draw({ sources: sources({ outcome: "pass" }) })
     const pass = id("outcome")?.textContent
     await draw({ sources: sources({ outcome: "fail", missing: [item] }) })
@@ -93,7 +93,7 @@ describe("lane M7 AnswerSources", () => {
     expect(id("outcome")?.getAttribute("data-outcome")).toBe("fail")
   })
 
-  it("lane Q10 states a pass once even when an agent matches its table and an MCP server matches a call", async () => {
+  it("states a pass once even when an agent matches its table and an MCP server matches a call", async () => {
     const expected = [{ kind: "agent" as const, ref: "sales", label: null }, { kind: "mcp_server" as const, ref: "lookup", label: null }]
     for (const compact of [true, false]) {
       await draw({ sources: sources({ outcome: "pass", expected }), compact })
@@ -114,12 +114,12 @@ describe("lane M7 AnswerSources", () => {
     }
   })
 
-  it("lane M7 a repeat's lists with no answer status say nothing about the answer", async () => {
+  it("a repeat's lists with no answer status say nothing about the answer", async () => {
     await draw({ sources: { outcome: "pass", missing: [], cited: [item], extra: [] } })
     for (const status of STATUSES) expect(id(`answer-${status.replace("_", "-")}`)).toBeNull()
   })
 
-  it("lane B7a shows each source by the name the server joined, else its citation's label, never the ID", async () => {
+  it("shows each source by the name the server joined, else its citation's label, never the ID", async () => {
     const AGENT = "01f1eecd315e18bca33a4cfa22b29593"
     await draw({ sources: sources({ outcome: "fail", cited: [{ ...item, name: "Orders" }],
       missing: [{ kind: "agent", ref: AGENT, label: null, name: "Finance agent" }] }) })
@@ -130,7 +130,7 @@ describe("lane M7 AnswerSources", () => {
     expect(id("cited")?.textContent).toContain("orders")
   })
 
-  it("lane M7 compact sets the shared small type on the whole section; the default doesn't", async () => {
+  it("compact sets the shared small type on the whole section; the default doesn't", async () => {
     const small = TYPE.small.split(" ")[0]
     await draw({ sources: sources(), compact: true })
     expect(host.querySelector("[data-testid='g1e-answer-sources']")?.className).toContain(small)

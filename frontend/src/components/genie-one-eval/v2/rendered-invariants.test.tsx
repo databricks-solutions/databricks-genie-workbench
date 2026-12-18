@@ -80,7 +80,7 @@ const q = (testId: string) => host.querySelector(`[data-testid="${testId}"]`)
 const qa = (testId: string) => [...host.querySelectorAll(`[data-testid="${testId}"]`)]
 const text = (testId: string) => q(testId)?.textContent ?? null
 
-describe("wi_ux2_02 the prototype's invariants on the rendered M2 screens (AC-WI-UX2-02.2)", () => {
+describe("the prototype's invariants on the rendered M2 screens", () => {
   it("wi_ux2_02 homeCard on the rendered Home: the set's card is the headline, its arrow and its not-evaluable count", async () => {
     await home()
     const [fin] = F.raw.scopes
@@ -153,7 +153,7 @@ describe("wi_ux2_02 the prototype's invariants on the rendered M2 screens (AC-WI
     })
   }
 
-  it("wi_ux2_02 asks120: NIGHT-1 took the asks line off the run's Summary (the This run card is gone)", async () => {
+  it("asks120: NIGHT-1 took the asks line off the run's Summary (the This run card is gone)", async () => {
     await summary()
     expect(text("g1e-this-run-asks")).toBeNull()
   })

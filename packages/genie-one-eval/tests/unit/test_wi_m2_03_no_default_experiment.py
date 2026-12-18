@@ -1,4 +1,4 @@
-"""G-SHR-10, AC-WI-M2-03.7: no task leaves MLflow's default experiment behind (C01B NO-DEFAULT-EXPERIMENTS,
+"""G-SHR-10, : no task leaves MLflow's default experiment behind (C01B NO-DEFAULT-EXPERIMENTS,
 mlflow_conventions 1.14 experiment.active and experiment.no_folder).
 
 With no active experiment, an MLflow 3.11.1 call that needs one asks the default experiment provider, and on
@@ -135,7 +135,7 @@ def test_wi_m2_03_g_shr_10_a_later_phase_of_a_folder_run_with_no_experiment_stop
     s = _start(w, config=config)
     run_phase("prepare", RUN_1, _cfg(repeats=1, experiment_folder=None), s)  # a snapshot with no experiment
     try:
-        run_phase("ask", RUN_1, config, s)  # then asked with a folder: ADR-111 never lets this past prepare
+        run_phase("ask", RUN_1, config, s)  # then asked with a folder: never lets this past prepare
     except PreflightError:
         pass
     (run,) = w.engine.table("runs").rows

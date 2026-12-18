@@ -27,7 +27,7 @@ async function render(onSelect = vi.fn()) {
   return onSelect
 }
 
-describe("wi_ux2_13 the scope's tab row (AC-WI-UX2-13.1)", () => {
+describe("the scope's tab row", () => {
   it("wi_ux2_13 lists Overview, Runs, Benchmark, Fixes, Map and Settings, the current one selected", async () => {
     await render()
     const tabs = [...host.querySelectorAll('[role="tab"]')]
@@ -37,7 +37,7 @@ describe("wi_ux2_13 the scope's tab row (AC-WI-UX2-13.1)", () => {
     expect(tabs.filter((t) => t.getAttribute("aria-selected") === "true")).toHaveLength(1)
   })
 
-  it("W2-1 every tab is open: none disabled, none with a note, and none names a slice (the human's walk 2)", async () => {
+  it("W2-1 every tab is open: none disabled, none with a note, and none names a slice", async () => {
     await render()
     for (const t of SCOPE_PAGE_TABS) {
       expect(tab(t).disabled).toBe(false)
@@ -64,7 +64,7 @@ describe("wi_ux2_13 the scope's tab row (AC-WI-UX2-13.1)", () => {
     expect(onSelect.mock.calls).toEqual([["fixes"], ["runs"], ["overview"], ["settings"]])
   })
 
-  it("wi_ux2_27 Overview and Runs are open, with no slice note, and each selects (AC-WI-UX2-27.3, 27.4)", async () => {
+  it("Overview and Runs are open, with no slice note, and each selects", async () => {
     const onSelect = await render()
     for (const t of ["overview", "runs"] as const) {
       expect(tab(t).disabled).toBe(false)

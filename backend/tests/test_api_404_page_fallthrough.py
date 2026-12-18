@@ -1,5 +1,4 @@
-"""Unmatched /api paths answer 404 JSON, never the page (the human's decision 4,
-).
+"""Unmatched /api paths answer 404 JSON, never the page.
 
 The app under test is every route ``backend.main`` includes, then ``mount_frontend``
 over a built ``dist`` in a temporary folder: the real routers in their real order,

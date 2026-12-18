@@ -1,4 +1,4 @@
-"""F-136 AC-WI-M3G-29.7: generate's qualify reads literal values through the shared per-asset reader
+"""F-136: generate's qualify reads literal values through the shared per-asset reader
 (generate.values.read_asset_values, scope 1.29), with no budget, and gets every row of its statement: an asset's one
 statement can hold up to LOW_CARDINALITY + 1 rows per dimension, more than a Key's 200-row sample.
 """

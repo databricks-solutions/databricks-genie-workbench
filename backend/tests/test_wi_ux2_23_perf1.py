@@ -24,7 +24,7 @@ from backend.tests._g1e_fakes import MEMBER, g1e  # noqa: F401 - g1e is a fixtur
 from backend.tests.test_g1e_benchmarks import rig  # noqa: F401 - rig is a fixture
 from backend.tests.test_q27h_benchmarks_latest_run import _run  # noqa: F401
 
-# --- AC-WI-UX2-23.5: the Benchmarks cards' runs in one read ---------------------------------------------------------
+# --- 23.5: the Benchmarks cards' runs in one read ------------------------------------------------------------------
 
 REF_A = "/Volumes/main/genie_one_eval/question_sets/finance.yaml"
 REF_B = "/Volumes/main/genie_one_eval/question_sets/sales.yaml"
@@ -136,7 +136,7 @@ def test_wi_ux2_23_5_the_per_set_read_is_a_constant_number_of_statements(rig, mo
 
 
 def test_wi_ux2_23_5_the_statement_counts_before_and_after(rig, monkeypatch, capsys):  # noqa: F811
-    """Measure for the lead: the same data read by the old list (limit 100) and by per_set; the counts print with -s."""
+    """A measurement: the same data read by the old list (limit 100) and by per_set; the counts print with -s."""
     _seed(rig)
     calls = _count_statements(monkeypatch)
     old = rig.get("/runs?limit=100", headers=MEMBER)
@@ -166,7 +166,7 @@ def test_wi_ux2_23_5_the_list_without_per_set_is_unchanged(rig):  # noqa: F811
     assert rows[0]["started_at"] >= rows[1]["started_at"]
 
 
-# --- AC-WI-UX2-23.6: GET /config's probes ---------------------------------------------------------------------------
+# --- 23.6: GET /config's probes ------------------------------------------------------------------------------------
 
 WAREHOUSE = "app_sp.sql_warehouse.can_use"
 APP = "3f2b8c1e-0a4d-4e8f-9b6a-1c2d3e4f5a6b"

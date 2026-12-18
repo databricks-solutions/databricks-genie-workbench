@@ -44,7 +44,7 @@ BACKOFF_S = (1, 2, 4, 8, 16)
 MAX_RESULT_POLLS = 15
 REQUEST_TIMEOUT_S = 120.0
 CANCEL_RESERVE_S = 12
-# The tools the probe expects (the SPK-06 tools/list; serving/genie_one_mcp.yaml calls all four,
+# The tools the probe expects (the tools/list; serving/genie_one_mcp.yaml calls all four,
 # the cancel only after the last poll from 1.1).
 GENIE_ONE_TOOLS = ("genie_ask", "genie_poll_response", "genie_get_query_result", "genie_cancel_response")
 GUARDRAIL_CODE = -32003  # FD-17 (serving genie_one_mcp X.next): the gateway policy's refusal, the only code it maps
@@ -273,7 +273,7 @@ class _Session:
             raise McpCallError("transport", "empty response to a JSON-RPC request", True)
         if msg.get("error"):
             err = msg["error"]
-            # FD-17 (serving genie_one_mcp X.next): exactly -32003 is the gateway policy's refusal; its message is never kept.
+            # (serving genie_one_mcp): exactly -32003 is the gateway policy's refusal; its message is never kept.
             if type(err.get("code")) is int and err.get("code") == GUARDRAIL_CODE:
                 raise McpCallError(GUARDRAIL_REFUSED, GUARDRAIL_WORDS, False)
             raise McpCallError("tool_error", f"{err.get('code')}: {err.get('message')}", False)

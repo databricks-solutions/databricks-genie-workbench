@@ -1,5 +1,5 @@
 /**
- * Lane Q26i (3 W3-1, a choice): a step names where on the path the answer went wrong, as a stage,
+ * A step names where on the path the answer went wrong, as a stage,
  * never what went right. One label map (package/diagnosis.yaml steps), read by every screen that names a step: the
  * question panel's "Where it went wrong", Fixes' cause line and filters, and the path map's stages.
  */

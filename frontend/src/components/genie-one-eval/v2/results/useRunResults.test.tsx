@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * WI-UX2-10, api 1.27: the run screens take the baseline run's start and headline from the
+ * api 1.27: the run screens take the baseline run's start and headline from the
  * run detail's `baseline_run`, and read the baseline run only when the detail doesn't give it.
  */
 import { act } from "react"

@@ -11,7 +11,7 @@ import type { FixState, OwnerDomain, Recommendation, RetestPlanView, RunRecommen
 /** The minimum in each group for Verified, not for No effect. G-REC-11 checks engine parity. */
 export const MIN_READ = 4
 
-/** A fix applied less than this long ago may not have reached Genie One yet. Lane M24i (the
+/** A fix applied less than this long ago may not have reached Genie One yet. The
  *  the one number every line naming the wait reads (MARKED_APPLIED_TEXT, settleNoteText). */
 export const SETTLE_MINUTES = 10
 
@@ -289,7 +289,7 @@ const SLOT_LABEL: Readonly<Record<string, string>> = {
   "<extension to be written by the source owner>": "text to add to the comment",
   "<to be written by the curator>": "definition",
   "<updated text>": "updated definition",
-  // Lane Q26g (3 L3-16): a consolidation's fields, each named for what it holds
+  // A consolidation's fields, each named for what it holds
   "<one definition for every source above>": "definition every source should share",
   "<cited source definition>": "cited source's definition",
   "<expected source definition>": "expected source's definition",
@@ -515,7 +515,7 @@ export function mergeFixes(recs: readonly Recommendation[]): { fixes: Recommenda
   return { fixes, members }
 }
 
-/** Lane Q26k (ADR-117 Q2): an owner ID your directory read can't name. */
+/** An owner ID your directory read can't name. */
 export const CANT_NAME_OWNER_TEXT = "an owner the app can't name"
 
 /** A domain's current owners in words: its Business owners, else its Technical owners; null with neither set. */
@@ -547,7 +547,7 @@ export function groupFixes(recs: readonly Recommendation[], mode: GroupMode,
     s.fixes.push(rec)
   }
   for (const rec of recs) {
-    // Lane Q26k (ADR-117 Q1): a domain fix's current owners, read live as you, over what the run recorded.
+    // A domain fix's current owners, read live as you, over what the run recorded.
     const domainKey = rec.target_ref.startsWith("domain:") ? rec.target_ref.slice("domain:".length) : null
     const now = domainKey != null ? live.get(domainKey) : undefined
     if (mode === "cause") add(`cause:${rec.category}`, causeText(rec), false, rec)
@@ -646,7 +646,7 @@ export function usdText(usd: number | null): string | null {
 export function retestSizeText(plan: RetestPlan, costRead: "loading" | "error" | "ready" = "ready"): string {
   const parts = [plan.repeats != null ? `${questionsText(plan.questions)} × ${plan.repeats} ${plan.repeats === 1 ? "repeat" : "repeats"}` : questionsText(plan.questions)]
   parts.push(plan.minutes != null ? `about ${plan.minutes} min` : "time not known yet")
-  // Lane M24d (the the before run's cost while it's read, and when its read failed.
+  // The before run's cost while it's read, and when its read failed.
   parts.push(usdText(plan.usd) ?? (costRead === "loading" ? "cost being read…" : costRead === "error" ? "cost couldn't be read" : "cost not known yet"))
   return parts.join(" · ")
 }

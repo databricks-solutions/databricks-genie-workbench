@@ -101,7 +101,7 @@ ITEM_KEY_TEXT = re.compile(rf"""(['"])({_ITEM_KEY})\1\s*:|\bname\s*=\s*(['"])({_
 _COLUMN_KEY = r"(?:golden_?route|key_?strength)(?:_?json)?"
 MARKUP_ITEM_KEY = re.compile(rf"<({_COLUMN_KEY})[\s/>]|<t[hd]\b[^>]*>\s*({_COLUMN_KEY})\s*</t[hd]>", re.IGNORECASE)
 # The keys a column descriptor names its column by: the Statement Execution API's manifest.schema.columns, the
-# engine's SqlResult columns, a Databricks notebook display output's schema (F-096 review P1-1).
+# engine's SqlResult columns, a Databricks notebook display output's schema.
 COLUMN_NAME_KEYS = ("name", "column_name", "col_name")
 # The generate job's local export folder: no tracked path goes through a folder of this name.
 EXPORT_FOLDER = "generated"

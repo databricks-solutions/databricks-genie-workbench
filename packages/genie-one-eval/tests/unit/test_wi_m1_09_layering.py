@@ -123,7 +123,7 @@ def _plant(tmp_path: Path, rel: str, code: str) -> Path:
     return tmp_path
 
 
-# --- AC-WI-M1-09.1 -----------------------------------------------------------
+# --- -----------------------------------------------------------
 
 
 def test_wi_m1_09_engine_imports_nothing_from_auto_optimize():
@@ -158,7 +158,7 @@ def test_wi_m1_09_importing_every_engine_module_loads_no_auto_optimize_module():
     assert r.returncode == 0, r.stdout + r.stderr
 
 
-# --- AC-WI-M1-09.2 -----------------------------------------------------------
+# --- -----------------------------------------------------------
 
 
 def test_wi_m1_09_auto_optimize_never_imports_the_engine():
@@ -180,7 +180,7 @@ def test_wi_m1_09_relative_imports_resolve_to_their_package(tmp_path):
     assert imported_modules(root / "genie_space_optimizer/optimization/x.py", root) >= {"genie_space_optimizer.common"}
 
 
-# --- AC-WI-M1-09.3 -----------------------------------------------------------
+# --- -----------------------------------------------------------
 
 
 def test_wi_m1_09_gateway_urls_appear_only_in_targets():

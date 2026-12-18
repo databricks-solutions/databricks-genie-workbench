@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 /**
  * Walk 3: the result blocks' words agree with each other.
- * - L3-40: Answer accuracy keeps held-out answers separate from the headline and the suggestions.
+ * - Answer accuracy keeps held-out answers separate from the headline and the suggestions.
  * - L3-10, as JUDGE-1 amends it: How answers were made shows the groundedness figure with no calibration words.
- * - L3-2: How answers were made names its base, every question asked, when the headline counts fewer.
+ * - How answers were made names its base, every question asked, when the headline counts fewer.
  * Synthetic data only.
  */
 import { act } from "react"

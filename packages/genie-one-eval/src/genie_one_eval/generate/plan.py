@@ -58,13 +58,13 @@ NO_MEASURE_ROUTES = ("out_of_scope", "ambiguous", "agent_handoff")
 # scope 1.46: the planner's version, stamped on every plan it builds and on every save. Raise it whenever the
 # planner's candidates change, so a plan an older planner built reads needs_recheck (planner_changed). 2: GQ-5 D2 and D3
 # (no count of everything, no single-valued dimension); before 1.46 a plan carried none. 3: GQ-5 D4 (no lookup of a data
-# asset, scope 1.47) and F-082 (out_of_scope and ambiguous built, the follow_up's measure and drill-downs by GQ-5's
+# asset, scope 1.47) and (out_of_scope and ambiguous built, the follow_up's measure and drill-downs by GQ-5's
 # rules, scope 1.48): both changed the candidates and raised nothing, so a plan saved under 2 holds the old follow-up.
 # 4: W81 (scope 1.49): the persona cell is planned from the scope's registered personas (the personas table), not the
 # definition's list, so a plan saved under 3 for a scope with registered personas holds no persona cell.
 # 5: W82 (no contract change): the persona cell's measure is one that qualifies (a count of everything is never its measure), so a
 # plan saved under 4 may hold a persona cell on a count of everything.
-# 6: lane WC (scope 1.50, 1.51): the candidate pools hold no key a live carried item holds, and a count-only table plans
+# 6: (scope 1.50, 1.51): the candidate pools hold no key a live carried item holds, and a count-only table plans
 # only grouped row counts, so a plan saved under 5 may re-plan carried questions or plan filtered row counts.
 # 7: L5 (scope 1.52, the human's persona model): the persona cell is retired, so a plan saved under 6 or before may hold
 # one; it reads needs_recheck and its persona cell is not planned again.
@@ -211,7 +211,7 @@ def _dimension_keys(names: Iterable, asset_ref: str) -> set:
 
 def _implied_time(cell: Mapping, sem) -> list[str]:
     """The time dimension a grain truncates without being named: the asset's only one, when
-    group_by names none of its time dimensions (F-077 P1-1). Empty with no grain or no semantics."""
+    group_by names none of its time dimensions (P1-1). Empty with no grain or no semantics."""
     if cell["time_grain"] is None or sem is None or len(sem.time_dimensions) != 1:
         return []
     ref, times = cell["asset_ref"], sem.time_dimensions
@@ -1329,7 +1329,7 @@ def validate_plan(plan: Mapping, resolution: Mapping, semantics: Sequence[AssetS
 
 
 def _corroboration(cells: Sequence[Mapping], ok: Mapping[str, dict], by_ref: Mapping) -> int:
-    """AC-WI-M3G-04.4, scope 1.17: two calls per item of a cell whose forecast reads inferred. The forecast is
+    """, scope 1.17: two calls per item of a cell whose forecast reads inferred. The forecast is
     recomputed here from the cell's route, its asset's certification and the live semantics (review A P2-2), never
     the saved ``forecast_strength``, which a saved plan's body can write. A cell whose semantics don't read is
     Unknown; a total with an Unknown part is refused ``semantics_missing`` naming it, never 0."""

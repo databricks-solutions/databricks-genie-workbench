@@ -298,8 +298,8 @@ def test_wi_m1_13_local_dev_modes_count_as_admin(g1e):
     assert g1e.get("/config", headers=OTHER).status_code == 403
 
 
-# Inside Databricks Apps the groups header is ignored whatever it holds ,
-# permissions.md §2 "When the header is trusted"; qa m1-post-apply finding 3).
+# Inside Databricks Apps the groups header is ignored whatever it holds
+# (permissions.md §2 "When the header is trusted").
 
 def _in_apps(rig, *, me=None, directory=None):
     """Run as a deployed app. ``me`` is what the user token's current_user.me()

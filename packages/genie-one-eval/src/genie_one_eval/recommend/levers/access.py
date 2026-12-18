@@ -1,8 +1,8 @@
-"""The access lever (ADR-120 step 2): for Hidden from this identity, to the platform admin.
+"""The access lever (2): for Hidden from this identity, to the platform admin.
 
 ``GRANT <the exact missing privilege> ON <securable> <name> TO <principal>``, where the securable is the one the
 privilege is held on (``USE CATALOG`` on the catalog, ``USE SCHEMA`` on the schema, ``SELECT`` on the table), and the
-statement is written by the one generator ``levers/grant_sql`` (shared with ADR-119's "Run these grants as me").
+statement is written by the one generator ``levers/grant_sql`` (shared with 's "Run these grants as me").
 
 The principal is the persona's asking group: each grouped diagnosis names its own persona's group, and
 one GRANT per distinct group, so a persona's access fix never names ``<evaluation-identity>``. The base identity keeps

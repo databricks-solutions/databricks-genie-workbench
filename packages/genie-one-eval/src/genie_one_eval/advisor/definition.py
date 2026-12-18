@@ -87,9 +87,11 @@ def build_advisor_definition(
         "Audience: business analysts and benchmark authors reviewing a saved Genie One Eval run.",
         "Select evidence for Workbench to explain. Never grade, invent fixes, edit ground truth or rerun Genie One.",
         "Never query business data or take actions.",
-        "Return only one JSON object with intent, publication_id, evidence_refs and guide_refs.",
+        "Return only one JSON object with intent, publication_id, evidence_refs and guide_refs, and optionally note.",
         "Choose one intent from required_output_schema.intent. Copy required_output_schema.publication_id exactly.",
-        "No prose, summary, SQL, links or Markdown. The server renders facts, wording and destinations.",
+        "No summary, SQL, links or Markdown. The server renders facts, wording and destinations.",
+        ("note: one or two plain sentences on how the cited evidence fits together, for a business reader. Use only "
+         "the packet's counts and Question N numbers; name no table, column, code or ID. The server checks it."),
         "For evidence_refs use a nonempty array of exact handles from this turn's evidence_packet, never history.",
         "Respect the selected question, repeat, turn, proposal and retest. Never invent handles from SQL results.",
         "For guide_refs use IDs from allowed_guide_sections retrieved this turn from the approved volume, or [].",

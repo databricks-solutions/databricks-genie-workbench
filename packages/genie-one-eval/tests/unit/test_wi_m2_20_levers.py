@@ -1,4 +1,4 @@
-"""WI-M2-20 lever generators: AC-25 to AC-29, R-29, R-30 (requirements).
+"""lever generators: to R-29, R-30 (requirements).
 
 Synthetic metadata only; every reader is a fake. Planted faults: plants_wi_m2_20_levers.py.
 """
@@ -460,7 +460,7 @@ def test_wi_m2_20_levers_validate_refuses_an_unknown_lever_or_an_empty_text():
     assert not levers.validate("access", "GRANT ALL PRIVILEGES ON TABLE a.b.c TO `x`;")
 
 
-# --- F-049 review r1 (round 2): the shipped artifact's invariants (R-36) ---------------------------
+# --- review r1 (round 2): the shipped artifact's invariants (R-36) ---------------------------
 
 
 class PageReader:

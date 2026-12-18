@@ -1,4 +1,4 @@
-"""Freshness and definition agreement (design §6.3 "Freshness", §6.5 step 2 "Stale").
+"""Freshness and definition agreement ("Freshness", §6.5 step 2 "Stale").
 
 ``freshness`` (exact, per repeat) reads each cited table and metric view's ``updated_at`` and
 description from Unity Catalog, and each cited Page's latest ``pages`` audit change. A cited

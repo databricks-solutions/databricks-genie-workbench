@@ -1,4 +1,4 @@
-"""P0 (the lead's dev run 9): an uncertified_source diagnosis builds a point_to_certified recommendation on the
+"""P0 : an uncertified_source diagnosis builds a point_to_certified recommendation on the
 page lever, drafted or templated, and never raises. The action is a built catalogue row and a page-lever action; a group whose
 build raises is left out, recorded as grade.recommendation: <ErrorClass> (mlflow_conventions 1.58), and the other groups are
 built as before. Synthetic names and values only."""

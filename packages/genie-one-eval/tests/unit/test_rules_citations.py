@@ -1,4 +1,4 @@
-"""Which citation kinds name a source, and which name a stable asset (ADR-059 AD-5; parity P1 2).
+"""Which citation kinds name a source, and which name a stable asset (parity P1 2).
 
 Two questions, two answers, one home (`genie_one_eval.rules.citations`): the view's Cited lists only citations
 that name a source the answer used, and consistency compares only citations whose IDs name a stable asset.
@@ -45,7 +45,7 @@ def test_rules_citations_kinds_are_the_observation_contracts():
 
 
 def test_rules_citations_a_step_type_never_names_a_source():
-    """Parity P1 2: "Query Result" is Genie One's step, not a source. Lane B26: a knowledge
+    """Parity principle: "Query Result" is Genie One's step, not a source (from package/diagnosis 1.19): a knowledge
     snippet is one."""
     for kind in ("query_result", "conversation", "unknown"):
         assert not names_a_source(kind), kind

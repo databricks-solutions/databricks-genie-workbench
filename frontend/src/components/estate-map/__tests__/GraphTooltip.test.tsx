@@ -1,5 +1,5 @@
-// Ported from frontend/src/ontology/components/GraphTooltip.test.tsx at commit 49643e2a (ontology branch), ADR-026.
-// Keep in sync: the ported test subset (WI-M3b-04). Local changes: imports point at the port and
+// Ported from frontend/src/ontology/components/GraphTooltip.test.tsx at commit 49643e2a (ontology branch).
+// Keep in sync: the ported test subset. Local changes: imports point at the port and
 // the suite is wrapped in a `wi_m3b_04` describe; every case is kept.
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
@@ -104,7 +104,7 @@ describe("assembleEdgeTooltip — relationship hover content (MV-D87 / R25)", ()
     expect(t.detail).toContainEqual(["Shares", "customer_id"])
   })
 
-  it("DEGRADES to verb + endpoints + class when detail is null/empty (never requires Lane E, R13)", () => {
+  it("DEGRADES to verb + endpoints + class when detail is null/empty (never requires, R13)", () => {
     expect(assembleEdgeTooltip({ fromName: "a", toName: "b", verb: "relates to", xdom: false, detail: null }).detail).toEqual([])
     expect(assembleEdgeTooltip({ fromName: "a", toName: "b", verb: "relates to", xdom: false }).detail).toEqual([])
     // Blank values are dropped.

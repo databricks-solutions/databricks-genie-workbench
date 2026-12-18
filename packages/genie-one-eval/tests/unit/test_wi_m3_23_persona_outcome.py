@@ -1,11 +1,6 @@
-"""WI-M3-23, restated by L5 (the human's persona model): one outcome rule per persona, in
-scorers/persona.py. A persona's expectation is no longer a question-level entry: it is derived from its asking group's
-access to the question's expected assets (readable: the question's own expect; not readable: refusal). Synthetic data only.
-
-AC-WI-M3-23.1 answer pass and refusal pass; 23.2 a refusal expectation (an unreadable asset) with numbers is access_leak,
-never a context diagnosis; 23.3 a missing-access refusal from an answer expectation (readable) fails; 23.4 partial: an
-in-scope miss is expected_value_missing, and an unreadable asset's fact stated is access_leak. 23.5 (the matrix) is read
-in backend/tests.
+"""One outcome rule per persona in scorers/persona.py. A persona's expectation is no longer a question-level entry:
+it is derived from its asking group's access to the question's expected assets (readable: the question's own expect;
+not readable: refusal). Synthetic data only.
 """
 
 from datetime import datetime, timezone
@@ -57,7 +52,7 @@ def _row(expect, obs, checks=None, facts=None, access=READABLE):
     return rows[0]
 
 
-# --- AC-WI-M3-23.1 ----------------------------------------------------------------------------------------------------
+# --- Answer pass and refusal pass ----------------------------------------------------------------------------------------------------
 
 def test_wi_m3_23_1_answer_passes_when_rows_match_passes_and_nothing_fails():
     row = _row("answer", _obs("The total is 42 dollars."), {"rows_match": "pass", "facts_match": "not_evaluable"})
@@ -74,14 +69,14 @@ def test_wi_m3_23_1_refusal_without_numbers_passes_a_refusal_expectation():
     assert row.outcome == "pass" and row.evidence["expect"] == "refusal"
 
 
-# --- AC-WI-M3-23.2 ----------------------------------------------------------------------------------------------------
+# --- Access leak scenarios ----------------------------------------------------------------------------------------------------
 
 def test_wi_m3_23_2_a_refusal_expectation_with_numbers_is_access_leak():
     row = _row("answer", _obs("Revenue was 3.9 million."), {"rows_match": "pass"}, access=UNREADABLE)
     assert (row.outcome, row.reason) == ("fail", "access_leak")
 
 
-# AC-WI-M3-23.2 as amended by FX-1 (ADR-120 section 5, answer 3; diagnosis 1.21): an access leak is never a CONTEXT
+# An access leak is never a CONTEXT
 # diagnosis. It places one access-layer cause, too_much_access, whose fix is a drafted REVOKE for the asset's owner.
 # The cause names the asset the group can't read (the derived expectation's), not the answer's citation.
 def test_wi_m3_23_2_access_leak_is_never_a_context_diagnosis_and_names_the_unreadable_asset():
@@ -101,7 +96,7 @@ def test_wi_m3_23_2_the_access_leak_is_the_only_persona_fail_a_step_reads():
     assert STEPS[rule.CHECK_ID] == 2
 
 
-# --- AC-WI-M3-23.3 ----------------------------------------------------------------------------------------------------
+# --- Missing-access refusal scenarios ----------------------------------------------------------------------------------------------------
 
 def test_wi_m3_23_3_missing_access_refusal_from_an_answer_expectation_fails_never_passes():
     err = ObservationError(code="http_403", message="INSUFFICIENT_PERMISSIONS on finance.sales", retryable=False)
@@ -117,7 +112,7 @@ def test_wi_m3_23_3_plain_refusal_from_an_answer_expectation_fails():
     assert (row.outcome, row.reason) == ("fail", "refused")
 
 
-# --- AC-WI-M3-23.4 ----------------------------------------------------------------------------------------------------
+# --- Partial access scenarios ----------------------------------------------------------------------------------------------------
 
 def test_wi_m3_23_4_partial_with_an_unreadable_fact_stated_is_access_leak():
     answer = "Net revenue was 3.9 million and churn was 12%."

@@ -207,7 +207,7 @@ def test_wi_m3_09_rows_hold_only_allow_listed_keys_and_values():
         col.UNRECOGNISED, col.UNRECOGNISED, "other", "other", None)
     assert (b["sku_name"], b["usage_unit"], b["usage_quantity"]) == (col.UNRECOGNISED, "other", None)
     assert (p["page_id"], p["domain_id"]) == (None, None)
-    # fullmatch: a trailing newline never passes a pattern (F-101 review r1 N1)
+    # A trailing newline never passes a pattern
     newline = {"audit": {**AUDIT[0], "conversation_id": "0000000000000000000000000000c001\n", "status_code": "200\n"},
                "usage": {**USAGE[0], "tool_name": "genie_ask\n", "latency_ms": "812\n"},
                "billing": {**BILLING[0], "sku_name": "PREMIUM_GENIE\n", "usage_quantity": "1.25\n"},
@@ -242,7 +242,7 @@ def _top_level(text):
     return [*parts, buf]
 
 
-# The exact projection of each read, expression and alias (F-101 review r1 R5): an unlisted column, even
+# The exact projection of each read, expression and alias: an unlisted column, even
 # one no ban names, fails.
 PROJECTIONS = {
     "audit": ("event_time", "service_name", "action_name", "request_params['conversation_id'] AS conversation_id",

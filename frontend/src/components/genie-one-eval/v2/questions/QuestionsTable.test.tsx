@@ -222,7 +222,7 @@ describe("R2 review queue", () => {
   })
 })
 
-describe("adr113_screen a run's conversation is one row with its verdict (ADR-113 increment 4)", () => {
+describe("a run's conversation is one row with its verdict", () => {
   const conversation = (over: Partial<NonNullable<QuestionResult["conversation"]>>, outcome: QuestionResult["outcome"]) => ({
     ...m2Question("c-1", outcome, {}, "Busiest route?"),
     checks: [{ check_id: "conversation", outcome, reason: over.reason ?? null }],
@@ -270,7 +270,7 @@ describe("adr113_screen a run's conversation is one row with its verdict (ADR-11
   })
 })
 
-describe("wi_ux2_05 chips carry the Run summary's counts (AC-WI-UX2-05.1)", () => {
+describe("chips carry the Run summary's counts", () => {
   it("wi_ux2_05 All, Wrong, Regressed, Improved and Not evaluable count as the summary does", async () => {
     await render({}, "overview")
     expect(q("g1e-causes-wrong")?.textContent).toBe("2 wrong")
@@ -393,7 +393,7 @@ describe("wi_ux2_05 chips carry the Run summary's counts (AC-WI-UX2-05.1)", () =
   })
 })
 
-describe("wi_ux2_05 chips and filters combine with AND and live in the URL (AC-WI-UX2-05.2)", () => {
+describe("chips and filters combine with AND and live in the URL", () => {
   it("wi_ux2_05 a chip and a cause keep only the questions both keep, in a sorted filter list", async () => {
     await render()
     await click(q("g1e-q-chip-wrong"))
@@ -506,7 +506,7 @@ describe("wi_ux2_05 chips and filters combine with AND and live in the URL (AC-W
   })
 })
 
-describe("wi_ux2_05 the default sort (AC-WI-UX2-05.3)", () => {
+describe("the default sort", () => {
   it("wi_ux2_05 Regressed, then Wrong, then Not evaluable come first", async () => {
     await render()
     expect(rowIds()).toEqual(["q-19", "q-07", "q-23", "q-churn", "q-net"])
@@ -523,7 +523,7 @@ describe("wi_ux2_05 the default sort (AC-WI-UX2-05.3)", () => {
   })
 })
 
-describe("wi_ux2_05 rows (AC-WI-UX2-05.4)", () => {
+describe("rows", () => {
   it("wi_ux2_05 the reading queue leads with the question; technical columns are optional", async () => {
     await render()
     const heads = [...host.querySelectorAll("[data-testid='g1e-q-table'] thead th")].map((th) => th.textContent)
@@ -574,8 +574,8 @@ describe("wi_ux2_05 rows (AC-WI-UX2-05.4)", () => {
   })
 })
 
-describe("wi_ux2_05 a row opens the panel beside the table (AC-WI-UX2-05.5)", () => {
-  it("NIGHT-1 a row opens its question's full view, a route of its own (the crumb and Back return to the list)", async () => {
+describe("a row opens the panel beside the table", () => {
+  it("a row opens its question's full view, a route of its own (the crumb and Back return to the list)", async () => {
     await render()
     await click(host.querySelector("[data-question-id='q-07'] [data-testid='g1e-q-open']"))
     expect(routes.at(-1)).toMatchObject({ question: "q-07", questionPage: true })
@@ -634,7 +634,7 @@ describe("wi_ux2_05 a row opens the panel beside the table (AC-WI-UX2-05.5)", ()
   })
 })
 
-describe("wi_ux2_05 bulk actions on the selected rows (AC-WI-UX2-05.6)", () => {
+describe("bulk actions on the selected rows", () => {
   async function select(...ids: string[]) {
     for (const id of ids) await click(host.querySelector(`[data-question-id='${id}'] [data-testid='g1e-q-select']`))
   }
@@ -726,7 +726,7 @@ describe("wi_ux2_05 bulk actions on the selected rows (AC-WI-UX2-05.6)", () => {
   })
 })
 
-describe("wi_ux2_05 each state's copy (AC-WI-UX2-05.7)", () => {
+describe("each state's copy", () => {
   it("wi_ux2_05 loading chips read …", async () => {
     api.getGenieOneEvalRunChanges.mockReturnValue(new Promise(() => {}))
     await render()
@@ -782,7 +782,7 @@ describe("wi_ux2_05 each state's copy (AC-WI-UX2-05.7)", () => {
   })
 })
 
-describe("wi_ux2_05 a long run renders only the visible rows (AC-WI-UX2-05.8)", () => {
+describe("a long run renders only the visible rows", () => {
   const many = (n: number) => Array.from({ length: n }, (_, i) => {
     const q = m2Question(`q-${String(i).padStart(3, "0")}`, "pass", { rows_match: "pass" })
     return { ...q, repeats: [1, 2, 3, 4, 5].map((repeat) => ({ ...q.repeats[0], repeat })) }
@@ -952,7 +952,7 @@ describe("wi_ux2_05 Cited lists sources only (parity P1 2)", () => {
     expect(q("g1e-q-cited")?.textContent).toBe("–")
   })
 
-  it("wi_ux2_05 the first source is shown with a count of the other sources; query results don't count, snippets do (lane B26)", async () => {
+  it("the first source is shown with a count of the other sources; query results don't count, snippets do", async () => {
     api.getGenieOneEvalRun.mockResolvedValue(detailOf([withCitations([
       cite("query_result", "Query Result"), cite("page", "Revenue"), cite("snippet", "Snippet"), cite("web", "Docs"),
     ])]))
@@ -966,14 +966,14 @@ describe("wi_ux2_05 Cited lists sources only (parity P1 2)", () => {
   })
 })
 
-describe("lane Q10 RM1: the grade given at save, beside the outcome", () => {
+describe("the grade given at save, beside the outcome", () => {
   const graded = (id: string, outcome: "pass" | "fail", verdict: "right" | "wrong" | null, disagrees: boolean): QuestionResult => ({
     ...m2Question(id, outcome, { rows_match: outcome }), saved_grade: verdict == null ? null : { verdict, graded_by_you: true }, disagrees,
   })
   const inRow = (id: string, testId: string) =>
     host.querySelector(`[data-testid="g1e-q-row"][data-question-id="${id}"] [data-testid="${testId}"]`)
 
-  it("lane Q10 a row shows the grade given at save, and marks where the judges disagree with it", async () => {
+  it("a row shows the grade given at save, and marks where the judges disagree with it", async () => {
     api.getGenieOneEvalRun.mockResolvedValue(detailOf([
       graded("q-agree", "pass", "right", false), graded("q-differs", "fail", "right", true), graded("q-ungraded", "fail", null, false),
     ]))
@@ -985,7 +985,7 @@ describe("lane Q10 RM1: the grade given at save, beside the outcome", () => {
     expect(inRow("q-ungraded", "g1e-q-saved-grade")).toBeNull()
   })
 
-  // Lane M24d (the one rule everywhere: your own verdict on this run decides, and
+  // Your own verdict on this run decides, and
   // the grade given at save only marks where the judges disagree.
   it("M24d your verdict on this run is the row's outcome, the judges' beside it; a saved grade never decides", async () => {
     api.getGenieOneEvalRun.mockResolvedValue(detailOf([
@@ -1007,7 +1007,7 @@ describe("lane Q10 RM1: the grade given at save, beside the outcome", () => {
     expect(inRow("q-yours", "g1e-q-outcome")?.textContent).toContain("Calculation matched")
   })
 
-  it("lane Q10 a run from before saved grades shows nothing of them", async () => {
+  it("a run from before saved grades shows nothing of them", async () => {
     await render()
     expect(qa("g1e-q-row").length).toBeGreaterThan(0)
     expect(qa("g1e-q-saved-grade")).toHaveLength(0)
@@ -1015,13 +1015,13 @@ describe("lane Q10 RM1: the grade given at save, beside the outcome", () => {
   })
 })
 
-describe("NIGHT-1 item 7: each repeat's Open in Genie One, on the questions list row", () => {
+describe("item 7: each repeat's Open in Genie One, on the questions list row", () => {
   const A = "https://workspace.example.com/one/chat/threads/00000000000000000000000000000041"
   const linked = QUESTIONS.map((x) => x.question_id === "q-07"
     ? { ...x, repeats: [{ ...x.repeats[0], deep_link: A }] } : x)
   const rowLink = (id: string) => host.querySelector(`[data-question-id='${id}'] [data-testid='g1e-q-row-genie-one']`) as HTMLAnchorElement | null
 
-  it("NIGHT-1 a row shows its conversation's link without adding a column, and clicking it opens nothing in the app", async () => {
+  it("a row shows its conversation's link without adding a column, and clicking it opens nothing in the app", async () => {
     api.getGenieOneEvalRun.mockResolvedValue({ ...detailOf(linked), deep_links: "live" })
     await render()
     expect(rowLink("q-07")?.href).toContain("00000000000000000000000000000041")
@@ -1030,7 +1030,7 @@ describe("NIGHT-1 item 7: each repeat's Open in Genie One, on the questions list
     expect(routes).toEqual([])
   })
 
-  it("NIGHT-1 an expired link says so on the row instead of hiding it", async () => {
+  it("an expired link says so on the row instead of hiding it", async () => {
     api.getGenieOneEvalRun.mockResolvedValue({ ...detailOf(linked), deep_links: "expired", deep_links_expired: true })
     await render()
     expect(rowLink("q-07")).toBeNull()

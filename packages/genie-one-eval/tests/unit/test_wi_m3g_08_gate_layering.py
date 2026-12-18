@@ -1,4 +1,4 @@
-"""WI-M3G-08 W-03: the layering rule of the gate's model calls (AC-09 of lanes/qualify/requirements.md,
+"""The layering rule of the gate's model calls
 R-10, and the lead's rulings R2 and R12 of 2026-11-08). Every payload is read from the fakes' recorded inputs."""
 
 from __future__ import annotations
@@ -217,7 +217,7 @@ def test_wi_m3g_08_gate_the_prompts_hold_no_route_key_or_item_text():
             assert text not in prompt.text, (prompt.id, text)
 
 
-# --- R2: the route's model-SQL gate, one function ----------------------------------------------
+# The route's model-SQL gate, one function
 
 @pytest.mark.parametrize("sql,allowed", [
     (RT_SQL, True),

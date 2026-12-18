@@ -182,7 +182,7 @@ def test_ask_read_is_a_get_on_the_ask_ref_beside_the_verdict_routes():
 
 
 async def test_ask_read_the_route_reads_a_run_answer_under_the_verdict_routes_viewer(monkeypatch):
-    """The lead, at merge with lane M16: GET /ask/{ref} passes the same viewer as the verdict routes, so a run's
+    """GET /ask/{ref} passes the same viewer as the verdict routes, so a run's
     answer redacted for the caller is 404 here too (live._run_answer_viewer under the Redactor)."""
     viewer, seen = object(), {}
 

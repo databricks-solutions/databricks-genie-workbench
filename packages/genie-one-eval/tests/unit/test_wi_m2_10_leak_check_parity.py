@@ -108,7 +108,7 @@ def test_wi_m2_10_auto_optimize_still_reads_the_field_the_firewall_relied_on():
 @pytest.mark.parametrize("probe", ["How much net revenue did the northern stores book in October?",
                                    "how much net revenue did northern stores book during october"])
 def test_wi_m2_10_the_firewall_refuses_what_auto_optimize_would(probe):
-    """leak_check is off the run path since F-049 (ADR-110 drops the echo step),
+    """leak_check is off the run path since ( drops the echo step),
     and kept only for this parity: the engine's copy still answers as Auto-Optimize does."""
     benchmark = leak_check.Benchmark.from_corpus((q, s or "") for q, s in ENTRIES)
     assert _auto_optimize(probe) and leak_check.echoes(probe, benchmark) is True

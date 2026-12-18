@@ -108,6 +108,6 @@ const reviewerNoteGate = (clearances: readonly NoteClearance[]) => (
   return `${collapsed.slice(0, MAX_NOTE_CHARS - 1).trimEnd()}…`
 }
 
-// M9-3 excludes raw notes, even when an older API sends them. The app never supplies a clearance.
+// Raw notes are excluded, even when an older API sends them. The app never supplies a clearance.
 export const displaySafeAiReviewerNote = reviewerNoteGate([])
 export const reviewerNoteGateForTests = import.meta.env.MODE === "test" ? reviewerNoteGate : undefined

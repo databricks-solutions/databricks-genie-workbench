@@ -96,7 +96,7 @@ PLANTS = [
     Plant("the working tree read, not the staged blob", G, "        yield path, out[end + 1:end + 1 + size]",
           "        yield path, (root / path).read_bytes()",
           T + "test_wi_m3g_20_the_staged_blob_is_read_not_the_working_tree"),
-    # the ledger/guard review r1, P2-3: the base rules
+    # the base rules
     Plant("a root matched as a prefix", G, "else part == declared", "else part.startswith(declared)",
           CASE + "[prefix-spoof]"),
     Plant("a root matched anywhere in the path", G,
@@ -123,7 +123,7 @@ PLANTS = [
     Plant("a stale exception unreported", G,
           '        problems.append(f"{path}: stale-exception: listed in UNPARSEABLE_OK but it parses")', "        pass",
           CASE + "[stale-exception]"),
-    # F-096 AC-20.1 (ledger/guard review r1, P1-1 again): a table's columns and rows in any layout
+    # a table's columns and rows in any layout
     Plant("a table's rows and names unrelated", G, "    tabled = kind not in (\"csv\", \"tsv\") and _tabled(nodes, documents)",
           "    tabled = False", CASE + "[header-first-rows]"),
     Plant("a header row's item column unread", G,

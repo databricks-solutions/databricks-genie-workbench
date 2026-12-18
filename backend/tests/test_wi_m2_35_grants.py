@@ -321,7 +321,7 @@ def test_wi_m2_35_app_sp_id_is_validated_in_full():
     assert app_sp_application_id(ws) == ""
 
 
-# ── F4: SDK errors on the LIMIT 0 statement ──────────────────────────────────
+# ── SDK errors on the LIMIT 0 statement ──────────────────────────────────────
 
 def _statement_raises(rig, exc, table="system.access.audit"):
     original = rig.ws._statement_execution_execute_statement
@@ -349,7 +349,7 @@ def test_wi_m2_35_system_table_other_sdk_errors_are_unknown(m2, exc):
     assert _row(m2, "app_sp.system_access_audit.select")["status"] == "unknown"
 
 
-# ── F5: group membership for the folder's CAN_MANAGE ─────────────────────────
+# ── Group membership for the folder's CAN_MANAGE ─────────────────────────────
 
 def _me_fails(exc):
     def me():

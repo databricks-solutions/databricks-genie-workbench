@@ -1,6 +1,6 @@
-"""WI-M1-17 (backend side): the setup checklist behind GET /config.
+"""The setup checklist behind GET /config (backend side).
 
-AC-WI-M1-17.1..17.6 and the M1 Genie One row. The probe catalog is checked
+The checklist rows and the Genie One row. The probe catalog is checked
 against the public permissions table, so a row added there without a probe fails here.
 """
 
@@ -36,7 +36,7 @@ GENIE_ONE_RECORD_READ = (
     "SELECT run_id, started_at, config_json FROM (SELECT * FROM runs "
     "WHERE COALESCE(get_json_object(config_json, '$.mode'), '') <> 'interactive') "
     "WHERE config_json LIKE '%genie_one_mcp%' ORDER BY started_at DESC, run_id DESC LIMIT 5")
-# From WI-M2-13 also the reference-data record. Read-only.
+# Also the reference-data record. Read-only.
 REFERENCE_RECORD_READ = GENIE_ONE_RECORD_READ.replace("genie_one_mcp", "reference_access")
 # The newest runs' config, read for the Setup rows (store.recent_run_configs).
 ACT_AS_RUNS_READ = (
@@ -47,7 +47,7 @@ ACT_AS_RUNS_READ = (
 DEFAULT_GROUP_READ = (
     "SELECT setting_key, value, reads, source, set_by, set_at FROM app_settings "
     "WHERE setting_key = :setting_key ORDER BY set_at DESC LIMIT 1")  # the fake warehouse records it unquoted
-# From WI-M2-32 also the history-clearing record. Read-only.
+# Also the history-clearing record. Read-only.
 HISTORY_RECORD_READ = GENIE_ONE_RECORD_READ.replace("genie_one_mcp", "genie_one_history")
 def _config_specs() -> list:
     """The rows: one per permissions.md §3 row that GET /config shows."""
@@ -165,7 +165,7 @@ def test_wi_m1_17_permissions_table_object_forms():
 
 
 def test_wi_m1_17_probe_catalog_matches_contract_grant_ids():
-    # AC-WI-M2-35.6 (api 1.12): every row of x-grant-ids, in order, with no exception list.
+    # api 1.12: every row of x-grant-ids, in order, with no exception list.
     everything = contract("api/openapi.yaml")["info"]["x-grant-ids"]
     assert {d["x-milestone"] for d in everything} == {"M1", "M2", "M3-G"}
     assert [d["id"] for d in everything] == [s.id for s in grants.GRANTS]
@@ -235,7 +235,7 @@ def test_wi_m1_17_reference_data_row_is_probed_by_prepare_not_config():
     assert row["privilege"] == "USE CATALOG, USE SCHEMA, SELECT"
     assert row["required"] is False
     assert row["probe"].startswith("`prepare` runs `EXPLAIN`")
-    # GET /config never probes it itself: from WI-M2-13 its checklist row is the grant
+    # GET /config never probes it itself: its checklist row is the grant
     # ID, read from the newest run's record (source run).
     [spec] = [s for s in grants.GRANTS if s.securable[0] == "reference_data"]
     assert (spec.id, spec.source, spec.identity, spec.required, spec.table) == (
@@ -324,7 +324,7 @@ def test_wi_m1_17_missing_warehouse_setting_is_missing(g1e):
     assert body["can_start"] is False
 
 
-# ── AC-WI-M1-17.3 ────────────────────────────────────────────────────────────
+# ── A missing optional grant ─────────────────────────────────────────────────
 
 def test_wi_m1_17_optional_missing_not_evaluable(g1e):
     g1e.ws.deny.add("system")
@@ -402,7 +402,7 @@ def test_wi_m1_17_genie_one_row_is_unknown_in_m1(g1e):
     assert body["can_start"] is True
 
 
-# ── AC-WI-M1-17.6 ────────────────────────────────────────────────────────────
+# ── An M1 install's rows ─────────────────────────────────────────────────────
 
 def test_wi_m1_17_m1_install_shows_no_m2_or_m3a_rows(g1e):
     body = g1e.get("/config").json()
@@ -466,9 +466,9 @@ def test_wi_m1_17_probes_read_only(g1e):
     }
     statements = [c.removeprefix("statement:") for c in g1e.ws.calls if c.startswith("statement:")]
     assert statements == ["SELECT 1"]
-    # No write through the store either: its statements are the three record reads. Lane Q26k: the retired
+    # No write through the store either: its statements are the three record reads. The retired
     # Owners setting is no longer read for /config.
-    # ADR-118 (ID-2 item 6): GET /config's Setup rows read the newest runs' asking groups, once per 60 s memo, as the
+    # GET /config's Setup rows read the newest runs' asking groups, once per 60 s memo, as the
     # last statement of a cold read. It's a SELECT on runs through the figure source, like the three above.
     # The Genie One MCP and API preview rows are probed live, so only the reference-data and act-as reads remain.
     # The set and the count, not the order: the probes run at once, so their order has no meaning.

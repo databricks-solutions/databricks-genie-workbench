@@ -1,5 +1,4 @@
-"""A benchmark that covers more and changes each version (scope 1.27 the default plan, benchmark 1.34
-§7 the held-out rotation and fresh share; AC-WI-M3G-29.1 to 29.5). Every test name contains ``wi_m3g_29``."""
+"""A benchmark that covers more and changes each version. Every test name contains ``wi_m3g_29``."""
 
 import hashlib
 import math
@@ -21,7 +20,7 @@ SEED = s9.SEED
 
 
 def _order(seed, version, item_id, salt=None):
-    """benchmark 1.34 §7's orders: the held-out order, or the rotation order when ``salt`` is ``rotate``."""
+    """The held-out order, or the rotation order when ``salt`` is ``rotate``."""
     text = f"{seed}:{version}:{item_id}" if salt is None else f"{seed}:{version}:{salt}:{item_id}"
     return hashlib.sha256(text.encode()).hexdigest()
 
@@ -36,7 +35,7 @@ def _view_semantics(ref="sales.rev"):
     return p4.AssetSemantics(ref, (p4.Field("net_revenue", "double"), p4.Field("orders", "long")), dims, dims[3:])
 
 
-# --- AC-WI-M3G-29.1: the candidate grid ---------------------------------------------------------------
+# --- the candidate grid ---------------------------------------------------------------
 def test_wi_m3g_29_1_candidates_span_every_plain_dimension_grain_and_filtered_values():
     ref = "sales.rev"
     values = {ref: {"region": ["EMEA", "NA"], "channel": ["web", "store"]}}
@@ -48,11 +47,11 @@ def test_wi_m3g_29_1_candidates_span_every_plain_dimension_grain_and_filtered_va
     assert {f["dimension"] for c in filtered for f in c["filters"]} == {"region", "channel"}  # values, not a guess
     assert all(f["op"] == "eq" and len(f["values"]) == 1 and f["values"][0] in values[ref][f["dimension"]]
                for c in filtered for f in c["filters"])
-    assert not any(pl.filtered_and_grouped(c, {ref: _view_semantics(ref)}) for c in cells)  # SPK-29
+    assert not any(pl.filtered_and_grouped(c, {ref: _view_semantics(ref)}) for c in cells)
     assert pl.candidate_cells(ref, _asset(ref), _view_semantics(ref), values[ref]) == cells  # the same grid every call
 
 
-# --- AC-WI-M3G-29.2: the next version's picks ---------------------------------------------------------
+# --- the next version's picks ---------------------------------------------------------
 def test_wi_m3g_29_2_the_next_version_prefers_unused_concepts_keeps_the_allocation_and_is_seeded():
     sem = p4.semantics()
     # total 11 (scope 1.52): the retired persona cell held one of the 12 slots before, so 11 gives the same picks
@@ -109,7 +108,7 @@ def test_wi_m3g_29_m24h_an_asset_with_measures_is_asked_about_them_before_any_lo
             assert not lookups or not measures_left, (version, ref, [c["cell_id"] for c in lookups])
 
 
-# --- AC-WI-M3G-29.3: one question per cell ------------------------------------------------------------
+# --- one question per cell ------------------------------------------------------------
 def test_wi_m3g_29_3_a_default_cell_targets_at_most_one_question_and_the_total_spreads_over_cells():
     cells = p4.default(benchmark_version=1).plan["cells"]
     assert all(c["target_count"] <= 1 for c in cells)  # the phraser writes one question per cell (phrase:one_per_cell 0)
@@ -121,7 +120,7 @@ def test_wi_m3g_29_3_a_default_cell_targets_at_most_one_question_and_the_total_s
     assert len(keys) == len(set(keys))
 
 
-# --- AC-WI-M3G-29.4: fresh items of a version -----------------------------------------------------------
+# --- fresh items of a version -----------------------------------------------------------
 def test_wi_m3g_29_4_a_version_with_unused_candidates_keeps_at_least_a_quarter_fresh(engine, mlf):
     _store(engine, mlf, fresh=[_item(n) for n in range(1, 11)], target=10)
     fresh = [_item(n) for n in (21, 22)]  # new concepts: no earlier version used them
@@ -138,7 +137,7 @@ def test_wi_m3g_29_4_no_rotation_when_the_candidates_are_all_used(engine, mlf):
     assert not any(i.retired_reason == "rotated" for i in out.items)
 
 
-# --- AC-WI-M3G-29.5: the held-out rotation -----------------------------------------------------------------
+# --- the held-out rotation -----------------------------------------------------------------
 def test_wi_m3g_29_5_the_held_out_slice_rotates_by_seed_and_released_items_never_return(engine, mlf):
     share = 0.5
     v1 = _store(engine, mlf, fresh=[_item(n) for n in range(1, 41)], target=40, share=share)

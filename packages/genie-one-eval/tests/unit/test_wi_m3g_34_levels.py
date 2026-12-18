@@ -1,4 +1,4 @@
-"""F-141 (package/benchmark.yaml 1.19 §1): the answer-key level rules.
+"""F-141: the answer-key level rules.
 
 A key's level comes from its route kind and its asset's certification, never from a stored or forecast word
 (the human's term 2, baae21a53). From F-141 step d (benchmark 1.20) the level is written itself, never an old word;

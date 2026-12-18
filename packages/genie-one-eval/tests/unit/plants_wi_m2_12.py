@@ -1,4 +1,4 @@
-"""WI-M2-12 the report and its cost: planted faults, run by path (see plantkit).
+"""The report and its cost: planted faults, run by path (see plantkit).
 
 Review r1: P1-1 (an exact statement count), P1-2 (model requests counted where they're sent) and
 P1-3 (the actual cost is every part) each have plants; P2's plant now gives a wrong value, and every
@@ -78,7 +78,7 @@ PLANTS = [
     Plant("a malformed earlier cost read as a count", C,
           "    if _counted(cost.get(\"genie_calls\")) is None or _counted(cost.get(\"warehouse_statements\")) is None:\n        return None\n",
           "", T + "test_wi_m2_12_a_malformed_cost_json_restarts_the_count"),
-    # --- P1-3, architect's ruling (uc 1.15): job compute + Genie, the components ---------------------
+    # --- P1-3 (uc 1.15): job compute + Genie, the components ---------------------
     Plant("P1-3: actual is the job's compute alone (round 1)", C,
           "    open_ = [p for p in IN_ACTUAL if known[p][\"status\"] != JOINED]\n",
           "    return known[JOB_COMPUTE]\n", "-k test_wi_m2_12_actual_not_joined_when_either_part_isnt", OWN),
@@ -114,7 +114,7 @@ PLANTS = [
     Plant("P1-3: the window stops before the last ask's hour", C,
           "    first, last = _hour(window[0]), _hour(window[1]) + HOUR", "    first, last = _hour(window[0]), _hour(window[1])",
           T + "test_wi_m2_12_genie_joins_the_identitys_rows_in_the_hours_the_run_spans", OWN),
-    # --- R2-2: the window is the run's own asking window ------------------------------------------------
+    # --- the window is the run's own asking window ------------------------------------------------
     Plant("R2-2: the window taken from started_at and finished_at (round 2)", C,
           '    window = window_of(run.get("cost_json"))\n',
           '    started = _utc(run.get("started_at"))\n'
@@ -154,7 +154,7 @@ PLANTS = [
     Plant("P1-3: the components not written to cost_json", C,
           '"actual": actual_cost(parts), "components": parts}', '"actual": actual_cost(parts)}',
           T + "test_wi_m2_12_a_publish_joins_the_identitys_genie_hours_and_holds_job_compute_pending"),
-    # --- P1-1: the statement count is exact -------------------------------------------------------------
+    # --- the statement count is exact -------------------------------------------------------------
     Plant("P1-1: the accounting's own write not counted", C,
           '    cost = added(run.get("cost_json"), counter.take() + 1, calls, tokens=tokens)\n',
           '    cost = added(run.get("cost_json"), counter.take(), calls, tokens=tokens)\n',
@@ -193,7 +193,7 @@ PLANTS = [
     Plant("P1-1: the phases' counts never saved", P,
           "            _account(run_id, services, phase)\n", "            pass\n",
           T + "test_wi_m2_12_p1_1_each_task_counts_every_statement_it_ran_exactly"),
-    # --- P1-2: model requests counted where they're sent -------------------------------------------------
+    # --- model requests counted where they're sent -------------------------------------------------
     Plant("P1-2: an attempt not counted at the boundary", A, "        calls.sent(kind)\n", "",
           T + "test_wi_m2_12_p1_2_judges_and_the_drafter_combined_by_kind", OWN),
     Plant("P1-2: a judge call not counted (batch 7 review P1-2)", A,
@@ -231,7 +231,7 @@ PLANTS = [
     Plant("P1-2: earlier phases' requests replaced, not added", C,
           "        merged[kind] = merged.get(kind, 0) + n\n", "        merged[kind] = n\n",
           T + "test_wi_m2_12_p1_2_a_phases_model_requests_are_persisted_by_kind"),
-    # --- R2-1: the SDK's own retries off on every counted call -------------------------------------------
+    # --- the SDK's own retries off on every counted call -------------------------------------------
     Plant("R2-1: SDK retries left on (round 2: no with_options, no check)", A,
           "        client = llm_client.get_openai_client(w).with_options(max_retries=0)\n        retries = client.max_retries\n",
           "        client = llm_client.get_openai_client(w)\n        retries = 0\n",

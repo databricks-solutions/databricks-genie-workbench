@@ -1,5 +1,4 @@
-"""CV1 item C (the question view's "This question's path" for a conversation item read "Nothing observable"):
-the run map's question entry for a conversation holds each turn's observed path (turns: [{turn, path_ids}]), in turn
+"""The run map's question entry for a conversation holds each turn's observed path (turns: [{turn, path_ids}]), in turn
 order, and its path_ids are every turn's path. A single question's entry is unchanged (no turns key). Synthetic data."""
 
 from __future__ import annotations
@@ -45,7 +44,7 @@ def test_cv1_a_conversation_entry_holds_each_turns_own_path_in_turn_order():
     (entry,) = built["questions"]
     orders, refunds = node_of(f"table:{ORDERS}")[0], node_of(f"table:{REFUNDS}")[0]
     ledger = node_of(f"table:{LEDGER}")[0]
-    # lane MX1 (api 1.next): each turn also names its own expected sources, reached or not
+    # Each turn also names its own expected sources, reached or not
     assert entry["turns"] == [{"turn": 1, "path_ids": [orders], "expected_ids": [orders]},
                               {"turn": 2, "path_ids": [refunds], "expected_ids": [ledger]}]
     assert entry["path_ids"] == [orders, refunds]

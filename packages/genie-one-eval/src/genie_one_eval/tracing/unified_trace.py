@@ -5,7 +5,7 @@ table itself or a filtered view over it, with the same columns. The reader selec
 either works unchanged. Empty
 means off: ``fill_trace`` then leaves ``trace`` null and the audit and gateway joins stand alone, as before.
 
-What is read (the SPK-36 shapes; the reader selects these columns and attributes and no others):
+What is read (the shapes; the reader selects these columns and attributes and no others):
 - The turn: ``invoke_agent GenieOne`` (under ``data-rooms`` for MCP asks, ``Genie One`` for the web app), matched by
   the ask's response ID. Its children, the spans with the same trace ID, are the turn's tool spans: ``execute_tool
   <tool>``. ``execute_sql_query`` gives the SQL attempts and ``ask_genie_space`` the hand-offs; every other tool is a
@@ -14,9 +14,9 @@ What is read (the SPK-36 shapes; the reader selects these columns and attributes
   conversation attribute: a poll or get names the ask's conversation in its arguments, a genie_ask only in the
   structuredContent of its result. One joins only on that exact ID (or nothing). The engine's own calls to the
   Genie One MCP server (GENIE_ONE_TOOLS) never count as Genie One's tool calls, and a join needs its turn span: with none
-  the join stays pending, then not_evaluable (observation 1.33, review of lane L3).
+  the join stays pending, then not_evaluable (observation 1.33, review of).
 
-Rules the reader keeps (the request's rules, and ADR-052):
+Rules the reader keeps (the request's rules, and):
 - The join is on ``gen_ai.conversation.id``, and within a turn on its trace ID. The requester (``enduser.id``) is
   corroboration only: the asking run is as the group, so it is never a key.
 - Result text is never selected (``gen_ai.tool.call.result``, ``mlflow.spanOutputs``, events). The gateway's result is
@@ -91,7 +91,7 @@ TOOL_PREFIX = "execute_tool "
 SQL_TOOL = "execute_sql_query"
 HANDOFF_TOOL = "ask_genie_space"
 TURN_STATUSES = ("completed", "incomplete", "pending_approval")
-# The gateway span's arguments key the conversation under this name. A guess from SPK-36's shapes (the key name wasn't
+# The gateway span's arguments key the conversation under this name. A guess from 's shapes (the key name wasn't
 # recorded): the live check confirms it (sandbox step 3).
 GATEWAY_CONVERSATION_KEY = "conversation_id"
 # A genie_ask's arguments carry only its question; the conversation it started is in the result's structuredContent

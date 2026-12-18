@@ -1,7 +1,7 @@
-"""F-088 to F-090 (WI-M3G-12 to 14): the run's own wiring of the checks and judges grade_question binds.
+"""F-088 to F-090: the run's own wiring of the checks and judges grade_question binds.
 
 The rubric judge's prompt is a runner prompt (resolved before any call, mlflow_conventions 1.23), and grading reads
-certification tags through one reader scoped to the run's cited assets (one read per grade run, WI-M3G-12 tag
+certification tags through one reader scoped to the run's cited assets (one read per grade run)
 scope): without it source_certified and deprecated_cited would be certification_unknown on every run.
 """
 

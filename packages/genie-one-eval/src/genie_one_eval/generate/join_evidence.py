@@ -4,7 +4,7 @@ A cross-asset pair of views (metric views or tables) is joined on a shared dimen
 table, so its own keys and edges back the join. The join's evidence is a Unity Catalog primary or
 foreign key on the two views' source tables, on the shared column (the key's child and parent columns carry the shared
 name, at the same position): ``uc_key``. An owner's agent join edge between the same two source tables, on the shared
-column at the same position, is ``owner_join_edge`` (AC-WI-M3G-31.3 restated: join
+column at the same position, is ``owner_join_edge`` (restated: join
 evidence for a cross cell, never a route). A shared name alone is ``name_match``. ``levels.join_level`` reads the list:
 a UC key or an owner's edge makes the join Defined, a name match alone Inferred.
 

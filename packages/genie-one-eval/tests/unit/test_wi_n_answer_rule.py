@@ -1,7 +1,7 @@
 """Lane N, the human's CD2f and CD2g: the answer rule, one place, and the calibration it depends on.
 
 - reference SQL -> rows_match, unchanged (CD2f).
-- confirmed facts, no SQL -> the ADR-030 chain (CD2g): a facts_match fail is wrong; facts_match values_found hands the
+- confirmed facts, no SQL: a facts_match fail is wrong; facts_match values_found hands the
   verdict to the Correctness judge's pass or fail (the evidence's verdict). Counted only when the run's Correctness
   judge is trusted (judge_trusted: calibrated, >= 30 pairs, kappa >= the bar); untrusted, it's in no figure.
 - neither -> not checked, in no figure.
@@ -120,7 +120,7 @@ def test_a_calibrated_facts_question_counts_in_accuracy():
 
 
 def test_an_uncalibrated_judge_on_human_facts_still_counts_in_accuracy():
-    """Lane B8 (amends CD2g): human ground truth decides; no calibration gate."""
+    """human ground truth decides; no calibration gate."""
     rows = [_facts_fail("chat-1"), _values_found("chat-2"), _judge("chat-2", "pass")]
     assert _accuracy(rows, {"chat-1": FACTS_MATCH, "chat-2": FACTS_MATCH}, ["chat-1", "chat-2"], trusted=False) == (
         2, ["chat-1"])

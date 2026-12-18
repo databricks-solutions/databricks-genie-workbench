@@ -1,4 +1,4 @@
-"""ADR-118, ID-5 step A: a run's asks as its asking groups (group_ask.py, jobs/group_child.py, pipeline._ask_as_groups).
+"""step A: a run's asks as its asking groups (group_ask.py, jobs/group_child.py, pipeline._ask_as_groups).
 
 Everything here is synthetic: fake Jobs, fake store, fake MCP target, fake history client. No Databricks call.
 """
@@ -127,7 +127,7 @@ def test_slices_are_ten_questions_and_hand_off_prone_ones_alone_at_the_end():
 
 
 def test_a_conversation_is_one_unit_and_is_never_split_across_slices():
-    """ADR-113 on the group path: one item per conversation, its turns in one session, so slicing counts it once."""
+    """on the group path: one item per conversation, its turns in one session, so slicing counts it once."""
     turns = ("Turn 1?", "Turn 2?")
     conversations = [Item(question_id=f"c{i}", question=turns[0], repeat=1, order_sensitive=False, persona="base",
                           alone=False, turns=turns, goal="", session_id=f"s{i}") for i in range(12)]
@@ -179,7 +179,7 @@ def test_the_run_as_the_chosen_group_and_chained_tasks():
 
 
 def test_the_asking_run_gives_can_view_to_the_group_and_to_the_person_who_started_the_run():
-    """ADR-118 step C: CAN_VIEW for the group and for ``runs.triggered_by``, and for no one else."""
+    """step C: CAN_VIEW for the group and for ``runs.triggered_by``, and for no one else."""
     body = group_ask.submit_body(run_id=RUN, group=CHOSEN, token="t", ctx=CTX,
                                  tasks=[("clear", {"mode": "clear"})], viewer="starter-synthetic")
     assert body["access_control_list"] == [
@@ -458,7 +458,7 @@ def _ask_params(n: int, *, concurrency: int = 1) -> dict:
 
 
 def test_a_question_that_cant_be_asked_is_its_own_error_and_the_others_are_still_asked():
-    """ADR-118 (the per-question failure): the child exits normally with every observation; the failed question's
+    """(the per-question failure): the child exits normally with every observation; the failed question's
     observation is status error with a fixed code and words, and its error's own text is never recorded."""
     secret = "https://dbc-0000.cloud.databricks.com/api/2.0/synthetic?token=dapi-SYNTHETIC"
     target = RaisingTarget({"q1"}, TimeoutError(secret))

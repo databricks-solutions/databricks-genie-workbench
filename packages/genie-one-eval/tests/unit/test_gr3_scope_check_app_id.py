@@ -1,4 +1,4 @@
-"""Lane GR3 (the human's 2026-12-12 walk, request 3; scope 1.60): the scope check's request_access GRANTs name the app's
+""": the scope check's request_access GRANTs name the app's
 own service principal by its application ID when the app knows it. Only when it can't is the placeholder kept, and then
 a comment line first says what to replace. Synthetic data only."""
 

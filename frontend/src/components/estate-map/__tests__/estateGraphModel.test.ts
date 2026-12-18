@@ -1,5 +1,5 @@
-// Ported from frontend/src/ontology/estateGraphModel.test.ts at commit 49643e2a (ontology branch), ADR-026.
-// Keep in sync: the ported test subset (WI-M3b-04). Local changes: imports point at the port, the
+// Ported from frontend/src/ontology/estateGraphModel.test.ts at commit 49643e2a (ontology branch).
+// Keep in sync: the ported test subset. Local changes: imports point at the port, the
 // suite is wrapped in a `wi_m3b_04` describe, and the drafts and expand-hydration cases are dropped
 // with the code they cover.
 import { describe, expect, it } from "vitest"
@@ -367,7 +367,7 @@ describe("relTypeLegend — verb rows with live counts (R25)", () => {
   })
 })
 
-// ── Visual encoding threading: size → EstateNode.size, weight → EstateCrossEdge.weight (MV-D97 §6) ──
+// ── Visual encoding threading: size → EstateNode.size, weight → EstateCrossEdge.weight ──
 describe("size + weight threading (MV-D97 §6)", () => {
   it("threads OntologyGraphNode.size onto EstateNode (root, domain, asset)", () => {
     const g = northstarGraph()

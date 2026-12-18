@@ -9,7 +9,7 @@ exclusions. Two deliberate differences:
 - every pass counts. The source doesn't consume a try on a sweep that clears every failure; with a bound of one
   there is never a second sweep, whatever the first one did.
 Not ported: top-up, the corpus floor, and the source's dict rows. This module works on `Candidate` and `Check`,
-and records each item's pass as a contract `Repair`. ADR-001 forbids importing the source module.
+and records each item's pass as a contract `Repair`. forbids importing the source module.
 """
 
 from __future__ import annotations

@@ -36,15 +36,15 @@ const decided = (patternId: string, value: "approve" | "reject"): PatternDecisio
 
 const chip = (items: BenchmarkItem[], waiting: ReadonlySet<string>) => figuresOf(items, 0, waiting).needsReview
 
-describe("lane Q10 the Needs review chip reads the review's approval rule", () => {
-  it("lane Q10 a Not scored or Inferred question whose pattern the rule calls Ready needs no review", () => {
+describe("the Needs review chip reads the review's approval rule", () => {
+  it("a Not scored or Inferred question whose pattern the rule calls Ready needs no review", () => {
     const items = [item("draft", READY), item("corroborated", READY)]
     const cards = [card(READY)]
     expect(needsALook(cards)).toBe(0)
     expect(chip(items, waitingPatternsOf(cards))).toBe(0)
   })
 
-  it("lane Q10 a question of a waiting pattern needs review, whatever its own level", () => {
+  it("a question of a waiting pattern needs review, whatever its own level", () => {
     const items = [item("governed", WAITS), item("governed", WAITS), item("governed", READY)]
     const cards = [card(WAITS, { section: "needs_approval", approval_reasons: ["repaired:round_trip"] }), card(READY)]
     const waiting = waitingPatternsOf(cards)
@@ -53,7 +53,7 @@ describe("lane Q10 the Needs review chip reads the review's approval rule", () =
     expect(items.filter((i) => matchesFilter(i, "needs_review", waiting)).map((i) => i.pattern_id)).toEqual([WAITS, WAITS])
   })
 
-  it("lane Q10 a decided pattern stops waiting, rejected as much as approved, and a decision made on this screen counts", () => {
+  it("a decided pattern stops waiting, rejected as much as approved, and a decision made on this screen counts", () => {
     const items = [item("corroborated", WAITS)]
     for (const value of ["approve", "reject"] as const) {
       const cards = [card(WAITS, { section: "needs_approval", decision: decided(WAITS, value) })]
@@ -65,7 +65,7 @@ describe("lane Q10 the Needs review chip reads the review's approval rule", () =
     expect(chip(items, waitingPatternsOf(open, { [WAITS]: decided(WAITS, "reject") }))).toBe(0)
   })
 
-  it("lane Q10 with no pattern list read, nothing needs review: the chip never guesses", () => {
+  it("with no pattern list read, nothing needs review: the chip never guesses", () => {
     expect(chip([item("corroborated", WAITS), item("draft", WAITS)], waitingPatternsOf([]))).toBe(0)
     expect(figuresOf([item("corroborated", WAITS)]).needsReview).toBe(0)
   })

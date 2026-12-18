@@ -41,7 +41,7 @@ PLANTS = [
           'built = [c for c in planned if c["route_type"] in BUILT_KINDS]',
           "built = planned",
           T + "test_wi_m3g_25_the_forecast_counts_one_question_per_built_cell_with_a_target"),
-    # Review C P1-3: a hand-off cell is built.
+    # A hand-off cell is built.
     Plant("a hand-off cell counted as a kind not built", SC,
           "in BUILT_KINDS]", "in BUILT_ROUTE_TYPES]",
           T + "test_wi_m3g_25_a_handoff_cell_is_a_built_question_with_no_level_and_never_a_kind_not_built"),
@@ -49,7 +49,7 @@ PLANTS = [
           'levels = [LEVEL_OF_STRENGTH.get(c["forecast_strength"]) for c in built]',
           'levels = [{**LEVEL_OF_STRENGTH, "corroborated": "certified"}.get(c["forecast_strength"]) for c in built]',
           T + "test_wi_m3g_25_each_level_is_its_share_of_the_forecast_questions"),
-    # F-141 step c: the strengths read through benchmark.yaml §1b.
+    # The strengths read through benchmark.yaml §1b.
     Plant("a strength read as its own word, not through §1b", SC,
           'levels = [LEVEL_OF_STRENGTH.get(c["forecast_strength"]) for c in built]',
           'levels = [c["forecast_strength"] for c in built]',
@@ -116,7 +116,7 @@ PLANTS = [
           '_action("request_access", "source_owner", a["ref"], _grant(a["ref"], app_id=app_id))',
           '_action("request_access", "source_owner", a["ref"], None)',
           T + "test_wi_m3g_26_an_unread_asset_counts_under_assets_unread"),
-    # Review C P1-2: what the resolver couldn't expand.
+    # What the resolver couldn't expand.
     Plant("a pick the resolver couldn't expand never counted", SC,
           'for e in resolution.get("excluded") or []:', "for e in []:",
           T + "test_wi_m3g_26_a_pick_the_resolver_couldnt_expand_counts_under_assets_unread_never_ready"),

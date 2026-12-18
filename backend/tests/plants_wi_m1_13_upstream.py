@@ -1,5 +1,4 @@
-"""Upstream text containment on the Genie One Eval routes and their services (the human,
-The 502 leak): planted faults, one at a time, in a throwaway copy (``mutation-checks``).
+"""Upstream text containment on the Genie One Eval routes and their services: planted faults, one at a time, in a throwaway copy (``mutation-checks``).
 
 Not a test module (pytest doesn't collect it). Run from the repo root:
 

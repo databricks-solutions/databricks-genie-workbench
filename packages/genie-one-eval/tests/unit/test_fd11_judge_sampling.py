@@ -1,4 +1,4 @@
-"""FD-11 (the human's decision 2026-12-07): a sampling parameter is sent to a model only where
+"""A sampling parameter is sent to a model only where
 judges.sampling accepts it. Dev proved Anthropic Claude Opus 5.x refuses temperature (BAD_REQUEST, "does not support the
 temperature parameter"), so every quality check failed. These tests drive the generate job's own quality judge
 (``build_completers``) for an Opus 5.x endpoint and check it is built without temperature, and that the table is the only

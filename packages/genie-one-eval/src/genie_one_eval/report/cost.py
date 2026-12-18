@@ -7,7 +7,7 @@ unknown cost.
 
 - **Genie calls**: one per question per repeat.
 - **Warehouse statements**: every statement the engine's executor ran, in every phase, the
-  accounting's own read and write included (F-041 review r1 P1-1). They are counted at the source
+  accounting's own read and write included . They are counted at the source
   (``CountingExecutor``, under every store and reader of the run). Each phase ends with ``account``:
   it reads the run, adds what the phase ran plus that read and its one write, writes, and checks that
   the write was the one statement left. Publish writes its final count with the run's status, in
@@ -187,7 +187,7 @@ KEEP_WINDOW = _KEEP
 
 
 def asking_window(observations: Iterable, *, phase_end: datetime) -> dict | None:
-    """The run's own asking window (F-041 review r2 R2-2): the first ask's start
+    """The run's own asking window (review r2 R2-2): the first ask's start
     to the last ask's end, recorded when the ask phase finishes. An ask's end is its ``asked_at`` plus
     its latency; one whose end isn't known (no latency: it errored or didn't finish) ended by the
     phase's end at the latest. None with no ask, or an ask whose start can't be read."""

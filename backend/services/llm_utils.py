@@ -54,7 +54,7 @@ def _post_with_retries(url: str, body: dict, headers: dict, timeout: float) -> h
 
 # The app's one default model, for every agent when LLM_MODEL is unset: Claude Opus 5.5. On the gateway route it is
 # called as system.ai.claude-opus-5-5 (llm_route.gateway_model_name); on the classic route, the serving endpoint of
-# this name. The human's decision, 2026-12-04 (walk note CW10); probed on both routes with streaming and tools.
+# this name. Probed on both routes with streaming and tools.
 DEFAULT_LLM_MODEL = "databricks-claude-opus-5-5"
 
 

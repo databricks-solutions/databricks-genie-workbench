@@ -369,7 +369,7 @@ def test_wi_m3g_19_under_a_table_has_no_children_and_reads_nothing(rig, system):
 
 
 def test_wi_m3g_19_the_picker_with_no_user_token_lists_the_data_kinds_and_names_the_rest(rig, system, caplog):  # noqa: F811
-# The human, 13:05: one kind's failure never fails the list.
+    # One kind's failure never fails the list.
     def missing():
         raise RuntimeError(SECRET)
 

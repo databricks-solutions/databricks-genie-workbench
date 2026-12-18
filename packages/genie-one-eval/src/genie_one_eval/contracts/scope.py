@@ -606,7 +606,7 @@ class DashboardSkipped(Closed):
 
 
 class DashboardSemantics(Closed):
-    """scope 1.25: a dashboard's measure definitions and filter candidates, from SPK-39's shape; not stored."""
+    """scope 1.25: a dashboard's measure definitions and filter candidates, from 's shape; not stored."""
 
     dashboard_id: NonEmpty
     measures: list[AgentMeasure]

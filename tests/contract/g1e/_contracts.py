@@ -52,7 +52,7 @@ PINS = {
     "package/job_params.yaml": "1.3",  # clear_history is in the closed key set (_history_keys)
     # 1.4: the conversation kind (has_conversation_kind still reads it from the file); the history round landed 1.6
     "package/observation.yaml": "1.19",  # 1.19: citation kind dashboard; 1.18: a live ask's observation; 1.17: reason scoring_pending; 1.16: error code persona_unavailable
-    # 1.3: one dataset per YAML version, written once (F-073 option (c), test_wi_m2_03_yaml_import_matches)
+    # one dataset per YAML version, written once
     "package/question_set.yaml": "1.12",  # 1.12: the dashboard kind, every source cited; 1.11: expected_answer, provenance origin chat, contract_version
     "package/diagnosis.yaml": "1.2",  # in_measure (ADR-030 option A); the AC-WI-M2-13.1 oracle reads it
     "package/recommendation.yaml": 1,

@@ -27,7 +27,7 @@ const SWITCHED: RunTarget = {
   words: "Asked through the Genie One API after the MCP route's policy refused (2 asks)",
 }
 
-describe("RunTargetNote (FD-17)", () => {
+describe("RunTargetNote", () => {
   it("shows the engine's words for a run that switched to the API", async () => {
     await act(async () => root.render(<RunTargetNote target={SWITCHED} />))
     const note = host.querySelector('[data-testid="g1e-run-target"]')

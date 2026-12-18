@@ -41,7 +41,7 @@ def _rows(observations, run_observations=()):
     return [(s.repeat, s.outcome, s.reason, s.evidence) for s in earlier_conversation(Q, observations, ctx)]
 
 
-# --- AC-WI-M2-30.2 --------------------------------------------------------------------------------
+# --- --------------------------------------------------------------------------------
 
 
 def test_wi_m2_30_citing_a_conversation_not_of_this_run_fails():
@@ -77,7 +77,7 @@ def test_wi_m2_30_an_unfinished_repeat_passes_nothing_but_still_fails_on_a_shown
     assert _rows([errored]) == [(1, "not_evaluable", "repeat_error", {"earlier": [], "in_run": []})]
 
 
-# --- AC-WI-M2-30.3 --------------------------------------------------------------------------------
+# --- --------------------------------------------------------------------------------
 
 
 def _without_flag():
@@ -112,7 +112,7 @@ def test_wi_m2_30_the_flag_changes_no_other_row_and_no_measure(extras):
     assert EARLIER_CONVERSATION in FLAG_CHECKS
 
 
-# --- AC-WI-M2-30.4 --------------------------------------------------------------------------------
+# --- --------------------------------------------------------------------------------
 
 
 def test_wi_m2_30_citation_sets_differing_only_in_conversations_are_equal():

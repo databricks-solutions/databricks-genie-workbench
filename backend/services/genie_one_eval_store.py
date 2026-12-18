@@ -79,7 +79,7 @@ _SUMMARY_EXPRESSIONS = (
     "get_json_object(config_json, '$.run_keys.retired') AS left_out_retired, "
     # uc 1.20: the router's retest record, as RunSummary.retest_of's JSON array, and whether it is one.
     "get_json_object(config_json, '$.retest.recommendation_ids') AS retest_of, "
-    # Lane Q27h (api 1.147): the record's fixes, for the run before them (RunSummary.retest_before_run_id).
+    # api 1.147: the record's fixes, for the run before them (RunSummary.retest_before_run_id).
     "get_json_object(config_json, '$.retest.fixes') AS retest_fixes, "
     "CASE WHEN get_json_object(config_json, '$.retest') IS NOT NULL THEN 1 ELSE 0 END AS is_retest"
 )
@@ -486,7 +486,7 @@ def user_interactive_runs(settings: EvalSettings, asked_by: str) -> list[dict]:
 
 
 def user_owns_conversation(settings: EvalSettings, asked_by: str, conversation_id: str) -> bool:
-    """Lane B23 (Chat's request aa): whether a Genie One conversation is one of the caller's own live asks': an
+    """Whether a Genie One conversation is one of the caller's own live asks': an
     observation whose conversation_id it is, in one of their interactive runs (asked_by is the caller's Databricks
     user id). A follow-up continues only such a conversation. Read from the stored observations, so a conversation
     held before this check counts too."""
@@ -536,7 +536,7 @@ def mark_run_cancelled(settings: EvalSettings, run_id: str, error: str) -> None:
 
 def mark_run_ended_by_job(settings: EvalSettings, run_id: str, status: str, error: str,
                           finished_at: datetime) -> None:
-    """Lane W64 (uc runs.status): the end of a run whose job run ended without the run writing it (a task timed out,
+    """uc runs.status: the end of a run whose job run ended without the run writing it (a task timed out,
     crashed or was cancelled in Jobs), as the app SP. Written only over a row still queued or running, so a row the
     job (or POST /cancel) finished is never touched, and a second write is a no-op."""
     if status not in ("failed", "cancelled"):
@@ -706,8 +706,7 @@ def list_runs(settings: EvalSettings, limit: int,
 def newest_runs_by_scope(settings: EvalSettings, scope_ids: list[str], *, finished_only: bool = False) -> list[dict]:
     """Each listed scope's newest run, as ``list_runs(settings, 1, scope_id=...)`` reads it for one scope, for every
     scope in one statement (the Scopes list makes no read per row). A tie on started_at breaks on
-    run_id, the larger first. A runs table without scope_id yet holds no scope's run. ``finished_only`` (lane Q27h,
-    walk 3 L3-8, api 1.147 ScopeSummary.last_result): the newest that finished succeeded or partial and isn't a
+    run_id, the larger first. A runs table without scope_id yet holds no scope's run. ``finished_only`` (api 1.147 ScopeSummary.last_result): the newest that finished succeeded or partial and isn't a
     retest."""
     if not scope_ids:
         return []
@@ -735,7 +734,7 @@ TREND_DEPTH = 40  # each benchmark's newest finished runs read for its trend: ro
 
 def finished_runs_by_benchmark(settings: EvalSettings, *, scope_ids: list[str], dataset_refs: list[str],
                                set_refs: list[str]) -> list[dict]:
-    """Lane Q27j (BH-1 phase 1, api 1.152 Benchmark.trend and an imported set's latest_run): each benchmark's newest
+    """api 1.152 Benchmark.trend and an imported set's latest_run: each benchmark's newest
     runs that aren't retests, newest first, at most TREND_DEPTH each, for every benchmark in one statement (the trend
     keeps the finished ones). A generated benchmark's are its scope's runs (scope_id), an authored one's its latest version's
     (the dataset the run pinned, else the ref it was started on), an imported set's the runs started on its file
@@ -772,7 +771,7 @@ def finished_runs_by_benchmark(settings: EvalSettings, *, scope_ids: list[str], 
 
 
 def newest_runs_by_dataset_ref(settings: EvalSettings, refs: list[str]) -> list[dict]:
-    """Lane Q27h (api 1.147 Benchmark.latest_run): each listed benchmark version's newest run that isn't
+    """api 1.147 Benchmark.latest_run: each listed benchmark version's newest run that isn't
     a retest, for every version in one statement, as ``newest_runs_by_scope`` reads a scope's. A run's version is the
     dataset prepare pinned (uc 1.12 config_json.dataset_ref), else the ref it was started on; each row carries it as
     ``run_dataset_ref``. A tie on started_at breaks on run_id, the larger first."""
@@ -796,7 +795,7 @@ PER_SET_DEPTH = 40  # Each question set's newest finished runs, for its card's t
 
 
 def newest_runs_per_question_set(settings: EvalSettings, depth: int = PER_SET_DEPTH) -> list[dict]:
-    """Lane PERF-1 (api GET /runs ``per_set``): the Benchmarks tab's runs for every question set in
+    """api GET /runs ``per_set``: the Benchmarks tab's runs for every question set in
     one statement, grouped by ``question_set_ref`` as Home's cards group them. Per set, over the figure runs that aren't
     retests: its newest run (any status), and its newest ``depth`` finished runs (succeeded or partial). A run that is both
     is one row. Ties on started_at break on run_id, the larger first, as ``newest_runs_by_scope`` breaks them."""
@@ -857,7 +856,7 @@ GROUP_RUN_LIMIT = 200
 
 
 def group_run_configs(settings: EvalSettings, limit: int = GROUP_RUN_LIMIT) -> list[tuple[str, object, dict]]:
-    """X.next (ID-5 item 6): the newest finished runs that asked as a group (``eval_identity`` group) and have
+    """The newest finished runs that asked as a group (``eval_identity`` group) and have
     at least one observation, newest first, as (run_id, started_at, config_json). The caller reads which group each
     names; a run of an older kind (app, eval_sp) is never among them."""
     runs, observations = figure_runs(settings), settings.table("observations")
@@ -882,7 +881,7 @@ def plain_ask(alias: str | None = None) -> str:
 
 
 def question_score(alias: str | None = None) -> str:
-    """The predicate for a question's own score row (uc 1.56, ADR-113 SC-4a): a conversation turn's rows (turn 1 or
+    """The predicate for a question's own score row (uc 1.56): a conversation turn's rows (turn 1 or
     more) count in no figure, so every reader of scores keeps only the rows whose turn is null or 0. The conversation's
     verdict (check conversation) is turn 0, so it is kept. ``alias`` is the scores table's alias, or None."""
     return plain_ask(alias)
@@ -1384,7 +1383,7 @@ def graded_count(settings: EvalSettings, run_id: str) -> int:
     return int(rows[0]["n"] or 0) if rows else 0
 
 
-# ── reads: the tables WI-M2-11, -12 and -21 write ───────────────────
+# ── reads: summary tables ───────────────────
 
 def question_summaries(settings: EvalSettings, run_ids: list[str]) -> dict[str, dict]:
     """Per run: its question count and set kind (every row of a run has the set's kind).
@@ -2119,7 +2118,7 @@ def retests_going(settings: EvalSettings) -> list[dict]:
 
 
 def runs_going(settings: EvalSettings, eval_identity: str) -> list[str]:
-    """The run IDs queued or running for the identity (AC-WI-UX2-19.2's 409)."""
+    """The run IDs queued or running for the identity."""
     rows = _rows_or_empty(
         settings,
         f"SELECT run_id FROM {figure_runs(settings)} WHERE eval_identity = :eval_identity "

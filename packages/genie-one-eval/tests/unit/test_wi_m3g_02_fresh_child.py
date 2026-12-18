@@ -1,4 +1,4 @@
-"""The child process for test_wi_m3g_02_logging (F-075 review r1, P1 logging): not a test module of its own.
+"""The child process for test_wi_m3g_02_logging: not a test module of its own.
 
     python test_wi_m3g_02_fresh_child.py <mode> <out.json>
 

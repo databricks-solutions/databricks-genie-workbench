@@ -3,7 +3,7 @@
 The listing is written by prepare as the job's identity (the app service principal, ``eval_principal`` in the engine's
 Services, the ``eval_identity_snapshots.principal`` column). The asking group never writes one: its one-time run's child
 writes no table and can't call ``scim/Me``. So the reader must key on the app service principal's application ID, the
-same key the writer uses, never on the asking group's ID (which the reader used before DB1: no snapshot was ever stored
+same key the writer uses, never on the asking group's ID (which the reader used before: no snapshot was ever stored
 under it, so the picker listed nothing even after a fresh run).
 """
 

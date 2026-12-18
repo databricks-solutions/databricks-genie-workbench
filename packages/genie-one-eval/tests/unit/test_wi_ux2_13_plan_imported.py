@@ -1,4 +1,4 @@
-"""AC-WI-UX2-13.5's plan half (1.7i part 2; package/scope.yaml 1.10, benchmark 1.17 §10): imported sets on the plan.
+"""AC-WI-UX2-13.5's plan half; package/scope.yaml 1.10, benchmark 1.17 §10: imported sets on the plan.
 
 A plan may name, beside its cells, at most one imported question set per kind, picked on the Plan step. Generate
 copies them, as stored, into the version's ``GenerateSummary.imported_sets``. A plan saved without them is read and

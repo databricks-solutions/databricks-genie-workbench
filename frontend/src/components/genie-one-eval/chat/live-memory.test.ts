@@ -5,7 +5,7 @@ import type { LiveAnswer } from "./live-ask"
 const done = (ref: string): LiveAnswer => ({ phase: "done", started: { run_id: "r", observation_ref: ref, question_id: "q", contamination: { possibly: false, marked_run_id: null } } as never,
   commentary: ["working"], answer: `answer ${ref}`, citations: [], status: "completed", error: null })
 
-describe("chat-3v: what a tab keeps of its live answers stays bounded", () => {
+describe("what a tab keeps of its live answers stays bounded", () => {
   let kept: Map<string, string>
   let full = false
   beforeEach(() => {

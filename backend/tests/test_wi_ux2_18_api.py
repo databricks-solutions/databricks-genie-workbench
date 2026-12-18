@@ -656,7 +656,7 @@ def test_wi_ux2_18_an_ambiguous_handoff_leaves_routed_unknown(strip_run):
     ("incomplete", ("unknown", [])),
 ])
 def test_wi_ux2_18_a_handoff_event_is_routed_ok_only_when_the_claim_is_matched(strip_run, claim, routed):
-# Review A/B P1: the same repeat, with only its hand-off claim varied. A "handoff" path
+    # The same repeat, with only its hand-off claim varied. A "handoff" path
     # event alone is an observed hand-off, not an observed route to a known agent.
     wh = strip_run.warehouse
     add_questions(wh, R1, ["q13"])

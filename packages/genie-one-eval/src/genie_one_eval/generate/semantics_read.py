@@ -199,7 +199,7 @@ def read_join_inputs(sp_client, resolution: Mapping, semantics: Sequence[AssetSe
     view's source table (its YAML's ``source``), each source table's primary and foreign keys (``table_constraints``,
     as ``table_semantics`` keeps them). A read that fails gives nothing for that asset, so its join is name-matched only,
     never backed by an unread key. Each owner's agent join edge between those source tables is read too (the agent
-    reader's ``join_edges``, AC-WI-M3G-31.3 restated), so a cross cell's join can be Defined by it, never routed by it."""
+    reader's ``join_edges``, restated), so a cross cell's join can be Defined by it, never routed by it."""
     ok_views = {a["ref"] for a in resolution["assets"] if a["status"] == "ok" and a["kind"] == "metric_view"}
     ok_tables = {a["ref"] for a in resolution["assets"] if a["status"] == "ok" and a["kind"] == "table"}
     sources: dict[str, str] = {}
@@ -240,7 +240,7 @@ def read_join_inputs(sp_client, resolution: Mapping, semantics: Sequence[AssetSe
     if unread:  # Once per read, by the SDK's error class (PermissionDenied, NotFound, ...), never its text
         _log.warning("Genie One Eval join evidence: %d of %d source tables' keys unread (%s)", sum(unread.values()),
                      len(wanted), ", ".join(f"{name} {count}" for name, count in sorted(unread.items())))
-    # AC-WI-M3G-31.3 (restated): each owner's agent join edge, read by the agent reader over the source tables read above
+    # (restated): each owner's agent join edge, read by the agent reader over the source tables read above
     edges = [edge for agent in read_agent_semantics(sp_client, resolution, read) for edge in agent.join_edges]
     return JoinInputs(sources=sources, constraints=constraints, edges=edges)
 

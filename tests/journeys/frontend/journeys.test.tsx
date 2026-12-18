@@ -55,7 +55,7 @@ async function workspace(r: Recorded) {
 
 const $ = (sel: string) => host.querySelector<HTMLElement>(sel)
 
-describe("lane B10 MVP journeys, the screens", () => {
+describe("MVP journeys, the screens", () => {
   it("(a) Chat: the re-run's question opens with the judges' outcome, as the run graded it", async () => {
     const r = recorded("chat")
     await workspace(r)
@@ -74,7 +74,7 @@ describe("lane B10 MVP journeys, the screens", () => {
   })
 })
 
-describe("lane B20 what landed today, the screens", () => {
+describe("what landed today, the screens", () => {
   it("(a) Chat: the Benchmarks list names each new benchmark as saved, typed or by the dated default", async () => {
     const r = JSON.parse(readFileSync(path.join(__dirname, "..", ".out", "chat-names.json"), "utf8")) as
       { benchmarks: Benchmark[]; names: string[] }

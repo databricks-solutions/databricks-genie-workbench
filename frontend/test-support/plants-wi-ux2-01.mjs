@@ -93,7 +93,7 @@ const PLANTS = [
   // F-131's retest button, from the fix pipeline
   ["02 fail open: the retest button needs two waiting fixes", V2, "return counts.awaiting > 0 ?", "return counts.awaiting > 1 ?"],
   ["02 a fix being retested counts as awaiting one", V2, "awaiting: n((s) => s === \"applied\" || s === \"not_enough_evidence\"),", "awaiting: n((s) => s === \"applied\" || s === \"not_enough_evidence\" || s === \"retesting\"),"],
-  // AC-WI-UX2-02.2 and .3: the fixture and the invariants
+  // Fixture and invariants for feature requirements
   ["02 the fixture loses a regressed question", FIXTURE, "regressedIds: [2, 3, 6, 7, 9, 15, 22],", "regressedIds: [2, 3, 6, 7, 9, 15],"],
   ["02 the baseline's right count ignores the regressed", FIXTURE, "r.change === \"regressed\" || (r.change == null && r.outcome === \"right\")", "r.change == null && r.outcome === \"right\""],
   ["02 a held-out row's outcome isn't its own result", FIXTURE, "OUTCOME[f.outcome === \"held\" ? f.held_result ?? \"right\" : f.outcome]", "OUTCOME[f.outcome === \"held\" ? \"right\" : f.outcome]"],

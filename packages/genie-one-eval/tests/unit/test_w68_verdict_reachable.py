@@ -1,4 +1,4 @@
-"""W68 (the lead's walk on dev; api 1.188): what a retest can reach is the engine's own rule. The dialog
+"""W68 : what a retest can reach is the engine's own rule. The dialog
 said "This retest can't give a verdict" for a fix with one counted question, then the retest recorded "No effect · 0
 of 1 changed": decide reaches No effect with one question, and MIN_READ bounds Verified only.
 verdict.reachable asks decide itself over every count, so the plan and the verdict never disagree."""

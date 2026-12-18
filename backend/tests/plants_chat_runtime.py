@@ -183,7 +183,7 @@ PLANTS: list[tuple[str, str, str, str, tuple[str, ...]]] = [
      '        raise _Refusal("upstream", f"The draft call failed: {type(exc).__name__}") from None\n',
      (f"{T_DT}::test_the_module_s_other_refusals_keep_its_status_and_detail",)),
     ("H2: a redacted question's text and sources shown to the LLM", TOOLS,
-     "    if question.redaction is not None:  # F-104: the question cites an asset the caller can't read\n",
+     "    if question.redaction is not None:  # The question cites an asset the caller can't read\n",
      "    if False:\n",
      (f"{T_RES}::test_a_redacted_question_shows_no_text_and_no_sources",)),
     ("H2: a long run's results never capped", TOOLS,

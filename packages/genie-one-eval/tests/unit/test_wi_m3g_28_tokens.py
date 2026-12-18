@@ -113,7 +113,7 @@ def test_wi_m3g_28_an_attempt_with_no_response_makes_the_purpose_unknown(replies
 
 
 def test_wi_m3g_28_a_draft_whose_earlier_attempt_had_no_response_has_no_span_usage(replies):
-    """Review B P1-3: the draft span's usage is every attempt's, so unknown when any attempt's is."""
+    """the draft span's usage is every attempt's, so unknown when any attempt's is."""
     replies(TimeoutError("synthetic"), _reply())
     drafter = LlmDrafter(_W, "databricks-x", fake_registry(), calls=ModelCalls())
     drafter.complete(DRAFT_TEXT, _brief_stub(), run_id=RUN)
@@ -267,7 +267,7 @@ def test_wi_m3g_28_an_older_cost_says_its_tokens_werent_recorded():
 
 @pytest.mark.parametrize("kind", ["bogus", "generate_bogus"])
 def test_wi_m3g_28_an_unmapped_kind_is_refused_and_never_its_raw_name_as_a_purpose(kind):
-    # Review B P3-5: a kind with no purpose recorded its raw name as one, which cost.parse() rejects, so added()
+    # a kind with no purpose recorded its raw name as one, which cost.parse() rejects, so added()
     # restarted every count from 0. Now it is a named refusal, before anything is counted.
     calls = ModelCalls()
     with pytest.raises(ValueError, match="unmapped_kind"):

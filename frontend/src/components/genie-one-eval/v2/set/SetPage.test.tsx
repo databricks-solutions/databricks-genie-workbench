@@ -98,7 +98,7 @@ const q = (testId: string) => host.querySelector(`[data-testid="${testId}"]`)
 const text = (testId: string) => q(testId)?.textContent ?? null
 const click = async (testId: string) => act(async () => (q(testId) as HTMLButtonElement).click())
 
-describe("wi_ux2_04 the set's header (AC-WI-UX2-04.1, ux-spec Screen 3)", () => {
+describe("the set's header", () => {
   it("wi_ux2_04 the name, Run benchmark, and what defines the set", async () => {
     await render(data([LATEST, BASE]))
     expect(text("g1e-set-title")).toBe("finance-revenue")
@@ -115,7 +115,7 @@ describe("wi_ux2_04 the set's header (AC-WI-UX2-04.1, ux-spec Screen 3)", () => 
     expect(q("g1e-set")?.textContent).toContain("This question set is no longer listed, so it can't be run.")
   })
 
-  it("wi_ux2_09 a run going for the identity disables Run benchmark, keeps the launch shut, and links to it (AC-WI-UX2-09.4)", async () => {
+  it("a run going for the identity disables Run benchmark, keeps the launch shut, and links to it", async () => {
     const going = runSummary({ ...run("r-other", "2026-11-06T10:00:00Z"), question_set_ref: "/Volumes/main/genie_one_eval/question_sets/sales.yaml", status: "running", phase: "ask", finished_at: null, headline: null })
     const onOpenRun = vi.fn()
     await act(async () => root.render(
@@ -151,7 +151,7 @@ describe("wi_ux2_04 the set's header (AC-WI-UX2-04.1, ux-spec Screen 3)", () => 
     expect(text("g1e-set-title")).toBe("Revenue checks")
   })
 
-  // Superseded by WI-UX2-07: Fixes joined the set page's tabs; before it, its route showed Overview.
+  // Fixes joined the set page's tabs; before it, its route showed Overview.
   it("wi_ux2_07 the tabs are Overview, Runs and Fixes; Fixes' route shows the shown run's fixes, selected", async () => {
     const onTabChange = vi.fn()
     await render(data([LATEST, BASE]), { tab: "fixes", onTabChange })
@@ -165,7 +165,7 @@ describe("wi_ux2_04 the set's header (AC-WI-UX2-04.1, ux-spec Screen 3)", () => 
     expect(onTabChange).toHaveBeenCalledExactlyOnceWith("runs")
   })
 
-  it("wi_ux2_10 the Fixes tab names agents from the recommendations alone, never reading the run's detail (AC-WI-UX2-10.4)", async () => {
+  it("the Fixes tab names agents from the recommendations alone, never reading the run's detail", async () => {
     await render(data([LATEST, BASE]), { tab: "fixes" })
     expect(api.listGenieOneEvalRunRecommendations).toHaveBeenCalledWith("r-new", undefined, { includeReview: true })
     expect(api.getGenieOneEvalRun).not.toHaveBeenCalled()
@@ -186,7 +186,7 @@ describe("wi_ux2_04 the set's header (AC-WI-UX2-04.1, ux-spec Screen 3)", () => 
     await key("ArrowRight")
     expect(onTabChange).toHaveBeenLastCalledWith("runs")
     expect(document.activeElement).toBe(q("g1e-set-tab-runs"))
-    // Superseded by WI-UX2-07: with Fixes the third tab, ArrowLeft from Overview wraps to it, and End is it.
+    // With Fixes the third tab, ArrowLeft from Overview wraps to it, and End is it.
     await key("ArrowLeft")
     expect(onTabChange).toHaveBeenLastCalledWith("fixes")
     await key("End")
@@ -196,7 +196,7 @@ describe("wi_ux2_04 the set's header (AC-WI-UX2-04.1, ux-spec Screen 3)", () => 
   })
 })
 
-describe("wi_ux2_04 the set's Overview (AC-WI-UX2-04.1 to 04.5)", () => {
+describe("the set's Overview", () => {
   it("R1 separates the authored dataset of an unrun version from an older result", async () => {
     const versions = [5, 4].map((version) => ({
       benchmark_id: "checks", dataset_ref: `main.demo.benchmark_checks__b${version}`, version, created_at: null, item_count: 1,
@@ -410,7 +410,7 @@ describe("wi_ux2_04 the set's Overview (AC-WI-UX2-04.1 to 04.5)", () => {
   })
 })
 
-describe("CV1 E: hosted in a benchmark's page, the set page has one navigation and one heading", () => {
+describe("E: hosted in a benchmark's page, the set page has one navigation and one heading", () => {
   it("hosted: no tab row, no page heading, no tab panel of its own; the page's tab drives the content and Run benchmark stays", async () => {
     await render(data([LATEST, BASE]), { tab: "fixes", hosted: true })
     expect(host.querySelector("[role='tablist']")).toBeNull()
@@ -435,7 +435,7 @@ describe("CV1 E: hosted in a benchmark's page, the set page has one navigation a
   })
 })
 
-describe("wi_ux2_10 each set tab has its own header (AC-WI-UX2-10.5, the frames)", () => {
+describe("each set tab has its own header", () => {
   it("wi_ux2_10 Overview is the set's name and scope line; Runs and Fixes are titled by the tab, Run benchmark beside each", async () => {
     await render(data([LATEST, BASE]), { tab: "overview" })
     expect(text("g1e-set-title")).toBe("finance-revenue")

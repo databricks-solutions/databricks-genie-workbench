@@ -1,5 +1,5 @@
 """Freshness, consistency and definition agreement (§6.5 step 2,
-ADR-012). Synthetic data only; no Unity Catalog, audit table or model is reached."""
+). Synthetic data only; no Unity Catalog, audit table or model is reached."""
 
 import dataclasses
 import json
@@ -75,7 +75,7 @@ def _ctx(metadata=None, baseline="default", audit=None, **kw):
                        page_audit=audit if audit is not None else _Audit(), **kw)
 
 
-# --- AC-WI-M2-08.1: stale against the baseline or the expected source, both times as evidence ---
+# --- : stale against the baseline or the expected source, both times as evidence ---
 
 
 def test_wi_m2_08_a_cited_table_updated_after_the_baseline_start_is_stale():
@@ -137,7 +137,7 @@ def test_wi_m2_08_an_unreadable_cited_or_expected_source_is_not_evaluable_never_
     assert (s.outcome, s.reason) == ("not_evaluable", "repeat_error")
 
 
-# --- AC-WI-M2-08.2: a description diff only when the text changed --------------------------
+# --- : a description diff only when the text changed --------------------------
 
 
 def test_wi_m2_08_a_moved_updated_at_with_the_same_description_records_no_change():
@@ -158,7 +158,7 @@ def test_wi_m2_08_descriptions_are_capped_in_the_evidence():
     assert len(s.evidence["assets"][0]["description"]) == 4000
 
 
-# --- AC-WI-M2-08.3: consistency over headline values and stable citation sets -------------------
+# --- : consistency over headline values and stable citation sets -------------------
 
 
 def _grade(one, two=None, q=None):
@@ -231,7 +231,7 @@ def test_wi_m2_08_a_one_repeat_run_is_single_repeat_and_an_errored_one_stays_rep
     assert (by[("consistency", 0)].outcome, by[("consistency", 0)].reason) == ("not_evaluable", "repeat_error")
 
 
-# --- AC-WI-M2-08.4: Pages through pages audit events --------------------------------------------
+# --- : Pages through pages audit events --------------------------------------------
 
 
 def test_wi_m2_08_a_cited_page_uses_pages_audit_events():
@@ -261,7 +261,7 @@ def test_wi_m2_08_an_unreadable_page_beside_a_fresh_table_still_isnt_a_pass():
     assert (s.outcome, s.reason) == ("not_evaluable", "no_access:app_sp.system_access_audit.select")
 
 
-# --- AC-WI-M2-08.5: no baseline, and definition agreement -------------------------------------
+# --- : no baseline, and definition agreement -------------------------------------
 
 
 def test_wi_m2_08_no_baseline_is_not_evaluable_and_the_expected_source_comparison_still_runs():

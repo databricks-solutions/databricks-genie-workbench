@@ -63,7 +63,7 @@ async function renderOverview() {
   await settleLazyTabs()
 }
 
-describe("wi_m3g_18 a benchmark run's Summary headline (AC-WI-M3G-18.1, WI-UX2-20.2)", () => {
+describe("a benchmark run's Summary headline", () => {
   it("R1 puts the published wrong answers beside accuracy, before suggestions and routine checks", async () => {
     const onOpenQuestions = vi.fn()
     const onOpenTab = vi.fn()
@@ -193,7 +193,7 @@ describe("wi_m3g_18 a benchmark run's Summary headline (AC-WI-M3G-18.1, WI-UX2-2
   })
 })
 
-describe("wi_m3g_07 a run that held follow-up questions says so on its Summary (F-082, lane Q21)", () => {
+describe("a run that held follow-up questions says so on its Summary", () => {
   const benchmarkRun = (over: object) => runDetail({}, {
     status: "succeeded", benchmark_version: 1, scope_id: "finance-revenue", scope_version: 3, ...over,
   })

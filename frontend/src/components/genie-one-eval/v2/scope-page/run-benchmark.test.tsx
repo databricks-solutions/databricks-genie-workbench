@@ -68,7 +68,7 @@ function SharedActions() {
   </>
 }
 
-describe("wi_ux2_27 F-158 Run benchmark on a scope (AC-WI-UX2-27.1)", () => {
+describe("F-158 Run benchmark on a scope", () => {
   it.each(["default", "chosen"])("wi_ux2_27 binds a displayed %s even if the scope's last group changes before Run", async (source) => {
     let latest = "Group A"
     api.getAskingGroupChoice.mockImplementation(async () => ({ name: latest, group_id: null, source }))
@@ -177,7 +177,7 @@ describe("wi_ux2_27 F-158 Run benchmark on a scope (AC-WI-UX2-27.1)", () => {
     })
   })
 
-  it("wi_ux2_27 F-158 a press turns the button busy and disabled at once, reading Starting run…, and it can't be pressed twice", async () => {
+  it("F-158 a press turns the button busy and disabled at once, reading Starting run…, and it can't be pressed twice", async () => {
     api.startGenieOneEvalRun.mockReturnValue(new Promise(() => {}))
     await act(async () => root.render(<Scope onOpenRun={vi.fn()} />))
     await flush()
@@ -187,7 +187,7 @@ describe("wi_ux2_27 F-158 Run benchmark on a scope (AC-WI-UX2-27.1)", () => {
     expect(STARTING_TEXT).toBe("Starting run…")
   })
 
-  it("wi_ux2_27 F-158 a second start while one is starting makes no second request", async () => {
+  it("F-158 a second start while one is starting makes no second request", async () => {
     api.startGenieOneEvalRun.mockReturnValue(new Promise(() => {}))
     const hookRef: { current: ReturnType<typeof useRunBenchmark> | null } = { current: null }
     await act(async () => root.render(<Scope onOpenRun={vi.fn()} hookRef={hookRef} />))
@@ -200,7 +200,7 @@ describe("wi_ux2_27 F-158 Run benchmark on a scope (AC-WI-UX2-27.1)", () => {
     expect(api.startGenieOneEvalRun).toHaveBeenCalledOnce()
   })
 
-  it("wi_ux2_27 F-158 a reply opens the run it started", async () => {
+  it("F-158 a reply opens the run it started", async () => {
     api.startGenieOneEvalRun.mockResolvedValue({ run_id: STARTED, job_run_id: 9 })
     const onOpenRun = vi.fn()
     await act(async () => root.render(<Scope onOpenRun={onOpenRun} />))
@@ -210,7 +210,7 @@ describe("wi_ux2_27 F-158 Run benchmark on a scope (AC-WI-UX2-27.1)", () => {
     expect(onOpenRun).toHaveBeenCalledWith(STARTED)
   })
 
-  it("wi_ux2_27 F-158 an error shows its reason in words and re-enables the button", async () => {
+  it("F-158 an error shows its reason in words and re-enables the button", async () => {
     api.startGenieOneEvalRun.mockRejectedValue(new ApiError("Starting the job failed.", 502))
     const onOpenRun = vi.fn()
     await act(async () => root.render(<Scope onOpenRun={onOpenRun} />))

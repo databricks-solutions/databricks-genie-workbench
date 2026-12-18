@@ -30,7 +30,7 @@ PLANTS = [
           "        raise _stop(_class_name(exc), detail=detail) from None\n    if not isinstance(key, Key):",
           "        raise _stop(str(exc), detail=detail) from None\n    if not isinstance(key, Key):",
           T + "test_wi_m3g_05_executor_error_excluded_with_its_class"),
-    # A view whose certification was read is built with no model call (F-141 step b: never by the forecast word).
+    # A view whose certification was read is built with no model call: never by the forecast word.
     Plant("the governed path calls a writer", ROUTE,
           '        _reads(sql, {ref}, ref)\n        matching = _over(curated, ref)',
           "        _reads(sql, {ref}, ref)\n        if writers:\n            writers[0](ROUTE_SQL_V2, {})\n"
@@ -56,7 +56,7 @@ PLANTS = [
           expect="has no owner's level"),
     # DB5 (benchmark 1.71): only the statement that answers the cell keys it; two that answer differently are refused.
     Plant("two statements that answer a cell differently, one taken", ROUTE,
-          '        if answer.conflict:  # two statements answer the cell differently: never a silent pick (F-140)\n'
+          '        if answer.conflict:  # two statements answer the cell differently: never a silent pick\n'
           '            raise _Stop("AmbiguousCurated")',
           "        if False:\n            pass",
           T34 + "test_wi_m3g_34_a_curated_statement_that_doesnt_read_the_table_isnt_its_own"),

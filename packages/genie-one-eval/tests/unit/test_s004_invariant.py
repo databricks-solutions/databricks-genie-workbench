@@ -1,4 +1,4 @@
-"""The slice-004 invariant, table-driven (interfaces.md "The invariant").
+"""The slice-004 invariant, table-driven (from interfaces.md "The invariant").
 
 A check certifies (pass, or a definite fail) only on evidence shown to be complete and
 comparable. Truncated, missing, unknown, unread, duplicated, ambiguous or not-yet-complete
@@ -380,7 +380,7 @@ def test_wi_m2_01_invariant_a_fallback_row_attaches_only_with_both_identities_kn
 
 
 # --- #6: a verdict certifies only from one listed value ------------------------------------------
-# Waived with F-128 (ADR-053 "As built"): "a repeated decision key decides nothing". MLflow 3.11.1 parses a judge's
+# Waived with : "a repeated decision key decides nothing". MLflow 3.11.1 parses a judge's
 # reply with json.loads, where the last duplicate key wins, and gives no hook to refuse one.
 
 

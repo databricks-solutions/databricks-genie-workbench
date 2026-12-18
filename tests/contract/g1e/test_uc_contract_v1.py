@@ -76,7 +76,7 @@ PROGRESS_TABLES = ["generate_progress", "eval_identity_snapshots", "eval_identit
                    "scope_owner_entries", "persona_assume_checks",
                    "map_snapshots", "benchmarks",  # uc 1.25, 1.33, 1.34, 1.35, 1.37, 1.38, 1.45
                    "question_set_versions"]  # uc 1.55
-# 1.163 (ADR-119 decision 6): the app's own log of each run of a scope's grant statements, after the rest.
+# the app's own log of each run of a scope's grant statements, after the rest.
 GRANT_RUNS_TABLES = ["grant_runs",
                      "app_settings"]  # uc 1.74: the app's own settings, after the rest
 # uc 1.84: versioned authoritative evaluation publication tables, appended after app_settings
@@ -228,7 +228,7 @@ def test_store_names_every_table_and_column(contract):
 
 @needs_store
 def test_store_has_no_destructive_ddl():
-    # Additive only: never drop, rename, truncate or replace (contract rules, AC-WI-M1-07.1/.2).
+    # Additive only: never drop, rename, truncate or replace (contract rules).
     bad = re.findall(r"\b(DROP\s+(?:TABLE|COLUMN|SCHEMA|VOLUME)|RENAME\s+(?:TO|COLUMN)|TRUNCATE\s+TABLE|"
                      r"CREATE\s+OR\s+REPLACE\s+TABLE)\b", _store_source(), flags=re.I)
     assert not bad, bad

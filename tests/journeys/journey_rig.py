@@ -88,7 +88,7 @@ def app_rig(g1e, monkeypatch, tmp_path, *, user: str, engine=None):
     g1e.answers = []
     # The jobs' Delta: the engine's fake SQL engine, which the job phases run on (the generate job's warehouse reads
     # too); sync() copies its rows into the app's warehouse. The app's own writes, its MERGEs included, are the app
-    # warehouse's (the backend fake runs MERGE since lane B11).
+    # warehouse's (the backend fake runs MERGE).
     g1e.delta = FakeWorkspaceClient(engine=engine)
     engine_store = Store(StatementExecutionExecutor(g1e.delta, "wh", sleep=lambda s: None), CATALOG, SCHEMA)
     engine_store.ensure_tables()

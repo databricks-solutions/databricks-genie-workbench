@@ -195,7 +195,7 @@ def test_wi_m3g_26_a_mixed_scope_keeps_its_metric_view_cells_as_they_were():
     assert ([{k: c[k] for k in keep} for c in mixed if c["asset_ref"] == MV and c["route_type"] == "metric_view"]
             == [{k: c[k] for k in keep} for c in alone if c["route_type"] == "metric_view"])
     assert {c["forecast_strength"] for c in mixed if c["route_type"] == "metric_view"} == {"certified"}
-    # review C P3-4: the mixed plan keeps its table cells beside the view's (the tables-only test covers them alone)
+    # the mixed plan keeps its table cells beside the view's (the tables-only test covers them alone)
     table_cells = [c for c in mixed if c["route_type"] == "table_sql"]
     assert table_cells and {c["asset_ref"] for c in table_cells} == {ORDERS}
 

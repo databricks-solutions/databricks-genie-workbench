@@ -44,7 +44,7 @@ const noop = () => {}
 const q = (host: HTMLElement, testId: string) => host.querySelector(`[data-testid="${testId}"]`)
 const RAW_CODES = /\b(no_evaluable|computed|not_evaluable|not_run)\b/
 
-describe("wi_m3_23 the persona matrix card (AC-WI-M3-23.5)", () => {
+describe("the persona matrix card", () => {
   let host: HTMLDivElement
   let root: Root
   beforeEach(() => {

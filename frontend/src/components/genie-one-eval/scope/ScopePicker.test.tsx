@@ -438,14 +438,14 @@ describe("ScopePicker: pick, save and resolve (W-05, AC-05)", () => {
   })
 })
 
-describe("ScopePicker: a new scope's name from its picks (AC-WI-UX2-11.18)", () => {
+describe("ScopePicker: a new scope's name from its picks", () => {
   // A domain's name is its tag key as written (the Domains API's name is a resource path).
   const DOMAINS: ScopeAssetOption[] = [
     { kind: "domain", ref: "Finance", name: "domains/0000-synthetic-1" },
     { kind: "domain", ref: "Sales", name: "domains/0000-synthetic-2" },
   ]
 
-  it("AC-WI-UX2-11.18 with picks and no typed name, the name reads from the picks, and ✎ Name opens a rename field", async () => {
+  it("with picks and no typed name, the name reads from the picks, and ✎ Name opens a rename field", async () => {
     api.listGenieOneEvalScopeAssets.mockResolvedValue({ built: true, data: DOMAINS })
     await open(null)
     await addAsset("Finance")
@@ -457,7 +457,7 @@ describe("ScopePicker: a new scope's name from its picks (AC-WI-UX2-11.18)", () 
     expect((get("g1e-scope-name") as HTMLInputElement).value).toBe("Finance + Sales")
   })
 
-  it("AC-WI-UX2-11.18 the scope ID comes from the name the picks gave, and a typed name replaces it", async () => {
+  it("the scope ID comes from the name the picks gave, and a typed name replaces it", async () => {
     api.listGenieOneEvalScopeAssets.mockResolvedValue({ built: true, data: DOMAINS })
     api.createGenieOneEvalScope.mockResolvedValue({ built: true, data: { scope_id: "finance-sales", version: 1 } })
     api.resolveGenieOneEvalScope.mockResolvedValue({ built: true, data: resolveReply(1) })
@@ -512,8 +512,8 @@ describe("ScopePicker: a new scope's name from its picks (AC-WI-UX2-11.18)", () 
   })
 })
 
-describe("ScopePicker: the first view is the tree (AC-WI-UX2-11.15)", () => {
-  it("AC-WI-UX2-11.15 a new scope opens on the checkbox tree, with the flat List one click away", async () => {
+describe("ScopePicker: the first view is the tree", () => {
+  it("a new scope opens on the checkbox tree, with the flat List one click away", async () => {
     await render(<ScopePicker scopeId={null} {...props} />)
     expect(q("g1e-scope-tree")).not.toBeNull()
     expect(q("g1e-scope-assets-search")).toBeNull()
@@ -705,7 +705,7 @@ describe("ScopePicker: resolve and readiness (R-05, AC-06, AC-07)", () => {
   it("wi_m3g_16 readiness shows each count and the forecast share", async () => {
     await open()
     const value = (id: string) => text(`g1e-your-scope-${id}-value`)
-    // FC-1 (F-147 recheck): the example lists one asset no_metadata_access, so the Assets line counts it, as "The app can
+    // FC-1: the example lists one asset no_metadata_access, so the Assets line counts it, as "The app can
     // read 1 of 2" does: one readable set.
     expect(value("assets")).toBe("2 · 1 the app can't read · 1 certified metric view · 1 table")
     expect(value("routes")).toBe("1 Genie Agent")
@@ -761,7 +761,7 @@ describe("ScopePicker: resolve and readiness (R-05, AC-06, AC-07)", () => {
     expect(excluded.map((e) => q("g1e-scope-excluded-item", e)!.textContent)).toEqual(["hr", "Genie Agent …76543210"])
   })
 
-  it("wi_ux2_11 Access is the Access step's count for the identity picked, never only the resolver's (ux-spec Screen 2)", async () => {
+  it("Access is the Access step's count for the identity picked, never only the resolver's", async () => {
     const asset = (ref: string, kind: ResolvedAsset["kind"], status: "readable" | "not_confirmed") =>
       ({ kind, ref, owner: null, owner_kind: null, status, missing: [], grant_sql: [], app_read: kind === "genie_agent" ? "ok" : null }) as const
     const access = (scopeVersion: number) => ({
@@ -1269,7 +1269,7 @@ describe("wi_m3g_16 P1-6 recovery after a version refusal: one stale state, Load
   })
 })
 
-describe("wi_ux2_11 Choose: the tree and Your scope side by side (AC-WI-UX2-11.2, 11.4, 11.5)", () => {
+describe("Choose: the tree and Your scope side by side", () => {
   it("wi_ux2_11 the tree's pane and Your scope are two panes; no imported-set hint under the picker (W4)", async () => {
     await open()
     const panes = get("g1e-scope-panes")
@@ -1303,7 +1303,7 @@ describe("wi_ux2_11 Choose: the tree and Your scope side by side (AC-WI-UX2-11.2
     expect(q("g1e-scope-assets-counting")).toBeNull()
   })
 
-  it("wi_ux2_11 (D1, the human, 2026-12-01) a Genie Agent is never picked: the routes row names none, and nothing by ID is shown", async () => {
+  it("(D1, and nothing by ID is shown", async () => {
     // An agent is found from the scope's tables (the reverse reach), never ticked into the scope. The picker has
     // no way to add one, so a save of table picks reads no routes; the agent found from a table is shown by its name.
     api.createGenieOneEvalScope.mockResolvedValue({ built: true, data: { scope_id: SCOPE_ID, version: 1 } })
@@ -1383,7 +1383,7 @@ describe("wi_ux2_11 Choose: the tree and Your scope side by side (AC-WI-UX2-11.2
   })
 })
 
-describe("wi_ux2_11 the inform-only cap hint (AC-WI-UX2-11.5)", () => {
+describe("the inform-only cap hint", () => {
   const openWithCap = (cap: number) => {
     api.getGenieOneEvalScope.mockResolvedValue({
       built: true,
@@ -1415,7 +1415,7 @@ describe("wi_ux2_11 the inform-only cap hint (AC-WI-UX2-11.5)", () => {
   })
 })
 
-describe("wi_ux2_11 editing an existing scope: the Changes line and the version Save makes (AC-WI-UX2-11.11)", () => {
+describe("editing an existing scope: the Changes line and the version Save makes", () => {
   it("wi_ux2_11 an edit shows what it changes and saves as the version the scope ends at", async () => {
     api.saveGenieOneEvalScope.mockResolvedValue({ built: true, data: { scope_id: SCOPE_ID, version: 3 } })
     api.resolveGenieOneEvalScope.mockResolvedValue({ built: true, data: resolveReply(3) })
@@ -1464,7 +1464,7 @@ describe("wi_ux2_11 editing an existing scope: the Changes line and the version 
   })
 })
 
-describe("wi_ux2_11 exclusions: unchecking inside a picked catalog or schema, deprecated left out by default (AC-WI-UX2-11.3)", () => {
+describe("exclusions: unchecking inside a picked catalog or schema, deprecated left out by default", () => {
   const DEPRECATED = { status: "deprecated", source: "system.certification_status" } as const
   const MAIN: ScopeAssetOption = { kind: "catalog", ref: "main", name: "main", child_count: 3 }
   const DEMO: ScopeAssetOption = { kind: "schema", ref: "main.demo", name: "demo", child_count: 3 }
@@ -1908,7 +1908,7 @@ const CHOOSE_STATES: GateState[] = [
   },
 ]
 
-describe.each(THEMES)("wi_ux2_11 Choose through the quality gate's offline legs (AC-WI-UX2-11.12), %s", (theme) => {
+describe.each(THEMES)("Choose through the quality gate's offline legs , %s", (theme) => {
   beforeEach(() => applyTheme(theme))
   afterEach(() => applyTheme("light"))
   for (const s of CHOOSE_STATES) {

@@ -1,4 +1,4 @@
-"""WI-M2-06 AC-WI-M2-06.5: each GraderPrompt version's SHA-256 is pinned (MLflow practices §7).
+""": each GraderPrompt version's SHA-256 is pinned (MLflow practices §7).
 
 Changing a prompt's text without bumping its version fails here. Bump the version, add its
 hash below, and say in the report that calibration reopens for that grader.
@@ -18,7 +18,7 @@ PINNED = {
     ("context_sufficiency", 2): "d5c64dda331b55ba6dfd100cb352710f9787212cde7a2b127dcb6d17875d0ffe",
     ("groundedness", 2): "9046f126ed77ef53a8e2ea23e3b0133bf405a225c470591150893e30e2a35d3d",
     ("correctness", 2): "090fccbce99b3dc17f40e25b788e7aaa23e313c29abd06e6fb0a6d2854aeee78",
-    # v3 (ADR-112 phase 2a): MLflow's built-in Correctness instructions re-templated, expected_response too.
+    # v3 ( phase 2a): MLflow's built-in Correctness instructions re-templated, expected_response too.
     ("correctness", 3): "c293eebd20cd447143385542dd868c4b9575384ae598eda9f7d27b2485580dba",
     # v3 (JR-1 P1-6): the judges' texts with the untrusted-data frame before {{ inputs }}.
     ("context_sufficiency", 3): "c069b1bfd44159847439688b73576f921d82d6aa9973b55d03cf6765b8339d98",

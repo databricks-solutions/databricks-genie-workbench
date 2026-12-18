@@ -1,7 +1,7 @@
-"""The GSO handoff lever (ADR-120 step 3; recommendation 1.12, lever ``gso_handoff``): a Genie Agent's cause as the
+"""The GSO handoff lever (3; recommendation 1.12, lever ``gso_handoff``): a Genie Agent's cause as the
 Genie Space Optimizer (GSO) levers it runs for, pre-selected, for the agent's CAN_MANAGE holder to start.
 
-The app never starts a run (ADR-120 answer 1). The artefact names the GSO lever IDs and the question's shape, and
+The app never starts a run (1). The artefact names the GSO lever IDs and the question's shape, and
 nothing else: no question text, no reference SQL, no rows. GSO's lever IDs (package/fix_catalogue.yaml): 1 metadata,
 2 metric views, 4 joins, 5 instructions and example SQL, 6 SQL snippets. Only lever 5's instructions row is built here;
 the join, example SQL, snippet and table rows stay designed in the catalogue.

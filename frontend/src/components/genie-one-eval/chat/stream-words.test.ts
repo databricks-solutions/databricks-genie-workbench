@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { STREAM_FAILED_TEXT, plainStreamWords } from "./stream-words"
 
-describe("chat-3r: what a failed turn says is plain words, never what the server raised", () => {
+describe("what a failed turn says is plain words, never what the server raised", () => {
   it.each([
     ["Error code: 400 - {'error': {'message': 'bad request', 'type': 'invalid_request_error'}}"],
     ["RuntimeError"],

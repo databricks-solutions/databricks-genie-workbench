@@ -46,8 +46,8 @@ afterEach(async () => {
   await tearDown()
 })
 
-describe("Scope check decisions D4 (F-156)", () => {
-  it("decision 1 (AC-WI-UX2-25.4): the define-measures line shows the Certified or Defined share after the action", async () => {
+describe("Scope check decisions", () => {
+  it("decision 1 : the define-measures line shows the Certified or Defined share after the action", async () => {
     await render(<ScopeCheckPanel resolution={RESOLUTION_EXAMPLE} check={check()} />)
     const lines = qa("g1e-scope-check-group-line").map((el) => el.textContent ?? "")
     expect(lines.find((l) => l.startsWith("Define measures"))).toContain("Certified or Defined ground truth 17% → 71%")
@@ -61,14 +61,14 @@ describe("Scope check decisions D4 (F-156)", () => {
     expect(line).not.toContain("N%")
   })
 
-  it("decision 2 (AC-WI-UX2-25.5): adding assets shows the gap from the thresholds, never what it would reach", async () => {
+  it("decision 2 : adding assets shows the gap from the thresholds, never what it would reach", async () => {
     await render(<ScopeCheckPanel resolution={RESOLUTION_EXAMPLE} check={check()} />)
     const widen = qa("g1e-scope-check-group-line").map((el) => el.textContent ?? "").find((l) => l.includes("Add assets"))
     expect(widen).toContain("1 question and 1 held-out short")
     expect(q("g1e-scope-check")?.textContent ?? "").not.toMatch(/reaches|dry run|would reach/i)
   })
 
-  it("decision 3 (AC-WI-UX2-25.6): the Inferred sentence gives the exact count, never Most", async () => {
+  it("decision 3 : the Inferred sentence gives the exact count, never Most", async () => {
     await render(<ScopeCheckPanel resolution={RESOLUTION_EXAMPLE} check={check()} />)
     expect(plain(q("g1e-scope-check-sentence"))).toContain("Ground truth for 20 of 24 questions would be Inferred")
     expect(q("g1e-scope-check")?.textContent ?? "").not.toMatch(/\bMost\b/)
@@ -79,9 +79,9 @@ describe("Scope check decisions D4 (F-156)", () => {
     expect(q("g1e-scope-check")?.textContent ?? "").not.toContain("would be Inferred")
   })
 
-  // NIGHT-1 item 4 "Not asked yet … can't ask these kinds yet" went stale once F-082
+  // NIGHT-1 item 4 "Not asked yet … can't ask these kinds yet" went stale once
   // and SK2 built those kinds, so the line is gone (supersedes AC-WI-UX2-25.7's figure and's kinds).
-  it("NIGHT-1 the figures carry no Not asked yet line, whatever the forecast's not-built count", async () => {
+  it("the figures carry no Not asked yet line, whatever the forecast's not-built count", async () => {
     for (const notBuilt of [0, 1, 6]) {
       await render(<ScopeCheckPanel resolution={RESOLUTION_EXAMPLE} check={check({ forecast: { ...FORECAST, not_built: notBuilt } })} />)
       expect(q("g1e-scope-check-not-asked")).toBeNull()
@@ -93,7 +93,7 @@ describe("Scope check decisions D4 (F-156)", () => {
     }
   })
 
-  it("decision 5 (AC-WI-UX2-25.8): Can't plan's next step comes from the recorded refusal and its count", async () => {
+  it("decision 5 : Can't plan's next step comes from the recorded refusal and its count", async () => {
     const tooLarge: Resolution = { ...RESOLUTION_EXAMPLE, assets: [], excluded: [], error: { code: "scope_too_large", count: 1240, cap: 500 } }
     await render(<ScopeCheckPanel resolution={tooLarge} check={check({ verdict: "not_plannable", refusal: "scope_too_large", reasons: [] })} />)
     expect(text("g1e-scope-check-refusal")).toContain("1,240 assets")
@@ -120,7 +120,7 @@ describe("Scope check decisions D4 (F-156)", () => {
     expect((q("g1e-scope-check-recheck") as HTMLButtonElement).disabled).toBe(true)
   })
 
-  it("decision 7 (AC-WI-UX2-25.10): Thin warns; Generate stays open is not shown on any verdict", async () => {
+  it("decision 7: Thin warns; Generate stays open is not shown on any verdict", async () => {
     for (const verdict of ["thin", "adequate", "not_plannable"] as const) {
       await render(<ScopeCheckPanel resolution={RESOLUTION_EXAMPLE} check={check({ verdict, refusal: verdict === "not_plannable" ? "scope_empty" : null })} />)
       const body = q("g1e-scope-check")?.textContent ?? ""
@@ -129,7 +129,7 @@ describe("Scope check decisions D4 (F-156)", () => {
     }
   })
 
-  it("AC-WI-UX2-25.11: at most two actions show, ranked by the share they add, and the rest fold under one line", async () => {
+  it("at most two actions show, ranked by the share they add, and the rest fold under one line", async () => {
     const three = check({
       reasons: [
         { code: "few_questions", number: 24, actions: [WIDEN] },
@@ -143,7 +143,7 @@ describe("Scope check decisions D4 (F-156)", () => {
     expect(text("g1e-scope-check-more")).toContain("1 more action")
   })
 
-  it("AC-WI-UX2-25.11: each table list folds under its action, closed by default", async () => {
+  it("each table list folds under its action, closed by default", async () => {
     await render(<ScopeCheckPanel resolution={RESOLUTION_EXAMPLE} check={check()} />)
     // A group that names assets folds its list; the widen group names none, so it has no list to fold.
     const withAssets = qa("g1e-scope-check-group").filter((g) => g.dataset.action !== "widen_scope")
@@ -153,7 +153,7 @@ describe("Scope check decisions D4 (F-156)", () => {
     expect(details.every((d) => !d!.hasAttribute("open"))).toBe(true)
   })
 
-  it("AC-WI-UX2-25.11: every asset is closed by default, and every row reads its access", async () => {
+  it("every asset is closed by default, and every row reads its access", async () => {
     await render(<ScopeCheckPanel resolution={RESOLUTION_EXAMPLE} check={check()} />)
     expect(q("g1e-scope-assets-detail")?.hasAttribute("open")).toBe(false)
     expect(q("g1e-scope-assets-detail-head")?.textContent).toContain("The app can read it")
@@ -162,7 +162,7 @@ describe("Scope check decisions D4 (F-156)", () => {
     expect(access.every((a) => a === "Yes" || a === "No read access")).toBe(true)
   })
 
-  it("AC-WI-UX2-25.11: owner roles read in plain words, the table's owner for a measure definition", async () => {
+  it("owner roles read in plain words, the table's owner for a measure definition", async () => {
     await render(<ScopeCheckPanel resolution={RESOLUTION_EXAMPLE} check={check()} />)
     const body = q("g1e-scope-check")?.textContent ?? ""
     expect(body).toContain("Who: the table's owner")
@@ -187,32 +187,32 @@ describe("Scope check decisions D4 (F-156)", () => {
 })
 
 // The approved mock's structure (AC-WI-UX2-25.12 to 25.20; a 2026-12-02 report: the built check read as plain text).
-describe("Scope check parity with the approved mock (F-156, AC-WI-UX2-25.12 to 25.20)", () => {
+describe("Scope check parity with the approved mock", () => {
   const TABLE_ROWS = (n: number) => Array.from({ length: n }, (_, i) =>
     TABLE(`main.demo.example_table_${String(i + 1).padStart(2, "0")}`, i === 0 ? 2 : 1))
 
-  it("AC-WI-UX2-25.12: the check is its own card, the shared v2 card with the large radius", async () => {
+  it("the check is its own card, the shared v2 card with the large radius", async () => {
     await render(<ScopeCheckPanel resolution={RESOLUTION_EXAMPLE} check={check()} />)
     const card = q("g1e-scope-check")
     expect(card?.className).toContain("rounded-lg")
     expect(card?.className).toContain("border")
   })
 
-  it("AC-WI-UX2-25.13: each figure's value is set bold, the label plain", async () => {
+  it("each figure's value is set bold, the label plain", async () => {
     await render(<ScopeCheckPanel resolution={RESOLUTION_EXAMPLE} check={check()} />)
     // Each figure's value is a strong child of its item (an ⓘ's explanation carries its own strong, left out here).
     const bold = [...(q("g1e-scope-check-figures")?.querySelectorAll("li > strong") ?? [])].map((el) => el.textContent)
     expect(bold).toEqual(["24", "4", "17%"])  // NIGHT-1 item 4: no Not asked yet figure
   })
 
-  it("AC-WI-UX2-25.14: the actions' heading is the mock's label, in the shared label style", async () => {
+  it("the actions' heading is the mock's label, in the shared label style", async () => {
     await render(<ScopeCheckPanel resolution={RESOLUTION_EXAMPLE} check={check()} />)
     const heading = [...(q("g1e-scope-check")?.querySelectorAll("h4, h5") ?? [])].find((el) => el.textContent === "What would help most")
     expect(heading).toBeTruthy()
     expect(heading?.className).toContain("uppercase")
   })
 
-  it("AC-WI-UX2-25.15: each action is a numbered card with its bold title", async () => {
+  it("each action is a numbered card with its bold title", async () => {
     await render(<ScopeCheckPanel resolution={RESOLUTION_EXAMPLE} check={check()} />)
     const groups = qa("g1e-scope-check-group")
     expect(groups).toHaveLength(2)
@@ -222,7 +222,7 @@ describe("Scope check parity with the approved mock (F-156, AC-WI-UX2-25.12 to 2
     expect(qa("g1e-scope-check-group-title")[0].textContent).toBe("Define measures on 2 tables.")
   })
 
-  it("AC-WI-UX2-25.16: the opened table has the mock's columns and the total line", async () => {
+  it("the opened table has the mock's columns and the total line", async () => {
     // The names come from the resolution (the display rule); example_table_03 is Certified in Unity Catalog, as in the mock.
     const resolution = { ...RESOLUTION_EXAMPLE, assets: Array.from({ length: 16 }, (_, i) => ({
       ...RESOLUTION_EXAMPLE.assets[0], ref: `main.demo.example_table_${String(i + 1).padStart(2, "0")}`, kind: "table",
@@ -242,7 +242,7 @@ describe("Scope check parity with the approved mock (F-156, AC-WI-UX2-25.12 to 2
     expect(text("g1e-scope-check-table-total")).toBe("Total 17 questions across 16 tables. The way to do it is stated once, above, not per row.")
   })
 
-  it("AC-WI-UX2-25.16 (walk W21): Show the 3 tables opens the list on a click, its label turning to Hide; a second click folds it", async () => {
+  it("Show the 3 tables opens the list on a click, its label turning to Hide; a second click folds it", async () => {
     const resolution = { ...RESOLUTION_EXAMPLE, assets: Array.from({ length: 3 }, (_, i) => ({
       ...RESOLUTION_EXAMPLE.assets[0], ref: `main.demo.example_table_${String(i + 1).padStart(2, "0")}`, kind: "table",
       certification: { status: "none", source: null },
@@ -271,7 +271,7 @@ describe("Scope check parity with the approved mock (F-156, AC-WI-UX2-25.12 to 2
     expect(summary.textContent).toBe("Show the 3 tables")
   })
 
-  it("AC-WI-UX2-25.17: the key-level words carry their glossary ⓘ, labelled from the glossary", async () => {
+  it("the key-level words carry their glossary ⓘ, labelled from the glossary", async () => {
     await render(<ScopeCheckPanel resolution={RESOLUTION_EXAMPLE} check={check()} />)
     const labels = qa("g1e-term-icon", q("g1e-scope-check") ?? document.body).map((el) => el.getAttribute("aria-label"))
     expect(labels).toEqual(expect.arrayContaining(["What is Inferred?", "What is Certified or Defined?", "What is Defined?"]))
@@ -279,7 +279,7 @@ describe("Scope check parity with the approved mock (F-156, AC-WI-UX2-25.12 to 2
     expect(explained).toContain("The calculation or source needs confirmation. Shown apart from the headline")
   })
 
-  it("AC-WI-UX2-25.18: Back to Choose sits under adding assets when the Plan step gives a way back", async () => {
+  it("Back to Choose sits under adding assets when the Plan step gives a way back", async () => {
     const back = vi.fn()
     await render(<ScopeCheckPanel resolution={RESOLUTION_EXAMPLE} check={check()} onBackToChoose={back} />)
     const widen = qa("g1e-scope-check-group").find((g) => g.dataset.action === "widen_scope")
@@ -289,7 +289,7 @@ describe("Scope check parity with the approved mock (F-156, AC-WI-UX2-25.12 to 2
     expect(back).toHaveBeenCalled()
   })
 
-  it("AC-WI-UX2-25.19: the Thin and Ready checks carry Re-check, and no Generate control (the Plan page's one Generate is the grid's)", async () => {
+  it("the Thin and Ready checks carry Re-check, and no Generate control (the Plan page's one Generate is the grid's)", async () => {
     const recheck = vi.fn()
     await render(<ScopeCheckPanel resolution={RESOLUTION_EXAMPLE} check={check()} onRecheck={recheck} />)
     const thinButtons = [...(q("g1e-scope-check")?.querySelectorAll("button") ?? [])].map((b) => b.textContent)
@@ -300,14 +300,14 @@ describe("Scope check parity with the approved mock (F-156, AC-WI-UX2-25.12 to 2
     expect(readyButtons).toEqual(["Re-check"])
   })
 
-  it("AC-WI-UX2-25.19: the Choose page's check (ReadinessSummary) carries Re-check, which runs the full resolve", async () => {
+  it("the Choose page's check (ReadinessSummary) carries Re-check, which runs the full resolve", async () => {
     const recheck = vi.fn()
     const readiness = { scope_check: check() } as unknown as Readiness
     await render(<ReadinessSummary resolution={RESOLUTION_EXAMPLE} readiness={readiness} onRecheck={recheck} />)
     expect(q("g1e-scope-check-recheck")?.textContent).toBe("Re-check")
   })
 
-  it("AC-WI-UX2-25.20: Can't plan is a red notice box with its next step inside it", async () => {
+  it("Can't plan is a red notice box with its next step inside it", async () => {
     const tooLarge: Resolution = { ...RESOLUTION_EXAMPLE, assets: [], excluded: [], error: { code: "scope_too_large", count: 1240, cap: 500 } }
     await render(<ScopeCheckPanel resolution={tooLarge} check={check({ verdict: "not_plannable", refusal: "scope_too_large", reasons: [] })} onRecheck={vi.fn()} onBackToChoose={vi.fn()} />)
     const notice = q("g1e-scope-check-notice")

@@ -56,7 +56,7 @@ PLANTS = [
     Plant("a part capped at the cap, so a dimension over it reads as under", VALUES,
           "LIMIT {LOW_CARDINALITY + 1}", "LIMIT {LOW_CARDINALITY}",
           V + "test_wi_m3g_29_one_statement_per_asset_holds_every_string_dimension_and_no_date_column"),
-    # AC-WI-M3G-29.6, 29.7: the budget; these ones keep reading, or keep what came back late.
+    # The budget; these ones keep reading, or keep what came back late.
     Plant("the values read with no budget", VALUES,
           "    deadline = None if budget_s is None else start + budget_s\n", "    deadline = None\n",
           V + "test_wi_m3g_29_assets_are_read_in_parallel_and_a_slow_one_times_out_within_the_budget"),
@@ -87,7 +87,7 @@ PLANTS = [
           "        if result.incomplete is not None or not isinstance(result.rows, list) \\\n",
           "        if not isinstance(result.rows, list) \\\n",
           Q + "test_wi_m3g_29_qualify_values_executor_refuses_an_incomplete_result_and_any_identity_but_app_sp"),
-    # AC-WI-M3G-29.6, 29.7 at the backend: the cache per scope version; a read asset is kept, an unread one never is.
+    # The cache per scope version; a read asset is kept, an unread one never is.
     Plant("a read asset not kept for its scope version", SCOPES,
           "        out[ref] = _VALUE_READS.read(key(ref), lambda found=found: (found, True))\n",
           "        out[ref] = _VALUE_READS.read(key(ref), lambda found=found: (found, False))\n",

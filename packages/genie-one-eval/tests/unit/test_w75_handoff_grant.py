@@ -1,4 +1,4 @@
-"""W75 (dev evaluation 20): under ADR-118 the asking group owns a hand-off's conversation in
+"""W75 : in the asking group owns a hand-off's conversation in
 the Genie Agent, and grade reads it as the app service principal. The Genie API lists another principal's conversations
 only with include_all, which "Requires at least CAN MANAGE permission on the space" (the SDK's list_conversations). The
 refusal's reason named the retired evaluation identity's grant (eval_sp.genie_agents.can_view), which no Setup row

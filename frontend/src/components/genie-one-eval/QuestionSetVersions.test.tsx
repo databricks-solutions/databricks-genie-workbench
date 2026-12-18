@@ -58,7 +58,7 @@ async function renderPicker(sets: QuestionSetInfo[]) {
 }
 const options = () => [...host.querySelectorAll("[data-testid='g1e-launch-set'] option")] as HTMLOptionElement[]
 
-describe("wi_m2_03 question sets and runs show scope and version (AC-WI-M2-03.14, condition 5)", () => {
+describe("question sets and runs show scope and version (AC-, condition 5)", () => {
   it("wi_m2_03 the picker keeps the backend's order and names", async () => {
     await renderPicker(SETS)
     expect(options().map((o) => o.value)).toEqual(SETS.map((s) => s.ref))

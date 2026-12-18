@@ -1,4 +1,4 @@
-"""Doubles of slice 007's modules, by their committed names (lane routes A-01): imported first by
+"""Doubles of slice 007's modules: imported first by
 every F-078 test. Each double goes into ``sys.modules`` only when the real module can't be imported, so once
 slice 007's lanes land on the base the same tests run on the real modules (QUEUED until then).
 

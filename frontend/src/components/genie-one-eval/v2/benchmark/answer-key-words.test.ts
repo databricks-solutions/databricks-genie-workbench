@@ -11,7 +11,7 @@ import { KEY_DISPLAY, LEVELS, knownKeyWordOf } from "./answer-key"
  *
  * Kept, by name, because none is a level:
  * - "Governed tag(s)": Unity Catalog's own term for the tags a domain is read from.
- * - "Routing" as the diagnosis's cause step, and the spec's section on URL routing. Lane Q26i: the rule
+ * - "Routing" as the diagnosis's cause step, and the spec's section on URL routing.
  *   (quality-rules OLD_WORDS) matches only the level's phrase, "Routing key(s)", so Routing alone passes.
  * - "draft" as a saved draft, a drafted label, or a fix draft.
  * - A reading map's key (`governed: "certified"`) or a `KeyStrength` list: the stored word a row was written with,
@@ -45,7 +45,7 @@ function oldWords(file: string, text: string, code: boolean): string[] {
   })
 }
 
-describe("wi_ux2_20 no old level word in New scope, the Benchmark, the glossary, the UX spec or the prototype (AC-WI-UX2-20.4)", () => {
+describe("no old level word in New scope, the Benchmark, the glossary, the UX spec or the prototype", () => {
   it("wi_ux2_20 the check flags each old level word and keeps Unity Catalog's Governed tags", () => {
     const planted = ["26 of 37 governed or trusted right", "Trusted 12", "14 corroborated questions", "<span>Routing key</span>", "Draft key"]
     expect(planted.map((line) => oldWords("x", line, false).length)).toEqual(planted.map(() => 1))

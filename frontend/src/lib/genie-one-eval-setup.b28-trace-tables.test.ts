@@ -14,7 +14,7 @@ const ROW = (over: Partial<GrantStatus> = {}): GrantStatus => ({
   reason: "trace_tables_no_grant", ...over,
 })
 
-describe("lane B28 UT-1a: the trace tables rows", () => {
+describe("UT-1a: the trace tables rows", () => {
   it("each missing reason reads in words", () => {
     expect(grantReasonText(ROW())).toMatch(/MODIFY or SELECT granted on the table itself/)
     expect(grantReasonText(ROW({ reason: "trace_tables_not_created" }))).toMatch(/hasn't created the trace tables/)

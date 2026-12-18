@@ -275,7 +275,7 @@ def test_wi_m2_01_no_rows_yet_is_pending_and_a_rerun_fills_only_gateway():
     assert again[0].gateway.join_status == "joined"
     assert again[0].gateway.audit_turn is not None and len(again[0].gateway.usage_rows) == 4
     assert again[1].gateway.join_status == "pending"  # q4's rows still lag
-    # The join owns gateway and, from F-101, genie_one_tool_calls (null exactly while pending).
+    # The join owns gateway and, from , genie_one_tool_calls (null exactly while pending).
     joined = {"gateway", "genie_one_tool_calls"}
     for before, after in zip([q1(), q4()], again):
         assert after.model_dump(exclude=joined) == before.model_dump(exclude=joined)

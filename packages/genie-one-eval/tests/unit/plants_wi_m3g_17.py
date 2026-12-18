@@ -1,5 +1,5 @@
 """Planted faults in ``rejected_patterns``, run by path (see plantkit). Each breaks one fail-closed
-rule of the decision-ledger read (.harness/sprints/009/app-backend/requirements-f093.md R-03), AC-WI-M3G-17.3's
+rule of the decision-ledger read, its
 reading or its retirement of carried items (benchmark 1.10), and the named test must fail on its own assertion."""
 
 import sys

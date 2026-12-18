@@ -138,7 +138,7 @@ def _strength_actions(weak: Sequence[str], assets: Mapping[str, dict], semantics
                       curated_reads: frozenset[str] | set[str] = frozenset()) -> list[dict]:
     """What would raise each asset whose built cells forecast Inferred, every action that does, one row per action
     code (scope 1.24, as amended by 1.34: the human's CS-1 option A): certify a metric view; for a
-    table, a measure definition when it has none (ADR-058's ladder), else a metric view; and, for either, an owner's
+    table, a measure definition when it has none ('s ladder), else a metric view; and, for either, an owner's
     curated SQL when no curated statement reads it yet, which generate routes with (raising it to
     Defined at least). Never add_comment: a comment describes and never defines (CS-2 option (a)).
     ``raised(ref, level)`` is the default plan's questions on ``ref`` below ``level``, the questions the action would

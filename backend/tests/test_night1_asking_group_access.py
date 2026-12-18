@@ -60,7 +60,7 @@ def test_night1_start_refuses_a_group_that_cant_read_its_scope_naming_the_grant(
     assert {k: body["unreadable"][0][k] for k in ("asset", "missing", "grant_sql")} == {
         "asset": MV, "missing": ["USE_CATALOG"],
         "grant_sql": ["GRANT USE CATALOG ON CATALOG `main` TO `finance-analysts`;"]}
-# Lane GR3 (api 1.214): the words name the asset; the GRANT is in unreadable (and run_grants), never inline.
+# api 1.214: the words name the asset; the GRANT is in unreadable (and run_grants), never inline.
     assert "finance-analysts can't read" in body["detail"] and "GRANT" not in body["detail"]
     try:
         assert g1e.warehouse.rows("runs") == []

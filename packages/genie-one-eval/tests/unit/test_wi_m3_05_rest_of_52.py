@@ -1,4 +1,4 @@
-"""WI-M3-05.6 and WI-M3-18.4 at 5.2: the persona's refused ask, and the preview-off fallback.
+"""The persona's refused ask, and the preview-off fallback.
 
 - AC-WI-M3-05.6: a persona whose ask is refused on access (401/403) is recorded persona_unavailable with the
   reason role_access_refused; the question is not retried as the base identity.

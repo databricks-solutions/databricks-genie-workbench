@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
 /**
- * Lane M24, anote W2-2: "The scope in this screen should be locked to the scope that we
  * were working on, when going through the wizard. Ideally, the wizard for scoping should not even send users to
  * settings, but manage required permissioning for the scope within the wizard."
  *

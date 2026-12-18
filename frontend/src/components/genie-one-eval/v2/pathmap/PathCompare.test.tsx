@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
 /**
- * Lane Q27l (CM-5 (a)): Compare, the question panel's third view. Two graphs side by side in the layer order; a node
  * opens its note (what happened, grade and check, cause, fix, the step); a text view says the same in words; a snippet
  * is shown, not judged; MCP and skill use is "not observable yet". Behaviour only. Synthetic data only.
  */
@@ -140,7 +139,7 @@ describe("CS-1: a source match and the observed agent route are separate", () =>
   })
 })
 
-describe("lane Q27l CM-5 (a): Compare in the question panel", () => {
+describe("(a): Compare in the question panel", () => {
   it("draws what happened beside what should have happened, each node with its grade in words", async () => {
     await renderCompare()
     const graph = $("g1e-compare-graph")!

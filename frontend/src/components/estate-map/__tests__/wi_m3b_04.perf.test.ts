@@ -45,7 +45,7 @@ function timed(total: number, viewport: ViewportRect | null) {
 }
 
 describe("wi_m3b_04 performance: Proposed budget", () => {
-  it("WI-M3b-04 wi_m3b_04 passes 600 nodes through within the Proposed budget", () => {
+  it("wi_m3b_04 passes 600 nodes through within the Proposed budget", () => {
     const viewport: ViewportRect = { x1: -400, y1: -300, x2: 400, y2: 300 }
     const { median: ms, last } = timed(600, viewport)
     expect(last.laid.length).toBe(600)
@@ -54,7 +54,7 @@ describe("wi_m3b_04 performance: Proposed budget", () => {
     expect(ms).toBeLessThan(PROPOSED_BUDGET_MS.passthrough600)
   })
 
-  it("WI-M3b-04 wi_m3b_04 culls 2,000 nodes within the Proposed budget", () => {
+  it("wi_m3b_04 culls 2,000 nodes within the Proposed budget", () => {
     // Frame the first sub-domain: its row of assets is what the camera would show.
     const probe = renderPass(2000, null)
     const sub = probe.laid.find((n) => n.type === "subdomain")!

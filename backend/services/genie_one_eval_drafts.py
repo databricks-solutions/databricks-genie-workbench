@@ -18,7 +18,7 @@ the stored answer and its citable sources become the question's expected answer 
 
 Public names, for the Chat track's calls_into: create_draft, read_draft, edit_draft, save_draft, DraftError, ensure_table.
 list_drafts (api 1.89) is the caller's own drafts; it's a public reader for Chat too, but Chat's calls_into
-is not changed by it (the lead decides that). accept_resolver builds edit_draft's ``accept`` for a caller's token.
+is not changed by it. accept_resolver builds edit_draft's ``accept`` for a caller's token.
 """
 
 from __future__ import annotations
@@ -240,9 +240,9 @@ class LakebaseDraftStore:
 
 
 async def draft_targets(draft_ids: list[str]) -> dict[str, str | None] | None:
-    """Lane Q27k (api 1.155 listBenchmarks): each draft's recorded benchmark_id, the benchmark its saves went into
-    (None for a draft that has none or isn't stored); None when the store can't be read. Read as the app, for the one
-    reader's grouping only: nothing of a draft but its target leaves here."""
+    """api 1.155: Each draft's recorded benchmark_id, the benchmark its saves went into (None for a draft that has none
+    or isn't stored); None when the store can't be read. Read as the app, for the one reader's grouping only: nothing of
+    a draft but its target leaves here."""
     try:
         store = _lakebase_store()
     except DraftsUnavailable:
@@ -269,7 +269,7 @@ def _lakebase_store() -> DraftStore:
 
 
 async def ensure_table() -> None:
-    """Create the draft table if it's missing, and add ADR-112's target columns (additive, at startup, as
+    """Create the draft table if it's missing, and add target columns (additive, at startup, as
     agent_sessions is). A no-op without Lakebase."""
     pool = lakebase.connected_pool()
     if pool is None:
@@ -398,7 +398,7 @@ def _as_draft_error(exc: benchmarks.BenchmarkError) -> DraftError:
 
 
 def _checked_items(questions: list[dict]) -> tuple[list[dict], list[str]]:
-    """The questions as the check reads them, and each item's path in the draft. Lane B22: a conversation is
+    """The questions as the check reads them, and each item's path in the draft. A conversation is
     checked turn by turn, each turn as a question of its own ground truth, at ``questions[i].turns[k]``, so a turn's
     facts and sources meet the same rules as a question's."""
     items, paths = [], []
@@ -472,7 +472,7 @@ def _facts_within(field: str, facts: list | None) -> None:
 
 
 def _check_bounds(questions: list[dict], edits: list[DraftEdit], before: int) -> None:
-    """Lane B19 (M16's finding 9; question_set draft.bounds): the draft's input bounds, the one place they're held, after
+    """The draft's input bounds, the one place they're held, after
     the edits are applied (edit_draft, and each CSV row in import_csv). A change that adds questions keeps the draft at
     DRAFT_QUESTIONS_MAX; each edit's own fields (the ones it set: an add's, an edit's named ones, accept_answer's answer)
     keep their bounds, so a stored value over one never blocks an edit of another field. A refusal names the field and
@@ -676,7 +676,7 @@ _TURN_GROUND_TRUTH = ("expected_answer", "expected_facts", "expected_sources")
 
 
 def _edit_turn(question: dict, edit: DraftEdit, index: int) -> list[DroppedCitation]:
-    """CV1 item G (api 1.204): an edit naming a conversation's turn changes that turn's expected answer, facts
+    """api 1.204: An edit naming a conversation's turn changes that turn's expected answer, facts
     and sources, as a person's edit does (no verdict kept it). A single question has no turns; a turn's question,
     personas and tools are not its ground truth, so an edit naming them is refused, naming its field. The item's own
     fields and the other turns are untouched."""
@@ -1095,7 +1095,7 @@ async def edit_draft(settings: EvalSettings, draft_id: str, revision: int, edits
 
 async def import_csv(settings: EvalSettings, draft_id: str, revision: int, content: bytes,
                      caller: str | None) -> DraftCsvResult:
-    """ADR-112 BM3 (question_set draft.csv): each CSV row as an add edit with origin csv, at the revision the caller read,
+    """Each CSV row as an add edit with origin csv, at the revision the caller read,
     through the draft's own check. A row that fails is refused alone, its reason in words; the rest are added in one
     write of the next revision (none added: nothing written). A file that can't be read as a whole is 422."""
     from backend.services import genie_one_eval_benchmark_csv as benchmark_csv
@@ -1136,7 +1136,7 @@ async def import_csv(settings: EvalSettings, draft_id: str, revision: int, conte
 
 
 def _row_reason(exc: DraftInvalid) -> str:
-    """The draft check's refusal of one CSV row, in words naming the column (never the cell's text). Lane B19: a row
+    """The draft check's refusal of one CSV row, in words naming the column (never the cell's text). A row
     the full draft can't take says so, with the limit."""
     if exc.field == "questions":
         return f"the draft is full: {exc.detail.partition(': ')[2]}"
@@ -1149,7 +1149,7 @@ def _row_reason(exc: DraftInvalid) -> str:
 
 
 def _waits(question: dict) -> bool:
-    """Graded Wrong and not yet given facts, so save leaves it out. Lane B22: a conversation waits
+    """Graded Wrong and not yet given facts, so save leaves it out. A conversation waits
     while any of its turns does."""
     if question.get("turns"):
         return any(_waits(turn) for turn in question["turns"])
@@ -1161,7 +1161,7 @@ CONVERSATION_KIND = "conversation"  # question_set question_kinds
 
 
 def _conversation_record(question: dict, saver: str | None = None) -> dict:
-    """ADR-113 (mlflow_conventions authored_record.conversation): one record for a conversation. inputs.turns
+    """One record for a conversation. inputs.turns
     [{turn, question}]; expectations.turns, each turn's ground truth in the record's own names, its empty values left
     out and a turn with none left out; goal; tags.item_kind conversation. The question-level ground truth is left out.
     tags.graded_by only when one person's Right verdict kept every turn; graded_wrong_by the saver when a
@@ -1190,7 +1190,7 @@ def _conversation_record(question: dict, saver: str | None = None) -> dict:
 
 
 def _record(question: dict, saver: str | None = None) -> dict:
-    """A draft question as its benchmark record (mlflow_conventions datasets.benchmark 1.31). Lane B9: a question
+    """A draft question as its benchmark record (mlflow_conventions datasets.benchmark 1.31). A question
     graded Wrong (needs_facts) and saved with its facts records its saver as who graded it Wrong (graded_wrong_by)."""
     if question.get("turns"):  # A conversation is one record, its turns inside it
         return _conversation_record(question, saver)
@@ -1278,7 +1278,7 @@ def _corrections(row: dict, records: list[dict], caller: str, *, replacements: d
             previous = items[q["id"]].correction
             if previous is None or previous.expected_sources is None:
                 sources = None  # leave accepted_sources in force; [] explicitly removes them
-        # lane Q26c (curated_version.identity): the draft and revision saved, so the version names its save.
+        # The draft and revision saved, so the version names its save.
         out[q["id"]] = Correction(expected_answer=answer, expected_facts=facts, expected_sources=sources,
                                   corrected_by=caller, corrected_at=now, draft_id=row["draft_id"],
                                   draft_revision=row["revision"], **({"calculation": calc} if calc else {}))
@@ -1301,7 +1301,7 @@ def _saved_by_this_draft(settings: EvalSettings, benchmark, row: dict, replaceme
 
 def _write_curated(settings: EvalSettings, row: dict, viewer: Viewer | None,
                    replacements: dict[str, str] | None = None) -> tuple[int, str]:
-    """1.39 (benchmark.yaml §11): the generated benchmark's curated version base_version + 1, the draft's edits
+    """api 1.39: The generated benchmark's curated version base_version + 1, the draft's edits
     as the items' corrections. 409 while a generate run holds the scope or when base_version isn't the newest."""
     benchmark = benchmarks.read(settings, row["benchmark_id"], for_draft=True)
     if benchmark.source != "generated" or not benchmark.scope_id:
@@ -1348,7 +1348,7 @@ async def save_draft(settings: EvalSettings, draft_id: str, revision: int, calle
                      name: str | None = None, *, calculation_replacements: dict[str, str] | None = None) -> SavedVersion:
     """Validate the draft as question set 1.12 and write its benchmark's next version. The reply's
     question_set_ref is the version's dataset, the ref POST /runs takes. Save makes no run and changes no question.
-    1.39: a draft on a generated benchmark writes its curated version (``viewer``: the owner rule). Lane B9
+    api 1.39: A draft on a generated benchmark writes its curated version (``viewer``: the owner rule).
    : ``saver_id`` reads the caller's Databricks user id, recorded on each question they graded Wrong.
     question_set 1.31: the version is written without the sources the draft held with no lasting
     identity (a snippet), and the reply names them."""

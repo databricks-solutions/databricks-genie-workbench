@@ -45,7 +45,7 @@ def _workspace_with_references():
     return w
 
 
-# --- AC-WI-M1-20.1 -------------------------------------------------------------------------------
+# --- -------------------------------------------------------------------------------
 
 
 def test_wi_m1_20_prepare_records_reference_access_per_question_without_reading_rows():
@@ -79,7 +79,7 @@ def test_wi_m1_20_the_guard_allows_explain_of_a_read_only_query_only():
             guard.check(sql)
 
 
-# --- AC-WI-M1-20.2 -------------------------------------------------------------------------------
+# --- -------------------------------------------------------------------------------
 
 
 def test_wi_m1_20_a_permission_failure_at_grade_is_reference_no_access_naming_only_the_object():
@@ -111,7 +111,7 @@ def test_wi_m1_20_any_other_failure_stays_reference_failed():
     assert [(r["outcome"], r["reason"]) for r in rows] == [("not_evaluable", "reference_failed")]
 
 
-# --- review r2 P0: failures raised by the SDK or the transport, at execute_statement ------------
+# --- : failures raised by the SDK or the transport, at execute_statement ------------
 
 RAW = "raw diagnostic host=ws.example.com token=abc123 trace=xyz"
 

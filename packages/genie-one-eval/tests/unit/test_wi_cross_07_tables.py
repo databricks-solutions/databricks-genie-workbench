@@ -1,4 +1,4 @@
-"""Cross-asset family 1 across tables (scope 1.26; the human's AU-3 "cross domain, cross table etc where possible"):
+"""Cross-asset family 1 across tables (scope 1.26; AU-3 "cross domain, cross table etc where possible"):
 a cross cell pairs any two of a scope's metric views and tables that share a non-time dimension. A table is its own source
 table for join evidence, its part is table_sql's statement over an owner-defined measure, and its level is the weakest
 part's and the join's, as for a metric view. A pair across two schemas comes before a pair within one, then the score
@@ -224,7 +224,7 @@ def test_a_table_part_is_defined_or_inferred_as_its_owner_defines_its_measure():
 
 
 def test_a_walk_like_scope_plans_cross_cells_that_reach_the_table_part():
-    # three joinable tables and one certified metric view, as the lead's dev walk had (synthetic names)
+    # three joinable tables and one certified metric view, as dev walk had (synthetic names)
     resolution, semantics = _scope(view(fx.REVENUE, use=9), table(TBL, use=4), table(TBL2, use=3),
                                    table(TBL3, use=2))
     plan = _plan(resolution, semantics)

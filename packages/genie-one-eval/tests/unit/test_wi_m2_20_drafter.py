@@ -1,4 +1,4 @@
-"""WI-M2-20 AC-31, .10: the AI drafter (scorers/ai.py) and its
+""".10: the AI drafter (scorers/ai.py) and its
 prompt (scorers/prompts DRAFT_TEXT).
 
 ``draft_text`` takes only a ``DraftBrief``, is the one call site of ``Drafter.complete``, and is
@@ -143,7 +143,7 @@ class _Client:
     def __init__(self, replies):
         self.replies, self.calls = list(replies), []
         self.chat = SimpleNamespace(completions=SimpleNamespace(create=self._create))
-        self.max_retries = 2  # the OpenAI SDK's default; the engine turns it off (F-041 R2-1)
+        self.max_retries = 2  # the OpenAI SDK's default; the engine turns it off (R2-1)
 
     def with_options(self, **options):
         self.max_retries = options.get("max_retries", self.max_retries)

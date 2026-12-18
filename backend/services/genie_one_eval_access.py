@@ -1,5 +1,5 @@
 """Genie One Eval's access gate: the one implementation every eval route runs, the Screens router's
-and the Chat router's alike (chat-lead-g; lists this module in Chat's calls_into).
+and the Chat router's alike (lists this module in Chat's calls_into).
 
 - ``require_eval_access``: 404 with the feature flag off, a workspace admin or a member of
 ``GENIE_ONE_EVAL_GROUP`` passes, anyone else gets 403 (permissions.md §2);

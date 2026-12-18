@@ -1,6 +1,6 @@
 """(api 1.143): RunSummary.questions_left_out, how many of the pinned version's questions prepare left out of
 the run, by why, from runs.config_json: awaiting_approval.items and rejected.items (uc 1.30, 1.31) and run_keys.retired's
-entries. The lead's walk on dev: a run of a 7-question benchmark version read "2 questions
+entries. Before this, a run of a 7-question benchmark version read "2 questions
 × 2" with nothing saying where the other 5 went. null when nothing was left out; a count off its record reads as 0."""
 
 from __future__ import annotations

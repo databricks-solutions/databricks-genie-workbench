@@ -114,7 +114,7 @@ const q = (id: string, within: ParentNode = host) => within.querySelector<HTMLEl
 const qa = (id: string) => [...host.querySelectorAll<HTMLElement>(`[data-testid="${id}"]`)]
 const cardOf = (n: number) => host.querySelector<HTMLElement>(`[data-testid="g1e-fix-card"][data-recommendation-id="${hex(n)}"]`)
 
-describe("W2-1 the scope's Fixes tab (the human's walk 2)", () => {
+describe("W2-1 the scope's Fixes tab", () => {
   it("W2-1 headed Fixes, it reads every finished run's recommendations, never a retest's or a running one's", async () => {
     await show("fixes")
     expect(q("g1e-scope-title")?.textContent).toBe("Fixes")
@@ -163,7 +163,7 @@ describe("W2-1 the scope's Fixes tab (the human's walk 2)", () => {
   })
 })
 
-describe("W2-1 the scope's Map tab: its estate map (F-162; the human's walk 2)", () => {
+describe("W2-1 the scope's Map tab: its estate map", () => {
   it("W2-1 headed Map, it shows the estate map of the scope's newest finished run, and says which run", async () => {
     await show("map")
     expect(q("g1e-scope-title")?.textContent).toBe("Map")

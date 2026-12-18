@@ -8,7 +8,7 @@ const view = (over: Partial<RetestPlanView> = {}): RetestPlanView => ({
   ...over,
 })
 
-describe("FX-16 (W52): the retest says exactly what it asks, from the plan's own counts", () => {
+describe(": the retest says exactly what it asks, from the plan's own counts", () => {
   it("names the fix's questions, the control that failed before, and the held-out line", () => {
     expect(retestWillAskText(view(), null)).toBe(
       "Re-asks the 3 questions this fix targets, 2 control questions that failed before and the fix doesn't touch, "
@@ -31,7 +31,7 @@ describe("FX-16 (W52): the retest says exactly what it asks, from the plan's own
   })
 })
 
-describe("FX-16 (W52, extended): when the retest can't give a verdict, the dialog says so in words", () => {
+describe("(W52, extended): when the retest can't give a verdict, the dialog says so in words", () => {
   it("says nothing when the plan can give a verdict", () => {
     expect(retestVerdictText(view())).toBeNull()
   })

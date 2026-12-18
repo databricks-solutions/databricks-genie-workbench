@@ -390,7 +390,7 @@ describe("wi_ux2_11 each asset's use and each group's count (api 1.35)", () => {
   })
 })
 
-describe("wi_m3g_19 each kind lists or fails on its own (api 1.34; the human, 2026-11-13, 13:05)", () => {
+describe("each kind lists or fails on its own (api 1.34; the human, 2026-11-13, 13:05)", () => {
   it("wi_m3g_19 a kind that couldn't be listed says so beside the rest, and Try again asks again", async () => {
     const rest = SCOPE_ASSET_OPTIONS.filter((o) => o.kind !== "genie_agent")
     api.listGenieOneEvalScopeAssets.mockResolvedValue({ built: true, data: rest, unlisted: ["genie_agent", "dashboard"] })
@@ -472,7 +472,7 @@ describe("wi_f104 the dashboard group says what the app can see, its age, and th
   })
 })
 
-describe("wi_ux2_11 the list marks a deprecated asset (AC-WI-UX2-11.3, api 1.40)", () => {
+describe("the list marks a deprecated asset (api 1.40)", () => {
   it("wi_ux2_11 a deprecated option says so beside its name; others don't", async () => {
     api.listGenieOneEvalScopeAssets.mockResolvedValue({
       built: true,
@@ -486,7 +486,7 @@ describe("wi_ux2_11 the list marks a deprecated asset (AC-WI-UX2-11.3, api 1.40)
     expect(qa("g1e-scope-asset").map((row) => q("g1e-scope-asset-deprecated", row) != null)).toEqual([true, false])
   })
 
-  it("AC-WI-UX2-11.16 a certified metric view's row carries ✓ Certified, and other rows don't", async () => {
+  it("a certified metric view's row carries ✓ Certified, and other rows don't", async () => {
     api.listGenieOneEvalScopeAssets.mockResolvedValue({
       built: true,
       data: [
@@ -502,7 +502,7 @@ describe("wi_ux2_11 the list marks a deprecated asset (AC-WI-UX2-11.3, api 1.40)
   })
 })
 
-describe("wi_ux2_11 the browse tree (AC-WI-UX2-11.2, api 1.36)", () => {
+describe("the browse tree (api 1.36)", () => {
   const CATALOGS: ScopeAssetOption[] = [
     { kind: "catalog", ref: "main", name: "main", child_count: 2 },
     { kind: "catalog", ref: "other", name: "other", child_count: 0 },
@@ -577,7 +577,7 @@ describe("wi_ux2_11 the browse tree (AC-WI-UX2-11.2, api 1.36)", () => {
     await click("g1e-scope-assets-view-tree")
   }
 
-  it("AC-WI-UX2-11.15 List and Tree coexist, with the Tree the default view", async () => {
+  it("List and Tree coexist, with the Tree the default view", async () => {
     wireTree()
     await render(<AssetPicker picked={new Set()} onPick={vi.fn()} onForbidden={vi.fn()} />)
     // The checkbox tree is the first view: its catalogs load, the flat list isn't mounted.
@@ -712,7 +712,7 @@ describe("wi_ux2_11 the browse tree (AC-WI-UX2-11.2, api 1.36)", () => {
     expect(q("g1e-scope-tree-search-result")).toBeNull()
   })
 
-  it("W5 (AC-WI-M3G-16.5) a Genie Agent in the search results has no checkbox, only its reason in one muted line", async () => {
+  it(" a Genie Agent in the search results has no checkbox, only its reason in one muted line", async () => {
     const AGENT: ScopeAssetOption = { kind: "genie_agent", ref: "01f19f413ccc", name: "Flight Ops (twin)" }
     wireTree()
     const browse = api.listGenieOneEvalScopeAssets.getMockImplementation()!
@@ -920,7 +920,7 @@ describe("wi_ux2_11 the browse tree (AC-WI-UX2-11.2, api 1.36)", () => {
     expect(onPick).toHaveBeenCalledWith({ kind: "catalog", ref: "main", name: "main" })
   })
 
-  it("wi_ux2_24 the search's catalog and schema rows carry a toggle, and an asset row none (AC-WI-UX2-24.3)", async () => {
+  it("the search's catalog and schema rows carry a toggle, and an asset row none", async () => {
     const TABLE: ScopeAssetOption = { kind: "table", ref: "main.demo.orders", name: "orders", use_30d: 1 }
     wireSearch([TABLE])
     await render(<AssetPicker picked={new Set()} onPick={vi.fn()} onForbidden={vi.fn()} />)
@@ -937,7 +937,7 @@ describe("wi_ux2_11 the browse tree (AC-WI-UX2-11.2, api 1.36)", () => {
     expect(q("g1e-scope-tree-node-expand", resultOf("main.demo.orders"))).toBeNull()
   })
 
-  it("wi_ux2_24 the search and the browse tree draw one toggle: the same control, class and label rule (AC-WI-UX2-24.3)", async () => {
+  it("the search and the browse tree draw one toggle: the same control, class and label rule", async () => {
     const TABLE: ScopeAssetOption = { kind: "table", ref: "main.demo.orders", name: "orders", use_30d: 1 }
     wireSearch([TABLE])
     await render(<AssetPicker picked={new Set()} onPick={vi.fn()} onForbidden={vi.fn()} />)
@@ -955,7 +955,7 @@ describe("wi_ux2_11 the browse tree (AC-WI-UX2-11.2, api 1.36)", () => {
     expect(search.getAttribute("aria-expanded")).toBe("true")
   })
 
-  it("wi_ux2_24 there is one toggle in the picker: the tree's and the search's and the domain tree's are all DisclosureToggle (AC-WI-UX2-24.3)", () => {
+  it("there is one toggle in the picker: the tree's and the search's and the domain tree's are all DisclosureToggle", () => {
     // A behavioral test can't tell an identical second copy from the shared control, so the source is counted: one
     // `aria-expanded` button, in the shared component.
     // Read from the frontend root (vitest's cwd): this file runs under jsdom, where import.meta.url isn't a file URL.
@@ -964,7 +964,7 @@ describe("wi_ux2_11 the browse tree (AC-WI-UX2-11.2, api 1.36)", () => {
     expect(source.match(/function DisclosureToggle\(/g)).toHaveLength(1)
   })
 
-  it("wi_ux2_24 an ancestor of a match is open by default, and its toggle closes it and opens it again (AC-WI-UX2-24.4)", async () => {
+  it("an ancestor of a match is open by default, and its toggle closes it and opens it again", async () => {
     const TABLE: ScopeAssetOption = { kind: "table", ref: "main.demo.orders", name: "orders", use_30d: 1 }
     wireSearch([TABLE])
     await render(<AssetPicker picked={new Set()} onPick={vi.fn()} onForbidden={vi.fn()} />)
@@ -981,7 +981,7 @@ describe("wi_ux2_11 the browse tree (AC-WI-UX2-11.2, api 1.36)", () => {
     expect(resultOf("main.demo.orders")).toBeDefined()
   })
 
-  it("wi_ux2_24 a name-matched schema starts closed, and opening it lists its children through the browse tree's read (AC-WI-UX2-24.4)", async () => {
+  it("a name-matched schema starts closed, and opening it lists its children through the browse tree's read", async () => {
     const SCHEMA: ScopeAssetOption = { kind: "schema", ref: "main.demo", name: "demo", child_count: 12 }
     wireSearch([SCHEMA])
     await render(<AssetPicker picked={new Set()} onPick={vi.fn()} onForbidden={vi.fn()} />)
@@ -1000,7 +1000,7 @@ describe("wi_ux2_11 the browse tree (AC-WI-UX2-11.2, api 1.36)", () => {
     expect(qa("g1e-scope-tree-node", branchAt("main.demo")).map((el) => el.dataset.ref)).toEqual(["main.demo.mv_revenue", "main.demo.orders"])
   })
 
-  it("wi_ux2_24 ticking inside an opened name-matched schema behaves as browse: a data asset leaves out, and the schema reads in its catalog (AC-WI-UX2-24.4)", async () => {
+  it("ticking inside an opened name-matched schema behaves as browse: a data asset leaves out, and the schema reads in its catalog", async () => {
     const SCHEMA: ScopeAssetOption = { kind: "schema", ref: "main.demo", name: "demo", child_count: 12 }
     wireSearch([SCHEMA])
     const onPick = vi.fn()
@@ -1058,7 +1058,7 @@ describe("wi_ux2_11 the browse tree (AC-WI-UX2-11.2, api 1.36)", () => {
     expect(q("g1e-scope-tree-full")).toBeNull()
   })
 
-  it("walk W15: a branch cut at the page limit says so under itself, with 'of N' when its schema's count says how many", async () => {
+  it("a branch cut at the page limit says so under itself, with 'of N' when its schema's count says how many", async () => {
     const schemas: ScopeAssetOption[] = Array.from({ length: 100 }, (_, i) => ({ kind: "schema", ref: `main.s${i}`, name: `s${i}`, child_count: i === 0 ? 240 : 1 }))
     const tables: ScopeAssetOption[] = Array.from({ length: 100 }, (_, i) => ({ kind: "table", ref: `main.s0.t${i}`, name: `t${i}` }))
     api.listGenieOneEvalScopeAssets.mockImplementation((query: { kind?: string; under?: string } = {}) => {
@@ -1078,7 +1078,7 @@ describe("wi_ux2_11 the browse tree (AC-WI-UX2-11.2, api 1.36)", () => {
     expect(pageFullText(100, 100)).toBe(fullPageText(100))
   })
 
-  it("walk W15: a branch shorter than the page limit has no notice", async () => {
+  it("a branch shorter than the page limit has no notice", async () => {
     wireTree()
     await render(<AssetPicker picked={new Set()} onPick={vi.fn()} onForbidden={vi.fn()} />)
     await openTree()
@@ -1158,7 +1158,7 @@ describe("wi_ux2_11 the browse tree (AC-WI-UX2-11.2, api 1.36)", () => {
     expect(document.body.textContent).not.toContain("top boom")
   })
 
-  it("AC-WI-UX2-11.16 in the tree, a certified metric view's row carries ✓ Certified", async () => {
+  it("in the tree, a certified metric view's row carries ✓ Certified", async () => {
     api.listGenieOneEvalScopeAssets.mockImplementation((query: { kind?: string; under?: string } = {}) => {
       if (query.kind === "catalog") return Promise.resolve({ built: true, data: CATALOGS })
       if (query.under === "main") return Promise.resolve({ built: true, data: SCHEMAS })

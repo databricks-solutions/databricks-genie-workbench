@@ -15,7 +15,6 @@ export const SCOPE_RESOLVE_ERROR_TEXT = "Couldn't check the saved data."
 /** The feature flag off; inside the page a scope route's 404 is NOT_CONFIGURED_TEXT instead (the gate showed the page). */
 export const EVAL_NOT_AVAILABLE_TEXT = "Genie One Eval isn't available"
 /**
- * Lane Q27e (the scope routes' 404 on a page the gate already showed, an install with no catalog
  * for Genie One Eval to keep scopes in (genie_one_eval_settings: the catalog is GSO_CATALOG; G1E_SCHEMA defaults).
  */
 export const NOT_CONFIGURED_TEXT =

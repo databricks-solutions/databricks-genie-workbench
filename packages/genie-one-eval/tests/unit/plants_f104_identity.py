@@ -1,7 +1,6 @@
-"""F-104 row 3.5 (uc 1.33; the human's access decision 3): planted faults for the evaluation identity's snapshot
-(eval_identity_snapshot.record), run by path (see plantkit). Generate no longer records a snapshot (AU-4
-decision 2: it asks as its asking group), so what's planted here is the snapshot's own rule: a listing that failed
-or was cut is kept incomplete, with no asset rows.
+"""F-104 row 3.5 (uc 1.33): planted faults for the evaluation identity's snapshot
+(eval_identity_snapshot.record), run by path (see plantkit). The snapshot keeps failed or cut
+listings incomplete, with no asset rows.
 """
 
 import sys

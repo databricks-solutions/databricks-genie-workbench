@@ -94,7 +94,7 @@ describe("wi_ux2_11 Access: while it checks", () => {
   })
 })
 
-describe("q24 Access: what it can't read is grouped and named (the human's walk, 2026-12-05)", () => {
+describe("Access: what it can't read is grouped and named", () => {
   const DASHES = Array.from({ length: 27 }, (_, i) => `01f0d${String(i).padStart(2, "0")}aaaabbbbccccddddeeee`)
   beforeEach(() => {
     api.getGenieOneEvalScope.mockResolvedValue({ built: true, data: { ...SCOPE_EXAMPLE, resolution: { ...SCOPE_EXAMPLE.resolution!,
@@ -434,7 +434,7 @@ describe("wi_ux2_11 Access: the main state", () => {
     expect(cells[0].className).not.toMatch(/truncate|break-all/)
   })
 
-  it("shows the owner's GRANT statements open (lane GR3), folded by Hide SQL into Show SQL (n)", async () => {
+  it("shows the owner's GRANT statements open , folded by Hide SQL into Show SQL (n)", async () => {
     await show()
     expect(q("g1e-access-owner-row")?.textContent).toContain("Hide SQL")
     expect(q("g1e-access-sql")?.textContent).toBe(grant("orders"))

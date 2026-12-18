@@ -1,4 +1,4 @@
-"""scope_match (package/diagnosis 1.19; ADR-116 section 6).
+"""scope_match (package/diagnosis 1.19; 6).
 
 Per repeat, over the answer inventory's observed agent and read lines (``genie_one_eval.inventory``, the one source),
 each in or out of the run's scope (``ctx.scope``: the scope version's resolved refs, read by the pipeline):
@@ -10,7 +10,7 @@ each in or out of the run's scope (``ctx.scope``: the scope version's resolved r
   ``repeat_error`` on an errored repeat.
 
 ``makes_miss`` false and ``places_when_missed`` true: a fail names the cause only on a question another check made
-a miss (attribution/rules.py). Exact code: MLflow has no notion of a scope (ADR-116 section 8).
+a miss (attribution/rules.py). Exact code: MLflow has no notion of a scope (8).
 """
 
 from __future__ import annotations

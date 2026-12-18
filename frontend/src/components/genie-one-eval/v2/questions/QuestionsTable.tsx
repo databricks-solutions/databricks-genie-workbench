@@ -102,7 +102,7 @@ interface QuestionsTableProps {
   /** `GET /config` grant rows: a check column's missing-grant reason links to its checklist row. */
   grants?: GrantLinks["grants"]
   onOpenGrant?: GrantLinks["onOpenGrant"]
-  /** Lane M24d (the your verdicts on this run, by question; null or absent until read. */
+  /** Your verdicts on this run, by question; null or absent until read. */
   yours?: ReadonlyMap<string, YourVerdict> | null
 }
 

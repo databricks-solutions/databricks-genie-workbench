@@ -109,8 +109,8 @@ def _now() -> datetime:
 
 
 def _experiment(settings: EvalSettings, key: str) -> str:
-    """The benchmark's experiment, ``<experiment_folder>/<key>``: the one a run of its versions opens. Lane B28 (UT-1a,
-    ADR-114): one the app creates is bound to its engine schema's trace tables, as every experiment is."""
+    """The benchmark's experiment, ``<experiment_folder>/<key>``: the one a run of its versions opens. The app
+    creates one bound to its engine schema's trace tables, as every experiment is."""
     from genie_one_eval.tracing import experiment
 
     experiment.bind_traces_to(settings.catalog, settings.schema, settings.warehouse_id)
@@ -154,10 +154,10 @@ def _row(settings: EvalSettings, key: str) -> dict | None:
 
 def _generated(settings: EvalSettings, key: str | None = None, *, for_draft: bool = False) -> list[Benchmark]:
     """Each scope with a benchmark version, as its generated benchmark (no row, no migration). Two scopes with one
-    key (a-b, a_b) share their datasets already; the newer one names the benchmark. P1-13: the scopes are
-    read heads only (scopes.list_scopes' heads_only): this reads their names and benchmark versions, never their runs,
-    item counts, resolutions or generates, so those statements are not run for the list. PF3: ``key`` reads only the
-    scopes whose scope key it is (one benchmark's read), never every scope's heads and counts."""
+    key (a-b, a_b) share their datasets already; the newer one names the benchmark. The scopes are read heads only
+    (scopes.list_scopes' heads_only): this reads their names and benchmark versions, never their runs, item counts,
+    resolutions or generates, so those statements are not run for the list. The key parameter reads only the scopes
+    whose scope key it is (one benchmark's read), never every scope's heads and counts."""
     from backend.services import genie_one_eval_scopes as scopes
 
     keyed, params = (" AND REPLACE(scope_id, '-', '_') = :key", {"key": key}) if key is not None else ("", {})
@@ -256,12 +256,12 @@ def create_for_draft(settings: EvalSettings, name: str, owner: str, draft_id: st
 
 def list_benchmarks(settings: EvalSettings, draft_targets: Callable[[list[str]], dict | None] | None = None, *,
                     runs: bool = True) -> list[Benchmark]:
-    """The authored rows and the generated benchmarks, newest first. No MLflow call. Lane Q27j (BH-1 phase 1, api 1.152):
-    the one reader of every benchmark: each with its origin and the ref its latest version runs as, and the volume's
-    imported question sets after them. Lane Q27k: a file Chat's save wrote belongs to the authored benchmark its draft
-    was saved into (``draft_targets``, the drafts' recorded benchmark_id), listed with it, never on its own.
-    ``runs=False`` is the Benchmarks screen's first paint: the same list, with no runs or scorecards read
-    (latest_run, earlier_run and trend left at their defaults), so it never waits on those statements."""
+    """The authored rows and the generated benchmarks, newest first. No MLflow call. api 1.152: The one reader of
+    every benchmark: each with its origin and the ref its latest version runs as, and the volume's imported question
+    sets after them. A file Chat's save wrote belongs to the authored benchmark its draft was saved into
+    (``draft_targets``, the drafts' recorded benchmark_id), listed with it, never on its own. ``runs=False`` is the
+    Benchmarks screen's first paint: the same list, with no runs or scorecards read (latest_run, earlier_run and
+    trend left at their defaults), so it never waits on those statements."""
     from backend.services import genie_one_eval_scorecard as scorecard
 
     # The three sources need nothing of each other, so they're read at once (they were read one after another).
@@ -277,7 +277,7 @@ def list_benchmarks(settings: EvalSettings, draft_targets: Callable[[list[str]],
         return _with_runs(settings, out, imported, owned)
 
 
-# api 1.86's save (before ADR-112): one file in the volume named by the draft and its revision (the contract's example
+# api 1.86: One file in the volume named by the draft and its revision (the contract's example
 # draft-0123…cdef-r2.yaml; the save refused any other name). A recorded link: the file names the draft it was saved from.
 CHAT_SAVED_FILE = re.compile(r"^draft-(?P<draft>[0-9a-f]{32})-r(?P<revision>[1-9][0-9]*)\.yaml$")
 SAVED_FROM_CHAT = "Saved from Chat"
@@ -292,9 +292,9 @@ TREND_POINTS = 12
 
 
 def _trend_keys(settings: EvalSettings, listed: list[Benchmark], owned: dict[str, list[str]]) -> dict[str, list[str]]:
-    """Each benchmark's run keys (store.finished_runs_by_benchmark's benchmark_key). Lane Q27k: an authored benchmark's
-    runs are every one of its versions' (each version's dataset, and the files Chat's save wrote for it, by the ref they
-    were started on)."""
+    """Each benchmark's run keys (store.finished_runs_by_benchmark's benchmark_key). An authored benchmark's runs are
+    every one of its versions' (each version's dataset, and the files Chat's save wrote for it, by the ref they were
+    started on)."""
     keys_of: dict[str, list[str]] = {}
     for b in listed:
         if b.source == "generated" and b.scope_id:
@@ -392,11 +392,10 @@ def _with_runs(settings: EvalSettings, out: list[Benchmark], imported: list[Benc
 
 def _with_trends(listed: list[Benchmark], keys_of: dict[str, list[str]], runs: list[tuple[dict, object]],
                  strengths: dict) -> list[Benchmark]:
-    """Lane Q27j (BH-1 phase 1, api 1.152 Benchmark.trend): each benchmark's Overview series, and an imported set's
-    latest_run (its runs found by the ref they were started on), from ``runs`` (each of the list's trend runs,
-    store.finished_runs_by_benchmark's row with its summary) and the benchmark runs' by-level figures (``strengths``).
-    The series is trendRuns' rule: finished, not retests, the newest such run's identity (results.identity_key), each
-    with the figure the Overview shows."""
+    """api 1.152: Each benchmark's Overview series, and an imported set's latest_run (its runs found by the ref they
+    were started on), from ``runs`` (each of the list's trend runs, store.finished_runs_by_benchmark's row with its
+    summary) and the benchmark runs' by-level figures (``strengths``). The series is trendRuns' rule: finished, not
+    retests, the newest such run's identity (results.identity_key), each with the figure the Overview shows."""
     from collections import defaultdict
 
     from backend.services import genie_one_eval_results as results
@@ -459,10 +458,10 @@ def _with_origin(settings: EvalSettings, b: Benchmark) -> Benchmark:
 
 
 def run_key(settings: EvalSettings, ref: str, targets: dict[str, str | None] | None) -> str | None:
-    """MX-1 G1, G4: the benchmark key a YAML set's runs are recorded under, by the reader's own grouping (_imported): a
-    legacy Chat file whose draft's recorded benchmark is a listed authored benchmark takes that benchmark's key; any
-    other set takes its imported key. ``ref`` is the volume file. ``targets``: the drafts' recorded benchmark_id
-    (drafts.draft_targets), None when the drafts store can't be read."""
+    """The benchmark key a YAML set's runs are recorded under, by the reader's own grouping (_imported): a legacy Chat
+    file whose draft's recorded benchmark is a listed authored benchmark takes that benchmark's key; any other set takes
+    its imported key. ``ref`` is the volume file. ``targets``: the drafts' recorded benchmark_id (drafts.draft_targets),
+    None when the drafts store can't be read."""
     draft = _chat_draft_of(ref)
     target = (targets or {}).get(draft) if draft else None
     if target is not None and _row(settings, target) is not None:
@@ -471,9 +470,9 @@ def run_key(settings: EvalSettings, ref: str, targets: dict[str, str | None] | N
 
 
 def file_of_version(settings: EvalSettings, name: str) -> str | None:
-    """MX-1 G1: the volume file a YAML version's dataset (``<s>__v<sha8>``, or its must_never_break one) was imported
-    from: the listed file whose SHA-256 starts with that ``sha8``, by ref. None for any other dataset, for a version no
-    listed file has, or when the volume can't be listed (logged; the run then keeps the dataset's own key)."""
+    """The volume file a YAML version's dataset (``<s>__v<sha8>``, or its must_never_break one) was imported from: the
+    listed file whose SHA-256 starts with that ``sha8``, by ref. None for any other dataset, for a version no listed file
+    has, or when the volume can't be listed (logged; the run then keeps the dataset's own key)."""
     from backend.services import genie_one_eval_question_sets as question_sets
 
     sha8 = dataset_version(name)
@@ -513,9 +512,9 @@ def _imported_files(settings: EvalSettings, draft_targets) -> tuple[list, dict[s
 
 
 def _imported(authored: set[str], read: tuple[list, dict[str, str], dict]) -> tuple[list[Benchmark], dict[str, list[str]]]:
-    """BH-1 phase 1: each question set ``_imported_files`` read as a benchmark of source imported. Lane Q27k: a file
-    Chat's save wrote is a version of the listed authored benchmark its draft was saved into, returned in ``owned``
-    (benchmark_id -> its files) and not listed; one whose draft names none is listed as Saved from Chat."""
+    """Each question set ``_imported_files`` read as a benchmark of source imported. A file Chat's save wrote is a
+    version of the listed authored benchmark its draft was saved into, returned in ``owned`` (benchmark_id -> its files)
+    and not listed; one whose draft names none is listed as Saved from Chat."""
     from backend.services import genie_one_eval_question_sets as question_sets
 
     files, drafts_of, targets = read
@@ -538,9 +537,9 @@ def _imported(authored: set[str], read: tuple[list, dict[str, str], dict]) -> tu
 
 
 def _with_earlier_runs(listed: list[Benchmark], versions_of: dict[str, tuple[str, int]], rows: list[dict]) -> list[Benchmark]:
-    """Lane Q27h (api 1.148 Benchmark.earlier_run): for each benchmark whose latest version hasn't run,
-    its earlier versions' newest run that isn't a retest. ``versions_of``: each earlier version's dataset, to its
-    benchmark and version; ``rows``: store.newest_runs_by_dataset_ref's, read with the latest versions'."""
+    """api 1.148: For each benchmark whose latest version hasn't run, its earlier versions' newest run that isn't a
+    retest. ``versions_of``: each earlier version's dataset, to its benchmark and version; ``rows``:
+    store.newest_runs_by_dataset_ref's, read with the latest versions'."""
     waiting = {b.benchmark_id for b in listed if b.latest_run is None}
     newest: dict[str, BenchmarkEarlierRun] = {}
     for row in rows:
@@ -555,9 +554,9 @@ def _with_earlier_runs(listed: list[Benchmark], versions_of: dict[str, tuple[str
 
 
 def read(settings: EvalSettings, key: str, *, for_draft: bool = False) -> Benchmark:
-    """One benchmark by key, authored or generated; 404 when neither. PF3: a key with no row reads only the scopes
-    whose scope key it is (``_generated(settings, key)``), never every scope's heads and counts. The row is read first,
-    so an authored benchmark (the common read) sends its one statement and no other."""
+    """One benchmark by key, authored or generated; 404 when neither. A key with no row reads only the scopes whose
+    scope key it is (``_generated(settings, key)``), never every scope's heads and counts. The row is read first, so an
+    authored benchmark (the common read) sends its one statement and no other."""
     row = _row(settings, key) if valid_key(key) else None
     if row is not None:
         return _authored(row)
@@ -639,8 +638,8 @@ def versions(settings: EvalSettings, key: str) -> list[BenchmarkVersionEntry]:
 
 
 def version_records(settings: EvalSettings, benchmark: Benchmark | str, version: int) -> list[dict] | None:
-    """A version's records, read once; None when its dataset doesn't exist. ``benchmark`` may be its key alone (PF3:
-    a version's dataset is named by the key and the version, so items reads it beside the benchmark)."""
+    """A version's records, read once; None when its dataset doesn't exist. ``benchmark`` may be its key alone:
+    a version's dataset is named by the key and the version, so items reads it beside the benchmark."""
     key = benchmark if isinstance(benchmark, str) else benchmark.benchmark_id
     name = dataset_name(settings, key, version)
     timings: dict[str, float] = {}
@@ -761,9 +760,9 @@ def _end_hold(settings: EvalSettings, hold_id: str, status: str) -> None:
 
 
 def store_curated(settings: EvalSettings, scope_id: str, version: int, corrections: dict) -> str:
-    """1.39 (benchmark.yaml §11): the scope's curated version ``version`` through the engine's store, as the app
-    service principal on the app's warehouse. A version that's no longer the next one is StaleVersion; any other
-    refusal or failure is 502 naming the step and its class, never its message. Returns the dataset name."""
+    """api 1.39: The scope's curated version ``version`` through the engine's store, as the app service principal on
+    the app's warehouse. A version that's no longer the next one is StaleVersion; any other refusal or failure is 502
+    naming the step and its class, never its message. Returns the dataset name."""
     from genie_one_eval.generate import store as generate_store
     from genie_one_eval.store import Store
 
@@ -812,22 +811,22 @@ def items(settings: EvalSettings, key: str, version: int, viewer: Viewer | None 
     if records is None:
         raise BenchmarkNotFound()
     fields = [mlflow_uc.record_fields(r) for r in records]
-    # Lane Q17 (chat-3u): each record's saved grade by the one rule a run's saved_grade reads (Wrong included).
+    # Each record's saved grade by the one rule a run's saved_grade reads (Wrong included).
     grades = [mlflow_uc.saved_grade_of(r) for r in records]
     you = caller if any(f["graded_by"] for f in fields) or any(grades) else None
     found = [BenchmarkRecordItem.model_validate({
         **f, "graded_by_you": you is not None and f["graded_by"] == you,
         "saved_grade": None if g is None else {"verdict": g[0], "graded_by_you": you is not None and g[1] == you},
         "correction": fixed.get(f["question_id"]),
-        # lane Q23 (ADR-113 increment 4): a conversation's numbered turns and goal; none for a single question.
+        # A conversation's numbered turns and goal; none for a single question.
         **mlflow_uc.record_conversation_fields(r)}) for f, g, r in zip(fields, grades, records)]
     return sorted(found, key=lambda i: i.question_id)
 
 
 def corrections_at(settings: EvalSettings, benchmark: Benchmark, version: int, *, shown: bool = True) -> dict[str, dict]:
-    """1.106: each corrected item of a generated version, item_id -> its correction (benchmark_items
-    correction_json). A row whose correction can't be read shows none, never a guess. lane Q26c: ``shown`` (the API's)
-    leaves out the draft that saved it (Correction.draft_id, draft_revision), which the curated save's retry reads."""
+    """api 1.106: Each corrected item of a generated version, item_id -> its correction (benchmark_items
+    correction_json). A row whose correction can't be read shows none, never a guess. The API's ``shown`` leaves out the
+    draft that saved it (Correction.draft_id, draft_revision), which the curated save's retry reads."""
     rows = store._rows_or_empty(
         settings, f"SELECT item_id, correction_json FROM {settings.table('benchmark_items')} WHERE scope_id = :scope_id "
                   "AND benchmark_version = CAST(:version AS INT) AND correction_json IS NOT NULL",
@@ -850,8 +849,8 @@ def caller_of(caller_id: Callable[[], str | None] | None) -> str | None:
     return _caller(caller_id)
 
 
-# Lane M24i (the pre-walk review's 2.15): a version's records are written once, so its saved grades are read once per
-# version ref, in a bounded cache (least recently used out first); a failed read is never cached.
+# A version's records are written once, so its saved grades are read once per version ref, in a bounded cache
+# (least recently used out first); a failed read is never cached.
 SAVED_GRADES_CACHE_MAX = 64
 _saved_grades_cache: "OrderedDict[str, dict[str, tuple[str, str]]]" = OrderedDict()
 _saved_grades_lock = threading.Lock()

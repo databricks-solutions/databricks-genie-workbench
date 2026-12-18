@@ -17,7 +17,7 @@ every other conversation in its window is shown so by another ask in flight when
 every other ask in flight when the claimed one was created owns another conversation, claimed or
 shown so; and no other run was going then. An answer's silence rules nothing out. A read pending,
 failed or partial decides nothing until a later grade; every other unproven case is ``ambiguous``,
-with no SQL, so the row check abstains rather than grade one answer on another's rows (ADR-011
+with no SQL, so the row check abstains rather than grade one answer on another's rows (
 amendments).
 
 Assumed, not checked: an ask hands off at most once, and before Genie One's final
@@ -462,7 +462,7 @@ def evidence_tables(obs: Observation) -> list[ShownTable]:
 
 
 class _Account:
-    """Claims by answer table among one agent's conversations, for one ask (ADR-011 amendment
+    """Claims by answer table among one agent's conversations, for one ask (
     2026-11-10): a one-to-one account, never an inference from an answer's silence.
     Ask ``i`` claims conversation ``c`` only when all of these hold:
 

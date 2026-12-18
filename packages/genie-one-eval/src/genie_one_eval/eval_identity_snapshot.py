@@ -1,5 +1,4 @@
-"""What the evaluation identity can see of Genie Agents and dashboards (uc 1.33; the human's 2026-11-13 access
-decision 3; slice 3 charter C4).
+"""What the evaluation identity can see of Genie Agents and dashboards.
 
 Written only by the generate job's resolve step and a run's prepare, each as the evaluation identity, through the
 client that identity already holds (the backend never reads a secret). One snapshot row and its asset
@@ -40,8 +39,8 @@ def _dashboards(client) -> list[tuple[str, str | None]]:
     return [(d.dashboard_id, d.display_name) for d in client.lakeview.list(page_size=PAGE_SIZE)]
 
 
-# An exception's class, named from this closed list only (no reflection, the WI-M2-27 and WI-M2-29 guards); first
-# match wins. The message of an SDK or transport error can carry a workspace value, so it is never kept.
+# An exception's class, named from this closed list only (no reflection). First match wins.
+# The message of an SDK or transport error can carry workspace values, so it is never kept.
 ERROR_CLASSES = ((PermissionDenied, "PermissionDenied"), (Unauthenticated, "Unauthenticated"),
                  (NotFound, "NotFound"), (TooManyRequests, "TooManyRequests"),
                  (TemporarilyUnavailable, "TemporarilyUnavailable"), (TimeoutError, "TimeoutError"),

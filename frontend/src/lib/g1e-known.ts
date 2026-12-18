@@ -1,6 +1,6 @@
 /**
  * A count a person reads: `Known(n)` or `Unknown(reason)`. The port of
- * `genie_one_eval.rules.known` (ADR-059 AD-5), proven against `g1e-known.fixture.json`,
+ * `genie_one_eval.rules.known`, proven against `g1e-known.fixture.json`,
  * which the rules write; never edit the fixture by hand.
  *
  * Neither kind is a number. TypeScript refuses `count + 1` and `count === 0`; at run time,

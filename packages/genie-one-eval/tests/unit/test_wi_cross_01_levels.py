@@ -1,6 +1,6 @@
 """Cross-asset family 1, the level rules (benchmark 1.31 §1, scope 1.26 forecast_reason): a join is Defined when a Unity
 Catalog key or an owner's join edge backs it, Inferred on a name match alone; a cross answer's level is the weakest of
-its two parts and the join, and never Certified (the human's ceiling). Both the planner and the route read
+its two parts and the join, and never Certified (ceiling). Both the planner and the route read
 ``levels.cross_forecast``, so the forecast and the written level cannot disagree."""
 
 import pytest

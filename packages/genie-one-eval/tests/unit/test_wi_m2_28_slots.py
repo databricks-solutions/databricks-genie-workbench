@@ -1,4 +1,4 @@
-"""WI-M2-28 AC-WI-M2-28.6: every step slot runs in design order and records not_built
+""": every step slot runs in design order and records not_built
 (package/diagnosis.yaml@1 check_ids)."""
 
 from pathlib import Path
@@ -30,7 +30,7 @@ def test_wi_m2_28_slots_are_the_contract_m2_check_ids_in_order():
     assert [(s.check_id, s.tier, s.repeat_0) for s in M2_SLOTS if s.check_id not in ahead] == [
         (c["id"], c["tier"], bool(c.get("repeat_0"))) for c in m2
     ]
-    assert all(s.run is None for s in M2_SLOTS)  # none is built in WI-M2-28
+    assert all(s.run is None for s in M2_SLOTS)  # none is built in
 
 
 def test_wi_m2_28_slots_a_full_fake_run_records_not_built_in_design_order(monkeypatch):
@@ -60,7 +60,7 @@ def test_wi_m2_28_slots_a_full_fake_run_records_not_built_in_design_order(monkey
     built = set(BUILT)  # later work items fill slots; a slot not yet built stays not_built, never pass or fail
     assert {s.check_id for s in ALL_SLOTS} <= built  # every and slot is built now (-13)
     # A curated question with no expected_route stays not_built, never a pass or fail. An expected_route naming a
-    # Genie Agent is built (diagnosis 1.11, WI-M3G-12 test_wi_m3g_12_1_*); these three have none, so they stay not_built.
+    # Genie Agent is built (diagnosis 1.11, test_wi_m3g_12_1_*); these three have none, so they stay not_built.
     not_built = [r for r in slot_rows if r["reason"] == "not_built"]
     assert {r["check_id"] for r in not_built} == {"route_match"}
     assert {(r["outcome"], r["reason"]) for r in not_built} == {("not_evaluable", "not_built")}

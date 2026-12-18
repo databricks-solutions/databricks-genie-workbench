@@ -1,4 +1,4 @@
-"""WI-M3G-35 (A): generate stops at the scope's ``cost_cap.model_calls`` while it runs.
+"""WI-M3G-35: generate stops at the scope's ``cost_cap.model_calls`` while it runs.
 
 A call that would pass the cap is never sent: ``ModelCalls`` raises ``ModelCallCapReached`` in ``sent``, before the
 gateway request, and the job ends the run at that phase with what qualified so far stored (benchmark 1.24

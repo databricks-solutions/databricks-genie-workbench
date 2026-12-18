@@ -191,7 +191,7 @@ def test_a_malformed_session_id_is_refused():
     assert c.post(f"{PREFIX}/turn", json={"message": "hi", "session_id": "../x"}, headers=ALICE).status_code == 422
 
 
-# ── H2: the panel's notes on a turn (request h2-events) ─────────────────────────────────────────────────────
+# ── Panel notes on a turn ─────────────────────────────────────────────────────────────────────────────────────
 
 from backend.services.genie_one_eval_chat import notes as chat_notes  # noqa: E402
 

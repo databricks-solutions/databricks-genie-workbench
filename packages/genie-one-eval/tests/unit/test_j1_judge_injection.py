@@ -1,4 +1,4 @@
-"""JR-1 P1-6: the AI judges treat the answer, the cited sources and the result rows as data, not instructions.
+"""the AI judges treat the answer, the cited sources and the result rows as data, not instructions.
 
 Synthetic data only. No test calls a model: the judge is a plain callable that reads only the text inside
 <answer>...</answer> of its inputs, over a fake Prompt Registry.

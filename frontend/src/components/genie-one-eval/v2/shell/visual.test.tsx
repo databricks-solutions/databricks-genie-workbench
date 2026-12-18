@@ -20,7 +20,7 @@ afterEach(async () => {
 })
 const q = (testId: string) => host.querySelector<HTMLElement>(`[data-testid="${testId}"]`)
 
-describe("wi_ux2_10 the shared status pill (AC-WI-UX2-10.6, Visual rules: Status)", () => {
+describe("the shared status pill", () => {
   it("wi_ux2_10 a pill is an icon, a word and a tone, fully rounded at 12 and weight 550, padded 2 by 8", async () => {
     await act(async () => root.render(<StatusPill tone="wrong" icon="✕" word="Wrong" data-testid="pill" />))
     const pill = q("pill")!
@@ -70,7 +70,7 @@ describe("wi_ux2_10 the shared status pill (AC-WI-UX2-10.6, Visual rules: Status
   })
 })
 
-describe("wi_ux2_10 the shared page head (AC-WI-UX2-10.6, Visual rules: Page head, Type)", () => {
+describe("the shared page head", () => {
   it("wi_ux2_10 the title is the display font's H1 at 22, the subtitle 13 muted, the actions on the same row", async () => {
     await act(async () => root.render(
       <PageHead title="Questions" status={<StatusPill tone="right" icon="✓" word="Finished" />} subtitle="v3 · 60 questions" actions={<button type="button">Export</button>} titleTestId="t" subtitleTestId="s" />,
@@ -92,7 +92,7 @@ describe("wi_ux2_10 the shared page head (AC-WI-UX2-10.6, Visual rules: Page hea
   })
 })
 
-describe("wi_ux2_10 the shared type scale and parts (AC-WI-UX2-10.6, Visual rules: Type, Numbers, Cards, Filters, Tabs, Tables)", () => {
+describe("the shared type scale and parts", () => {
   const classes = (el: Element | null) => [...(el?.classList ?? [])]
 
   it("wi_ux2_10 the type scale is the rules' steps: body 14, small and code 12.5, label 12, H2 17, H3 15, H4 13, figures 40 and 26", () => {

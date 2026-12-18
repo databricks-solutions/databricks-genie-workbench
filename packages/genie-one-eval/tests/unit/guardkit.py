@@ -269,7 +269,7 @@ class ProtectedNames:
     in_modules: frozenset[str] | None = None  # the rule's scope; None: every module
     in_modules_importing: str | None = None  # the rule applies only where this package is imported
     required: frozenset[tuple[str, str]] = frozenset()  # approved sites the scan must see
-    # Added for WI-M2-20 R10; each defaults to nothing, so a rule that doesn't set it reads as before.
+    # Each defaults to nothing, so a rule that doesn't set it reads as before.
     in_prefixes: tuple[str, ...] = ()  # the rule's scope: modules whose path starts with one;: every module
     exempt: frozenset[tuple[str, str]] = frozenset()  # (name, form) pairs that are no reference, anywhere
     ignore_forms: frozenset[str] = frozenset()  # forms of every name that are no reference
@@ -323,7 +323,7 @@ class ProtectedImports:
     in_modules: frozenset[str] | None = None
     in_modules_importing: str | None = None
     required: frozenset[tuple[str, str]] = frozenset()
-    # Added for WI-M2-20 R10; each defaults to nothing, so a rule that doesn't set it reads as before.
+    # Each defaults to nothing, so a rule that doesn't set it reads as before.
     in_prefixes: tuple[str, ...] = ()  # as ProtectedNames.in_prefixes
     package: str | None = None  # the scanned root's package: relative imports are resolved against it
     except_modules: frozenset[str] = frozenset()  # submodules of a protected module that aren't protected

@@ -921,7 +921,7 @@ def _code_read_words(objects: tuple[str, ...], app_id: str) -> str:
 
 # The engine's prompts are in the Prompt Registry, a preview the workspace can
 # turn off and customers often can't. The row is optional: its FEATURE_DISABLED refusal is the row's not_configured
-# reason (api 1.191, lane TT1: PR-1 applied to the status, so Setup reads it 'Not turned on (optional)'; words, never
+# reason (api 1.191: Setup displays 'Not turned on (optional)' as the status; words, never
 # SQL), and the app's pinned prompts run without it. Every other refusal is unknown.
 PROMPT_REGISTRY_ROW = "app_sp.engine_schema.prompt_registry"
 PROMPT_REGISTRY_FEATURE_DISABLED = "prompt_registry_feature_disabled"

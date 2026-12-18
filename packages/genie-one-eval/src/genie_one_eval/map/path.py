@@ -70,7 +70,7 @@ def unidentified_sql(obs: Observation) -> bool:
 
 def read_lineage(obs: Observation, reader: LineageReader | None) -> tuple[list[dict], str | None]:
     """(lineage rows, reason when unread). No SQL at all: nothing read, no reason. SQL with no
-    statement ID is never "no statement ran" (qa's F-050 request, observation 1.5: anything else
+    statement ID is never "no statement ran" (qa's request, observation 1.5: anything else
     is lineage_unread): its lineage is unread, and the identified statements are still read."""
     ids = statement_ids(obs)
     unidentified = unidentified_sql(obs)
@@ -113,7 +113,7 @@ def path_events(obs: Observation, lineage_rows: list[dict] = ()) -> list[PathEve
             tables.append(("sql_table", f"table:{name}", name, event_time(row)))
     # Genie One's own tool calls, labelled "observed"; None (the join pending or unread) shows
     # none. Every timed event, lineage tables, tool calls, citations and the answer, is merged in time
-    # order (F-101 review R4: a tool call inside the upper skew sits after the answer). The
+    # order (review R4: a tool call inside the upper skew sits after the answer). The
     # sort is stable, so a tie keeps that kind order: table, tool call, citation, answer. Untimed events
     # follow the timed ones in the same kind order, then the terminal error.
     calls = obs.genie_one_tool_calls or []

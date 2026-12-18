@@ -1,4 +1,4 @@
-"""CV1 problem A (a dev run, code b123bb736): a run whose set holds only a conversation item is judged by
+"""A run whose set holds only a conversation item is judged by
 its turns. Before the fix, publish read the plain asks only, so a conversation's repeats were no asks at all: the run
 read "ask: all 2 repeats errored" while its asking run succeeded and its question was graded. Synthetic run; recorded
 answers, as the ADR-113 conversation tests use."""

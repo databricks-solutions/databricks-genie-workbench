@@ -71,7 +71,7 @@ const CASES: [string, RunMlflow | undefined, string | null][] = [
   ["no mlflow field (a pre-1.12 backend)", undefined, null],
 ]
 
-describe("wi_m2_35 Not recorded in MLflow (AC-WI-M2-35.7, 35.8)", () => {
+describe("Not recorded in MLflow", () => {
   it.each(CASES)("wi_m2_35 the runs list: %s", async (_case, value, expected) => {
     await renderList(runSummary({ mlflow: value }))
     expect(q("g1e-run-mlflow")?.textContent ?? null).toBe(expected)

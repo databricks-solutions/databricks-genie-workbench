@@ -36,7 +36,7 @@ class Plant:
     old: str  # exact text, present once
     new: str
     test: str  # the pytest node id or -k expression that must fail, relative to the package
-    # The failure that counts (F-072 review r1 P2): a regex the first ``E`` line must match. The
+    # The failure that counts: a regex the first ``E`` line must match.
     # default is the test's own assertion; a crash, a collection or setup error never counts.
     expect: str = ASSERTION
 

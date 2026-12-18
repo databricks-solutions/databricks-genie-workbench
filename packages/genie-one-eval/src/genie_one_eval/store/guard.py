@@ -221,7 +221,7 @@ class SchemaGuard:
             raise OutsideSchemaError(f"refused: not an allowed statement: {sql.strip()[:80]}")
 
     def _without_replace_tail(self, tokens: list[Token]) -> list[Token]:
-        """The statement without its ADR-108 replace clause, when it ends in exactly the clause its
+        """The statement without its replace clause, when it ends in exactly the clause its
         MERGE target may carry (one of ours, by its last name part); otherwise the statement as is,
         so any DELETE left in it is refused below."""
         c = _Cursor(tokens)

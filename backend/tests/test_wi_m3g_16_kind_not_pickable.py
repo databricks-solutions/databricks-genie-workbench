@@ -51,7 +51,7 @@ def test_wi_m3g_16_6_a_stored_definition_naming_an_agent_stays_readable_and_reso
     assert [a.kind for a in parsed.assets] == ["genie_agent", "table"]
 
 
-# --- D6: a stored agent or dashboard entry is removed on save, with a notice, never refused ----
+# --- A stored agent or dashboard entry is removed on save, with a notice, never refused --------
 
 class _Reader:
     """The caller's reader: agents and dashboards keyed by ID, each with the tables it reads."""

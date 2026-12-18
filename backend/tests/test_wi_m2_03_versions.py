@@ -1,4 +1,4 @@
-"""option (c), app-backend (AC-WI-M2-03.13 to 03.15; api 1.13, uc 1.12, question_set 1.3).
+"""Question-set versions (api 1.13, uc 1.12, question_set 1.3).
 
 GET /question-sets lists each YAML version's dataset once as ``<scope> (v<sha8>)``, newest
 first; a run's question_set_name carries its version label; compareRuns compares like for

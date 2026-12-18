@@ -307,7 +307,7 @@ class GenieOneApiClient:
             token = refreshed or self._token(False)
             headers = {"Authorization": f"Bearer {token}", "Accept": "application/json", "User-Agent": user_agent(run_id)}
             # Read immediately before dispatch, after the credential: a slow token lookup (or a
-            # refresh after a 401) is spent from the same budget (F-065 lag fix r2).
+            # refresh after a 401) is spent from the same budget (lag fix r2).
             timeout = REQUEST_TIMEOUT_S
             if time_left is not None:
                 left = time_left()

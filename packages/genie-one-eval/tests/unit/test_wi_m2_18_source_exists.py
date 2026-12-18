@@ -68,7 +68,7 @@ def _one(scores):
     return scores[0]
 
 
-# --- AC-WI-M2-18.1 -------------------------------------------------------------------
+# --- -------------------------------------------------------------------
 
 
 def test_wi_m2_18_found_and_readable_gives_no_finding():
@@ -94,7 +94,7 @@ def test_wi_m2_18_one_row_per_repeat_no_repeat_0_and_errored_repeat_is_repeat_er
     assert source_exists(_q([("table_or_metric_view", REVENUE)]), [], _ctx(reader)) == []
 
 
-# --- AC-WI-M2-18.2 -------------------------------------------------------------------
+# --- -------------------------------------------------------------------
 
 
 def test_wi_m2_18_found_not_readable_is_hidden_with_missing_privilege():
@@ -145,7 +145,7 @@ def test_wi_m2_18_agent_and_snippet_sources_are_skipped():
     assert reader.calls == []
 
 
-# --- AC-WI-M2-18.3 -------------------------------------------------------------------
+# --- -------------------------------------------------------------------
 
 
 def test_wi_m2_18_key_term_found_in_another_questions_citation_metric_view_name():
@@ -263,7 +263,7 @@ def test_wi_m2_18_one_readable_definition_satisfies_the_term():
     assert (s.outcome, s.reason, s.evidence["findings"]) == ("pass", None, [])
 
 
-# --- AC-WI-M2-18.4 -------------------------------------------------------------------
+# --- -------------------------------------------------------------------
 
 
 def _assert_no_access(s, grant_id, obj):
@@ -302,7 +302,7 @@ def test_wi_m2_18_refused_effective_permissions_is_no_metadata_access_not_hidden
     _assert_no_access(s, "app_sp.effective_permissions.read_metadata", "main")
 
 
-# --- AC-WI-M2-18.4: a Page the reader has no way to read isn't a refusal --------------
+# --- : a Page the reader has no way to read isn't a refusal --------------
 
 
 def _assert_unreadable(s, unreadable):
@@ -456,7 +456,7 @@ def test_wi_m2_18_no_expected_sources_and_no_key_terms():
     assert (s.outcome, s.reason) == ("not_evaluable", "no_expected_sources")
 
 
-# --- AC-WI-M2-18.5 -------------------------------------------------------------------
+# --- -------------------------------------------------------------------
 
 
 def test_wi_m2_18_only_reads_and_privileges_asked_for_the_eval_principal():

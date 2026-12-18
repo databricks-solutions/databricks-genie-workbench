@@ -1,5 +1,4 @@
-"""MLflow evaluation datasets backed by Unity Catalog, one per YAML version and set kind (MLflow
-practices §3, package/question_set.yaml 1.3).
+"""MLflow evaluation datasets backed by Unity Catalog, one per YAML version and set kind.
 
 ``import_question_set`` turns a YAML question set into its version's dataset, written once and
 never deleted; only prepare calls it, so every dataset has a run. ``read_pinned`` reads a dataset once and returns its ID, digest
@@ -70,7 +69,7 @@ def _in_experiment(dataset, experiment_id: str):
 def import_question_set(question_set: QuestionSet, catalog: str, schema: str, experiment_id: str, *,
                         version: str):
     """The YAML version's dataset, ``dataset_<scope>__v<sha8>[__must_never_break]`` with ``version``
-    the file's SHA-256, written once (question_set 1.3, the human's option (c)). Raises whatever
+    the file's SHA-256, written once. Raises whatever
     MLflow raises, or ValueError for a refusal; prepare then stops the run
     (``mlflow_unavailable:dataset_import``). Never deletes: not a record, not a dataset.
 
@@ -83,9 +82,7 @@ def import_question_set(question_set: QuestionSet, catalog: str, schema: str, ex
     - Present, holding any record that isn't one of this YAML's (an edit by hand, a record of the
       other kind, or another file with the same ``<sha8>``): refused, with nothing written.
 
-    A plain-named dataset is never written: the name always carries the version. The name implies
-    the kind: a target name ending in ``__must_never_break`` is refused before any
-    call."""
+    A plain-named dataset is never written: the name always carries the version. The name implies the kind: a target name ending in ``__must_never_break`` is refused before any call."""
     name = dataset_ref(catalog, schema, question_set.scope, question_set.kind, version=version)
     wanted = records(question_set)
     try:
@@ -213,7 +210,7 @@ def _doc(value) -> dict:
 
 
 def _rows(frame) -> list[dict]:
-    # A list of records as is; anything else is the frame MLflow returns (no reflection: WI-M2-27).
+    # A list of records as is; anything else is the frame MLflow returns (no reflection).
     return list(frame) if isinstance(frame, (list, tuple)) else frame.to_dict("records")
 
 
@@ -232,7 +229,7 @@ def question_from_record(row: dict, untagged: str | None = None) -> tuple[Questi
         raise ValueError(f"question_set_ref: a dataset record's tags.set_kind must be target or must_never_break, got {kind!r}")
     # An unchecked expectation reads back as null, NaN or an empty value, or not at all: each is the field's default.
     fields = {k: v for k, v in expectations.items() if k in _EXPECTATIONS and not _empty(_as_read(v))}
-    # ADR-112 (mlflow_conventions datasets.benchmark 1.31): an authored record's answer and origin come back.
+    # An authored record's answer and origin come back.
     answer = _as_read(expectations.get(EXPECTED_RESPONSE))
     if not _empty(answer):
         fields["expected_answer"] = answer
@@ -283,8 +280,8 @@ def authored_record(question: Question, *, origin: str, graded_by: str | None = 
                     graded_wrong_by: str | None = None) -> dict:
     """One authored benchmark item as its record: the expected answer as ``expected_response``, its facts and sources,
     and the tags origin plus, when a Right verdict kept the answer, who graded it and the verdict's IDs. Empty values
-    are left out (same_record reads them as absent). No set_kind: a benchmark name implies target (1.25a). Lane B9
-   : ``graded_wrong_by``, who graded the answer Wrong and saved the question with its facts."""
+    are left out (same_record reads them as absent). No set_kind: a benchmark name implies target.
+    ``graded_wrong_by`` records who graded the answer Wrong and saved the question with its facts."""
     if origin not in AUTHORED_ORIGINS:
         raise ValueError("origin: an authored record's origin is chat or csv")
     expectations = {
@@ -293,8 +290,8 @@ def authored_record(question: Question, *, origin: str, graded_by: str | None = 
         "expected_sources": [s.model_dump(mode="json") for s in question.expected_sources],
         "reference_sql": question.reference_sql,
         EXPECTED_TOOL_CALLS: ([t.model_dump(mode="json") for t in question.expected_tools]
-                              if question.expected_tools is not None else None),  # 1.112
-        PERSONAS: _persona_expectations(question),  # 1.114
+                              if question.expected_tools is not None else None),
+        PERSONAS: _persona_expectations(question),
     }
     grading = {"graded_by": graded_by, "verdict_trace_id": verdict_trace_id,
                "verdict_assessment_id": verdict_assessment_id, GRADED_WRONG_BY: graded_wrong_by}
@@ -346,7 +343,7 @@ def _record_turns(inputs: dict, expectations: dict) -> list[dict] | None:
     return out
 
 
-PERSONAS = "personas"  # 1.114 (F-105's seam): an authored record's per-persona expectations
+PERSONAS = "personas"  # An authored record's per-persona expectations
 
 
 def _persona_expectations(question: Question) -> dict | None:
@@ -412,8 +409,7 @@ def record_fields(row: dict) -> dict:
 
 
 def record_conversation_fields(row: dict) -> dict:
-    """lane Q23 (ADR-113 increment 4, api BenchmarkRecordItem.turns): a conversation record's turns, each
-    {turn, question, expected_answer, expected_facts, expected_sources}, and its goal; {} for a single question."""
+    """A conversation record's turns, each {turn, question, expected_answer, expected_facts, expected_sources}, and its goal; {} for a single question."""
     inputs, expectations = _doc(row.get("inputs")), _doc(row.get("expectations"))
     turns = _record_turns(inputs, expectations)
     if not turns:

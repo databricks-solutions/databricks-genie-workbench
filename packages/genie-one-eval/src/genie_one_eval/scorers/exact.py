@@ -58,7 +58,7 @@ class ReferenceResult:
 
 def is_read_only(sql: str) -> bool:
     """Exactly one complete SELECT, WITH or VALUES statement with no write keyword outside
-    literals and comments (design §6.3 rule 8). Literals and comments are tokenized in one
+    literals and comments (rule 8). Literals and comments are tokenized in one
     pass, so neither can hide a second statement."""
     return sqlcheck.is_read_only(sql)
 
@@ -343,7 +343,7 @@ def row_match(obs: Observation, question: Question, reference: ReferenceResult |
     # With no answer rows to compare, the reference's size is still recorded, so the
     # question's reference shows beside the answer instead of reading as unrecorded.
     reference_size = {"reference_row_count": len(reference.rows), "reference_columns": len(reference.columns)}
-    # L2 step 3 (2b): a denial with no rows is the asker's access, not a wrong answer: not_evaluable, its evidence the
+    # step 3 (2b): a denial with no rows is the asker's access, not a wrong answer: not_evaluable, its evidence the
     # denied assets (the answer's table citations, or the reference's own object), never the answer's text.
     if any_access_denied([obs.final_answer]) and not any(r.row_count > 0 for r in obs.result):
         return _score(obs, "not_evaluable", ACCESS_BLOCKED, denied_assets=_denied_assets(obs),

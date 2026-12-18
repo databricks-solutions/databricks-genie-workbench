@@ -1,9 +1,9 @@
-"""Lane B26 (snippets in "Sources:"): a knowledge snippet Genie One cited names a
+"""(snippets in "Sources:"): a knowledge snippet Genie One cited names a
 source. It is listed with the answer's sources, it can be kept as an expected source, and a file declaring
-question_set 1.12 no longer refuses one (amends the lead's CD2a).
+question_set 1.12 no longer refuses one .
 
-How a snippet is matched is not settled: ADR-031 holds a snippet's ID unstable across asks, so an expected snippet
-is matched by its ID when the same ID is cited, and is never counted as missing until the human rules on what
+How a snippet is matched is not settled: holds a snippet's ID unstable across asks, so an expected snippet
+is matched by its ID when the same ID is cited, and is never counted as missing until it is determined what
 identifies a snippet. Its consistency rule (unstable) is unchanged.
 
 Synthetic data only.

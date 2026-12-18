@@ -1,4 +1,4 @@
-"""Shared test helpers: the recorded SPK-06 fixtures."""
+"""Shared test helpers for loading and managing fixtures."""
 
 import json
 import os
@@ -24,7 +24,7 @@ def fixture_names() -> list[str]:
 
 # --- the history round's contracts, while the trunk still holds the older versions ------------------
 # The engine already carries what these versions add (job_params 1.3, observation 1.4, diagnosis
-# 1.5, from architect's slice-005 branch). A test that compares the engine with a contract sets
+# 1.5). A test that compares the engine with a contract sets
 # these names aside only while the file in force is older, and compares exactly from that version
 # on, so the branch is green on both and nothing else may drift. Remove an entry once its version
 # is on the trunk.

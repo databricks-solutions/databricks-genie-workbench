@@ -197,7 +197,7 @@ class ModelCallCapReached(BaseException):
 
 
 class ModelCalls:
-    """The model requests a run's services sent, by kind (WI-M2-12 cost, F-041 review r1 P1-2).
+    """The model requests a run's services sent, by kind (cost).
     ``_route_completion`` ticks it before each attempt goes out, so a retry, a failed attempt and a
     refused reply each count; a client that can't be built sends nothing. A judge ticks once per call:
     MLflow retries inside it, and the gateway's usage rows hold each request (mlflow_conventions 1.9
@@ -333,7 +333,7 @@ def _route_completion(w, endpoint: str, messages: list[dict], *, run_id: str, re
                       attempts: int = MAX_ATTEMPTS, prepared_judge=None, judge_model: str | None = None,
                       response_format: dict | None = None, judge_fields_override: dict[str, Any] | None = None):
     """``read(response)`` of one chat completion on ``endpoint``, tried up to ``attempts`` times (MAX_ATTEMPTS unless the
-    caller bounds it lower: lane BR2, the brief planner's own repair is its second call); or, given
+    caller bounds it lower:, the brief planner's own repair is its second call); or, given
     ``judge`` (a prompt and its registered text), no completion: the judge built on the same route. Each request's
     gateway tags name its job, ``scope``, purpose (from ``kind``) and prompt (``prompt``, or the judge's).
 
@@ -345,7 +345,7 @@ def _route_completion(w, endpoint: str, messages: list[dict], *, run_id: str, re
     type at once (no retry), and ``_Exhausted`` when every attempt failed. Each attempt is counted in
     ``calls`` under ``kind`` before it is sent; a judge's one call is counted by its caller.
 
-    The SDK's own retries are off (F-041 review r2 R2-1): the OpenAI client
+    The SDK's own retries are off (review r2 R2-1): the OpenAI client
     retries a 429, a 5xx or a timeout inside one ``create``, where no count sees it, so the client
     is used only as ``with_options(max_retries=0)`` (a copy: the cached client is shared) and this
     loop is the only retry. A client still set to retry is refused before anything is sent."""
@@ -474,7 +474,7 @@ def _make_judge(prompt: GraderPrompt, text: str, rc, auth: dict, fields: dict[st
     # on every judge call, not here, so it can't be scoped to this build; the job's one OpenAI client
     # (llm_client.get_openai_client) passes its own key and never reads this one.
     os.environ.setdefault("OPENAI_API_KEY", "unused")
-    # Task 7 B+ (M9-4/5): an offline trial arm supplies its own make_judge fields on this same route; production never
+    # Task 7 B+ (-4/5): an offline trial arm supplies its own make_judge fields on this same route; production never
     # passes them, so its judges are built exactly as before.
     fields = fields or judge_fields(prompt, text)
     return mlflow.genai.make_judge(
@@ -570,7 +570,7 @@ class Judge:
             raise
         self.calls.used(self.kind, None)  # make_judge hands its usage block only to MLflow's telemetry
         try:
-            # JR-1 P1-6: the answer and sources are delimited data. W63: bounded in this process (JUDGE_CALL_BUDGET_S); the
+            # P1-6: the answer and sources are delimited data. W63: bounded in this process (JUDGE_CALL_BUDGET_S); the
             # bound is not sent in the body (judges.sampling.request_bounds stays empty, contract 1.51).
             feedback = within(JUDGE_CALL_BUDGET_S, lambda: judge(inputs=untrusted_inputs(fields)))
         except Exception as exc:  # MLflow's own retries are spent: the class only, never the text
@@ -771,13 +771,13 @@ def _generate_reply(response) -> str:
 
 
 class GenerateCompleter:
-    """One counted completer of the generate job: ``complete(prompt, fields) -> str``, slice 007's shape. It sends
+    """One counted completer of the generate job: ``complete(prompt, fields) -> str``, 's shape. It sends
     the prompt's registered text (``prompts``); a prompt the registry can't give is its code, before anything is sent.
 
     Built only by ``jobs/run_generate.py``. ``model`` is the gateway route's name it calls,
     so qualify records ``model`` and ``family`` (benchmark 1.1). Every request goes through
     ``_route_completion``: the SDK's own retries off, each attempt counted in ``calls`` under ``kind`` before
-    it is sent (F-041 R2-1). The prompt's text is the system message and ``fields``, as canonical JSON, the
+    it is sent (-1). The prompt's text is the system message and ``fields``, as canonical JSON, the
     one user message; the caller builds ``fields`` from its allow-list."""
 
     def __init__(self, workspace_client, endpoint: str, prompts: PromptRegistry, *, kind: str, calls: ModelCalls,

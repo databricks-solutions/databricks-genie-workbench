@@ -1,4 +1,4 @@
-"""JR-2 item 2 (taken by the lead): a Page's synonyms may carry a benchmark's key terms (business
+"""item 2 : a Page's synonyms may carry a benchmark's key terms (business
 vocabulary, not answers). The numbers and values in them stay gated as before. Today's code already allows it; this
 file pins it, and adds no behaviour.
 

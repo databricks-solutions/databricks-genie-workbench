@@ -1,8 +1,8 @@
-"""Deletion is a protected capability by name (qa's W-4 rerun on 6032bf7b, survivor S-3; the lead's
+"""Deletion is a protected capability by name (qa's rerun on 6032bf7b, survivor S-3; the lead's
 decision-w4-rerun-survivors.md): data for the shared guard kit (tests/unit/guardkit.py).
 
 qa's survivor: ``w.experiments.delete_experiment(e)``, the SDK's typed call, deletes every trace in
-the experiment and skips replace_trace's owner check, and no guard named it. So, as for F-065's
+the experiment and skips replace_trace's owner check, and no guard named it. So, as for
 deleter and raw HTTP: no name of a deleting method's shape is written anywhere in the engine
 package, in any reference form (call, attribute, alias, import, keyword, a definition, a string as
 getattr takes it), outside the two deleting sites:
@@ -11,7 +11,7 @@ getattr takes it), outside the two deleting sites:
 - tracing/build.py ``replace_trace``: ``delete_traces``, after the owner check.
 
 The shape is a deleting method's name, ``delete``, ``purge``, ``trash`` or ``permanent_delete``
-(the SDK's ``trash_space``, ``trash_alert``, ``trash`` and ``permanent_delete``; the human's guard-scope
+(the SDK's ``trash_space``, ``trash_alert``, ``trash`` and ``permanent_delete``; guard-scope
 ruling of 2026-11-02), alone or followed by ``_<words>``, leading underscores allowed. Evasive
 spellings (computed or encoded names) are out of scope by that ruling. Every routine of that start in the installed databricks-sdk services and
 MLflow fits it (checked below), so the shape can't miss one of theirs. Words that only start like it

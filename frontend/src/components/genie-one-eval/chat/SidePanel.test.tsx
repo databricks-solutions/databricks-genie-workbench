@@ -390,7 +390,7 @@ describe("the Benchmark tab", () => {
     expect(r.props.actions.save).toHaveBeenCalled()
   })
 
-  it("chat-3af: a conversation counts once in the summary, graded when every turn is Right-graded (chat-3aq: as the saved version counts it), waiting when any turn waits for facts", async () => {
+  it("a conversation counts once in the summary, graded when every turn is Right-graded (: as the saved version counts it), waiting when any turn waits for facts", async () => {
     const turn = (n: number, over: object) => ({ turn: n, question: `T${n}?`, expected_answer: null, expected_facts: [], expected_sources: [], ...over })
     const qs = [question("q1", { turns: [turn(1, { graded_by: "u" }), turn(2, { graded_by: "u" })] }),
       question("q2", { turns: [turn(1, { graded_by: "u" }), turn(2, { needs_facts: true })] })]

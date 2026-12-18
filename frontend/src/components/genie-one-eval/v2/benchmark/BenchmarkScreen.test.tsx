@@ -144,7 +144,7 @@ describe("wi_ux2_20 one set of answer-key words", () => {
     for (const [strength, word] of Object.entries(WORD_OF)) expect(KEY_STRENGTH_LABEL[strength as KeyStrength]).toBe(KEY_DISPLAY[word].word)
   })
 
-  it("wi_ux2_20 the glossary has each word the Benchmark shows, and a stored row's old term reads as one (AC-WI-UX2-20.1)", () => {
+  it("the glossary has each word the Benchmark shows, and a stored row's old term reads as one", () => {
     for (const [strength, word] of Object.entries(WORD_OF)) {
       const key = (LEVELS as readonly string[]).includes(strength) ? strength : LEVEL_TERM_OF[strength]
       expect(glossaryEntry(key)?.term, strength).toBe(KEY_DISPLAY[word].word)
@@ -163,7 +163,7 @@ describe("wi_ux2_20 one set of answer-key words", () => {
     for (const key of ["handoff_check", "not_scored"]) expect(glossaryEntry(key)!.explanation, key).toMatch(/^Not a level: /)
   })
 
-  it("wi_ux2_20 no glossary entry says governed, trusted, corroborated, Routing or Draft (AC-WI-UX2-20.4)", () => {
+  it("no glossary entry says governed, trusted, corroborated, Routing or Draft", () => {
     expect(GLOSSARY.filter((e) => OLD_WORDS.test(`${e.term} ${e.explanation}`)).map((e) => e.key)).toEqual([])
     expect(glossaryEntry("off_route")!.explanation).toContain("other than the Certified or Defined source")
     expect(glossaryEntry("golden_route")!.explanation).toContain("to the Certified or Defined source")
@@ -250,7 +250,7 @@ describe("wi_ux2_13 the scope's Benchmark", () => {
     expect(setAsideLineText(1, 8, 1)).toBe("Also: 1 more generated question was set aside and isn't among the 8")
   })
 
-  it("wi_m3g_34 given Defined keys, the card shows Defined between Certified and Inferred and the headline counts it (AC-WI-M3G-34.8)", async () => {
+  it("given Defined keys, the card shows Defined between Certified and Inferred and the headline counts it (AC-WI-M3G-34.8)", async () => {
     const live = ITEMS.filter(isAskable)
     const definedCount = live.filter((i) => i.key_strength === "trusted").length
     expect(definedCount).toBeGreaterThan(0)
@@ -273,7 +273,7 @@ describe("wi_ux2_13 the scope's Benchmark", () => {
     }
   })
 
-  it("lane B17: each count wraps with its key, never alone on a line, and no line starts with a separator", async () => {
+  it("lane each count wraps with its key, never alone on a line, and no line starts with a separator", async () => {
     await show()
     const parts = [...q("g1e-bench-scored")!.querySelectorAll<HTMLElement>('[data-testid="g1e-bench-split-part"]')]
     expect(parts.map((p) => p.textContent)).toEqual(
@@ -325,7 +325,7 @@ describe("wi_ux2_13 the scope's Benchmark", () => {
     expect(qa("g1e-bench-question").map((r) => r.textContent)).toEqual([expect.stringContaining("Means 3")])
   })
 
-  it("wi_ux2_13 a key-wrong question's Retired line links to its Benchmark fix, in the table and the panel (AC-WI-UX2-13.10)", async () => {
+  it("a key-wrong question's Retired line links to its Benchmark fix, in the table and the panel", async () => {
     api.listGenieOneEvalRuns.mockResolvedValue([
       fixRun("run-other-scope", 1, { scope_id: "another-scope" }),
       fixRun("run-on-v1", 1),
@@ -537,7 +537,7 @@ describe("wi_ux2_13 the scope's Benchmark", () => {
     expect(qa("g1e-bench-means").some((m) => m.textContent !== "Hidden")).toBe(true)
   })
 
-  it("lane Q10 the Needs review chip and the review line agree: nothing waits, so neither asks for a look", async () => {
+  it("the Needs review chip and the review line agree: nothing waits, so neither asks for a look", async () => {
     // Inferred and Not scored questions whose patterns the approval rule calls Ready or decided.
     withPatterns(patternCard({ section: "ready", decision: decision("reject") }))
     await show()
@@ -546,7 +546,7 @@ describe("wi_ux2_13 the scope's Benchmark", () => {
     expect(qa("g1e-bench-question-review")).toHaveLength(0)
   })
 
-  it("lane Q10 the Needs review chip counts the questions of the patterns the review line says wait", async () => {
+  it("the Needs review chip counts the questions of the patterns the review line says wait", async () => {
     await show()
     expect(text("g1e-review-start-line")).toMatch(/1 pattern/)
     expect(host.querySelector('[data-filter="needs_review"]')?.textContent).toMatch(/2$/)
@@ -1260,7 +1260,7 @@ describe("wi_ux2_13 the Benchmark's route", () => {
   })
 })
 
-describe("wi_ux2_20 ADR-058's words on the Benchmark", () => {
+describe("ADR-058's words on the Benchmark", () => {
   it("wi_ux2_20 the mapping: governed and trusted read Certified, corroborated Inferred, routing the Hand-off check, draft Not scored", () => {
     expect(Object.fromEntries(Object.entries(WORD_OF).map(([s, w]) => [s, KEY_DISPLAY[w].word]))).toEqual({
       governed: "Certified", trusted: "Certified", corroborated: "Inferred", routing: "Hand-off check", draft: "Not scored",
@@ -1408,7 +1408,7 @@ const BENCHMARK_STATES: GateState[] = [
   },
 ]
 
-describe.each(THEMES)("wi_ux2_13 the Benchmark through the quality gate's offline legs (AC-WI-UX2-13.12), %s", (theme) => {
+describe.each(THEMES)("the Benchmark through the quality gate's offline legs , %s", (theme) => {
   beforeEach(() => applyTheme(theme))
   afterEach(() => applyTheme("light"))
   for (const s of BENCHMARK_STATES) {
@@ -1447,7 +1447,7 @@ describe("wi_ux2_10 the Benchmark's scan", () => {
   })
 })
 
-describe("wi_ux2_27 Run benchmark on the Benchmark, for the version shown (AC-WI-UX2-27.1)", () => {
+describe("Run benchmark on the Benchmark, for the version shown", () => {
   const going = (benchmarkVersion: number) =>
     fixRun(STARTED_RUN, benchmarkVersion, { status: "running", phase: "ask", finished_at: null } as Partial<RunSummary>)
 

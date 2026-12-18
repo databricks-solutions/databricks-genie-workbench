@@ -1,4 +1,4 @@
-"""F-150 (decision 6 option A), end to end on the fakes: an owner's curated statement read at resolve is
+"""F-150, end to end on the fakes: an owner's curated statement read at resolve is
 what routing keys a cell with.
 
 resolve (the user's reader) -> the stored ``resolution.curated`` -> ``curated_sql.sources_of`` (the list generate

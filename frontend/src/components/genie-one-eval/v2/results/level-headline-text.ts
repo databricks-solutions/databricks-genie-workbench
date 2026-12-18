@@ -6,7 +6,7 @@ import { KEY_DISPLAY, WORD_OF_LEVEL } from "../benchmark/answer-key"
 export const rightOf = (figure: { value: number | null; evaluable: number }): number =>
   figure.value == null ? 0 : Math.round(figure.value * figure.evaluable)
 
-/** Why a card has no headline: a failed or cancelled run says so, never "not finished". LV1: a ready run whose
+/** Why a card has no headline: a failed or cancelled run says so, never "not finished". A ready run whose
  * levels hold no Certified or Defined question says the benchmark has none, never that one couldn't be checked. */
 export function noHeadlineText(card: Pick<LevelScorecard, "ready" | "status"> & { by_level?: readonly LevelAccuracy[] }): string {
   if (card.ready) {
@@ -46,7 +46,7 @@ export function apartText(row: LevelAccuracy): string {
   return `${rightOf(row)} of ${row.evaluable} right`
 }
 
-/** LV1 (benchmark.yaml §1 draft): an unscored question may still have a calculation or expected answer. */
+/** An unscored question (from benchmark.yaml) may still have a calculation or expected answer. */
 export function notScoredText(row: LevelAccuracy | undefined): string | null {
   if (row == null || row.total === 0) return null
   return row.total === 1

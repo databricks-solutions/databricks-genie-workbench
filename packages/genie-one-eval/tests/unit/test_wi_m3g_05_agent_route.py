@@ -1,4 +1,4 @@
-"""F-079 (G-BEN-08): a hand-off cell's routing key. The route asks the Genie Agent through the
+"""A hand-off cell's routing key. The route asks the Genie Agent through the
 Conversation API (a fake here) as the evaluation identity, keeps the agent's SQL and rows, and records strength
 ``routing``. ``SdkAgentAsker`` is the Conversation API adapter, on a fake ``w.genie``.
 """
@@ -153,7 +153,7 @@ def test_wi_m3g_05_route_cell_still_refuses_a_handoff_cell():
 def test_wi_m3g_05_route_cells_built_kinds_still_exclude_handoff():
     from genie_one_eval.jobs import generate_entry
 
-    # the job routes hand-off cells through route_agent (F-079 1.6b: test_wi_m3g_05_handoff_question), never route_cell
+    # The job routes hand-off cells through route_agent, never route_cell
     assert "agent_handoff" not in generate_entry.BUILT_ROUTE_TYPES
 
 

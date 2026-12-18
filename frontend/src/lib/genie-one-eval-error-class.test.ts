@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest"
 import { ApiError } from "./api"
 import { plainErrorWords } from "./genie-one-eval"
 
-describe("lane Q9: an upstream failure's detail", () => {
+describe("an upstream failure's detail", () => {
   it("drops a trailing exception class and keeps the words", () => {
     const words = plainErrorWords(new ApiError("Reading the question failed: RuntimeError", 502), "")
     expect(words).not.toMatch(/RuntimeError/)

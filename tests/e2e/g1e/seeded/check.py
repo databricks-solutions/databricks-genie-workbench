@@ -1,8 +1,8 @@
-"""The seeded twin's checker (WI-M3G-24, ADR-054 stage 1; package/seeded_defects.yaml ``twin`` and ``outcomes``).
+"""The seeded twin's checker (ADR-054 stage 1; package/seeded_defects.yaml ``twin`` and ``outcomes``).
 
 Scores one control, seeded, control sequence of runs on the frozen benchmark from their evidence, a file the lead
 exports from the runs' question results and diagnoses; it calls no workspace. The report holds each planted seed's
-outcome and the counts by category and tier, never an asset name, a value or an answer (AC-WI-M3G-24.4).
+outcome and the counts by category and tier, never an asset name, a value or an answer.
 
     python3 -I tests/e2e/g1e/seeded/check.py --plan <plan.json> --catalog <twin catalog> --evidence <evidence.json>
 
@@ -65,7 +65,7 @@ def _seed_outcome(outcomes: list[str]) -> str:
 
 
 def _refusal(evidence: dict) -> str | None:
-    """AC-WI-M3G-24.1: the frozen version, generated before the seeds went in, on every run."""
+    """The frozen version, generated before the seeds went in, on every run."""
     try:
         if _at(evidence["generated_at"]) >= _at(evidence["seeded_at"]):
             return "the benchmark version was generated at or after the seeds went in"

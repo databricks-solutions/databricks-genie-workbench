@@ -1,4 +1,4 @@
-"""WI-M2-20 AC-35 / AC-WI-M2-20.10: the draft trace (tracing/draft.py), one per draft
+""": the draft trace (tracing/draft.py), one per draft
 attempt, per package/mlflow_conventions.yaml 1.5 ``draft_trace``.
 
 Every trace is built into MLflow's local store under a tmp dir and read back; nothing reaches a

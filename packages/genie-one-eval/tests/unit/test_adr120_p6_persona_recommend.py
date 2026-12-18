@@ -1,4 +1,4 @@
-"""ADR-120 P6 (the lead's answer to FX-1): a persona's access diagnoses are recommended, one per asking group and asset.
+"""A persona's access diagnoses are recommended, one per asking group and asset.
 
 A persona's other categories stay out of recommend(). Synthetic diagnoses, questions and results only.
 """

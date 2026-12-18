@@ -43,7 +43,7 @@ afterEach(() => {
   container.remove()
 })
 
-describe("chat-3aq: Save and a grade pressed just before it", () => {
+describe("Save and a grade pressed just before it", () => {
   it("a late save cannot cancel the in-flight read of a newer draft or relabel it saved", async () => {
     const first = draftAt(2, false)
     const changed = { ...draftAt(3, false), benchmark_id: "b", base_version: 1 }
@@ -280,7 +280,7 @@ describe("Notebook writes belong to one draft and revision", () => {
   })
 })
 
-describe("CH-2: a live turn attaches to its parent item, never as a question of its own", () => {
+describe("a live turn attaches to its parent item, never as a question of its own", () => {
   const turnOne = { turn: 1, question: "Revenue?", expected_answer: null, expected_facts: [], expected_sources: [],
     expected_tools: [], needs_facts: false, graded_by: null, verdict_trace_id: null, verdict_assessment_id: null }
 

@@ -1,4 +1,4 @@
-"""Facts proposed from a Right answer (diagnosis plan §9 Phase 1, the root cause behind Task 5).
+"""Facts proposed from a Right answer.
 
 Deterministic, no model call: sentences of the answer's own prose that facts_match can check (contracts/checkable.py),
 headline first, then explicit comparisons. Never a value the text doesn't state, never a table row, nothing from a

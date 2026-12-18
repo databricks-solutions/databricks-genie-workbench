@@ -1,6 +1,6 @@
 """, app-backend's part: the route stubs and the backend models.
 
-The routes in design §5.3 return 501 with the flag on for an admin, 404
+The routes tested here return 501 with the flag on for an admin, 404
 with the flag off, 403 for a non-admin outside the group; the persona PUT is admins only
 (api 1.15 x-access), checked before the body is read., the
 backend half: every response and request model mirrors api 1.15/1.16 (the field-for-field

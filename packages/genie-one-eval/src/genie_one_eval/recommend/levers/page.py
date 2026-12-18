@@ -1,7 +1,7 @@
 """The page lever: a Genie One Page in Markdown, for the curator.
 
 A new or updated Page has a definition placeholder, the synonyms (the ``key_terms`` of every
-grouped diagnosis's question, F-049 r2 R5) and the related assets (the target's name). Conflicting
+grouped diagnosis's question) and the related assets (the target's name). Conflicting
 definitions get a consolidation with the cited and the expected sources (of every member) side by
 side. On a Page target (``update_page``, ``consolidate_pages``) the Page's current text is read
 through ``ctx.metadata.page``: a readable, published Page's text is ``current_text``, carried
@@ -9,7 +9,7 @@ whole in ``content`` at ``current_spans``; an unreadable Page (or no reader) or 
 current text, and a prerequisite says which. The lever never runs for Hidden from this identity:
 ``levers.build`` sends that to the access lever.
 
-F-049 r2: a draft fills only the one prose field each action marks (``Artifact.prose``): the
+: a draft fills only the one prose field each action marks (``Artifact.prose``): the
 definition of ``create_page`` and ``update_page``, the consolidated definition of
 ``consolidate_pages``. Everything else stays the template's. ``valid`` checks a draft as that
 prose: it holds no Markdown structure of its own (no heading, table row or field label).

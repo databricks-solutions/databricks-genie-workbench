@@ -109,7 +109,7 @@ def test_wi_m3g_26_the_same_cell_gives_byte_identical_sql_whatever_its_forecast_
 
 @pytest.mark.parametrize("measure", [COUNT_ALL, None])
 def test_wi_m3g_26_count_star_and_a_lookup_have_no_owners_definition_and_corroborate(measure):
-    """AC-WI-M3G-26.3 (review C P3-3): a cell whose measure has no owner's definition goes to the two writers. The
+    """AC-WI-M3G-26.3: a cell whose measure has no owner's definition goes to the two writers. The
     table's own COUNT(*) is the engine's, not an owner's: its source is table_columns, which the builder never reads as
     a definition, even under a certified table (benchmark 1.22)."""
     assert not levels.table_built(SEM, measure, "certified")

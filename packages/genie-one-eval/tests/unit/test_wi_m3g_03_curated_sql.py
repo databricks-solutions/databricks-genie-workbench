@@ -1,4 +1,4 @@
-"""WI-M3G-03 W-05: curated SQL from a Genie Agent's benchmarks and a dashboard's datasets
+"""Curated SQL from a Genie Agent's benchmarks and a dashboard's datasets
 (lanes/semantics/requirements.md R-02). A statement counts only as one read-only SELECT
 or WITH by sqlcheck; anything else is refused with its provenance."""
 

@@ -1,6 +1,6 @@
 """The Genie Agents Conversation API through the Databricks SDK (``w.genie``), for a hand-off cell's route
 (``route.route_agent``). ``workspace_client`` is the asking group's: the child task's own client
-(``group_ask.agent_child``, ADR-118 AU-4 decision 2), never the app service principal's.
+(``group_ask.agent_child``, AU-4 decision 2), never the app service principal's.
 
 One ask starts a conversation with the question and waits for the agent's message. Only a ``COMPLETED`` message
 naming its conversation and message is an answer (else ``AgentUnanswered``). Its first query attachment is the

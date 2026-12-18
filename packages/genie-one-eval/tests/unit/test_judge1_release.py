@@ -13,7 +13,7 @@ tests/fixtures/correctness_labelled.yaml, in test_lane_b8_judge_calibration.py).
   A judge whose agreement with the labels is under the bar fails the release.
 
 The quality judge (question_quality@5, generate's gate) has its release set here too,
-the 33 wording-only cases of the JL-2 draft with the labels the human accepted. Each case's fields are exactly what
+the 33 wording-only cases of the JL-2 draft with the labels that were accepted. Each case's fields are exactly what
 generate sends it (qualify.quality_input: the question, the asset's name and columns, and the measure with its owner's
 definition, or null), and the release check asks it as generate does (Judge.ask, the pick read by GenerateJudge). A
 pick-one judge's answer is scored pass or not pass through judged_outcome; its bar is benchmark.yaml calibration's,
@@ -227,7 +227,7 @@ def test_jl3_the_quality_set_is_the_33_wording_cases_with_both_outcomes_and_ever
     for c in cases:  # a label is the pick scored pass or not pass
         assert c["label"] == ("pass" if c["pick"] == "pass" else "fail"), c["id"]
     assert sum(c["label"] == "pass" for c in cases) == 15
-    # the human's JL-3 calls: W19 pass, W30 ambiguous, W32 and W33 ambiguous (no period is ambiguous)
+    # JL-3 calls: W19 pass, W30 ambiguous, W32 and W33 ambiguous (no period is ambiguous)
     picks = {c["id"]: c["pick"] for c in cases}
     assert (picks["W19"], picks["W30"], picks["W32"], picks["W33"]) == ("pass",) + ("judged_ambiguous",) * 3
 

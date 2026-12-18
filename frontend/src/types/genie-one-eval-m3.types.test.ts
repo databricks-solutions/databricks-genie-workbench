@@ -9,7 +9,7 @@ import { mismatches, parse, type Schema } from "../../test-support/g1e-parity"
 const here = dirname(fileURLToPath(import.meta.url))
 const tsSource = readFileSync(join(here, "index.ts"), "utf8")
 
-// Null where .harness/ is stripped (upstream); throws where it is present but broken.
+// Null where files are stripped (upstream); throws where they are present but broken.
 const contract = loadContract<{ info: { version: string }; components: { schemas: Record<string, Schema> } }>(
   "api/openapi.yaml",
 )

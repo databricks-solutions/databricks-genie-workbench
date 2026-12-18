@@ -1,7 +1,7 @@
 """Usage normalisation: canonical asset names and 30-day use as a planning weight.
 
-Port of the Ontology Map's usage module. Source: the ``ontology`` branch (ADR-026 records commit
-49643e2a), which no ref on origin serves, so this is written from design §6.18 steps 1 and 2 and
+Port of the Ontology Map's usage module. Source: the ``ontology`` branch (records commit
+49643e2a), which no ref on origin serves, so this is written from steps 1 and 2 and
 scope.yaml 1.0. Keep in sync with the source if the branch is published.
 
 - ``canonical_ref``: ``catalog.schema.name`` lower case with back-quotes removed, or None when the

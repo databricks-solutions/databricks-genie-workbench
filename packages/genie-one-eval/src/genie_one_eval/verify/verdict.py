@@ -1,7 +1,7 @@
 """A fix's verdict (19.4; uc 1.20 verifications, uc 1.64).
 
 Right and wrong are each question's combined verdict of the one answer check its expectations name
-(rules/answer.py, lane N's CD2f: rows_match with reference SQL, else facts_match), ``pass`` or ``fail``; a
+(rules/answer.py, 's CD2f: rows_match with reference SQL, else facts_match), ``pass`` or ``fail``; a
 question without one in a run isn't read there.
 
 RT-1 (the human's ruling 2026-12-06): the fix's questions are compared with a control set, the equal-sized set of
@@ -112,7 +112,7 @@ class Verdict:
     worse_reason: str | None = None
 
 
-# The reasons a verdict is Worse, as verification detail's worse_reason names them (openapi X.next).
+# The reasons a verdict is Worse, as verification detail's worse_reason names them (openapi).
 WORSE_MUST_NEVER_BREAK = "must_never_break"
 WORSE_RECOVERED_LESS = "recovered_less_than_control"
 WORSE_MORE_REGRESSED = "more_regressed_than_improved"

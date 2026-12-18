@@ -1,4 +1,4 @@
-"""Lane Q26g (package/diagnosis.yaml 1.17): an answer that went off its route, or never reached its
+"""An answer that went off its route, or never reached its expected source (from package/diagnosis.yaml 1.17): an
 expected source, is never diagnosed as conflicting definitions. The walk's question was handed to an out-of-scope
 Genie Agent, cited no expected source, and its repeats differed; it read "Conflicting definitions · Found the right
 sources". Synthetic names only."""

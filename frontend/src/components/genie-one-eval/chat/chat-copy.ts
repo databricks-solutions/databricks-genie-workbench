@@ -30,7 +30,7 @@ export const EXPECT_HELP = "What a right answer cites (a table, metric view, Gen
 /** A typed name, offered as a tool of that kind: "Add “pricing” as a skill". */
 export const typedAsText = (name: string, kind: "skill" | "mcp") => `Add “${name}” as ${kind === "skill" ? "a skill" : "an MCP server"}`
 
-// chat-3af (ADR-113 increment 4): a conversation held live, saved, and asked again.
+// chat-3af: a conversation held live, saved, and asked again.
 export const turnText = (n: number) => `Turn ${n}`
 export const FOLLOW_UP_LABEL = "A follow-up, in the same conversation"
 export const FOLLOW_UP_PLACEHOLDER = "Ask a follow-up…"
@@ -355,7 +355,7 @@ export function droppedKindWord(kind: string): string {
 }
 // W4-3, W4-5 (a4): each source that can't be kept, in words: its name or first line, never an anchor.
 export const NOT_KEPT_LEAD = "Not kept:"
-/** A knowledge snippet: no lasting ID (ADR-116 Q6), so a later answer can't be checked against it. */
+/** A knowledge snippet: no lasting ID, so a later answer can't be checked against it. */
 export function snippetNotKeptText(firstLine: string | null): string {
   const what = firstLine ? `A knowledge snippet ("${firstLine}")` : "A knowledge snippet"
   return `${what}: Genie One gives it no lasting ID, so a later answer can't be checked against it.`

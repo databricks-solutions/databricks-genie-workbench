@@ -17,7 +17,7 @@ T13 = "tests/unit/test_wi_m3g_13_rubric_and_key_adjudication.py::test_wi_m3g_13_
 T14 = "tests/unit/test_wi_m3g_14_calibration.py::test_wi_m3g_14_"
 
 PLANTS = [
-    # --- F-089: routing keys ---------------------------------------------------------
+    # Routing keys
     Plant("the adjudication runs on a routing key", RW,
           '    if question.key_strength == "routing":\n        return _score(obs, "not_evaluable", ROUTING_KEY)\n',
           "",
@@ -30,7 +30,7 @@ PLANTS = [
           '        return _relay(obs, "fail", RELAY_MISMATCH, rows_match=rows.reason)\n',
           '        return _relay(obs, "pass", rows_match=rows.reason)\n',
           T13 + "a_routing_key_whose_rows_mismatch_is_a_relay_finding"),
-    # --- F-089: key adjudication -----------------------------------------------------
+    # Key adjudication
     Plant("any pick counted as key wrong", RW,
           '    if score.evidence.get("pick") != KEY_WRONG_PICK:\n        return None\n',
           "",
@@ -39,7 +39,7 @@ PLANTS = [
           "    if question.key_strength is None or question.key_strength == \"routing\":\n",
           "    if False:\n",
           T13 + "a_key_adjudication_needs_a_generated_item_and_a_judged_pick"),
-    # --- F-089: rubric judges --------------------------------------------------------
+    # Rubric judges
     Plant("a rubric id of 8 hex digits", RB,
           "RUBRIC_ID_HEX_DIGITS = 12", "RUBRIC_ID_HEX_DIGITS = 8",
           T13 + "rubric_id_is_r_plus_the_first_12_hex_of_the_sha256_of_the_item_text"),
@@ -55,7 +55,7 @@ PLANTS = [
     Plant("a repeated item judged twice", RB,
           "    return list(dict.fromkeys(items))", "    return list(items)",
           T13 + "a_repeated_item_is_one_judge"),
-    # --- F-090: value-level pairs and kappa ------------------------------------------
+    # Value-level pairs and kappa
     Plant("kappa computed without the observed agreement", CA,
           "    observed = Fraction(both + neither, n)", "    observed = Fraction(both, n)",
           T14 + "cohens_kappa_of_perfect_agreement_is_1"),
@@ -71,7 +71,7 @@ PLANTS = [
     Plant("a planted wrong answer that keeps the key's values", CA,
           "    bumped = number + 1\n", "    bumped = number\n",
           T14 + "a_planted_wrong_answer_keeps_the_key_and_states_perturbed_values"),
-    # --- F-090: the bar and the pair minimum -----------------------------------------
+    # The bar and the pair minimum
     Plant("kappa exactly at the bar not counted", CA,
           "    if k < bar:\n", "    if k <= bar:\n",
           T14 + "kappa_exactly_at_the_bar_counts"),

@@ -12,7 +12,7 @@ never from a stored or forecast strength word (the human's term 2, baae21a53):
 An asset whose certification is unknown or deprecated is never built or curated, so none of its keys is certified;
 its cells are corroborated, a deprecated one's route flagged.
 
-From F-141 step d (benchmark 1.20) the job writes the level itself, never an old word (``WRITTEN_STRENGTHS``). A
+From step d (benchmark 1.20) the job writes the level itself, never an old word (``WRITTEN_STRENGTHS``). A
 stored word reads as its level through §1b's map and is never re-graded (``stored_level``); one
 carried onto what the job writes, a saved plan's forecast, is written as its level (``written``).
 """
@@ -121,7 +121,7 @@ SOURCE_STANDINGS = ("domain", "found_from_table", "explicit")  # AC-WI-M3G-34.9 
 
 
 def source_level(standing: str, *, confirmed: bool = False, source_certified: bool = False) -> str:
-    """AC-WI-M3G-34.9 (benchmark 1.36): the level of a curated statement from a Genie Agent or dashboard, by its
+    """ (benchmark 1.36): the level of a curated statement from a Genie Agent or dashboard, by its
     source's standing. In the scope's domain, or certified, it is Defined. Found only from a table and not certified, it
     is Defined when a second independent source confirms the same definition with no conflict, else Inferred. Never
     Certified: an agent's or dashboard's statement is never a certified MEASURE() proof. The one place this is computed;
@@ -140,7 +140,7 @@ _NAMED_VIAS = ("genie_agent", "dashboard")  # a table reached through a named ag
 
 
 def source_standings(resolution) -> dict[str, str]:
-    """AC-WI-M3G-34.9/34.12 (benchmark 1.36): each Genie Agent's or dashboard's standing in the scope, as the
+    """/34.12 (benchmark 1.36): each Genie Agent's or dashboard's standing in the scope, as the
     resolution recorded it, the strongest reason winning: ``domain`` (its tag reaches it), else ``found_from_table`` (it
     reads a scope table), else ``explicit`` (it is named in the definition, or reached through a table as a named
     agent's or dashboard's)."""
@@ -163,8 +163,8 @@ def source_standings(resolution) -> dict[str, str]:
 
 
 def measure_confirmed(record, measure: str | None) -> bool:
-    """AC-WI-M3G-34.10 (benchmark 1.36): whether a second independent source confirms ``measure``'s definition with
-    no conflict (F-140's more_sources on the merged table record). A conflict never confirms; no record, no measure, or
+    """ (benchmark 1.36): whether a second independent source confirms ``measure``'s definition with
+    no conflict ('s more_sources on the merged table record). A conflict never confirms; no record, no measure, or
     no other source is not confirmed."""
     if record is None or measure is None:
         return False
@@ -174,7 +174,7 @@ def measure_confirmed(record, measure: str | None) -> bool:
 
 
 def curated_level(certification: str, owner: str | None, standings, *, confirmed: bool = False) -> str | None:
-    """AC-WI-M3G-34.9/34.10: the level of a curated statement whose owner is ``owner`` (a Genie Agent or dashboard
+    """/34.10: the level of a curated statement whose owner is ``owner`` (a Genie Agent or dashboard
     ID), from its recorded standing and whether a second source confirms it. An owner with no recorded standing (or
     None) keeps the owner's level as before. The one function the route and the planner both call."""
     standing = (standings or {}).get(owner) if owner is not None else None

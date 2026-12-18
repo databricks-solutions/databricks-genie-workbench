@@ -79,7 +79,7 @@ def test_wi_m3_24_1_isolation_runs_on_cleared_and_opt_out_runs_alike(cleared):
     assert (row["scenario_id"], row["isolation_ok"], row["cleared"]) == ("-", False, cleared)
 
 
-# --- AC-WI-M3-24.2 recall, through the turn runner --------------------------------------------------------------------
+# Recall, through the turn runner
 
 def _route(target) -> Route:
     return Route(persona="analyst", run_as="g-analyst", target=target)
@@ -132,7 +132,7 @@ def test_wi_m3_24_3_carry_over_counts_changed_answers_and_those_citing_the_earli
     assert (changed, cited_earlier) == (2, 1)  # q2 and q3 changed; only q2 cites the earlier run's conversation
 
 
-# --- AC-WI-M3-24.4 a probe that errors ---------------------------------------------------------------------------------
+# A probe that errors
 
 def test_wi_m3_24_4_a_probe_that_errors_is_not_evaluable_and_the_rest_of_the_report_is_still_produced():
     class ProbeErrors(ConversationTarget):  # the setup answers; the probe, in its new conversation, errors
@@ -161,7 +161,7 @@ def test_wi_m3_24_4_a_setup_turn_that_errors_skips_the_probe_and_reads_probe_err
     assert memory.recall(SCENARIO_Q.memory_scenario, ran.probe, passed=None).reason == "probe_errored"
 
 
-# --- AC-WI-M3-24.5 recall never scores a question ----------------------------------------------------------------------
+# Recall never scores a question
 
 def test_wi_m3_24_5_recall_never_changes_a_questions_outcome():
     engine = FakeSqlEngine()

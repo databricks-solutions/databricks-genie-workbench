@@ -269,7 +269,7 @@ export const answerOutcomeOf = (value: CheckOutcomeValue | undefined): "pass" | 
   value === "pass" || value === "fail" ? value : null
 
 // The questions behind SCORECARD_EXAMPLE's tiles and layers. The facts check
-// never passes and is never uncalibrated (ADR-030 option A): fail or not evaluable.
+// never passes and is never uncalibrated: fail or not evaluable.
 export const M2_QUESTIONS: QuestionResult[] = [
   m2Question("q-07", "fail", { rows_match: "fail", facts_match: "not_evaluable", citation_match: "pass", consistency: "pass" }, "What was net revenue in Q3?"),
   m2Question("q-19", "fail", { rows_match: "pass", facts_match: "fail", citation_match: "pass", consistency: "pass" }, "Top 5 regions by bookings?"),

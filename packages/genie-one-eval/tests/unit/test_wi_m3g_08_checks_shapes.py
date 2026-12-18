@@ -1,4 +1,4 @@
-"""WI-M3G-08 W-02: the ported SQL shape rules behind `deterministic` (lanes/qualify/requirements.md
+"""The ported SQL shape rules behind `deterministic`
 R-01 "shape"). The first cases are Auto-Optimize's own (tests/unit/test_benchmark_quality.py @
 ae8c4367, lines 565 to 596); the rest pin what the port changed."""
 
@@ -73,7 +73,7 @@ def test_wi_m3g_08_checks_shape_a_back_quoted_call_is_found(sql, finding):
 
 
 def test_wi_m3g_08_checks_shape_a_back_quoted_tablesample_is_no_sampling():
-    """Batch 2 review P3-3: Databricks never reads a back-quoted name as the TABLESAMPLE clause. It is a call
+    """Databricks never reads a back-quoted name as the TABLESAMPLE clause. It is a call
     to a function off the stable list (G-BEN-03), so that, not sampling, is its finding."""
     assert shape_findings("SELECT `tablesample`(x) FROM t ORDER BY 1") == (NONDETERMINISTIC_FUNCTION,)
     assert shape_findings("SELECT a FROM t TABLESAMPLE (10 PERCENT)") == (SAMPLING,)

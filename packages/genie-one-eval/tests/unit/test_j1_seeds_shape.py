@@ -1,4 +1,4 @@
-"""JR-1 P0-3 (recommendation 1.11, ADR-116 A.1): an Auto-Optimize seed carries the question's shape, never its
+"""P0-3 (recommendation 1.11, A.1): an Auto-Optimize seed carries the question's shape, never its
 text or reference SQL, and passes the leakage gate at agent_author like any other artefact.
 
 Synthetic questions, routes and diagnoses only.

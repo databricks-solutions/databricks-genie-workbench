@@ -1,5 +1,5 @@
-"""F-141 step b (benchmark.yaml 1.19): routing reads the route type and the asset's
-certification, never a strength word (the human's term 2, baae21a53).
+"""F-141 step b: routing reads the route type and the asset's
+certification, never a strength word (the human's term 2).
 
 - AC-WI-M3G-34.6: a cell over an uncertified metric view is built by ``measure_sql`` as a certified one's is, with no
   model call, and its key is defined; a certified one's is certified.

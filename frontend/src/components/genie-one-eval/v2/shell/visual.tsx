@@ -120,7 +120,7 @@ export function CountChip({ selected, label, count, className, ...rest }: {
 /** A table: 13 text, cells padded 9 by 12, a 12 muted header row on the sunken background, in a bordered frame with the large radius. */
 export const DataTable = forwardRef<HTMLTableElement, HTMLAttributes<HTMLTableElement>>(function DataTable({ className, ...rest }, ref) {
   return (
-    // Lane Q27k (dev at 1440 px): the frame never grows past its column, so a wide table scrolls inside it (the Table's
+    // The frame never grows past its column (at 1440 px), so a wide table scrolls inside it (the Table's
     // own overflow-auto) and the page never scrolls sideways.
     <div className={cn("min-w-0 max-w-full overflow-hidden border border-default", RADIUS.card)} data-testid="g1e-table-frame">
       <Table

@@ -1,4 +1,4 @@
-"""A table's or view's semantics, from its columns and key constraints (AC-WI-M3G-26.1 amended
+"""A table's or view's semantics, from its columns and key constraints (amended
 2026-11-12 by the human; package/scope.yaml 1.5 ``table_semantics``).
 
 Pure over the payload it's handed: ``generate/semantics_read.py`` makes the one ``tables.get`` call, as the

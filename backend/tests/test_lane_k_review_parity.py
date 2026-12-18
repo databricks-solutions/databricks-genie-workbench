@@ -1,4 +1,4 @@
-"""Lane K (benchmark 1.29 ``approval``, api 1.63 ``PatternCard.section``): the backend's review calls the engine's one
+"""benchmark 1.29 ``approval`` and api 1.63 ``PatternCard.section``: the backend's review calls the engine's one
 approval rule (genie_one_eval.review_rule), and its level map is the engine's package/benchmark.yaml §1b, derived, not
 a second copy. The parity grid reads the card the route returns and compares it with the rule, so a backend that
 computes its own section and diverges is caught here."""

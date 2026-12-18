@@ -1,4 +1,4 @@
-"""WI-M2-28 AC-WI-M2-28.1: ensure_tables evolves an schema to uc/genie_one_eval.yaml@1.2."""
+""": ensure_tables evolves an schema to uc/genie_one_eval.yaml@1.2."""
 
 import re
 from dataclasses import replace

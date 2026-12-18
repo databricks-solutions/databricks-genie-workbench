@@ -1,4 +1,4 @@
-"""F-048 review r1 P1, the lead's fail-closed rule: owner reads leak no asset name, URL path,
+"""review r1 P1, fail-closed rule: owner reads leak no asset name, URL path,
 principal or owner string through ANY logger or stream.
 
 The certifying check crosses the real SDK and transport: a real ``WorkspaceClient``, the real
@@ -207,7 +207,7 @@ def test_wi_m2_19_owner_reads_leak_nothing_through_any_logger_or_stream(transpor
 
     def answer_and_add_a_late_handler(method, path):
         logging.getLogger("urllib3.connectionpool").addHandler(late)
-        # F-054's other half, inside the same call: the engine's records and an unrelated library's stay visible.
+        # other half, inside the same call: the engine's records and an unrelated library's stay visible.
         logging.getLogger("genie_one_eval.privacy_probe").info("engine record %s", "visible")
         logging.getLogger("thirdparty_lib.client").info("unrelated library record %s", "visible")
         return answer(method, path)

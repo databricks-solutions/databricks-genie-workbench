@@ -1,4 +1,4 @@
-"""WI-M3-05 and WI-M3-21.6 at 5.2: who each question is recorded as asking, failing closed.
+""" and.6 at 5.2: who each question is recorded as asking, failing closed.
 
 A question's persona is resolved before it is asked. ``base`` is the run's own asking group with no persona.
 A persona asks as its own asking group, through the asking run the group path submits (``group_ask.group_for``). When

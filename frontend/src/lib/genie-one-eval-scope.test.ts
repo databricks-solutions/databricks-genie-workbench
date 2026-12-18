@@ -65,7 +65,7 @@ describe("wi_m3g_16 picking (AC-05, Q-01)", () => {
     expect(scopeDomainOf({ ref: "Finance", name: "Finance" })).toEqual({ domain_id: null, tag_key: "Finance", name: "Finance" })
   })
 
-  it("lane Q26 a picked domain stores the name a person reads: its tag key's last segment, never a resource path", () => {
+  it("a picked domain stores the name a person reads: its tag key's last segment, never a resource path", () => {
     expect(scopeDomainOf({ ref: "Example Airline Commercial/Loyalty", name: "Loyalty" }))
       .toEqual({ domain_id: null, tag_key: "Example Airline Commercial/Loyalty", name: "Loyalty" })
     expect(scopeDomainOf({ ref: "Example Airline Commercial", name: "domains/0000-synthetic" }).name).toBe("Example Airline Commercial")
@@ -318,7 +318,7 @@ function changed(value: unknown): unknown {
   return { ...(value as object), "~": 1 }
 }
 
-describe("wi_m3g_16 the adoption rule at every boundary (review r1 P1-2, P1-3)", () => {
+describe("the adoption rule at every boundary", () => {
   it("wi_m3g_16 a create is adopted only at exactly version 1, a save only at exactly the shown version + 1", () => {
     expect(adoptVersionRef({ scope_id: SCOPE, version: 1 }, SCOPE, 1)).toBe(true)
     expect(adoptVersionRef({ scope_id: SCOPE, version: 3 }, SCOPE, 3)).toBe(true)
@@ -396,7 +396,7 @@ describe("wi_m3g_16 the adoption rule at every boundary (review r1 P1-2, P1-3)",
     expect(adoptBriefPlan(mutate(briefReply, path, value), SCOPE, 2, "Revenue by region")).toBe(false)
   })
 
-  // A save of the edited plan: stored on scope version 2 itself with plan 2 (lane M24j follow-up: no version written).
+  // A save of the edited plan: stored on scope version 2 itself with plan 2.
   const sentCells = [{ ...PLAN_EXAMPLE.cells[0], target_count: 7 }, PLAN_EXAMPLE.cells[1]]
   const request = { source: "edited" as const, brief: null, cells: sentCells, rubric_items: [] }
   const expectedSave = { scopeId: SCOPE, scopeVersion: 2, planVersion: 2, request }
@@ -436,7 +436,7 @@ describe("wi_m3g_16 the adoption rule at every boundary (review r1 P1-2, P1-3)",
   })
 })
 
-describe("wi_m3g_16 saving a scope keeps its whole definition (review r1 P1-1)", () => {
+describe("saving a scope keeps its whole definition", () => {
   const loaded = mutate(mutate(SCOPE_EXAMPLE.definition, ["personas"], ["analyst"]), ["cost_cap"], { asks: 17, model_calls: 19 })
   const screen = { domains: [], assets: [{ kind: "table" as const, ref: "main.demo.t" }] }
 
@@ -476,7 +476,7 @@ describe.skipIf(contract == null)("wi_m3g_16 the lists match the contract file (
   })
 })
 
-describe("wi_m3g_16 error copy from an allow-list (review r1 P1-5)", () => {
+describe("error copy from an allow-list", () => {
   const apiError = (status: number, body: unknown) => new ApiError("x", status, null, body)
   it("wi_m3g_16 a code reads only on a route and status that document it", () => {
     expect(routeErrorOf(apiError(422, { detail: "x", code: "asset_outside_scope", asset: "a" }), "planFromBrief")?.code).toBe("asset_outside_scope")
@@ -534,7 +534,7 @@ describe("wi_m3g_16 error copy from an allow-list (review r1 P1-5)", () => {
   })
 })
 
-describe("wi_m3g_16 the Generate gate (AC-11, AC-WI-M3G-16.3)", () => {
+describe("the Generate gate", () => {
   const saved = PLAN_EXAMPLE
   const open = { plan: saved, estimate: planEstimate, dirty: false, busy: false, refusedOverCap: false, started: false, rejected: false }
 
@@ -591,7 +591,7 @@ describe("wi_m3g_16 the Generate gate (AC-11, AC-WI-M3G-16.3)", () => {
   })
 })
 
-describe("wi_ux2_11 the pre-resolve cap estimate (AC-WI-UX2-11.5)", () => {
+describe("the pre-resolve cap estimate", () => {
   it("wi_ux2_11 counts a catalog or schema by its child_count and a data asset as one", () => {
     expect(capEstimateOf([
       { kind: "catalog", childCount: 40 },

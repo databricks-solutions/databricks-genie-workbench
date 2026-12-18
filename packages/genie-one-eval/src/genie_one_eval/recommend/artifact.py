@@ -36,11 +36,11 @@ class Artifact:
     prerequisites: tuple[tuple[str, str], ...] = ()
     reach: str = "asset"
     items: tuple[tuple[str, str | None, str], ...] = ()
-    # F-049 r2: the [start, end) spans of ``content`` where the owner's current text sits, in
+    #: the [start, end) spans of ``content`` where the owner's current text sits, in
     # the representation the lever wrote it (an SQL string literal's doubled quotes, Markdown as is).
     # The gate blanks exactly these; anything the engine adds outside them is checked.
     current_spans: tuple[tuple[int, int], ...] = ()
-    # F-049 r2: the one free-prose field a draft may fill, as its placeholder (once in ``content``).
+    #: the one free-prose field a draft may fill, as its placeholder (once in ``content``).
     # None: a draft replaces nothing in ``content`` (a comment's statements are checked whole). The
     # rest of a Page or domain plan (targets, terms, sources, the asset, domain and tag) is never
     # model text.
@@ -74,7 +74,7 @@ class LeverContext:
     domains: DomainReader | None = None
     eval_principal: str | None = None  # the evaluation identity a grant names
     questions: dict[str, "Question"] = field(default_factory=dict)  # question_id -> Question (seeds only)
-    # FX-1 (ADR-120 step 2): persona_id -> the persona's asking group's name, read from the run's persona
+    # (2): persona_id -> the persona's asking group's name, read from the run's persona
     # registry. A persona's access grant names its group, never <evaluation-identity>; a persona with no name here
     # gets the <asking-group> placeholder.
     asking_groups: dict[str, str] = field(default_factory=dict)

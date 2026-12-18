@@ -383,7 +383,7 @@ def test_j1_p2_6_scope_names_its_domain_by_code_point_order_not_the_evidence_ord
         assert (d.step, d.category, d.asset_ref) == (3, "out_of_scope_agent", "domain:finance")
 
 
-# --- RT-1 (diagnosis 1.22, the human's repeatability ruling): repeats that disagree are Genie One not being sure --------
+# --- (diagnosis 1.22, repeatability ruling): repeats that disagree are Genie One not being sure --------
 
 
 def test_rt1_repeats_that_disagree_on_the_rows_place_ambiguous_repeatable_not_a_wrong_query():
@@ -403,7 +403,7 @@ def test_rt1_every_repeat_failing_the_same_way_is_still_a_wrong_query():
 
 
 def test_rt1_an_ambiguous_question_proposes_the_repeatability_note():
-    """ADR-120 step 5: the cause's lever is the drafted note for the agent's author, so it proposes one."""
+    """step 5: the cause's lever is the drafted note for the agent's author, so it proposes one."""
     from genie_one_eval.contracts.diagnosis import Diagnosis
     from genie_one_eval.recommend import proposes_fix
 

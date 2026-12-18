@@ -1,4 +1,4 @@
-// F-092 browser check against the api 1.16 Prism mock through vite.
+// Browser check against the api 1.16 Prism mock through vite.
 // Every state of AC-05 to AC-13 in one call: the theme and width come from the
 // page (pw set-color-scheme, pw resize). Scope routes are answered here, shaped
 // like api 1.16's examples, with only the fields under test changed; every other
@@ -127,7 +127,7 @@ async page => {
     "q-brief": { get: scopeBody("q-brief", 2), brief: scopeError(422, "unrecognized_code") },
     "q-brief-version": { get: scopeBody("q-brief-version", 2), brief: plan("q-brief-version", 999, { source: "brief", plan_version: null, brief: "Revenue", cells: [cell("c-0123456789abcdef", "main.other.wrong_version", "comparison", "metric_view", "governed", 77)] }) },
     "q-saved-fields": { get: scopeBody("q-saved-fields", 2), savePlan: (body) => plan("q-saved-fields", 3, { plan_version: 2, source: body.source, cells: body.cells.map((c) => ({ ...c, asset_ref: "main.other.changed_asset" })) }) },
-    // F-092 P1-6: another writer advances the scope, so our write's reply skips a version and is refused.
+    // Another writer advances the scope, so our write's reply skips a version and is refused.
     "r-plan-save": { get: scopeBody("r-plan-save", 2), savePlan: (body) => plan("r-plan-save", 4, { plan_version: 3, source: body.source, cells: body.cells }) },
     "r-scope-save": { get: scopeBody("r-scope-save", 2), saveSkip: 2 },
     "r-resolve": { get: scopeBody("r-resolve", 2, { resolution: null, readiness: null, plan: null }), resolveSkip: 2 },
@@ -313,7 +313,7 @@ async page => {
       await click("g1e-plan-save")
       await page.waitForSelector("[data-testid='g1e-plan-stale']")
     }],
-    // F-092 P1-6: one stale state at every versioned boundary, Load the latest the only way out.
+    // One stale state at every versioned boundary, Load the latest the only way out.
     ["stale-plan-save", scopeUrl("r-plan-save", "plan"), "g1e-plan-estimate", "g1e-scope-screen", null, async () => {
       await editFirstCount("6")
       await click("g1e-plan-save")

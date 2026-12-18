@@ -12,7 +12,7 @@ const VERDICT_WORDS = { right: "Right", wrong: "Wrong" } as const
 export function SavedGrade({ result, testId, onConfirm }: {
   result: Pick<QuestionResult, "saved_grade" | "disagrees"> | null
   testId: string
-  /** Lane M24d (the "confirm it" takes the person to the answer's verdict; without it, words only. */
+  /** The "confirm it" button takes the person to the answer's verdict; without it, only words show. */
   onConfirm?: () => void
 }) {
   const verdict = result?.saved_grade?.verdict

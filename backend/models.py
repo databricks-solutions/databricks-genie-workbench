@@ -1171,7 +1171,7 @@ class RunMap(BaseModel):
 
 
 class OwnerSource(BaseModel):
-    """api 1.70: one ADR-039 owner source and whether it grants."""
+    """api 1.70: one owner source and whether it grants."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -1358,9 +1358,9 @@ class GenieOneEvalConfig(BaseModel):
     caller_is_admin: bool = False
     # api 1.54: when the grant probes behind this checklist started (UTC); the cache's probe, never the request.
     checked_at: datetime | None = None
-    # api 1.70: each ADR-039 owner source's state for this install.
+    # api 1.70: each owner source's state for this install.
     owner_sources: list[OwnerSource] = Field(default=[], exclude_if=lambda value: not value)
-    # 1.163 (ADR-119 decision 7): the ship guard, G1E_RUN_GRANTS_AS_ME; off unless the app setting is on.
+    # api 1.163: the ship guard, G1E_RUN_GRANTS_AS_ME; off unless the app setting is on.
     run_grants_as_me: bool = False
     # api 1.158: one Setup row pair per group in use; [] when none.
     act_as: list[ActAsRow] = Field(default=[], exclude_if=lambda value: not value)
@@ -1617,9 +1617,12 @@ class ReviewChatMessage(BaseModel):
     guide_citations: list[ReviewChatGuideRef]
     ui_elements: list[ReviewChatDestination]
     blocks: ReviewChatBlocks = Field(default=None, exclude_if=lambda value: value is None)
+    note: str = Field(default=None, min_length=1, max_length=280, exclude_if=lambda value: value is None)
 
     @model_validator(mode="after")
     def check_projection(self):
+        if self.note is not None and (self.role != "assistant" or not self.verified or not self.note.strip()):
+            raise ValueError("Only a verified assistant reply carries a note")
         if self.blocks is None:
             return self
         handles = {ref.handle for ref in self.evidence_citations}
@@ -1708,7 +1711,7 @@ class DraftPersonaExpectation(BaseModel):
     expected_sources: list[DraftSource] | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
-# Lane B19 (M16's finding 9; question_set draft.bounds): the product's input bounds. QUESTION_MAX_CHARS is the one
+# The product's input bounds. QUESTION_MAX_CHARS is the one
 # question bound, the live ask's request bound and the draft's, so a question asked live can always be saved. The drafts
 # core enforces the draft's (genie_one_eval_drafts._check_bounds), naming the field and the limit.
 QUESTION_MAX_CHARS = 2000
@@ -1767,7 +1770,7 @@ class DraftQuestion(BaseModel):
     expected_facts: list[str]
     expected_sources: list[DraftSource]
     expected_tools: list[DraftTool] = []  # api 1.112; empty: none expected
-    # ADR-112 (question_set draft.question): a question stored before these read as typed in Chat, ungraded.
+    # A question stored before these read as typed in Chat, ungraded.
     origin: Literal["chat", "csv", "generated"] = "chat"  # 1.39: generated, a generated benchmark's item
     needs_facts: bool = False
     graded_by: str | None = None
@@ -1789,7 +1792,7 @@ class DroppedCitation(BaseModel):
 
 
 class Draft(BaseModel):
-    """A draft the caller owns: only its owner reads or edits it (anyone else is 404). ADR-112: it saves into its
+    """A draft the caller owns: only its owner reads or edits it (anyone else is 404). It saves into its
     authored benchmark (``benchmark_id``), writing ``base_version`` + 1; with no target its first save starts one."""
 
     draft_id: str = Field(pattern=r"^[0-9a-f]{32}$")
@@ -1816,7 +1819,7 @@ class DraftEditResult(Draft):
 
 
 class CsvRowReport(BaseModel):
-    """ADR-112 BM3: one data row of a CSV import, numbered from 1 (the first row after the header)."""
+    """One data row of a CSV import, numbered from 1 (the first row after the header)."""
 
     model_config = ConfigDict(extra="forbid")
     row: int = Field(ge=1)
@@ -2067,8 +2070,7 @@ class LiveAnswerCitation(BaseModel):
 
 
 class LiveAnswerTool(BaseModel):
-    """api 1.122: one tool a live answer called, as the gateway join observed it. api 1.191 (lane TT1,
-    observation 1.32): ``service`` is None for a call the trace table established from a turn's own tool span."""
+    """api 1.122: one tool a live answer called, as the gateway join observed it. api 1.191 (observation 1.32): ``service`` is None for a call the trace table established from a turn's own tool span."""
     model_config = ConfigDict(extra="forbid")
     service: str | None
     tool: str
@@ -2158,7 +2160,7 @@ class MissingGrantsError(BaseModel):
     missing_grants: list[str]
     # api 1.9: absent on the missing-grants 409, never null; set on the refused opt-out
     #.
-    # Lane Q27e (api 1.142): run_going, a run of the same set queued or running.
+    # api 1.142: run_going, a run of the same set queued or running.
     # NIGHT-1: asking_group_cannot_read, the asking group confirmed unable to read a scope asset.
     code: Literal["clear_history_not_declared", "run_going", "act_as_missing", "no_asking_group",
                   "asking_group_cannot_read"] | SkipJsonSchema[None] = Field(
@@ -2803,7 +2805,7 @@ class RunProgress(BaseModel):
     recent: list[RecentAsk] = Field(default=[], max_length=RECENT_ASKS)
 
 
-# ----- responses (x-milestone M2; the routes return 501 until WI-M2-13 fills them) -----
+# ----- responses (the routes return 501 when empty) -----
 # Value lists come from package/diagnosis.yaml and package/recommendation.yaml; a
 # wi_m2_28 contract test keeps them equal.
 
@@ -3109,7 +3111,7 @@ class RepeatSources(BaseModel):
     extra: list[SourceItem]
 
 
-# api 1.128: ConversationTurn's ground_truth names QuestionGroundTruth; lane CV2: its sources name QuestionSources and its
+# api 1.128: ConversationTurn's ground_truth names QuestionGroundTruth; its sources name QuestionSources and its
 # repeats' error ObservationError, each defined after it, so both are rebuilt here
 ConversationTurnRepeat.model_rebuild()
 ConversationTurn.model_rebuild()
@@ -3254,7 +3256,7 @@ class RunComparison(BaseModel):
 # fields. An inline object property is dict[str, Any], as the mirror test compares it. A
 # list default is the contract's own `[]` (pydantic copies it per instance).
 
-# 1.46 (F-141 step c): the levels certified, defined and inferred beside the words stored before them, which a
+# api 1.46: the levels certified, defined and inferred beside the words stored before them, which a
 # reader shows through package/benchmark.yaml §1b.
 KeyStrength = Literal["governed", "trusted", "corroborated", "routing", "draft", "certified", "defined", "inferred"]
 HeadlineStrength = Literal["governed", "trusted", "certified"]
@@ -3391,7 +3393,7 @@ class PlanCellSeed(BaseModel):
 
 
 class PlanCellCross(BaseModel):
-    """api 1.67: mirrors package/scope.yaml 1.26 plan_cell.cross. X.next (scope 1.42): ``kind`` is ratio (the default) or
+    """api 1.67: mirrors package/scope.yaml 1.26 plan_cell.cross. ``kind`` is ratio (the default) or
     grouped_by, whose second_measure is None."""
 
     model_config = ConfigDict(extra="forbid")
@@ -3569,7 +3571,7 @@ class GoldenRouteCrossPart(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     asset_ref: str
-    measure: str | None  # X.next (benchmark 1.53): null for a grouped_by dimension part
+    measure: str | None  # benchmark 1.53: null for a grouped_by dimension part
     level: Literal["certified", "defined", "inferred"]
 
 
@@ -3583,7 +3585,7 @@ class GoldenRouteCrossJoin(BaseModel):
 class GoldenRouteCrossCombination(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    op: Literal["ratio", "grouped_by"]  # X.next (benchmark 1.53)
+    op: Literal["ratio", "grouped_by"]  # benchmark 1.53: grouped_by is an operation
 
 
 class GoldenRouteCross(BaseModel):
@@ -3669,7 +3671,7 @@ class Qualification(BaseModel):
 
 
 class ItemCorrection(BaseModel):
-    """1.102 (ADR-112 phase 2b): a person's correction of a generated item's ground truth."""
+    """api 1.102: a person's correction of a generated item's ground truth."""
 
     model_config = ConfigDict(extra="forbid")
     expected_answer: str | None
@@ -3799,8 +3801,7 @@ BenchmarkCoverage.model_rebuild()  # its excluded_detail names GenerateExcludedD
 
 
 class GenerateSummary(BaseModel):
-    """1.15: mirrors package/benchmark.yaml GenerateSummary (generate_runs.summary_json,
-    AC-WI-M3G-10.2)."""
+    """1.15: mirrors package/benchmark.yaml GenerateSummary (generate_runs.summary_json)."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -3831,8 +3832,7 @@ class GenerateSummary(BaseModel):
 
 
 class GenerateProgress(BaseModel):
-    """1.37: mirrors package/benchmark.yaml 1.16 GenerateProgress (generate_progress.progress_json,
-    AC-WI-UX2-11.8)."""
+    """1.37: mirrors package/benchmark.yaml 1.16 GenerateProgress (generate_progress.progress_json)."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -3942,7 +3942,7 @@ class ScopeDefinitionInput(BaseModel):
     rubric_items: list[NonEmptyStr] = []
     user_timezone: str | None = None
     asset_cap: int = Field(default=500, ge=1)
-    # Review r1 P0-2: may be omitted, never null.
+    # May be omitted, never null.
     cost_cap: Annotated[ScopeCostCap | SkipJsonSchema[None], BeforeValidator(_not_null)] = Field(
         default=None, exclude_if=lambda value: value is None)
 
@@ -4265,9 +4265,8 @@ class PersonaSuggestions(BaseModel):
 
 
 class PersonaUpsertRequest(BaseModel):
-    """PUT /scopes/{scope_id}/personas/{persona_id}, admins only. F-098 holds name,
-    role_group and description to allow-lists (requirements-f098.md AC-06, Q-02), which
-    api 1.17 states: the role group is printed into SQL a person runs."""
+    """PUT /scopes/{scope_id}/personas/{persona_id}, admins only. Contains name,
+    role_group and description in allow-lists. api 1.17 states: the role group is printed into SQL a person runs."""
 
     name: Annotated[str, AfterValidator(checked_persona_name)] = Field(
         min_length=1, json_schema_extra=PERSONA_NAME_SCHEMA)
@@ -4524,7 +4523,7 @@ class Resolution(BaseModel):
     def from_stored(cls, data: dict[str, Any]) -> "Resolution":
         """A stored resolution as the API serves it: scope 1.23's curated statements dropped, never served, since the
         resolving user's token read them (api Resolution has no such field). The one place they're dropped."""
-        # lane Q26k (scope 1.37, ADR-117 Q1): the domains' owners, read with the resolving person's token, aren't
+        # scope 1.37: the domains' owners, read with the resolving person's token, aren't
         # served either; a person's screen reads the current owners live (GET /owners).
         return cls.model_validate({k: v for k, v in data.items() if k not in ("curated", "domain_owners")})
 
@@ -4562,7 +4561,7 @@ class GrantRunRequest(BaseModel):
 
 
 class GrantStatementResult(BaseModel):
-    """1.163 (ADR-119 decision 4): one statement's own result, in words."""
+    """api 1.163: one statement's own result, in words."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -4655,7 +4654,7 @@ class TraceTableSetting(BaseModel):
 
 
 class DefaultAskingGroupSaveRequest(BaseModel):
-    """api 1.206 (the human's SU-1 (b)): the default asking group to set; null or empty clears it (no default)."""
+    """api 1.206: the default asking group to set; null or empty clears it (no default)."""
 
     model_config = ConfigDict(extra="forbid")
 

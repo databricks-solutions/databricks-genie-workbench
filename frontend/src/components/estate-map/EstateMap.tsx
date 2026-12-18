@@ -1,8 +1,8 @@
-// Ported from frontend/src/ontology/components/EstateGraph.tsx at commit 49643e2a (ontology branch), ADR-026.
+// Ported from frontend/src/ontology/components/EstateGraph.tsx at commit 49643e2a (ontology branch).
 // Keep in sync: a read-only subset of the source's drawing. When the source changes, re-port it and
 // update this header. Local changes: only read-only drawing is taken (no expand API, drafts, approve,
 // drag or search); domains and sub-domains draw as regions over the tree layout; the run map's path
-// overlay (observed path, golden route, expected and ghost nodes, step order, heat) is added (F-161).
+// overlay (observed path, golden route, expected and ghost nodes, step order, heat) is added.
 /**
  * The read-only estate map: the ported model and tree layout, drawn as regions (a domain holding its
  * sub-domains, each holding its assets) with the run's path over them. Every node is focusable and shows its

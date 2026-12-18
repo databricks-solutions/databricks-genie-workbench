@@ -1,4 +1,4 @@
-"""The MEASURE builder (AC-WI-M3G-03.2 and 03.4; package/benchmark.yaml 1.0
+"""The MEASURE builder (and 03.4; package/benchmark.yaml 1.0
 ``key_strengths.governed``): one read-only SELECT over a metric view, with no model call. It is the
 engine's one writer of metric view SQL: a measure by its dimensions, a lookup of dimensions with no measure,
 and, in ``values_sql``, a dimension's distinct values; every shape is a case of

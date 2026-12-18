@@ -43,7 +43,7 @@ import type { CheckOutcome, GrantStatus } from "@/types"
 import { AI_GATEWAY_GRANT, AI_GATEWAY_REASON, CONFIG_EXAMPLE, MISSING_REQUIRED_GRANT, RUN_DETAIL_EXAMPLE, config, runSummary } from "@/components/genie-one-eval/fixtures"
 import { buildAppRouteUrl, parseAppRoute, routesEqual } from "./navigation"
 
-describe("wi_m1_18 launch estimate (WI-M1-18)", () => {
+describe("launch estimate", () => {
   it("wi_m1_18 calls are questions × repeats and time is calls ÷ 7.6 minutes", () => {
     expect(estimateRun(50, 2)).toEqual({ calls: 100, minutes: 13 })
     expect(estimateRun(42, 2)).toEqual({ calls: 84, minutes: 11 })
@@ -82,7 +82,7 @@ describe("wi_m1_18 launch estimate (WI-M1-18)", () => {
   })
 })
 
-describe("wi_m1_15 polling rules (WI-M1-15)", () => {
+describe("polling rules", () => {
   it("wi_m1_15 polls every 5 s and backs off 10, 20, 40, then 60 s on errors", () => {
     expect([0, 1, 2, 3, 4, 9].map(nextPollDelay)).toEqual([5000, 10000, 20000, 40000, 60000, 60000])
   })
@@ -104,7 +104,7 @@ describe("wi_m1_15 polling rules (WI-M1-15)", () => {
 
   it("wi_m1_15 ?view=genie-one-eval opens the view and carries run and tab", () => {
     expect(parseAppRoute("?view=genie-one-eval")).toEqual({ view: "genie-one-eval" })
-    // From WI-M2-14 an unknown tab opens Overview.
+    // An unknown tab opens Overview.
     expect(parseAppRoute("?view=genie-one-eval&run=r1&tab=bogus")).toEqual({ view: "genie-one-eval", runId: "r1", evalTab: "overview" })
     const route = { view: "genie-one-eval" as const, runId: "r1", evalTab: "questions" as const }
     const url = buildAppRouteUrl(route, "https://app.example.com/?view=list")
@@ -129,13 +129,13 @@ describe("wi_m1_15 polling rules (WI-M1-15)", () => {
   })
 })
 
-describe("wi_m1_15 reason codes (WI-M1-15, ADR-107)", () => {
+describe("reason codes", () => {
   const ADR_107_CODES = [
     "no_sql", "no_reference_sql", "reference_failed", "no_result", "no_expected_sources",
     "column_count", "row_count", "rows_differ", "projection_too_large", "reference_no_access", "no_answer_sql",
   ]
 
-  it("wi_m1_15 every ADR-107 code has plain words, never the raw code", () => {
+  it("every ADR-107 code has plain words, never the raw code", () => {
     for (const code of ADR_107_CODES) {
       const text = reasonText(code)
       expect(text, code).toBeTruthy()
@@ -155,7 +155,7 @@ describe("wi_m1_15 reason codes (WI-M1-15, ADR-107)", () => {
     expect(reasonText("repeat_error")).toBe("The repeat errored before the check could run")
   })
 
-  it("wi_m1_22 the row check's codes say what projection matching found (ADR-034)", () => {
+  it("the row check's codes say what projection matching found", () => {
     expect(reasonText("column_count")).toBe("Fewer columns than the reference, or a different number where the question asks for an exact match")
     expect(reasonText("rows_differ")).toBe("No set of the answer's columns reproduces the reference rows")
     expect(reasonText("projection_too_large")).toBe(
@@ -227,7 +227,7 @@ describe("wi_m1_15 reason codes (WI-M1-15, ADR-107)", () => {
     expect(missingGrantOf("no_access:eval_sp.genie_agents.can_view", [AI_GATEWAY_GRANT])).toBeNull()
   })
 
-  it("wi_m2_22 a no_access:<grant id> reason finds its grant row by exact id, and nothing else does (ux-spec missing-grant reasons)", () => {
+  it("a no_access:<grant id> reason finds its grant row by exact id, and nothing else does", () => {
     expect(missingGrantOf(AI_GATEWAY_REASON, [CONFIG_EXAMPLE.grants[0], AI_GATEWAY_GRANT])).toBe(AI_GATEWAY_GRANT)
     expect(missingGrantOf(`no_access:${AI_GATEWAY_GRANT.id}.extra`, [AI_GATEWAY_GRANT])).toBeNull()
     expect(missingGrantOf("no_access:app_sp.system_ai_gateway", [AI_GATEWAY_GRANT])).toBeNull()
@@ -247,7 +247,7 @@ describe("wi_m1_15 reason codes (WI-M1-15, ADR-107)", () => {
   )
 })
 
-describe("wi_m1_17 checklist ordering (WI-M1-17)", () => {
+describe("checklist ordering", () => {
   it("wi_m1_17 lists missing items first, required before optional", () => {
     const sorted = sortGrants([...CONFIG_EXAMPLE.grants, MISSING_REQUIRED_GRANT])
     expect(sorted.map((g) => g.id)).toEqual([
@@ -265,7 +265,7 @@ describe("wi_m1_17 checklist ordering (WI-M1-17)", () => {
   })
 })
 
-describe("wi_m1_19 accuracy reads answer_accuracy (WI-M1-19, ADR-030)", () => {
+describe("accuracy reads answer_accuracy", () => {
   it("wi_m1_19 the figure is answer_accuracy with its coverage", () => {
     expect(accuracyText(runSummary())).toBe("75% (3 of 4 evaluable)")
     expect(accuracyText(runSummary({ answer_accuracy: { value: 1, evaluable: 2, total: 5 } }))).toBe("100% (2 of 2 evaluable)")
@@ -290,8 +290,8 @@ describe("wi_m1_19 accuracy reads answer_accuracy (WI-M1-19, ADR-030)", () => {
   })
 })
 
-describe("wi_m1_20 reference data access reason (WI-M1-20, ADR-032)", () => {
-  it("wi_m1_20 names the identity, the object and the grants (AC-WI-M1-20.3)", () => {
+describe("reference data access reason", () => {
+  it("names the identity, the object and the grants", () => {
     const check: CheckOutcome = { check_id: "rows_match", outcome: "not_evaluable", reason: "reference_no_access", object: "main.finance.revenue" }
     expect(reasonText(check.reason, check)).toBe(
       "The reference query can't run as the app service principal: it can't read main.finance.revenue. Grant it USE CATALOG, USE SCHEMA and SELECT on that object, or fix the query.",
@@ -316,7 +316,7 @@ describe("wi_m1_20 reference data access reason (WI-M1-20, ADR-032)", () => {
   })
 })
 
-describe("wi_m1_24 checklist readiness (WI-M1-24, ADR-035)", () => {
+describe("checklist readiness", () => {
   const ok = (grant: GrantStatus): GrantStatus => ({ ...grant, status: "ok" })
   const [catalog, system, genieOne] = CONFIG_EXAMPLE.grants
 
@@ -342,7 +342,7 @@ describe("wi_m1_24 checklist readiness (WI-M1-24, ADR-035)", () => {
   })
 })
 
-describe("wi_ux2_10 the Setup verdict reads required checks only (AC-WI-UX2-10.8; the human, 2026-11-19)", () => {
+describe("the Setup verdict reads required checks only", () => {
   const ok = (grant: GrantStatus): GrantStatus => ({ ...grant, status: "ok" })
   const [catalog, system, genieOne] = CONFIG_EXAMPLE.grants
 
@@ -354,7 +354,7 @@ describe("wi_ux2_10 the Setup verdict reads required checks only (AC-WI-UX2-10.8
   })
 })
 
-describe("wi_m2_22 M2 copy helpers (WI-M2-22)", () => {
+describe("M2 copy helpers", () => {
   it("wi_m2_22 the M2 checks' reason codes read plain words, never the code (AC-08, ai-engineer's request)", () => {
     const codes: Record<string, string> = {
       no_llm_endpoint: "No AI grader is set up for this run, so this check didn't run",
@@ -379,9 +379,9 @@ describe("wi_m2_22 M2 copy helpers (WI-M2-22)", () => {
       "A source is missing, and whether the question's term is hidden from this identity can't be told until a Page can be read")
   })
 
-  it("wi_m2_22 the facts check's four reasons read the ux-spec text (AC-WI-M2-22.6)", () => {
+  it("the facts check's four reasons read the ux-spec text", () => {
     expect(reasonText("expected_value_missing")).toBe("The answer doesn't state a value the expected facts name.")
-    // Lane M24d (the the Correctness judge's verdict counts directly on human facts.
+    // The Correctness judge's verdict counts directly on human facts.
     expect(reasonText("values_found")).toBe("Every expected value appears in the answer. That alone doesn't show the facts are right, so the Correctness judge decides.")
     expect(reasonText("no_expected_values")).toBe("The expected facts name no number or quoted text to look for, so the answer isn't checked against them.")
     expect(reasonText("no_expected_facts")).toBe("The question has no expected facts to check against.")
@@ -401,12 +401,12 @@ describe("wi_m2_22 M2 copy helpers (WI-M2-22)", () => {
     expect(diagnosisLabel({ confidence: "decision" as "exact", category: "missing_context" })).toBe("Possible")
   })
 
-  it("wi_m2_22 a recommendation's label is Likely, Possible or nothing (ux-spec copy rules)", () => {
+  it("a recommendation's label is Likely, Possible or nothing", () => {
     expect([recommendationLabel("Likely"), recommendationLabel("Possible")]).toEqual(["Likely", "Possible"])
     for (const other of ["Verified", "likely", "No effect", "", null, undefined]) expect(recommendationLabel(other)).toBeNull()
   })
 
-  it("wi_m2_22 a hidden card's title names the asset and never says create, whatever the action (ADR-022)", () => {
+  it("a hidden card's title names the asset and never says create, whatever the action", () => {
     for (const action of ["grant_access", "confirm_intent", "create_page", "create_subdomain"]) {
       const title = recommendationTitle({ category: "hidden_from_identity", action, target_ref: "metric_view:main.finance.mv_churn" })
       expect(title).toBe("Hidden from this identity: main.finance.mv_churn")
@@ -414,7 +414,7 @@ describe("wi_m2_22 M2 copy helpers (WI-M2-22)", () => {
     expect(recommendationTitle({ category: "missing_context", action: "create_page", target_ref: "table:main.finance.revenue" })).toBe("Create a Page for main.finance.revenue")
   })
 
-  it("wi_ux2_10 a Page is named as Genie One cites it, never by its ID (AC-WI-UX2-10.1)", () => {
+  it("a Page is named as Genie One cites it, never by its ID", () => {
     const page = (ref: string, label: string) => ({ kind: "page" as const, ref, label, url: `https://h/pages/${ref}` })
     const detail = { questions: [{ repeats: [{ citations: [page("p-1", "Revenue"), page("p-1", "Revenue"), page("p-2", " p-2 ")] }] }] }
     const names = agentNamesOf(detail as unknown as Parameters<typeof agentNamesOf>[0])
@@ -430,7 +430,7 @@ describe("wi_m2_22 M2 copy helpers (WI-M2-22)", () => {
     expect(assetsText(["page:p-1", "agent:01x", "page:p-2"], names)).toBe("Revenue, one more agent and one more Page")
   })
 
-  it("wi_ux2_10 an agent is named as Genie One cites it, never by its space ID (AC-WI-UX2-10.1)", () => {
+  it("an agent is named as Genie One cites it, never by its space ID", () => {
     const cite = (ref: string, label: string) => ({ kind: "agent" as const, ref, label, url: `https://h/genie/rooms/${ref}` })
     const detail = {
       questions: [
@@ -534,7 +534,7 @@ describe("wi_m2_32 history-clearing helpers (openapi 1.9)", () => {
     }
   })
 
-  it("wi_m2_32 earlier_conversation_cited reads its ux-spec text", () => {
+  it("earlier_conversation_cited reads its ux-spec text", () => {
     expect(reasonText("earlier_conversation_cited")).toBe(
       "This answer cites an earlier Genie One conversation of this identity, so earlier answers may have shaped it.",
     )

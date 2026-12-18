@@ -16,10 +16,10 @@ No grader call, and ``not_evaluable`` with the reason, when:
 - the row check couldn't decide (its own reason: ``no_result``, ``handoff_unread``, ...);
 - there is no grader (``no_llm_endpoint``), or it gave no usable pick (``grader_error``, or the
   judge's named cause: ``no_trace``, ``prompt_registry_unavailable``, ``prompt_mismatch``);
-- the item is a routing key (``routing_key``, WI-M3G-13 AC.3): the adjudication never runs on it. Its
+- the item is a routing key (``routing_key``): the adjudication never runs on it. Its
   mismatch is a relay finding (``relay_match``, ``relay_mismatch``), see ``relay_match``.
 
-``key_adjudication`` (WI-M3G-13 AC.2) reads a pick on a generated item: ``reference_wrong`` is a key wrong verdict,
+``key_adjudication`` reads a pick on a generated item: ``reference_wrong`` is a key wrong verdict,
 which retires the item in the next benchmark version and opens a benchmark fix for the scope's owners. The retirement
 and the fix are written by their own owners (generate/store.py, recommend/); this module only decides.
 """
@@ -140,7 +140,7 @@ def key_adjudication(score: Score, question: Question) -> KeyVerdict | None:
 
 
 def key_verdicts(scores: list[Score], questions: list[Question]) -> list[KeyVerdict]:
-    """The key wrong verdicts of a graded run (WI-M3G-13 AC.2): one per item whose ``reference_wrong`` pick says its key
+    """The key wrong verdicts of a graded run: one per item whose ``reference_wrong`` pick says its key
     is wrong, each item once. The caller retires the item and opens the benchmark fix; this only decides."""
     by_id = {q.id: q for q in questions}
     out: dict[str, KeyVerdict] = {}

@@ -387,7 +387,7 @@ describe("P1 8: one card per fix, not one per question split", () => {
   })
 })
 
-// Lane M24i (the the wait before a fair retest is one number, SETTLE_MINUTES, in every line
+// The wait before a fair retest is one number, SETTLE_MINUTES, in every line
 // that names it (the Mark applied toast and the retest dialog's note), never a second literal.
 describe("M24i the settle wait reads from one source", async () => {
   const fixes = await import("./genie-one-eval-fixes")

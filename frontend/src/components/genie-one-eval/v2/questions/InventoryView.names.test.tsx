@@ -81,8 +81,8 @@ const UNREADABLE: Resolution = {
 } as unknown as Resolution
 const TITLES = new Map([[AGENT, "Airline Flight Operations"]])
 
-describe("F-152: a readable asset is named from the scope, an unreadable one keeps its generic term and says why", () => {
-  it("F-152 a readable Genie Agent is named from the scope's title, though the question names nothing for it", async () => {
+describe("a readable asset is named from the scope, an unreadable one keeps its generic term and says why", () => {
+  it("a readable Genie Agent is named from the scope's title, though the question names nothing for it", async () => {
     await render(ROWS, sourceWordsOf(null, null, READABLE, TITLES))
     expect(text()).toContain("Airline Flight Operations")
     expect(text()).toContain("commercial_yield")
@@ -90,7 +90,7 @@ describe("F-152: a readable asset is named from the scope, an unreadable one kee
     expect(text()).not.toContain(AGENT)
   })
 
-  it("F-152 an unreadable asset shows its generic term and why, and neither its name nor the question's name for it", async () => {
+  it("an unreadable asset shows its generic term and why, and neither its name nor the question's name for it", async () => {
     await render(ROWS, sourceWordsOf(detail, null, UNREADABLE, TITLES))
     expect(text()).not.toContain("Airline Flight Operations")
     expect(text()).not.toContain("commercial_yield")
@@ -99,7 +99,7 @@ describe("F-152: a readable asset is named from the scope, an unreadable one kee
     expect(cells("g1e-inventory-observed")).toContain("an asset · No read access")
   })
 
-  it("F-152 with no resolution, the question's own name still names the agent (the names fall back, never gone)", async () => {
+  it("with no resolution, the question's own name still names the agent (the names fall back, never gone)", async () => {
     await render(ROWS, sourceWordsOf(detail, null, null, TITLES))
     expect(text()).toContain("Airline Flight Operations")
   })

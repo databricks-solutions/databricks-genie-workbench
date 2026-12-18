@@ -1,5 +1,4 @@
-"""WI-M3G-06 W-06: the phraser (AC-WI-M3G-06.1 to 06.3; lanes/semantics/requirements.md R-03 and
-the layering rule). Every test runs on contracts.benchmark's GoldenRoute and Key and on doubles with
+"""The phraser. Every test runs on contracts.benchmark's GoldenRoute and Key and on doubles with
 exactly their fields; the doubles alone carry inputs the contract refuses at construction."""
 
 from __future__ import annotations
@@ -96,7 +95,7 @@ def refused(**kw) -> tuple:
     return e.value.args
 
 
-# --- AC-WI-M3G-06.1: the layering rule ---------------------------------------------------------
+# --- the layering rule ---------------------------------------------------------
 
 def test_wi_m3g_06_the_phrasing_input_holds_only_the_allow_listed_route_fields():
     c = Completer()
@@ -161,7 +160,7 @@ def test_wi_m3g_06_a_route_value_in_the_question_is_not_refused(question):  # th
     assert run(complete=Completer(question)).question == question
 
 
-# --- review r1 P1-2: no number is exempt by its components ---------------------------------------
+# --- no number is exempt by its components ---------------------------------------
 
 # Measure values equal to as_of 2026-10-15's components, and to its year.
 DATE_COLLIDING_ROWS = [["Zephyria", "2026-Q2", 10], ["Zephyria", "2026-Q3", 15],
@@ -169,7 +168,7 @@ DATE_COLLIDING_ROWS = [["Zephyria", "2026-Q2", 10], ["Zephyria", "2026-Q3", 15],
 
 
 @pytest.mark.parametrize("question", [
-    "Was net revenue exactly 10 last quarter?",  # the reviewer's case: F-049's gate refuses it (corpus_number)
+    "Was net revenue exactly 10 last quarter?",  # F-049's gate refuses it (corpus_number)
     "As of 2026-10-15, was net revenue exactly 10?",  # the whole date is exempt, a 10 elsewhere isn't
     "Did any region reach 15 by mid October?",
     "How did net revenue in 2026 compare by region?",  # 2026 alone isn't a route literal
@@ -197,7 +196,7 @@ def test_wi_m3g_06_r1_a_route_literal_inside_a_longer_word_is_not_blanked():
         "key_value_in_question",)
 
 
-# --- review r2 N1: a key value is exempt only where a whole route literal covers it ---------------
+# --- a key value is exempt only where a whole route literal covers it ---------------
 
 def _rows_with(first_cell_row):
     return [first_cell_row] + copy.deepcopy(DATA["key"]["rows_sample"][1:])
@@ -251,7 +250,7 @@ def test_wi_m3g_06_r2_a_key_value_is_found_in_the_nfkc_folded_question():
         "key_value_in_question",)
 
 
-# --- AC-WI-M3G-06.2: pinned time and the restatement ---------------------------------------------
+# --- pinned time and the restatement ---------------------------------------------
 
 def test_wi_m3g_06_a_relative_period_keeps_the_routes_as_of_and_the_scopes_timezone():
     p = run(complete=Completer("How did net revenue by region change last quarter?"))
@@ -279,7 +278,7 @@ def test_wi_m3g_06_the_restatement_is_built_from_the_route_with_no_model_call():
                          filters=[{"dimension": "d", "op": "between", "values": ["a", "b"]}])) == "lookup; d between a and b"
 
 
-# --- F-081 (review A P1): a relative period needs the route's as_of, refused in code, not by the prompt ----
+# A relative period needs the route's as_of, refused in code, not by the prompt
 
 @pytest.mark.parametrize("question", [
     "How did net revenue by region change last quarter?",
@@ -290,7 +289,7 @@ def test_wi_m3g_06_the_restatement_is_built_from_the_route_with_no_model_call():
     "Monthly net revenue by region this month?",
     "Net revenue by region, the previous fiscal quarter?",
     "What was net revenue by region today?",
-    # the round 2 re-review's P1: spelled-out counts, and trailing, rolling and latest
+    # Spelled-out counts, and trailing, rolling and latest
     "Monthly net revenue by region over the last three months?",
     "Net revenue by region in the last twelve months?",
     "Net revenue by region in the past two quarters?",
@@ -335,7 +334,7 @@ def test_wi_m3g_06_f081_a_relative_words_that_are_the_routes_own_literal_are_not
     assert run(r=r, complete=Completer(q)).question == q
 
 
-# --- AC-WI-M3G-06.3: style examples -----------------------------------------------------------
+# --- style examples -----------------------------------------------------------
 
 def test_wi_m3g_06_up_to_five_history_questions_go_as_style_examples():
     c = Completer()

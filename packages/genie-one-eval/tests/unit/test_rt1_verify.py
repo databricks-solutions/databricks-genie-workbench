@@ -1,4 +1,4 @@
-"""RT-1 part B (uc 1.62, the human's ruling 2026-12-06): the verdict against a control set, the control and held-out
+"""RT-1 part B (uc 1.62, ruling 2026-12-06): the verdict against a control set, the control and held-out
 questions a retest asks, and the verdict's detail. Synthetic readings and rows only; no model, no workspace.
 
 Verified needs the fix's questions to recover clearly more than the control; Worse covers a guard break, a fix that

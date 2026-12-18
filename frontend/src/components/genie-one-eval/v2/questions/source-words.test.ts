@@ -1,11 +1,11 @@
 // A source of kind table_or_metric_view (the kind citations and expected sources use) is named by its Unity
-// Catalog name, as a table or metric view is, never as "an asset". W13, W17: one name per ref, one grade per
+// Catalog name, as a table or metric view is, never as "an asset". One name per ref, one grade per
 // source line, one word per fact. Behaviour only; synthetic names.
 import { describe, expect, it } from "vitest"
 import type { ObservationView, PathEvent, QuestionDetail, QuestionSources } from "@/types"
 import { nameWords, pathReadOf, repeatSourcesOf, SOURCE_FACT_SENTENCE, SOURCE_FACT_WORDS, sourceFactOf, sourceWords, sourceWordsOf } from "./source-words"
 
-describe("lane Q9: a source's words", () => {
+describe("a source's words", () => {
   it("names a table_or_metric_view source by its last name part", () => {
     expect(sourceWords({ kind: "table_or_metric_view", ref: "main.finance.mv_revenue", label: null })).toContain("mv_revenue")
   })

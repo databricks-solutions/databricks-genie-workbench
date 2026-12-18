@@ -1,4 +1,4 @@
-"""WI-M2-30 AC-WI-M2-30.3: a flag check's disagreement between repeats makes no question
+""": a flag check's disagreement between repeats makes no question
 inconsistent (attribution.combine FLAG_CHECKS), and the scorer's outcomes that need no
 conversation citation. The rest is in test_wi_m2_30_earlier_conversation.py."""
 

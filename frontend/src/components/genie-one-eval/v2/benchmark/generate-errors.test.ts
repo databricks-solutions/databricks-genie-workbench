@@ -17,7 +17,7 @@ const CLASSES = ["PhraseError:completer_error:Exhausted:NoText", "Exhausted:Trun
   "PermissionDenied", "ClientUnavailable", "PhraseError:unparseable_output", "PhraseError:key_value_in_question", "other",
   "SomethingNewError"]
 
-describe("lane Q9: generate's failures in words", () => {
+describe("lane generate's failures in words", () => {
   it("a phase that failed on a model call reads as words, naming what went wrong", () => {
     const text = failed("phrase: phase_error PhraseError:completer_error:Exhausted:NoText")
     expect(text).not.toMatch(CODE)

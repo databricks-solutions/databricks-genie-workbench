@@ -1,4 +1,4 @@
-"""WI-M3G-07 on a run (diagnosis 1.16, question_set 1.16).
+"""Generated and graded (diagnosis 1.16, question_set 1.16).
 
 A generated item's expect comes from its stored item. An out_of_scope item (expect no_data) is graded by
 data_unavailable and an ambiguous item (expect clarify) by the intent judge (intent_clarify); the row check never

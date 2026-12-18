@@ -1,7 +1,7 @@
 """Keys are recomputed when a run starts, and a run records the benchmark version it asked.
 
 Prepare re-executes every golden route, before any ask. AC-WI-M3G-11.2: a route that no longer
-executes retires its item for the run with ``route_failed``, and the item is in no measure. AC-WI-M3G-11.3 (in
+executes retires its item for the run with ``route_failed``, and the item is in no measure.
 part): the benchmark version comes from the dataset name. Fakes only: the warehouse is a plain function."""
 
 import copy

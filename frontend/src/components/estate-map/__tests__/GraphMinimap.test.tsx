@@ -1,5 +1,5 @@
-// Ported from frontend/src/ontology/components/GraphMinimap.test.tsx at commit 49643e2a (ontology branch), ADR-026.
-// Keep in sync: the ported test subset (WI-M3b-04). Local changes: the import points at the port
+// Ported from frontend/src/ontology/components/GraphMinimap.test.tsx at commit 49643e2a (ontology branch).
+// Keep in sync: the ported test subset. Local changes: the import points at the port
 // and the suite is wrapped in a `wi_m3b_04` describe; every case is kept.
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"

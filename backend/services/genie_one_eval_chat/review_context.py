@@ -299,6 +299,9 @@ class EvidenceEntry:
     destinations: tuple[dict[str, Any], ...]
     is_holdout: bool = False
     is_disputed: bool = False
+    # Server-rendered wording only (a question's visible text; a fix's action, target and category), from the same
+    # caller-authorized read. Never sent to the Agent: the prompt is built from `facts`.
+    display: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -675,6 +678,7 @@ def build_review_context(
             "is_holdout": is_holdout,
             "is_disputed": is_disputed,
         }
+        text = item.get("question_label")
         entries[handle] = EvidenceEntry(
             handle=handle,
             kind="review",
@@ -683,6 +687,7 @@ def build_review_context(
             destinations=dests,
             is_holdout=is_holdout,
             is_disputed=is_disputed,
+            display=({"question_text": text.strip()} if isinstance(text, str) and text.strip() and not is_holdout else {}),
         )
         review_items_for_prompt.append({"handle": handle, "question_number": number, **entry_facts})
 
@@ -737,6 +742,7 @@ def build_review_context(
             label=f"Saved fix proposal {rec_id[:8]}",
             facts=fix_facts,
             destinations=dest,
+            display={k: rec[k] for k in ("action", "target_ref") if isinstance(rec.get(k), str) and rec[k]},
         )
         fixes_for_prompt.append({"handle": handle, **fix_facts})
 
@@ -794,6 +800,8 @@ def build_review_context(
             **({"question_level_reasons": question_level} if question_level else {}),
             "recommendation_ids": [r for r in detail.get("recommendation_ids") or () if f"ev:fix:{r}" in entries],
         }
+        # The question's own text stays out of replies (it's the benchmark's prompt); only the review queue's visible
+        # question_label names a question.
         entries[handle] = EvidenceEntry(
             handle=handle,
             kind="question",

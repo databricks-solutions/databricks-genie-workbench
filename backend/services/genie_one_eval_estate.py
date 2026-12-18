@@ -1,5 +1,5 @@
-"""who may read a run's estate map. Only an owner of the run's scope or an admin, by F-104's
-one rule (genie_one_eval.scope_ownership: the scope's owners list, its creator, or an admin), read at this
+"""The estate map shows what a run's scope contains. Only an owner of the run's scope or an admin may read it,
+using the scope_ownership rule (genie_one_eval.scope_ownership: the scope's owners list, its creator, or an admin), read at this
 view from the scope's newest version. A run with no scope has no estate map.
 
 Kept apart from the results reader, which imports no engine module."""

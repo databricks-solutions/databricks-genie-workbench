@@ -1,4 +1,4 @@
-"""Lane M16 (review of the verdict path, AC-WI-CH3-01.5: one verdict per person per answer, a change overriding the
+"""(one verdict per person per answer, a change overriding the
 earlier one): two verdicts from one person on one answer at once (a double click, two tabs) write one assessment,
 never two that both stay valid. MLflow's functions are an in-memory fake whose trace read is slow enough for the two
 writes to meet. Synthetic only."""

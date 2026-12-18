@@ -1,4 +1,4 @@
-"""Asset semantics: a metric view's measures, dimensions and time dimensions (F-076,
+"""Asset semantics: a metric view's measures, dimensions and time dimensions (,
 AC-WI-M3G-03.1, which the coverage planner imports).
 
 The catalog is the truth: when the view's columns carry their roles (``catalog``: each column's name,
@@ -85,7 +85,7 @@ class AssetSemantics:
     # builds over; and each measure's definition source, by name (a metric view's: none listed, the view itself).
     kind: str = "metric_view"
     sources: tuple[tuple[str, Any], ...] = ()  # (measure name, contracts.scope.SemanticSource)
-    # AC-WI-M3G-34.10 (benchmark 1.36): the measures a second independent source confirms with no conflict, read off
+    # (benchmark 1.36): the measures a second independent source confirms with no conflict, read off
     # the merged record (levels.measure_confirmed); the planner and the route read the same set
     confirmed: tuple[str, ...] = ()
     # G5 (the lead's walk): a table's identifier-like columns (its join keys: a code, an id), which are never dimensions

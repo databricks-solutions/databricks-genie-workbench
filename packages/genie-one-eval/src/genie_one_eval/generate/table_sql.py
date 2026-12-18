@@ -1,4 +1,4 @@
-"""The table builder (AC-WI-M3G-26.2 and 26.4): one read-only SELECT over one table from a
+"""The table builder (and 26.4): one read-only SELECT over one table from a
 measure's definition, with no model call. The route records the definition's source (``definition_source``), so its
 key's level, Defined, is read from it when the levels land.
 

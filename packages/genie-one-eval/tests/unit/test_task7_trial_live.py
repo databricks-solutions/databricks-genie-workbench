@@ -1,6 +1,6 @@
 """Task 7 B+ live trial (M9-4/5): opt-in, never part of check.sh.
 
-Runs only when every G1E_TASK7_* setting below is given, by the lead, once:
+Runs only when every G1E_TASK7_* setting below is given, once:
 
     G1E_TASK7_PROFILE=<cli profile> G1E_TASK7_ENDPOINT=<judge endpoint> G1E_TASK7_WAREHOUSE=<warehouse id> \\
     G1E_TASK7_CAP_USD=<hard cap> G1E_TASK7_OUT=<directory outside the repository> \\

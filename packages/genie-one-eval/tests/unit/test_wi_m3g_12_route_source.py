@@ -2,7 +2,7 @@
 
 route_match (generated items), source_certified and deprecated_cited, and the
 no-citation case of all three. Synthetic data only. The checks read the stored observation
-(its path and citations) and the item's golden route; the run-start keys of F-087 aren't read here.
+(its path and citations) and the item's golden route; the run-start keys aren't read here.
 """
 
 from __future__ import annotations

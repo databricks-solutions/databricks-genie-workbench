@@ -1,7 +1,7 @@
-"""WI-M2-02, F-143 HANDOFF-REREAD: grade waits briefly and reads an unread hand-off again.
+""" HANDOFF-REREAD: grade waits briefly and reads an unread hand-off again.
 
 Grade's hand-off step (``pipeline._joined``) with fakes: a hand-off whose conversation is listed, or
-whose result is read complete, only after a number of reads. ADR-011's read rules stand.
+whose result is read complete, only after a number of reads. 's read rules stand.
 """
 
 from datetime import timedelta

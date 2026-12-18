@@ -245,7 +245,7 @@ describe("BH-1 a benchmark's page is its one home", () => {
     expect(stubProps("set-page")).toMatchObject({ tab: "overview" })
   })
 
-  it("CH-2: an unrun authored benchmark's set page reads its own versions, so it has its items and Run before any run", async () => {
+  it("an unrun authored benchmark's set page reads its own versions, so it has its items and Run before any run", async () => {
     const version = (n: number) => ({ benchmark_id: "finance_checks", version: n, dataset_ref: `main.demo.benchmark_finance_checks__b${n}`,
       item_count: null, created_at: null })
     api.listBenchmarkVersions.mockResolvedValue([version(1), version(2)])
@@ -263,7 +263,7 @@ describe("BH-1 a benchmark's page is its one home", () => {
     expect(group.runs).toEqual([])
   })
 
-  it("CV1 E: an authored benchmark's set page is hosted: the page's tabs drive it, and it shows no tabs or heading of its own", async () => {
+  it("E: an authored benchmark's set page is hosted: the page's tabs drive it, and it shows no tabs or heading of its own", async () => {
     await show(props({ benchmarkId: "finance_checks", tab: "runs" }))
     expect(captured.setPage).toMatchObject({ tab: "runs", hosted: true })
   })

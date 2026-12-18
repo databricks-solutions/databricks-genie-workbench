@@ -59,7 +59,7 @@ export interface LiveAnswerCardProps {
   keepGrade?: boolean
   /** chat-3x: how long the stream may go without any event or keepalive; tests shorten it. */
   stallMs?: number
-  /** chat-3af (ADR-113 SC-5): the Genie One conversation this turn continues; none, the ask starts one. */
+  /** chat-3af: the Genie One conversation this turn continues; none, the ask starts one. */
   conversationId?: string | null
   /** chat-3af: ask at once (a follow-up just typed, or a replayed turn), not on the person's Ask. */
   autoAsk?: boolean

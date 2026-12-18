@@ -32,7 +32,7 @@ logger = logging.getLogger(__name__)
 
 DRAFT_NAME = "Chat questions"
 MAX_QUESTIONS_PER_CALL = 20
-# chat-3ac (lane M18 finding 2): more than this many questions in one add is a card the person presses.
+# More than this many questions in one add is a card the person presses.
 BULK_ADD_MAX = 5
 CONFIRM_MESSAGE = ("Shown to the user as a card with its button; nothing changes until they press it. Don't say it's "
                    "done: the panel tells you when they press it.")
@@ -167,7 +167,7 @@ async def _call(fn: Callable[..., Awaitable[Any]], *args):
     except drafts.DraftInvalid as exc:
         raise _Refusal("invalid", f"The draft refused {exc.field}.", field=exc.field) from None
     except drafts.DraftsUnavailable:
-        # chat-3ak (the human's walk): this install has no Lakebase. Waiting never clears it, so it's lasting: the agent
+        # This install has no Lakebase. Waiting never clears it, so it's lasting: the agent
         # says what an admin does and never offers to try again.
         raise _Refusal("unavailable", "Drafts can't be saved: this install has no Lakebase database. An admin adds one "
                                       "by rerunning the install with Lakebase; Setup and access shows how.",
@@ -268,7 +268,7 @@ async def _add_questions(args: dict, session: ChatSession) -> dict:
                                          "next turn of that conversation, attached to its question, not a question of its "
                                          "own. Leave it out; add only the other questions.")
     if len(asked) > BULK_ADD_MAX:
-        # chat-3ac (lane M18 finding 2): many at once is the person's: a card lists them, with Add, and the panel's
+        # Many at once is the person's: a card lists them, with Add, and the panel's
         # edit route adds them when they press it. Nothing is added here; a chat with no draft yet gets its (empty)
         # draft, so the panel holds the draft the card adds to.
         out: dict[str, Any] = {}
@@ -331,7 +331,7 @@ async def _turn_of(args: dict, session: ChatSession, qid: str) -> int:
 
 
 async def _remove_question(args: dict, session: ChatSession) -> dict:
-    """chat-3ac (lane M18 finding 2): a removal is the person's: the agent offers a card with Remove, and the panel's
+    """A removal is the person's: the agent offers a card with Remove, and the panel's
     edit route removes it when they press it. Nothing is removed here."""
     _need_draft(session)
     qid = str(args.get("question_id", ""))
@@ -390,7 +390,7 @@ async def _set_expected_sources(args: dict, session: ChatSession) -> dict:
                                            "pick tables, views, metric views or Genie Agents from suggest_sources.")
         if any(s["kind"] == kind and s["ref"] == ref for s in sources):
             continue
-        # Lane B7a (api 1.108): the asset's name rides along for display; the ref stays its identity.
+        # api 1.108: the asset's name rides along for display; the ref stays its identity.
         name = str(item.get("name") or "").strip()
         sources.append({"kind": kind, "ref": ref, **({"name": name} if name else {})})
     edit: dict[str, Any] = {"op": "edit", "question_id": qid}
@@ -402,7 +402,7 @@ async def _set_expected_sources(args: dict, session: ChatSession) -> dict:
 
 
 def _single(draft, qid: str, conversation_says: str) -> None:
-    """The question an item-level write names: in the draft, and a single question. W8: a conversation holds
+    """The question an item-level write names: in the draft, and a single question. A conversation holds
     no expectations of its own, so a write to its own fields is refused, saying where they are."""
     question = next((q for q in draft.questions if q.id == qid), None) if draft is not None else None
     if question is None:
@@ -476,5 +476,5 @@ async def run(name: str, args: dict, session: ChatSession) -> dict:
         out = await tool(args if isinstance(args, dict) else {}, session)
     except _Refusal as refusal:
         return refusal.out
-    # chat-3ac (lane M18 finding 2): a draft's questions and answers (a CSV's cells among them) are quoted data.
+    # A draft's questions and answers (a CSV's cells among them) are quoted data.
     return quoted.label(out, quoted.DRAFT) if isinstance(out.get("draft"), dict) else out

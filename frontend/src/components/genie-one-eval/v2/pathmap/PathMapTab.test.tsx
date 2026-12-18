@@ -175,7 +175,7 @@ describe("wi_ux2_15 frame 09-pathmap, Map: one test per element", () => {
   it("wi_ux2_15 map: the step panel's title", async () => {
     await renderTab()
     expect(text("[data-testid='g1e-step-title']")).toBe("Step 3 of 6 · Finding the sources")
-    // W78 (F-120 10.3, Lighthouse heading-order): a top-level section of the tab, so an h2 under the page's h1.
+    // W78: a top-level section of the tab, so an h2 under the page's h1.
     expect(host.querySelector("[data-testid='g1e-step-title']")?.tagName).toBe("H2")
   })
   it("wi_ux2_15 map: the step panel names what was read, deprecated marked", async () => {
@@ -365,7 +365,7 @@ describe("wi_ux2_15 frame 09-pathmap, Text view, Not an owner and No path data",
   })
 })
 
-describe("wi_m3b_03 the replay (AC-WI-M3b-03.1, 03.2)", () => {
+describe("the replay (AC-WI-M3b-03.1, 03.2)", () => {
   const step = () => text("[data-testid='g1e-replay-step']")
   const newest = () => $$("[data-newest='true']").map((e) => e.getAttribute("data-node-id"))
   it("wi_m3b_03 step forward and step back show the events up to that step and highlight the newest node", async () => {

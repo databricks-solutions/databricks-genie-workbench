@@ -48,7 +48,7 @@ describe("Setup rows: two per group, in plain words", () => {
     expect(you.fix).toBeNull()
   })
 
-  it("FD-8 (W2): the headline and the detail follow the state, so a row never says it can and then that it can't", () => {
+  it(": the headline and the detail follow the state, so a row never says it can and then that it can't", () => {
     const ok = actAsPairs({ ...ROW, you_can_act: "ok", app_can_act: "ok", manager_request: null })
     expect(ok.map((p) => p.headline)).toEqual(["Genie One Eval can act as finance-analysts.", "You're a member of finance-analysts."])
     const missing = actAsPairs({ ...ROW, you_can_act: "missing" })[1]
@@ -162,7 +162,7 @@ describe("a start's asking refusal, from the 409 body", () => {
     expect(askingRefusal(null)).toBeNull()
   })
 
-  it("NIGHT-1 item 2a: a group that can't read its scope reads the server's words, which name the grant", () => {
+  it("item 2a: a group that can't read its scope reads the server's words, which name the grant", () => {
     const detail = "The asking group g can't read main.demo.orders, so this run's answers would fail. Ask an admin to run: GRANT USE CATALOG ON CATALOG `main` TO `g`;"
     expect(askingRefusal({ body: { detail, missing_grants: [], code: "asking_group_cannot_read" } })).toBe(detail)
     expect(startRefusalWords({ detail: "", missing_grants: [], code: "asking_group_cannot_read" }))

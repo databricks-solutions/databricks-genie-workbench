@@ -6,11 +6,11 @@ engine package as the job runs it:
 
 - **run-time imports, by allow-list** (data for the shared guard kit): the engine imports
   ``genie_space_optimizer`` at one site only, ``scorers/ai.py`` ``_route_completion`` (the AI
-  graders' and, from F-049, the drafter's one client, route and completion call: ADR-020's route
+  graders' and, from , the drafter's one client, route and completion call: 's route
   contract in backend/tests/test_llm_route_contract.py requires that call in that file). Every other import, in any form, anywhere in the engine is refused,
   the firewall's included. Reflective imports are refused package-wide by test_wi_m2_27.
-- **behaviour**: in a process where ``genie_space_optimizer`` can't be imported, F-049's gate
-  (``firewall.gate``, which replaced F-039's check) still passes a clean template and refuses a
+- **behaviour**: in a process where ``genie_space_optimizer`` can't be imported, gate
+  (``firewall.gate``, which replaced check) still passes a clean template and refuses a
   question's text as ``corpus_text``, never ``gate_error``.
 
 Scope: a lint against drift and accidental reach, not a runtime security boundary (guardkit's note).

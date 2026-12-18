@@ -4,7 +4,7 @@ One lever and action per diagnosis category, chosen by the target's kind. Each a
 the registered ``FORMS`` (fixed text written here) filled only with identifier slots: an asset
 name, a Page or agent ID, a question ID, or a privilege, each matching its pattern in ``SLOTS``.
 Never a question's text, a result value or the reference SQL, which belong in the evidence
-. From F-049 these are the fallback forms of the lever generators
+. From these are the fallback forms of the lever generators
 (``recommend/levers``), and every text, template or AI draft, goes through the one gate
 (``firewall.gate``, recommendation 1.3) by its destination; the shape rule is retired.
 
@@ -33,7 +33,7 @@ SLOTS: dict[str, re.Pattern] = {
 
 _REVIEW_OWNER = "The source owner writes the description; nothing here is applied."
 _REVIEW_CURATOR = "A curator writes the definition; nothing here is applied."
-# A-34 (F-049 r2): a column's own comment can't be read, so applied as written a column comment
+# A-34: a column's own comment can't be read, so applied as written a column comment
 # would replace one. The warning is a prerequisite, which no draft rewrites, on every column comment.
 KEEP_EXISTING_TEXT = ("keep_existing_text",
                       "The column's current comment couldn't be read: keep any existing text when you apply this.")

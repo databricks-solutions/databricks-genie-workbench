@@ -1,4 +1,4 @@
-"""WI-M3-05 and WI-M3-18 at 5.2: a persona's unavailable record, its labels, and the run's pins.
+"""A persona's unavailable record, its labels, and the run's pins.
 
 A persona asks as its own asking group (``group_ask.group_for``), never as the evaluation identity. A persona
 that can't be asked is recorded as an error with code ``persona_unavailable``. The role-token

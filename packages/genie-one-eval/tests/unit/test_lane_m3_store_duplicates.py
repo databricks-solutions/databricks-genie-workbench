@@ -1,4 +1,4 @@
-"""Lane M3 (the slice-2 Regenerate failure on dev; benchmark 1.37): a regenerate whose plan builds one
+"""(the slice-2 Regenerate failure on dev; benchmark 1.37): a regenerate whose plan builds one
 item twice, or rebuilds a carried item from two cells, stores its version: the gate excludes each later candidate of
 an ID as its own duplicate, and the store keeps the one row that ID has. Two items of one ID that aren't one item and
 its own duplicates are still refused. A store refusal is named on the generate run (generate_runs.error 1.97).

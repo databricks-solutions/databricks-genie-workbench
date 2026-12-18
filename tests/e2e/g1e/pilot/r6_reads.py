@@ -2,7 +2,7 @@
 count is read beside each list, so a cut read is refused (R-02). Usage:
     r6_reads.py <run_id> <run-dir>      (needs <run-dir>/delta/observations.json and <run-dir>/outputs/tasks/job-run.json)
 Environment: G1E_CATALOG, G1E_WAREHOUSE_ID, G1E_ASKING_GROUP (the run's asking group, its eval_principal), G1E_APP_SP
-(application ID), G1E_WORKSPACE_ID, and G1E_SCHEMA (default genie_one_eval). ADR-118: the eval_sp identity is removed, so
+(application ID), G1E_WORKSPACE_ID, and G1E_SCHEMA (default genie_one_eval). the eval_sp identity is removed, so
 only the app service principal can apply a change.
 Writes <run-dir>/qa_reads/*.json; prints counts only (no principal, no asset name)."""
 import json

@@ -264,7 +264,7 @@ def test_wi_m3g_10_a_rejected_pattern_alone_leaves_the_run_succeeded(mlf):
 
 
 def test_wi_m3g_10_the_summary_counts_each_planned_item_once(mlf):
-    """AC-WI-M3G-10.4 (benchmark.yaml 1.5): planned = qualified + the reasons' counts + any over_target."""
+    """benchmark.yaml 1.5: planned = qualified + the reasons' counts + any over_target."""
     _, store = _store()
     routes = [_cell(0), _cell(1, "route_error:SqlError"), _cell(2)]
     qualified = [_qualified(0), _qualified(2, "excluded", reasons=["round_trip:key_not_reproduced",
@@ -583,7 +583,7 @@ def test_wi_m3g_10_qualified_items_beyond_the_target_are_stored_over_target(mlf)
 
 
 def test_wi_m3g_10_a_row_another_instance_finished_stops_the_run_at_the_next_phase(mlf, monkeypatch):
-    """Batch 1 review P3-2: any status but running read back stops the run, not only cancelled."""
+    """any status but running read back stops the run, not only cancelled."""
     engine, store = _store()
     real = rg._PHASE_STEPS["plan"]
 
@@ -855,7 +855,7 @@ def test_wi_m3g_10_the_entry_point_leaks_nothing_through_any_logger(mlf, caplog,
     assert CANARY not in text
 
 
-# --- F-128: quality is a pick-one judge ------------------------------------------------------------------------
+# --- quality is a pick-one judge ---
 def test_wi_m3g_10_the_quality_judge_gives_its_pick_from_the_registrys_text_and_counts_one_call():
     from genie_one_eval.generate.qualify import QUALITY, QUALITY_CHOICES
     from genie_one_eval.scorers.ai import GraderError, Judge

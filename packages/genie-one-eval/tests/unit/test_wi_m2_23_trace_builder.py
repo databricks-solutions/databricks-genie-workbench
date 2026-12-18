@@ -1,8 +1,8 @@
-"""One MLflow trace per ask, built after the fact (AC-WI-M2-23.1 to .5).
+"""One MLflow trace per ask, built after the fact ( to .5).
 
 Every trace is built into MLflow's local store under a tmp dir and read back with
 ``mlflow.get_trace``; nothing reaches a workspace. The recorded fixtures are the trunk's
-scrubbed SPK-06 captures; the hand-off observation is the contract's synthetic example.
+scrubbed captures; the hand-off observation is the contract's synthetic example.
 """
 
 from __future__ import annotations
@@ -118,7 +118,7 @@ def built(obs: Observation, experiment_id: str, **kw):
 
 
 def expected_children(obs: Observation, q: Question) -> list[tuple]:
-    """(name, type, inputs, outputs, attributes) per child span, from practices §4's table."""
+    """(name, type, inputs, outputs, attributes) per child span."""
     rows, seen = [], set()
     for s in obs.progress_steps:
         if s.text not in seen:
@@ -152,7 +152,7 @@ def recorded():
     return [fixture_obs(n) for n in completed_fixture_names()] + [handoff_obs()]
 
 
-# --- AC-WI-M2-23.1 and .2: the span tree and the citation documents --------------------
+# --- the span tree and the citation documents --------------------
 
 
 def test_wi_m2_23_each_recorded_fixture_builds_the_span_tree(local_mlflow):
@@ -248,7 +248,7 @@ def test_wi_m2_23_citations_are_documents_in_the_only_retriever_span(local_mlflo
     assert [(s.name, s.outputs) for s in empty.data.spans if s.span_type == "RETRIEVER"] == [("citations", [])]
 
 
-# --- AC-WI-M2-23.3: tags, metadata and recorded times -----------------------------------
+# --- tags, metadata and recorded times -----------------------------------
 
 
 def test_wi_m2_23_tags_metadata_and_recorded_times(local_mlflow):
@@ -360,7 +360,7 @@ def test_wi_m2_23_a_time_the_observation_doesnt_hold_is_an_error(local_mlflow, c
 
 
 def test_wi_m2_23_an_errored_repeat_ends_its_trace_at_error_at_and_gets_one(local_mlflow):
-    """observation 1.6, AC-WI-M2-23.6: an errored repeat has no completed_at but records error_at,
+    """an errored repeat has no completed_at but records error_at,
     so its trace is built, ok, and ends there (so a timeout keeps its Feedback)."""
     errored = [n for n in fixture_names() if load_fixture(n).get("is_error")]
     assert errored
@@ -377,7 +377,7 @@ def test_wi_m2_23_an_errored_repeat_ends_its_trace_at_error_at_and_gets_one(loca
 
 
 def test_wi_m2_23_an_errored_repeat_from_before_1_6_has_no_end_and_records_failed(local_mlflow):
-    """Neither completed_at nor error_at (written before 1.6): never a made-up end; failed is final."""
+    """Neither completed_at nor error_at: never a made-up end; failed is final."""
     errored = [n for n in fixture_names() if load_fixture(n).get("is_error")]
     for name in errored:
         obs = fixture_obs(name).model_copy(update={"error_at": None})
@@ -396,7 +396,7 @@ def test_wi_m2_23_error_at_never_ends_a_repeat_that_isnt_an_error(status):
     assert end_time(obs) is None
 
 
-# --- AC-WI-M2-23.4: a tracing failure never fails a repeat -------------------------------
+# --- a tracing failure never fails a repeat -------------------------------
 
 
 def _without_trace_fields(obs: Observation) -> dict:
@@ -461,7 +461,7 @@ def test_wi_m2_23_needs_trace_is_true_unless_ok_with_an_id(status, trace_id, nee
     assert needs_trace(handoff_obs().model_copy(update={"trace_status": status, "trace_id": trace_id})) is needed
 
 
-# --- trace review r1 #1: an observation with no end time is failed and final -------------------
+# --- an observation with no end time is failed and final -------------------
 
 
 def _endless():
@@ -493,7 +493,7 @@ def test_wi_m2_23_the_wrong_question_or_run_is_refused(local_mlflow):
         build_trace(obs, question_for(obs), TraceRun("another-run", "airline", "target", local_mlflow, None))
 
 
-# --- AC-WI-M2-23.5: the builder is called only after the write, never inside targets/ ------
+# --- the builder is called only after the write, never inside targets/ ------
 
 BUILDERS = frozenset({"build_trace", "record_trace"})
 BUILD_MODULE = f"{ENGINE}.tracing.build"
@@ -596,7 +596,7 @@ def test_wi_m2_23_the_callers_and_other_names_pass(tmp_path, rel, code):
 
 
 def test_wi_m2_23_the_read_back_retry_schedule_is_the_production_one(local_mlflow, monkeypatch):
-    """SPK-05 pin: a trace not yet readable is read again after 0.5 s, then 1.0 s, and then fails. The rest of the
+    """a trace not yet readable is read again after 0.5 s, then 1.0 s, and then fails. The rest of the
     unit suite runs with zero waits (conftest), so this is the one test that sees the production schedule."""
     assert build.READ_BACK_DELAYS_DEFAULT == (0.5, 1.0)
     monkeypatch.setattr(build, "READ_BACK_DELAYS", build.READ_BACK_DELAYS_DEFAULT)

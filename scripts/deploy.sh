@@ -315,7 +315,7 @@ if [ -z "$SP_CLIENT_ID" ]; then
 fi
 echo "  ✓ SP client ID: $SP_CLIENT_ID"
 
-# Genie One Eval M2 (WI-M2-15): one validated folder for provisioning
+# Genie One Eval M2: one validated folder for provisioning
 # (grant_permissions.py) and app.yaml, resolved by the notebook installer's own
 # code; the default is the app service principal's home.
 if ! G1E_EXPERIMENT_FOLDER=$(_g1e_config g1e-experiment-folder "$G1E_EXPERIMENT_FOLDER" "$SP_CLIENT_ID"); then
@@ -323,7 +323,7 @@ if ! G1E_EXPERIMENT_FOLDER=$(_g1e_config g1e-experiment-folder "$G1E_EXPERIMENT_
     exit 1
 fi
 echo "  ✓ Genie One Eval experiment folder: $G1E_EXPERIMENT_FOLDER"
-# The round-trip model route, from the notebook installer's own constant (ADR-045).
+# The round-trip model route, from the notebook installer's own constant.
 if ! G1E_ROUND_TRIP_ENDPOINT=$(_g1e_config g1e-round-trip-endpoint) || [ -z "$G1E_ROUND_TRIP_ENDPOINT" ]; then
     echo "  ✗ Genie One Eval round-trip model route unresolved; deploy aborted."
     exit 1
@@ -331,7 +331,7 @@ fi
 
 # Every value goes to a Python CLI as one --name=value argument (here and for
 # setup_lakebase.py below), so argparse never reads a value that starts with
-# "-" (an accepted group such as -ops) as another option (WI-M2-15).
+# "-" (an accepted group such as -ops) as another option.
 uv run --frozen python "$SCRIPT_DIR/grant_permissions.py" \
     --profile="$PROFILE" \
     --app-name="$APP_NAME" \
@@ -557,7 +557,7 @@ else
     echo "  ⚠ Could not set Genie One Eval job permissions — SP may not be able to start evaluation runs."
 fi
 
-# The generate job (M3-G, WI-M3G-10): resolved, checked and permissioned the
+# The generate job (M3-G): resolved, checked and permissioned the
 # same way as the runner, and patched into app.yaml as G1E_GENERATE_JOB_ID.
 G1E_GENERATE_JOB_ID=$(cd "$PROJECT_DIR" && databricks bundle summary -t app \
     --var="catalog=$CATALOG" \
@@ -589,7 +589,7 @@ fi
 
 # ── Genie One Eval access (ADR-118, AU-1): full installs only ─────────────
 # The default asking group (after a Y/n confirmation, yes by default), Act-as on it, users' CAN VIEW on the bundle's code folder,
-# the engine-schema check and the trace view (UT-1, TT-1). --update never runs these (ID-5 item 7): it takes the trace
+# the engine-schema check and the trace view. --update never runs these (ID-5 item 7): it takes the trace
 # value from the setting alone, as the filtered view's name. The CLI's status lines go to stderr; its stdout is the value.
 if [ "$UPDATE_ONLY" = "true" ]; then
     G1E_TRACE_APP_VALUE=$(_g1e_config g1e-trace-app-value "$G1E_TRACE_TABLE" "$CATALOG")
@@ -645,7 +645,7 @@ GWB_INSTALL_METHOD="cli"
 # (promotion / optimizer-apply / reconcile) stay "false" in app.yaml.
 
 # ── app.yaml render (WI-M2-15) ───────────────────────────────────────────
-# Rendered by the notebook installer's own renderer (WI-M2-15, config.py
+# Rendered by the notebook installer's own renderer (config.py
 # render-app-yaml), not sed: every placeholder in one pass, so no substitution
 # scans an inserted value, and each value written as a quoted YAML string, so a
 # value with ", \, |, & or / renders exactly as given. A job ID that didn't

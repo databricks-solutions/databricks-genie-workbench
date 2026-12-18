@@ -109,7 +109,7 @@ function headline(right: number | null, evaluable: number, extra: Partial<RunHea
   }
 }
 
-describe("wi_m1_18 launch panel (WI-M1-18), on the question set's page (WI-UX2-04)", () => {
+describe("launch panel, on the question set's page", () => {
   it("wi_ux2_04 Back to a set does not implicitly reopen its launch panel", async () => {
     await renderSet()
     expect(q("g1e-launch")).not.toBeNull()
@@ -156,7 +156,7 @@ describe("wi_m1_18 launch panel (WI-M1-18), on the question set's page (WI-UX2-0
     expect(onOpenSetup).toHaveBeenCalledTimes(1)
   })
 
-  it("wi_ux2_03 (BH-1) no benchmark yet: Home names the three ways in, one of them primary (AC-WI-UX2-03.4, restated)", async () => {
+  it(" no benchmark yet: Home names the three ways in, one of them primary", async () => {
     api.listBenchmarks.mockResolvedValue([])
     await render()
     const panel = q("g1e-benchmarks-empty")!
@@ -204,7 +204,7 @@ describe("wi_m1_18 launch panel (WI-M1-18), on the question set's page (WI-UX2-0
     expect(onOpenRun).not.toHaveBeenCalled()
   })
 
-  it("wi_m2_35 the scope 409 names the scope row and rechecks setup (AC-WI-M2-35.4)", async () => {
+  it("the scope 409 names the scope row and rechecks setup", async () => {
     const body = { detail: "Required grants are missing", missing_grants: ["app_sp.catalog.use_catalog"] }
     api.startGenieOneEvalRun.mockRejectedValue(new ApiError(body.detail, 409, null, body))
     const a = access()
@@ -215,7 +215,7 @@ describe("wi_m1_18 launch panel (WI-M1-18), on the question set's page (WI-UX2-0
     expect(onOpenRun).not.toHaveBeenCalled()
   })
 
-  it("wi_ux2_03 (BH-1) not configured: Home still lists the benchmarks, and the page's Run says why (AC-WI-UX2-03.5, restated)", async () => {
+  it(" not configured: Home still lists the benchmarks, and the page's Run says why", async () => {
     const a = access(config({ configured: false, can_start: false, job_id: null }))
     api.listBenchmarks.mockResolvedValue([IMPORTED_SET])
     await render(a)
@@ -227,7 +227,7 @@ describe("wi_m1_18 launch panel (WI-M1-18), on the question set's page (WI-UX2-0
   })
 })
 
-describe("wi_ux2_08 the set's runs (WI-UX2-08, replacing the M1 runs list)", () => {
+describe("the set's runs", () => {
   it("wi_ux2_03 (BH-1) a benchmark that never ran: No run yet on Home, with Run; its Runs say none yet", async () => {
     api.listGenieOneEvalRuns.mockResolvedValue([])
     api.listBenchmarks.mockResolvedValue([IMPORTED_SET])
@@ -240,7 +240,7 @@ describe("wi_ux2_08 the set's runs (WI-UX2-08, replacing the M1 runs list)", () 
     expect(q("g1e-runs-tab-empty")?.textContent).toBe("No runs yet.")
   })
 
-  it("wi_ux2_03 (BH-1) loading shows its loading state, never a blank page or No scopes (AC-WI-UX2-03.3, restated)", async () => {
+  it(" loading shows its loading state, never a blank page or No scopes", async () => {
     api.listBenchmarks.mockReturnValue(new Promise(() => {}))
     await render()
     expect(q("g1e-benchmarks")?.dataset.state).toBe("loading")
@@ -283,7 +283,7 @@ async function typeRepeats(value: string) {
   })
 }
 
-describe("wi_m1_18 review round 1 (WI-M1-18)", () => {
+describe("review round 1", () => {
   it.each(["1.5", "1e1", ""])("wi_m1_18 repeats %j disables Start and the estimate", async (value) => {
     await renderSet()
     await typeRepeats(value)
@@ -308,7 +308,7 @@ describe("wi_m1_18 review round 1 (WI-M1-18)", () => {
   })
 })
 
-describe("wi_m1_18 upstream 502 (WI-M1-18, openapi 1.1)", () => {
+describe("upstream 502", () => {
   const upstream = (detail: string) => new ApiError(detail, 502)
 
   it("wi_m1_18 (BH-1) a 502 on Home's one read, GET /benchmarks, shows the Upstream state with Try again", async () => {
@@ -353,7 +353,7 @@ describe("wi_m1_18 upstream 502 (WI-M1-18, openapi 1.1)", () => {
   })
 })
 
-describe("wi_m1_18 review round 2 (WI-M1-18)", () => {
+describe("review round 2", () => {
   it("wi_m1_18 after a 502 on POST /runs, a recheck that sets can_start false blocks Start again", async () => {
     api.startGenieOneEvalRun.mockRejectedValueOnce(new ApiError("Couldn't start the run: the Jobs API call failed.", 502))
     const ready = access()
@@ -402,7 +402,7 @@ describe("wi_m1_18 review round 2 (WI-M1-18)", () => {
     expect(startButton().disabled).toBe(false)
   })
 
-  it("wi_m1_24 the last run recorded Genie One missing: Setup needed expanded, the run linked, Start enabled (AC-WI-M1-24.3)", async () => {
+  it("the last run recorded Genie One missing: Setup needed expanded, the run linked, Start enabled", async () => {
     const cfg = config({
       can_start: true,
       grants: CONFIG_EXAMPLE.grants.map((g) => g.id === "eval_identity.genie_one_mcp.access"
@@ -422,7 +422,7 @@ describe("wi_m1_18 review round 2 (WI-M1-18)", () => {
   })
 })
 
-describe("wi_ux2_10 the first install's banner, from whether any run exists (AC-WI-UX2-10.13)", () => {
+describe("the first install's banner, from whether any run exists", () => {
   const THREE_STEPS = "Your first run: check setup (this page), add a question set, then run." //2, S8: Home's list
 
   it("wi_ux2_10 no run yet: Setup and access names the three steps to the first run", async () => {
@@ -437,7 +437,7 @@ describe("wi_ux2_10 the first install's banner, from whether any run exists (AC-
     expect(q("g1e-setup-first-run")).toBeNull()
   })
 
-  it("wi_ux2_10 no 'no run yet' before the runs have loaded (AC-WI-UX2-10.4)", async () => {
+  it("no 'no run yet' before the runs have loaded", async () => {
     api.listGenieOneEvalRuns.mockReturnValue(new Promise(() => {}))
     await renderSetup(access(config()))
     expect(q("g1e-setup")).not.toBeNull()
@@ -445,7 +445,7 @@ describe("wi_ux2_10 the first install's banner, from whether any run exists (AC-
   })
 })
 
-describe("wi_m3_21 Setup and access holds the Personas section (F-098, AC-WI-M3-21.3)", () => {
+describe("Setup and access holds the Personas section", () => {
   it("wi_m3_21 the Personas section sits under the checklist, told whether the caller is an admin", async () => {
     await renderSetup(access({ ...config(), caller_is_admin: false }))
     const screen = q("g1e-setup-screen")!
@@ -457,7 +457,7 @@ describe("wi_m3_21 Setup and access holds the Personas section (F-098, AC-WI-M3-
   })
 })
 
-describe("lane M22 Setup and access has a way back to where the person came from", () => {
+describe("Setup and access has a way back to where the person came from", () => {
   it("Back returns through the page's own back", async () => {
     const onSetupBack = vi.fn()
     await act(async () => root.render(
@@ -468,7 +468,7 @@ describe("lane M22 Setup and access has a way back to where the person came from
   })
 })
 
-describe("wi_m1_17 a required unknown grant that /config probes (AC-WI-M1-17.5)", () => {
+describe("a required unknown grant that /config probes", () => {
   it.each([["absent", undefined], ["config", "config" as const]])(
     "wi_m1_17 a required source %s unknown row says the first run checks it, and Start stays enabled",
     async (_label, source) => {
@@ -491,7 +491,7 @@ describe("wi_m1_17 a required unknown grant that /config probes (AC-WI-M1-17.5)"
   )
 })
 
-describe("wi_m2_22 a missing-grant reason opens its setup-checklist row (ux-spec copy rules)", () => {
+describe("a missing-grant reason opens its setup-checklist row", () => {
   // Every grant ok: the checklist reads "Ready to run".
   const READY = config({ grants: [CONFIG_EXAMPLE.grants[0], AI_GATEWAY_GRANT] })
   const QUESTION: QuestionResult = {
@@ -563,7 +563,7 @@ describe("wi_m2_22 a missing-grant reason opens its setup-checklist row (ux-spec
   })
 })
 
-describe("wi_m1_15 page states (WI-M1-15)", () => {
+describe("page states", () => {
   it("wi_m1_15 a 403 from any call shows the no-access page", async () => {
     api.listBenchmarks.mockRejectedValue(new ApiError("Forbidden", 403))  // Home's one read
     await render()
@@ -571,7 +571,7 @@ describe("wi_m1_15 page states (WI-M1-15)", () => {
   })
 })
 
-describe("wi_m2_32 history clearing in the launch panel (AC-WI-M2-32.2, 32.5)", () => {
+describe("history clearing in the launch panel", () => {
   const box = () => q("g1e-launch-clear-history") as HTMLInputElement
   const REFUSED = "This deployment can't start a run without clearing history yet. Leave the box checked, or ask an admin to deploy the update."
   const ADMIN_ONLY = "Only a workspace admin can turn off history clearing."
@@ -669,7 +669,7 @@ describe("wi_m2_32 history clearing in the launch panel (AC-WI-M2-32.2, 32.5)", 
     expect(onOpenRun).not.toHaveBeenCalled()
   })
 
-  it("wi_m2_32 a clearing 409 with no detail falls back to the ux-spec text", async () => {
+  it("a clearing 409 with no detail falls back to the ux-spec text", async () => {
     const body = { detail: "", missing_grants: [], code: "clear_history_not_declared" }
     api.startGenieOneEvalRun.mockRejectedValue(new ApiError("Conflict", 409, null, body))
     await renderSet(admin())
@@ -678,7 +678,7 @@ describe("wi_m2_32 history clearing in the launch panel (AC-WI-M2-32.2, 32.5)", 
     expect(q("g1e-launch-clear-history-refused")?.textContent).toBe(REFUSED)
   })
 
-  it("wi_m2_32 a missing Genie One API preview row leaves Start enabled; Start follows can_start only (AC-WI-M2-32.1)", async () => {
+  it("a missing Genie One API preview row leaves Start enabled; Start follows can_start only", async () => {
     const grants = [...CONFIG_EXAMPLE.grants, { ...GENIE_ONE_API_PREVIEW_ROW, status: "missing" as const }]
     await renderSetup(access(config({ grants })))
     expect(q(`g1e-setup-grant-${GENIE_ONE_API_PREVIEW_ROW.id}`)?.getAttribute("data-status")).toBe("missing")

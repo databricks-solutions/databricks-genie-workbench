@@ -35,7 +35,7 @@ afterEach(async () => {
 })
 
 describe("wi_m3b_04 first paint: 2,000 nodes with no viewport yet", () => {
-  it("WI-M3b-04 wi_m3b_04 applies no culling on first paint and paints every node without crashing", async () => {
+  it("wi_m3b_04 applies no culling on first paint and paints every node without crashing", async () => {
     const model = buildEstateModel(syntheticGraph(2000))
     const l = layoutTree(model, expandAll(model), new Map(), UNCAPPED_LAYOUT)
     expect(l.nodes.length).toBe(2000)
@@ -61,7 +61,7 @@ describe("wi_m3b_04 first paint: 2,000 nodes with no viewport yet", () => {
     expect(measured.nodes.length).toBeLessThan(2000)
   })
 
-  it("WI-M3b-04 wi_m3b_04 shows a node's hover snippet over the painted scene", async () => {
+  it("wi_m3b_04 shows a node's hover snippet over the painted scene", async () => {
     const model = buildEstateModel(syntheticGraph(2000))
     const node = model.nodes.find((n) => n.kind === "metric_view")!
     const data = assembleTooltip({
@@ -84,7 +84,7 @@ function ThemeProbe() {
 }
 
 describe("wi_m3b_04 theme-hook patch: the map follows the applied theme", () => {
-  it("WI-M3b-04 wi_m3b_04 re-renders when <html>.dark flips, from any toggle", async () => {
+  it("wi_m3b_04 re-renders when <html>.dark flips, from any toggle", async () => {
     await act(async () => root.render(<ThemeProbe />))
     const probe = () => host.querySelector("span")!.getAttribute("data-theme")
     expect(probe()).toBe("light")
@@ -100,7 +100,7 @@ describe("wi_m3b_04 theme-hook patch: the map follows the applied theme", () => 
 })
 
 describe("wi_m3b_04 inspector: read-only", () => {
-  it("WI-M3b-04 wi_m3b_04 shows the node and its relationships, with no Approve or Dismiss", async () => {
+  it("wi_m3b_04 shows the node and its relationships, with no Approve or Dismiss", async () => {
     await act(async () =>
       root.render(
         <GraphInspector

@@ -1,4 +1,4 @@
-"""G10, G12 (the lead's dev walk): on the group path the asks write observations and no trace. Grade's _synced builds each
+"""G10, : on the group path the asks write observations and no trace. Grade's _synced builds each
 repeat's trace from the final observation, after the gateway join, the hand-off read and the result re-hash, exactly as the
 in-process path does, so the judges' trace is in sync (no trace_stale). The group's child writes no table and no trace; its
 identity never reaches the engine's schema. Synthetic data only; MLflow is its local store, as the trace tests use it."""

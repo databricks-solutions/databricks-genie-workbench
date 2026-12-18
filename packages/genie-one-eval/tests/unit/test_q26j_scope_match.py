@@ -1,4 +1,4 @@
-"""Lane Q26j (ADR-116 Accepted; package/diagnosis 1.19): the answer inventory is the engine's one
+"""Lane Q26j (package/diagnosis 1.19): the answer inventory is the engine's one
 source, each observed line says how it was observed and whether it's in the scope, and scope_match names an
 out-of-scope hand-off or source as the cause of a question already missed, never a miss alone. Walk 3 L3-15's
 shape: a question handed to a Genie Agent outside the scope, its rows wrong. Synthetic names only."""

@@ -1,4 +1,4 @@
-"""Offline targets built on the recorded SPK-06 fixtures (tests/fixtures/mcp/).
+"""Offline targets built on the recorded fixtures (tests/fixtures/mcp/).
 
 A fixture is one recorded call: ``exchanges`` holds every JSON-RPC call in order
 with its HTTP status, content type and parsed response. The error fixture has no

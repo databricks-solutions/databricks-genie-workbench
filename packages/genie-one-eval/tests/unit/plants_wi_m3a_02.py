@@ -1,4 +1,4 @@
-"""WI-M3a-02 the Prompt Registry: planted faults, run by path (see plantkit). One plant per fail-closed
+"""The Prompt Registry: planted faults, run by path (see plantkit). One plant per fail-closed
 decision of scorers/prompts/registry.py (which version is the pin's, when its text is refused, what an error is) and
 of prepare's sync in pipeline.py (batch 7 review r1 P1-4)."""
 

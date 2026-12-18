@@ -1,4 +1,4 @@
-// Lane B28c (diagnosis 1.16): an out-of-scope or ambiguous question's own checks and reasons read in words.
+// diagnosis 1.16: an out-of-scope or ambiguous question's own checks and reasons read in words.
 import { describe, expect, it } from "vitest"
 import { checkLabel, reasonText } from "./genie-one-eval"
 

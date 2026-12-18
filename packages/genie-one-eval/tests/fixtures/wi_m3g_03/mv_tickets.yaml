@@ -1,4 +1,4 @@
-# Synthetic metric view (WI-M3G-03): exactly one time dimension.
+# Synthetic metric view: exactly one time dimension.
 version: 0.1
 source: main.support.tickets
 dimensions:

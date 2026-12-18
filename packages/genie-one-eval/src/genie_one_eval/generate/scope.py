@@ -436,7 +436,7 @@ def resolve(definition: Mapping, sp: AppSpReader, user: UserReader, *, now: date
         else:  # the contract's kinds are closed; anything else is refused, naming it
             raise ValueError(f"assets: unknown kind {kind!r}")
 
-    # AC-WI-M3G-22.11 (D1 shaped, scope 1.33): the reverse reach. Each candidate Genie Agent the caller can read, whose
+    # (D1 shaped, scope 1.33): the reverse reach. Each candidate Genie Agent the caller can read, whose
     # serialized space reads a resolved data asset, is found from that asset: a route and a definition source, never a
     # boundary. Read once per resolve, with the caller's token (identity: user_token); an unreadable one is not found.
     # The found Genie Agent's and dashboard's own definitions (their curated statements, scope 1.23) are read too, as an

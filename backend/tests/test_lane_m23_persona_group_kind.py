@@ -1,6 +1,6 @@
 """: the role group's kind, and a data grant the check read and found missing.
 
-On dev, an account group (confirmed by the human's SCIM read) read "A group with this name exists, but it isn't
+On a test workspace, an account group (confirmed by a SCIM read) read "A group with this name exists, but it isn't
 an account group." The name lookup asks SCIM for a list of attributes, and an answer that leaves ``meta`` out was read
 as a group of unknown kind, worded as "isn't an account group". The kind is SCIM ``meta.resourceType``
 (databricks-sdk ``iam.ResourceMeta``: ``Group``, an account group; ``WorkspaceGroup``, a workspace-local one). When
@@ -42,7 +42,7 @@ def _by_id_reads(directory):
     return [c for c in directory.calls if c[0] == "groups.get"]
 
 
-# ── W22: the three answers ──
+# ── The three answers ──
 
 def test_m23_an_account_group_the_lookup_states_no_kind_for_reads_as_an_account_group():
     d = NoMetaInLookup(groups={GROUP: []})
@@ -113,7 +113,7 @@ def test_m23_the_walks_account_group_reaches_the_data_grant_and_is_never_missing
     assert (steps["group"], steps["data_grant"]) == ("ok", "ok")
 
 
-# ── W23: a check that ran and found nothing readable ──
+# ── A check that ran and found nothing readable ──
 
 def _many(n):
     return tuple(f"main.gold_finance.t{i}" for i in range(n))

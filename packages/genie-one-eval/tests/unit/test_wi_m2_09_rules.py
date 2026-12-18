@@ -133,7 +133,7 @@ def run(rows, observations=None, q=None) -> Diagnosis | NotPlaced:
 
 AI_FAIL = {"verdict": "fail", "rationale": "r", "prompt": "p@1", "prompt_hash": "h"}
 
-# One fixture per row of design §6.5: (name, changed rows, citations,
+# One fixture per row of design §6.5(name, changed rows, citations,
 # step, category, owner_role, asset_ref, confidence).
 TABLE = [
     ("hidden", [row("source_exists", "fail", "hidden_from_identity",
@@ -504,7 +504,7 @@ def test_wi_m2_09_an_unlisted_consistency_reason_holds_step_2_and_yields_no_rule
 
 
 def _undecided(repeat: int = 1) -> Score:
-    """source_exists while an unread Page decides Hidden or Missing (F-047 review r2)."""
+    """source_exists while an unread Page decides Hidden or Missing (review r2)."""
     return row("source_exists", "fail", "hidden_or_missing_undecided", repeat=repeat, checked=[],
                unreadable=[{"ref": "revenue", "kind": "key_term", "term": "revenue", "unread": [PAGE], "hidden": [MV]}],
                unranked_findings=[{"ref": TBL, "kind": "table_or_metric_view", "outcome": "missing_context"}])
@@ -671,7 +671,7 @@ def test_wi_m2_09_diagnose_run_returns_rows_and_the_unplaced_reasons():
     assert Diagnosis.from_row(diagnoses[0].to_row()) == diagnoses[0]
 
 
-# --- qa's F-038 request: a check with no step never makes a question evaluable -------
+# --- qa's request: a check with no step never makes a question evaluable -------
 
 
 def test_wi_m2_09_the_steps_are_the_contracts():

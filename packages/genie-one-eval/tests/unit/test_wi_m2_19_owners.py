@@ -86,7 +86,7 @@ def owner_of(target, lookup, owner="source_owner"):
         raise AssertionError(f"the owner lookup raised {type(exc).__name__}: a lookup error must never fail the run") from None
 
 
-# --- AC-WI-M2-19.1: tables and metric views -----------------------------------------------
+# --- : tables and metric views -----------------------------------------------
 
 
 @pytest.mark.parametrize("target, name", [(f"table:{TBL}", TBL), (f"metric_view:{MV}", MV),
@@ -124,7 +124,7 @@ def test_wi_m2_19_the_sdk_reads_the_owner_and_not_found_is_none():
     assert owner_of("table:main.gone.t", Owners(tables=reader)) == "platform_admin:no_owner_visible"
 
 
-# --- AC-WI-M2-19.2: Pages -------------------------------------------------------------------
+# --- : Pages -------------------------------------------------------------------
 
 
 def test_wi_m2_19_a_page_is_owned_by_the_user_on_its_latest_create_or_update():
@@ -199,7 +199,7 @@ def test_wi_m2_19_page_author_unreadable_audit_is_permission_error():
         SqlSystemTables(_sdk_executor(PermissionDenied("no"))).page_author(PAGE)
 
 
-# --- AC-WI-M2-19.3: Genie Agents and domains ---------------------------------------------------
+# --- : Genie Agents and domains ---------------------------------------------------
 
 
 def _acl(*entries):
@@ -289,7 +289,7 @@ def test_wi_m2_19_a_domain_with_no_owner_set_says_so_never_a_curator(domain_owne
     assert owner_of("domain:Finance", lookup, "domain_curator") == f"platform_admin:{reason}"
 
 
-# --- AC-WI-M2-19.4: the platform admin, the reason, and no lookup fails the run ------------
+# --- : the platform admin, the reason, and no lookup fails the run ------------
 
 
 def test_wi_m2_19_the_fallback_reasons_are_the_contracts():

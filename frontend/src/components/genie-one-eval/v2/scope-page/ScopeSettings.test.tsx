@@ -58,7 +58,7 @@ beforeEach(() => {
     plan_version: 1, generate_run_id: null, dataset_ref: "main.demo.benchmark_finance_revenue__b1", item_count: 40, created_at: "2026-11-05T10:00:00Z", summary: null }] })
   api.getGenieOneEvalScopeEstimate.mockResolvedValue({ built: true, data: { repeats: 3 } })
   api.saveGenieOneEvalScope.mockResolvedValue({ built: true, data: { scope_id: SCOPE_ID, version: 3, notices: [] } })
-  // Lane M24j (api 1.153): resolving stores the resolution on the version it resolves, so the
+  // api 1.153: Resolving stores the resolution on the version it resolves, so the
   // resolve after the version-3 save answers version 3, never 4.
   api.resolveGenieOneEvalScope.mockResolvedValue({ built: true, data: resolved(3) })
   host =document.createElement("div")
@@ -87,7 +87,7 @@ async function showBenchmark(admin = true) {
 const q = (id: string) => host.querySelector<HTMLElement>(`[data-testid="${id}"]`)
 const last = (stub: ReturnType<typeof vi.fn>) => stub.mock.calls.at(-1)![0] as Record<string, unknown>
 
-describe("W2-1 the scope's Settings tab (the human's walk 2)", () => {
+describe("W2-1 the scope's Settings tab", () => {
   it("W2-1 headed Settings, it reads this scope's latest version", async () => {
     await show()
     expect(q("g1e-scope-title")?.textContent).toBe("Settings")
@@ -95,7 +95,7 @@ describe("W2-1 the scope's Settings tab (the human's walk 2)", () => {
     expect(q("g1e-scope-settings-version")?.textContent).toBe("Scope version 2")
   })
 
-  it("lane M24j follow-up: a saved plan a re-resolve changed under says to check it again; a checked one says nothing", async () => {
+  it("follow-up: a saved plan a re-resolve changed under says to check it again; a checked one says nothing", async () => {
     await show()
     expect(q("g1e-scope-settings-plan-recheck")).toBeNull()
     await act(async () => root.unmount())
@@ -175,7 +175,7 @@ describe("W2-1b the scope's run settings that the backend has (the lead's Q27b)"
     expect(q("g1e-scope-settings-repeats")?.textContent).toBe("Set by the scope's plan once a benchmark is generated.")
   })
 
-  // Lane H1b (3 L3-32): a curated version has no plan of its own, so its runs ask the default; never "Not read yet."
+  // A curated version has no plan of its own, so its runs ask the default; never "Not read yet."
   it("h1b (BH-1) Repeats for a version with no plan are the default its runs use", async () => {
     api.listGenieOneEvalScopeBenchmarks.mockResolvedValue({ built: true, data: [{ scope_id: SCOPE_ID, benchmark_version: 2, scope_version: 2,
       plan_version: null, generate_run_id: null, dataset_ref: "main.demo.benchmark_finance_revenue__b2", item_count: 7, created_at: "2026-11-05T10:00:00Z", summary: null }] })
@@ -287,7 +287,7 @@ describe("W2-1b the scope's run settings that the backend has (the lead's Q27b)"
   })
 })
 
-describe("lane Q26i (pre-walk review 2 A21): a scope with no time zone can be given one in Settings", () => {
+describe("(pre-walk review 2 A21): a scope with no time zone can be given one in Settings", () => {
   const noZone: Scope = { ...SCOPE, definition: { ...SCOPE.definition, user_timezone: null } }
   const change = async (el: HTMLSelectElement, value: string) => act(async () => {
     Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(el, value)

@@ -1,5 +1,5 @@
 /**
- * chat-3ag (a), CM-3 (ADR-116 section 12.1): what the expected sources picker offers, and what a pick
+ * chat-3ag (a), CM-3: what the expected sources picker offers, and what a pick
  * becomes. A workspace asset becomes an expected source by its kind (ASSET_SOURCE_KIND). An MCP server and a skill are
  * expected sources too (question_set 1.32: mcp_server and skill), never per-tool expectations: a tool a run has called
  * is offered as the kind it is (a service as an MCP server, a tool as a skill). A question's older expected tools

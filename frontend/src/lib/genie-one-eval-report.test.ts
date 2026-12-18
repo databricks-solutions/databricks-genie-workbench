@@ -26,7 +26,7 @@ const STALE = recommendation({
 const NAMES = new Map([["p-invoices", "Invoices"]])
 const BENCH = recommendation({ recommendation_id: "b".repeat(64), lever: "benchmark_fix", category: "benchmark_fix", evidence: { question_ids: ["q9"] } })
 
-describe("wi_ux2_09 the report leads with the headline, the main cause and the top fix (AC-WI-UX2-09.5)", () => {
+describe("the report leads with the headline, the main cause and the top fix", () => {
   it("wi_ux2_09 the title, the headline against the baseline, the main cause and the top fix, in words", () => {
     const lead = reportLead(run(), BASE, [STALE, recommendation()], NAMES)
     expect(lead).toEqual({
@@ -74,7 +74,7 @@ describe("wi_ux2_09 the report leads with the headline, the main cause and the t
     expect(reportLead(run(), BASE, [HIDDEN_RECOMMENDATION]).fix).toBe("The top fix: Hidden from this identity: main.finance.mv_churn (fixes 1 question).")
   })
 
-  it("wi_ux2_10 the top fix names an agent as Genie One cites it, else 'this agent', never its space ID (AC-WI-UX2-10.1)", () => {
+  it("the top fix names an agent as Genie One cites it, else 'this agent', never its space ID", () => {
     const seed = recommendation({ ...STALE, action: "seed_benchmark", target_ref: "agent:01f19f413ccc", owner_ref: "platform_admin:metastore" })
     expect(reportLead(run(), BASE, [seed], new Map([["01f19f413ccc", "Fleet Ops agent"]])).fix).toMatch(/^The top fix: Seed Auto-Optimize benchmarks for Fleet Ops agent\b/)
     expect(reportLead(run(), BASE, [seed]).fix).toMatch(/^The top fix: Seed Auto-Optimize benchmarks for this agent\b/)
@@ -83,7 +83,7 @@ describe("wi_ux2_09 the report leads with the headline, the main cause and the t
   })
 })
 
-describe("wi_ux2_09 Download .md and Copy carry one payload: the lead, then the report (AC-WI-UX2-09.5, AC-WI-M2-26.1)", () => {
+describe("Download .md and Copy carry one payload: the lead, then the report", () => {
   it("wi_ux2_09 the payload is the lead's Markdown, a blank line, then the report as the API sent it", () => {
     const lead = reportLead(run(), BASE, [STALE], NAMES)
     const report = "# Genie One Eval report\n\nScope finance.\n"

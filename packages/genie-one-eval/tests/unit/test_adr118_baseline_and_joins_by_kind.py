@@ -1,4 +1,4 @@
-"""ADR-118 (ID-5 item 5): a run's baseline and its joins key on the run's kind (runs.eval_identity), and
+"""A run's baseline and its joins key on the run's kind (runs.eval_identity), and
 for a group run on its asking groups (runs.config_json.asking_groups' group_ids). A group run never compares with an app or
 eval_sp run. Everything here is synthetic: rows held in memory, read through StoreReader's own baseline and joins."""
 

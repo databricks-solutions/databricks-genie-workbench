@@ -1,6 +1,6 @@
 /**
- * The Questions table and Question panel (ux-spec Screens 6 and 8; WI-UX2-05,
- * WI-UX2-06): what each question's answer was, the chips and filters, which
+ * The Questions table and Question panel,
+ * what each question's answer was, the chips and filters, which
  * live in the URL as tokens, the default sort, and the panel's plain words.
  * Published results use the run's own IDs. Review chips reflect personal
  * decisions where present and otherwise use the server's answer verdict.
@@ -58,7 +58,7 @@ export function finalAnswerOf(judged: AnswerState, yours: "right" | "wrong" | "v
 export type YourVerdict = "right" | "wrong" | "varied" | "none"
 
 /** Each question's verdict of yours, from the run's verdicts by ref ({run_id}:{question_id}:{repeat}) and an overlay
- *  of verdicts recorded since. Lane M24d: one helper for the workspace, the run table and the panel. */
+ *  of verdicts recorded since. One helper for the workspace, the run table and the panel. */
 export function yourVerdicts(runId: string, read: readonly { ref: string; verdict: "right" | "wrong" | null }[],
   overlay: Readonly<Record<string, "right" | "wrong">> = {}): Map<string, YourVerdict> {
   const byRef = new Map<string, "right" | "wrong" | null>(read.map((v) => [v.ref, v.verdict]))
@@ -78,7 +78,7 @@ export function yourVerdicts(runId: string, read: readonly { ref: string; verdic
   return out
 }
 
-/** Lane M24d (the what a screen says when your verdicts couldn't be read. */
+/** What a screen says when your verdicts couldn't be read. */
 export const YOUR_VERDICTS_UNREAD_TEXT = "Couldn't read your verdicts on this run, so the judges' outcomes show."
 
 export const ANSWERS_VARIED_TEXT = "◑ Answers varied"
@@ -464,7 +464,7 @@ export function cellText(value: unknown, column: string | null = null): string {
   // A year column's value is never reformatted (run 5bfde345's "yr"; a "year" or "<x>_year").
   if (column != null && YEAR_COLUMN.test(column)) return typeof value === "object" ? JSON.stringify(value) : String(value)
   // Walk 3: a float reads as a number, never its binary tail; a whole number, a year among
-  // them, is left as written (2020, not 2,020). Lane Q27i: so does a number the result sends as a string (every value
+  // them, is left as written (2020, not 2,020). So does a number the result sends as a string (every value
   // of run 5bfde345's result is one): "5686949.720000001" is 5,686,949.72.
   const number = typeof value === "string" && DECIMAL.test(value) ? Number(value) : value
   if (typeof number === "number" && Number.isFinite(number) && !Number.isInteger(number)) {

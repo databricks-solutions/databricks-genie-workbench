@@ -301,7 +301,7 @@ export function missedNodes(mapQuestion: MapQuestion | null, byId: ReadonlyMap<s
 
 /**
  * The IDs of a question's (or, given one, a conversation turn's) expected sources, reached or not, as the builder
- * stored them (api 1.207, lane MX1: expected_ids). A map an older grade stored has no expected_ids (the key is absent,
+ * stored them (api 1.207: expected_ids). A map an older grade stored has no expected_ids (the key is absent,
  * never an empty list): then only the missed ones are known, and missing_ids stands in, as it did before.
  */
 export function expectedSourceIds(mapQuestion: MapQuestion | null, turn?: MapTurn | null): readonly string[] {

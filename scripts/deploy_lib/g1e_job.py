@@ -404,7 +404,7 @@ def ensure_g1e_experiment_folder(w, folder: str, app_sp_client_id: str, access_g
     """Create the MLflow experiment folder and set its permissions.
 
     Best effort, like the other folder grants: tracing never fails a run
-    (permissions.md §3, Optional), so a failure is returned for the installer
+    (permissions.md §3), so a failure is returned for the installer
     to report, not raised.
     """
     try:

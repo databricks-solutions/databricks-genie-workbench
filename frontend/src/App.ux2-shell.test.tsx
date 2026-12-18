@@ -80,7 +80,7 @@ async function traverse(step: "back" | "forward") {
   await act(async () => { await popped })
 }
 
-describe("wi_ux2_01 the header's setup indicator on Genie One Eval pages (AC-WI-UX2-01.7)", () => {
+describe("the header's setup indicator on Genie One Eval pages", () => {
   it("wi_ux2_01 it shows on Genie One Eval pages and nowhere else", async () => {
     api.getGenieOneEvalConfig.mockResolvedValue(config({ grants: [CONFIG_EXAMPLE.grants[0]] }))
     await mount("/")
@@ -113,7 +113,7 @@ describe("wi_ux2_01 the header's setup indicator on Genie One Eval pages (AC-WI-
   })
 })
 
-describe("wi_ux2_01 every v2 view's state is in the URL (AC-WI-UX2-01.1)", () => {
+describe("every v2 view's state is in the URL", () => {
   const ROUTES: AppRoute[] = [
     { view: "genie-one-eval" },
     { view: "genie-one-eval", setup: true },

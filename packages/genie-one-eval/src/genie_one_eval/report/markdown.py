@@ -1,4 +1,4 @@
-"""The run's Markdown report (design §2 publish, AC-WI-M2-12.1 to 12.6).
+"""The run's Markdown report (publish, AC- to 12.6).
 
 Written by publish to ``/Volumes/<catalog>/<schema>/raw/<run_id>/report.md`` (uc ``raw`` volume),
 the path the API's ``report_ref`` reads by the run's ID. Built from ``report/scorecard.py``'s

@@ -47,7 +47,7 @@ def test_wi_m3_22_2_the_creator_counts_only_for_a_generated_benchmark():
 def test_wi_m3_22_9_the_domain_source_is_off_and_names_its_reason_and_nothing_else_is_read():
     owners = scope_owners(OWNERS, "creator@example.test", generated=False)
     assert _sources(owners)["domain_owners"] == ("out", "domains_scope_missing")
-    # Lane Q26k (ADR-117 Q3): source 3, the Owners setting, is retired: no source for it at all
+    # Source 3, the Owners setting, is retired: no source for it at all
     assert "owner_setting" not in _sources(owners)
     assert {p.kind for p in owners.principals} == {"user", "group"}
 

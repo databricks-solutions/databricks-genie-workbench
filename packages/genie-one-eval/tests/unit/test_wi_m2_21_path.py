@@ -63,7 +63,7 @@ LINEAGE = [
 ]
 
 
-# --- AC-WI-M2-21.1 ----------------------------------------------------------------------------
+# --- ----------------------------------------------------------------------------
 
 
 def test_wi_m2_21_the_path_lists_every_event_in_order_with_seq_kind_ref_label_at():
@@ -99,7 +99,7 @@ def test_wi_m2_21_no_sql_means_no_lineage_call_and_no_reason():
 
 @pytest.mark.parametrize("statement_id", [None, "", "  "], ids=["none", "empty", "blank"])
 def test_wi_m2_21_sql_with_no_statement_id_is_lineage_unread_never_silent(statement_id):
-    """qa's F-050 request (dev run R6): SQL ran, but there is no statement ID to read its lineage
+    """qa's request : SQL ran, but there is no statement ID to read its lineage
     by. That's never "no statement ran": lineage_unread, and nothing is asked of the reader."""
     lineage = FakeLineage(LINEAGE)
     item = QueryItem(item_id="i1", sql="SELECT 1", source="mcp", statement_id=statement_id)
@@ -151,7 +151,7 @@ def test_wi_m2_21_a_table_read_twice_is_one_event():
     assert [e.kind for e in path_events(full_obs(), rows)].count("sql_table") == 1
 
 
-# --- AC-WI-M2-21.2 ----------------------------------------------------------------------------
+# --- ----------------------------------------------------------------------------
 
 
 def test_wi_m2_21_an_expected_source_not_cited_is_missing():
@@ -191,7 +191,7 @@ def test_wi_m2_21_only_a_missing_context_diagnosis_adds_a_missing_definition():
         assert all(m.reason == "uncited" for m in missing), category
 
 
-# --- AC-WI-M2-21.3 ----------------------------------------------------------------------------
+# --- ----------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("lineage,reason", [
@@ -313,7 +313,7 @@ def test_wi_m2_21_the_sql_reader_maps_a_refusal_to_permission_error():
         SqlLineage(Refusing()).tables_read(["st-1"])
 
 
-# --- AC-WI-M2-21.4 ----------------------------------------------------------------------------
+# --- ----------------------------------------------------------------------------
 
 
 def test_wi_m2_21_an_errored_repeat_holds_the_events_before_the_error_then_the_error():
@@ -330,7 +330,7 @@ def test_wi_m2_21_an_error_after_the_answer_keeps_the_answer_then_the_error():
     assert kinds[-2:] == ["answer", "error"]
 
 
-# --- AC-WI-M2-21.5 ----------------------------------------------------------------------------
+# --- ----------------------------------------------------------------------------
 
 
 def d(qid, category, asset):

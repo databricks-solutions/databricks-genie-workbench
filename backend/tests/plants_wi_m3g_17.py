@@ -154,7 +154,7 @@ PLANTS: list[tuple[str, str, str, str, tuple[str, ...]]] = [
      '        if item.scope_id != scope_id or item.benchmark_version != version:\n',
      "        if False:\n",
      (f"{TV}::test_wi_m3g_17_a_row_of_another_scope_is_502",)),
-# Batch 4 review P2-1: the models tie an ambiguity test to its kind and a state to its reasons.
+# The models tie an ambiguity test to its kind and a state to its reasons.
     ("Fail closed: a keyed ambiguity test read as runnable", M,
      '        if self.qualification.state == "ambiguity_test" and (\n',
      "        if False and (\n",

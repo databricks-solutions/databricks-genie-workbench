@@ -1,7 +1,7 @@
 """The run's MLflow run (MLflow practices §2 and §5).
 
 One MLflow run per Genie One Eval run, named ``g1e-<scope>-<run_id first 8>``. ``prepare`` opens
-it with its tags (the dataset pin among them) and records its ID on ``runs``. From WI-M2-24,
+it with its tags (the dataset pin among them) and records its ID on ``runs``. From,
 ``grade`` resumes it to run ``mlflow.genai.evaluate`` over the recorded traces. This is the only
 module the allowlist gives ``mlflow.start_run`` (MLflow practices §11); its tags, keyed by
 ``TagKey``, go through ``tracing/emit.py``, the one module that sets tags.
@@ -75,7 +75,7 @@ def run_name(scope: str, run_id: str) -> str:
 
 def open_run(experiment_id: str, scope: str, run_id: str, tags: dict, *, dataset) -> str:
     """Create the MLflow run with its tags (TagKey keys), log the pinned evaluation dataset as its
-    input (mlflow_conventions 1.3 ``run.input``, AC-WI-M2-24.6 form (a)) and return its ID. The run
+    input (mlflow_conventions 1.3 ``run.input``, AC- form (a)) and return its ID. The run
     is ended at once; later tasks resume it by ID. Any failure raises: ``start_run`` ends the run
     FAILED, and prepare stops (``mlflow_unavailable:run``) with no ID recorded."""
     if dataset is None:

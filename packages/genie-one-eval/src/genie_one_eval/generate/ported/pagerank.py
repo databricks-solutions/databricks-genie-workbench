@@ -1,7 +1,7 @@
 """Asset centrality on the lineage graph: PageRank, degrading to degree.
 
-Port of the Ontology Map's PageRank module. Source: the ``ontology`` branch (ADR-026 records
-commit 49643e2a), which no ref on origin serves, so this is written from ADR-048 and scope.yaml
+Port of the Ontology Map's PageRank module. Source: the ``ontology`` branch (records
+commit 49643e2a), which no ref on origin serves, so this is written from and scope.yaml
 1.0 ``plan_cell.weight`` (lane resolve A-01, Q-02). Keep in sync with the source if the branch is
 published.
 

@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
 /**
- * Lane Q27l (CM-5 (b)): the Coverage tab's "the expected sources missed most": a row per source with its layer, how
  * many questions missed it, and a button that opens those questions. Behaviour only. Synthetic data only.
  */
 import { act } from "react"
@@ -35,7 +34,7 @@ afterEach(() => {
   host.remove()
 })
 
-describe("lane Q27l CM-5 (b): the expected sources missed most", () => {
+describe("(b): the expected sources missed most", () => {
   it("lists each source with its layer and how many questions missed it", async () => {
     const onOpen = vi.fn()
     await act(async () => root.render(<MissedSources runId="run-1" map={mapOf([q("q1", [MV, FCT]), q("q2", [MV])])} onOpenQuestions={onOpen} />))

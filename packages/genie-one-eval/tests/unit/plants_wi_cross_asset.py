@@ -1,4 +1,4 @@
-"""Cross-asset family 1's planted faults (benchmark 1.31; the human's decisions (a) and (b)). Each plant is one
+"""Cross-asset family 1's planted faults (benchmark 1.31). Each plant is one
 text change to one source file, and its named test must fail on an assertion. Run by path (see plantkit):
 
     uv run --frozen --extra dev python packages/genie-one-eval/tests/unit/plants_wi_cross_asset.py --scratch <new path>

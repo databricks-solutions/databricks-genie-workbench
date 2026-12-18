@@ -7,7 +7,7 @@
  * missing is always a row, even with no inventory line for it. A snippet is never judged: it is listed
  * with its description and its text. Pure: no fetch, no state.
  *
- * Grades (ADR-116 section 4): matched; failed (used, and a check behind it failed); missing (expected, not used); held out
+ * Grades: matched; failed (used, and a check behind it failed); missing (expected, not used); held out
  * (expected, the question is held out, so not counted); extra in scope, extra out of scope (used, not expected: a
  * finding, or a cause when the question misses), extra (its scope isn't known); not checked. "Wrong order" is judged
  * against the layer order only: a matched row reached before a layer that comes earlier in it. Domains and sub-domains

@@ -1,4 +1,4 @@
-"""WI-M2-29 AC-WI-M2-29.2 guard: data for the shared guard kit (tests/unit/guardkit.py).
+"""guard: data for the shared guard kit (tests/unit/guardkit.py).
 
 The deleting capability exists only in ``history.py`` (history review r2): the API client has no
 delete of its own, only ``send_raw``, and ``history._deleter`` (built only by ``clear_history``)
@@ -42,7 +42,7 @@ RULES = (
                                ("targets/fake.py", "FakeGenieOneApi.send_raw")}),
         required=frozenset({DELETER_SITE})),
     kit.ProtectedNames(
-        # The asking run's clearing body is history.clear_as_group (ADR-118 C3a); it is the one site that builds the deleter.
+        # The asking run's clearing body is history.clear_as_group (); it is the one site that builds the deleter.
         label="deleter", names=frozenset({"_deleter"}), approved_modules=frozenset({HISTORY}),
         required=frozenset({(HISTORY, "clear_as_group")})),
     kit.ProtectedStrings(
@@ -50,7 +50,7 @@ RULES = (
         approved=frozenset({DELETER_SITE,
                             ("targets/fake.py", "FakeGenieOneApi.send_raw"),  # the in-memory server's handler
                             ("store/guard.py", "_NEVER"),  # a SQL keyword the schema guard refuses
-                            ("store/guard.py", "_THEN_DELETE")}),  # the SQL keyword of ADR-108's clause
+                            ("store/guard.py", "_THEN_DELETE")}),  # the SQL keyword of 's clause
         required=frozenset({DELETER_SITE})),
     kit.ProtectedStrings(label="conversations path", substrings=(CONVERSATIONS,),
                          approved_modules=frozenset({API_MODULE})),

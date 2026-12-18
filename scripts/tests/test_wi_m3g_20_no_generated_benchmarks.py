@@ -87,7 +87,7 @@ TRACES = [{"trace_id": "tr-1", "state": "OK", "request": {"question": "Q?"},
            "assessments": [_assessment("golden_route", ROUTE), _assessment("key_strength", "governed")]}]
 ASSESSMENT_REPR = ("[Expectation(name='golden_route', source=AssessmentSource(source_type='CODE', source_id='g1e'), "
                    "trace_id='tr-1', expectation=ExpectationValue(value={'kind': 'metric_view'}))]")
-# "Columns plus rows" (F-096 review P1-1, G-BEN-05): item keys as column names in a descriptor list, values in row
+# "Columns plus rows": item keys as column names in a descriptor list, values in row
 # arrays. The Statement Execution API's reply, the engine's SqlResult, and a Databricks notebook's display output.
 STATEMENT_REPLY = {"statement_id": "s-1", "status": {"state": "SUCCEEDED"},
                    "manifest": {"format": "JSON_ARRAY", "schema": {"column_count": 2, "columns": [
@@ -141,7 +141,7 @@ PLANTS = [
      ["exports/items.csv: item: 2 mapping(s) with golden_route or key_strength"]),
     ("tsv-cell", {"exports/names.tsv": b"name\tvalue\nds\tmain.x.benchmark_s__b1\n"},
      ["exports/names.tsv: dataset-ref: main.x.benchmark_s__b1"]),
-    # batch 3 review P1-1 and P2-1: ordinary dumps of benchmark_items and of a benchmark dataset
+    # ordinary dumps of benchmark_items and of a benchmark dataset
     ("csv-json-column", {"exports/items.csv": _csv(["item_id", "question", "golden_route_json"],
                                                    ["g-1", "Q?", json.dumps(ROUTE)])},
      ["exports/items.csv: item: 2 mapping(s) with golden_route or key_strength"]),
@@ -294,7 +294,7 @@ PLANTS = [
      [f"{FIXTURE}: allowed-path: golden_route.sql reads 'main.sales.t', not main.demo"]),
     ("traces-allowed-unread", {FIXTURE: _json([{"assessment_name": "golden_route", "expectation": {}}])},
      [f"{FIXTURE}: allowed-path: an item key's value can't be read, so it can't be checked and it's refused"]),
-    # F-096 review P1-1 (G-BEN-05): "columns plus rows", off and on the allowed roots.
+    # "columns plus rows", off and on the allowed roots.
     ("statement-reply", {"docs/reply.json": _json(STATEMENT_REPLY)},
      ["docs/reply.json: item: 1 mapping(s) with golden_route or key_strength"]),
     ("sql-result", {"notes/result.yaml": yaml.safe_dump(SQL_RESULT).encode()},
@@ -304,7 +304,7 @@ PLANTS = [
     ("statement-reply-allowed", {"packages/genie-one-eval/tests/fixtures/warehouse/reply.json": _json(STATEMENT_REPLY)},
      [("packages/genie-one-eval/tests/fixtures/warehouse/reply.json: allowed-path: "
        "a table of item columns can't be checked, so it's refused")]),
-    # F-096 AC-20.1 (ledger/guard review r1, P1-1 again): a table's columns and rows in any layout the guard
+    # a table's columns and rows in any layout the guard
     # didn't list. A header row first, a Sheets values grid, descriptors keyed by any name, columns and rows apart,
     # JSON Lines and YAML with a header row, and a column name spelled to dodge the key match (zero-width,
     # full-width, no-break space).

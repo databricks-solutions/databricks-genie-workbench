@@ -2,17 +2,17 @@
 
 GET /scopes/{scope_id}/patterns gives one card per pattern of a benchmark
 version's runnable items, with a representative item's question, restatement, key preview and
-expected path, the pattern's item count and its decision. AC-WI-M3G-17.2: PUT .../decision
+expected path, the pattern's item count and its decision. PUT /scopes/{scope_id}/patterns/{pattern_id}/decision
 writes benchmark_decisions as the calling user, one row per (scope_id, pattern_id) updated in
 place, and nothing else: benchmark_items rows are never updated (uc 1.17). An item's review on
 the items route is derived from the scope's current decisions: reviewed while exactly covered,
-else auto_qualified. AC-WI-M3G-17.3's backend half: a rejection is stored (the
+else auto_qualified. When rejected, a rejection is stored (the
 engine's ``rejected_patterns`` reads it).
 
 The warehouse is SQLite (``_g1e_fakes.FakeWarehouse``), which has no MERGE: ``Merging`` applies
 the decision MERGE as an update-else-insert, and one test pins the MERGE's exact text. Every
 stored row or upstream failure off the contract is a 502 naming the step and a class, never
-its text. The access checks are F-095's tests over every filled route (test_wi_m3g_19_reads.py).
+its text. The access checks are tested over every filled route (test_wi_m3g_19_reads.py).
 """
 
 from __future__ import annotations
@@ -236,7 +236,7 @@ def _preview(rows: int) -> dict:
     return key
 
 
-# ── AC-WI-M3G-17.1: the cards ──────────────────────────────────────────────────────
+# ── The cards ───────────────────────────────────────────────────────────────────────
 
 def test_wi_m3g_17_one_card_per_pattern_of_the_versions_runnable_items(rig, merging):  # noqa: F811
     _seed(rig,
@@ -346,8 +346,8 @@ def test_wi_m3g_17_a_scope_with_no_dataset_has_no_latest_version(rig, merging): 
 
 
 def test_wi_m3g_17_an_over_target_item_gets_no_card(rig, merging):  # noqa: F811
-    """benchmark 1.3's over_target retires an item like the others (the F-095 items model doesn't
-    take it yet: requirements-f093.md)."""
+    """benchmark 1.3: over_target retires an item like the others; the items model doesn't
+    yet handle it (see requirements-f093.md)."""
     _seed(rig, _row(1, REVENUE, retired="over_target"), _row(2, MARGIN))
     response = rig.get(f"/scopes/{SCOPE}/patterns")
     assert response.status_code == 200, response.text
@@ -441,7 +441,7 @@ def test_wi_m3g_17_a_failed_read_is_502_without_its_message(rig, merging, fail, 
     assert SECRET not in caplog.text and SECRET not in response.text
 
 
-# ── AC-WI-M3G-17.2: the decision ledger ────────────────────────────────────────────
+# ── The decision ledger ─────────────────────────────────────────────────────────────
 
 def _decide(rig, pattern_id, decision, reason=None, headers=ADMIN, **extra):  # noqa: F811
     if decision == "approve":

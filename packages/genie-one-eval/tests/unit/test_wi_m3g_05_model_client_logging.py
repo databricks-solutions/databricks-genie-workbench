@@ -1,4 +1,4 @@
-"""F-078 and F-085/F-086 review r1 P0: the model client's diagnostics are withheld at their source.
+"""The model client's diagnostics are withheld at their source.
 
 The production writers (``GenerateCompleter``, the only completer the generate job builds) call the installed OpenAI
 client, as Auto-Optimize builds it, over ``httpx.MockTransport``: no socket, root at DEBUG, every record any logger

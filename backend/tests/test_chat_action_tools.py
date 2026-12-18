@@ -230,7 +230,7 @@ def test_no_tool_of_the_agent_s_judges_an_answer_or_asks_genie_one_live():
 
 
 def test_3aj_w5_the_card_carries_its_own_history_note_and_the_agent_says_one_short_line_after_it():
-    """The lead's walk W5: the card says itself what asking as the user means; the agent never repeats it, never says
+    """The card says itself what asking as the user means; the agent never repeats it, never says
     the card is under its message (it's above), and says one short line."""
     from backend.services.genie_one_eval_chat.prompts import CARD_LINE_RULE
 

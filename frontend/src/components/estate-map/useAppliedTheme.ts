@@ -1,4 +1,4 @@
-// Ported from frontend/src/hooks/useTheme.ts at commit 49643e2a (ontology branch), ADR-026.
+// Ported from frontend/src/hooks/useTheme.ts at commit 49643e2a (ontology branch).
 // Keep in sync: the theme-hook patch, taken read-only. When the source changes, re-port it and
 // update this header. Local change: the source patched the app's shared useTheme(); this port
 // leaves that hook alone (so the main bundle is unchanged) and gives the map its own hook that

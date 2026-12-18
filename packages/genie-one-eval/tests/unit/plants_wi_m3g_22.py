@@ -1,6 +1,6 @@
-"""F-129 AC-WI-M3G-22.3's planted faults at the resolver: an entity whose tag read failed must be excluded
-with its reason, never read as untagged; an entity's tag pages must be read to the last page. AC-WI-M3G-22.3: each
-plant must turn a test red. AC-WI-M3G-22.2's: a domain's members inherit a catalog's or schema's tag, each once at its
+"""Planted faults at the resolver: an entity whose tag read failed must be excluded
+with its reason, never read as untagged; an entity's tag pages must be read to the last page. Each
+plant must turn a test red. A domain's members inherit a catalog's or schema's tag, each once at its
 broadest level, and a container tag read or listing that fails is named, never untagged. Run by path (see plantkit)."""
 
 import sys

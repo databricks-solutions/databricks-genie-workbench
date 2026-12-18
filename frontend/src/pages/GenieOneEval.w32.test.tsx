@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
  * A deep link to a Screens route (a scope, a run, a benchmark, a question set, Setup, the old scopes link) opens
- * Screens, whatever face was remembered. A plain view keeps the remembered face; W6: Chat picked on a Screens route
+ * Screens, whatever face was remembered. A plain view keeps the remembered face; Chat picked on a Screens route
  * leaves for the plain view, so the address always names what's on screen.
  */
 import { act } from "react"

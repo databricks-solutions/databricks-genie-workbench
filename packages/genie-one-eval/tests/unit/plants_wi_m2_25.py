@@ -62,7 +62,7 @@ PLANTS_R1 = [
           "        logging.setLogRecordFactory(factory)\n        import warnings\n"
           "        warnings.showwarning = lambda *a, **k: None\n",
           D + "test_wi_m2_25_crashes_engine_records_and_stream_aliases_stay_visible_on_real_pipes"),
-    # Review r1 P1: the allow-list's own string, built-in str only.
+    # The allow-list's own string, built-in str only.
     Plant("a str subclass looked up (isinstance)", PIPE, P1_LINE,
           "    canonical = _CANONICAL_CODES.get(code) if isinstance(code, str) else None\n",
           "-k test_wi_m2_25_a_str_enum_code_through_prepare_records_the_class_only"),

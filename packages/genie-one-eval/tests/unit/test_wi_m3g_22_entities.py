@@ -1,4 +1,4 @@
-"""AC-WI-M3G-22.3 at the resolver: a candidate Genie Agent whose tag read fails is excluded with tags_unreadable, the
+"""AC-WI-M3G-22.3 at the resolver: a candidate Genie Agent whose tag read fails is excluded with tags_unreadable,
 user can open it; it is never read as untagged. And every page of an entity's tag assignments is read to the end.
 Fakes: the app service principal's entity tag reads and the user's open checks, as the resolver calls them."""
 

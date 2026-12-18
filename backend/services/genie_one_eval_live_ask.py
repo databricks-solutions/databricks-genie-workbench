@@ -831,7 +831,7 @@ def read_verdict(ref: str | None, *, principal: str | None, run_config_of, obser
                  can_view: Callable[[str, str], bool] | None = None,
                  recover: Callable[[Observation], Observation] | None = None) -> dict:
     """The caller's own current verdict on the answer ``ref`` names: verdict None when they have recorded none. The same
-access rule as the write (_judged_observation); nothing is written. CH1: ``recover`` is the write's trace re-read, so
+access rule as the write (_judged_observation); nothing is written. ``recover`` is the write's trace re-read, so
     an answer whose trace the verdict found is read back with it (the note check reads the verdict this way)."""
     obs = _judged_observation(ref, principal=principal, run_config_of=run_config_of, observation_of=observation_of,
                               can_view=can_view, recover=recover)

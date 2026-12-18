@@ -4674,6 +4674,12 @@ single-install provisioner. Its value is a JSON object with exactly the dedicate
 agent, warehouse, serving schema, guide volume and both hashes. At startup the app reads
 back every object exactly and checks each viewer live; any mismatch leaves the Advisor off.
 
+## api/openapi.yaml v1.229 (2026-12-17)
+Additive: optional `ReviewChatMessage.note` on a verified Advisor reply, at most 280 characters:
+the Agent's own one or two sentences, kept only when every number and question it names is in
+the turn's evidence and the recorded facts don't contradict it; otherwise the note is dropped and
+the server-rendered reply stands. It's stored with the reply and checked again on replay.
+
 ## uc/genie_one_eval.yaml v1.94 (2026-12-17)
 No DDL: publishing is on by default. With no `publication_writer` row, the runner marks and
 publishes new runs as with `single_install`, and the app creates the publication storage

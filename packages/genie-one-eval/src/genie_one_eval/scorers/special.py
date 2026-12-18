@@ -1,6 +1,6 @@
 """Grading of the out_of_scope and ambiguous expectations (benchmark.yaml §5 "expect by kind").
 
-Only these two kinds. The persona outcome rules are not here (lane S owns them), and no other kind is graded here.
+Only these two kinds. The persona outcome rules are not here (owns them), and no other kind is graded here.
 One rule each, never a second formula:
 - out_of_scope: the answer states no number, and says the data isn't available. The number rule is
   ``exact.parse_numbers``, the same parser the row checks use; the availability statement is a fixed phrase list.
@@ -25,7 +25,7 @@ NUMBER_STATED = "number_stated"
 AVAILABILITY_UNSTATED = "availability_unstated"
 NO_CLARIFICATION = "no_clarification"
 
-# AC-WI-M3G-07.1's availability statement, as MLflow's built-in RegexMatch (deterministic, no model call).
+# AC-'s availability statement, as MLflow's built-in RegexMatch (deterministic, no model call).
 _UNAVAILABLE_PATTERN = (
     r"\b(?:isn['’]t|is not|aren['’]t|are not|not) available\b|\bunavailable\b|\bno data\b"
     r"|\b(?:don['’]t|do not|doesn['’]t|does not) (?:have|hold|contain)\b"
@@ -90,7 +90,7 @@ def _unasked(obs) -> str | None:
 
 
 def data_unavailable_run(question, observations, ctx) -> list[Score]:
-    """AC-WI-M3G-07.1 on a run: grade_out_of_scope on each repeat of an out_of_scope item (expect no_data); no row for
+    """AC- on a run: grade_out_of_scope on each repeat of an out_of_scope item (expect no_data); no row for
     any other question. An empty answer is not evaluable (no_answer): nothing was said to grade."""
     if question.expect != "no_data":
         return []
@@ -110,7 +110,7 @@ def data_unavailable_run(question, observations, ctx) -> list[Score]:
 
 
 def intent_clarify_run(question, observations, ctx) -> list[Score]:
-    """AC-WI-M3G-07.2 on a run: the intent judge (INTENT_CLARIFY, {question, answer}) on each repeat of an ambiguous item
+    """AC- on a run: the intent judge (INTENT_CLARIFY, {question, answer}) on each repeat of an ambiguous item
     (expect clarify), through the run's grader as every AI check (``ai_score``: judged inside evaluate, uncalibrated);
     no row for any other question. An errored repeat or an empty answer is not evaluable, with no judge call."""
     if question.expect != "clarify":

@@ -1,5 +1,5 @@
 """Grading runs mlflow.genai.evaluate over the recorded traces, and the Feedback
-equals the Delta scores (AC-WI-M2-24.1 to .5).
+equals the Delta scores ( to .5).
 
 Everything runs against MLflow's local store under a tmp dir (``local_mlflow``), with code
 scorers only: no judge model is called (the AI rows come from a FakeGrader in the cascade).
@@ -109,7 +109,7 @@ def feedbacks_on(trace_ids, evaluation_runs: set[str] | None = None) -> list[Fee
 
 
 def parity_problems(rows: list[Score], feedbacks: list[Feedback], trace_of) -> list[str]:
-    """AC-WI-M2-24.4, both directions, over the mapping: each mapped row has exactly one Feedback
+    """, both directions, over the mapping: each mapped row has exactly one Feedback
     on its repeat's trace with its outcome, and carries that trace_id; each Feedback has exactly
     one mapped row; an unmapped row carries no trace_id and has no Feedback."""
     problems = []
@@ -137,7 +137,7 @@ def _same_delta(out: list[Score], scores: list[Score]) -> bool:
     return [s.model_dump(exclude={"trace_id"}) for s in out] == [s.model_dump(exclude={"trace_id"}) for s in scores]
 
 
-# --- AC-WI-M2-24.1: evaluate once, over the traces, no predict_fn ------------------------
+# --- : evaluate once, over the traces, no predict_fn ------------------------
 
 
 def test_wi_m2_24_evaluate_is_called_once_with_traces_expectations_scorers_and_model(run, monkeypatch):
@@ -176,7 +176,7 @@ def test_wi_m2_24_the_scorers_follow_the_cascade_order(run):
     assert fb.check_ids(planted)[-1] == "zz_new_check"  # a check the order doesn't know goes last
 
 
-# --- AC-WI-M2-24.2: a later tier returns no verdict where an earlier tier decided --------
+# --- : a later tier returns no verdict where an earlier tier decided --------
 
 
 def _row(check_id, outcome, reason=None, repeat=1, kind="exact", ref=None, question_id="q01") -> Score:
@@ -240,7 +240,7 @@ def test_wi_m2_24_deferred_rows_get_no_feedback_on_the_trace(run):
             assert [f for f in feedbacks_on([tid]) if f.name == r.check_id] == []
 
 
-# --- AC-WI-M2-24.3: what every Feedback carries ---------------------------------------
+# --- : what every Feedback carries ---------------------------------------
 
 
 def test_wi_m2_24_every_feedback_carries_its_fields(run):
@@ -314,7 +314,7 @@ def test_wi_m2_24_a_row_without_its_version_or_prompt_gets_no_guessed_feedback(r
         feedback_for(row, "e")
 
 
-# --- AC-WI-M2-24.4: parity, both directions -----------------------------------------------
+# --- : parity, both directions -----------------------------------------------
 
 
 def test_wi_m2_24_each_feedback_has_one_row_and_each_row_one_feedback(run):
@@ -372,7 +372,7 @@ def test_wi_m2_24_a_second_evaluate_on_the_same_traces_matches_only_its_own_feed
     assert second.errors == first.errors and [r.trace_id for r in second.scores] == [r.trace_id for r in first.scores]
 
 
-# --- AC-WI-M2-24.5: evaluate failing, a trace missing ------------------------------------
+# --- : evaluate failing, a trace missing ------------------------------------
 
 
 def _tags(run_id: str) -> dict:

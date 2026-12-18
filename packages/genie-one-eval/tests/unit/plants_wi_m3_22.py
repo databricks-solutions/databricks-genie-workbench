@@ -1,6 +1,6 @@
 """Planted faults in the scope-ownership rules, run by path (see plantkit). Each breaks
-one rule of ADR-039 and the named wi_m3_22 test must fail on its own assertion. A route that skips
-the rule has no route to plant in yet (the view routes are not wired; see the lane report)."""
+one ownership rule and the named wi_m3_22 test must fail on its own assertion. A route that skips
+the rule has no route to plant in yet (the view routes are not wired)."""
 
 import sys
 from pathlib import Path

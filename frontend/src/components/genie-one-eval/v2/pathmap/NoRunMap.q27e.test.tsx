@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
 /**
- * Lane Q27e (a run with no map (GET /runs/{id}/map's 404: graded before path maps were kept, or
  * its map wasn't built) says so in the Path map tab, the question workspace's map and the panel's small map, with no
  * Try again that can never succeed. Any other failure keeps its Try again. Behaviour only, synthetic data.
  */

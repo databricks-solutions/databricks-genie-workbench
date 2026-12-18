@@ -42,7 +42,7 @@ async function renderMap(over: Partial<Parameters<typeof EstateMap>[0]> = {}) {
   ))
 }
 
-describe("wi_m3b_02 the run map's encodings (AC-WI-M3b-02.1)", () => {
+describe("the run map's encodings (AC-WI-M3b-02.1)", () => {
   it("wi_m3b_02 highlights the path nodes in step order", async () => {
     await renderMap()
     expect([PAGE_REVENUE, AGENT_REVENUE, FCT_INVOICES].map((id) => node(id)?.getAttribute("data-step"))).toEqual(["1", "2", "3"])
@@ -97,7 +97,7 @@ describe("wi_m3b_02 the run map's encodings (AC-WI-M3b-02.1)", () => {
   })
 })
 
-describe("wi_m3b_02 keyboard, minimap and the empty map (AC-WI-M3b-02.4)", () => {
+describe("keyboard, minimap and the empty map (AC-WI-M3b-02.4)", () => {
   it("wi_m3b_02 makes each node focusable and shows its tooltip on focus as on hover", async () => {
     await renderMap()
     const nodes = [...host.querySelectorAll<SVGGElement>("[data-node-id]")]

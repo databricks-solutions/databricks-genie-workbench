@@ -1,4 +1,4 @@
-"""WI-M3G-12, WI-M3G-13 and WI-M3G-14 grading wiring: planted faults, run by path (see plantkit).
+"""Grading wiring: planted faults, run by path (see plantkit).
 
 One plant per wiring that would fail open: a check bound but never run, a check run without its tags, a refused tag
 read taken as no tags, a rubric judge counted in a measure, rubric judges sharing one request, a routing-key relay
@@ -29,16 +29,16 @@ T13 = "tests/unit/test_wi_m3g_13_grade_wiring.py::test_wi_m3g_13_"
 T14 = "tests/unit/test_wi_m3g_14_grade_wiring.py::test_wi_m3g_14_"
 
 PLANTS = [
-    # --- F-088: the route and source checks run in the cascade (AC-WI-M3G-12.1 to 12.3) -----------------------
+    # The route and source checks run in the cascade
     Plant("route_match not bound in BUILT", INIT,
-          '    "route_match": route_match,  # WI-M3G-12: a generated item\'s route; a curated question\'s stays not_built\n',
+          '    "route_match": route_match,  # A generated item\'s route; a curated question\'s stays not_built\n',
           "",
           T12 + "a_path_to_the_accepted_source_passes_route_match_in_the_cascade"),
     Plant("source_certified bound but not in the slot model", SLOTS,
           '    Slot("source_certified", "exact"),\n', "",
           T12 + "a_certified_cited_asset_passes_source_certified_in_the_cascade"),
     Plant("deprecated_cited not bound in BUILT", INIT,
-          '    "deprecated_cited": deprecated_cited_run,  # WI-M3G-12: a deprecated cited asset (ctx.tags)\n', "",
+          '    "deprecated_cited": deprecated_cited_run,  # A deprecated cited asset (ctx.tags)\n', "",
           T12 + "a_deprecated_cited_asset_fails_deprecated_cited_in_the_cascade"),
     Plant("unread tags taken as no tags (a pass or fail)", SOURCES,
           '    if tags is None:\n        return "unknown"\n', '    if tags is None:\n        return "none"\n',
@@ -46,9 +46,9 @@ PLANTS = [
     Plant("a refused tag read taken as no tags", CONTEXT,
           "                raise self._error from exc\n", "                return {}\n",
           T12 + "table_tag_reader_reads_each_assets_tags_and_refusals_as_unreadable"),
-    # --- F-089: relay_match and the rubric judges (AC-WI-M3G-13.1 to 13.3) -----------------------------------
+    # Relay_match and the rubric judges
     Plant("relay_match not bound in BUILT", INIT,
-          '    "relay_match": relay_run,  # WI-M3G-13: a routing key\'s relay (no row for any other key)\n', "",
+          '    "relay_match": relay_run,  # A routing key\'s relay (no row for any other key)\n', "",
           T13 + "a_routing_key_gets_a_relay_row_and_no_reference_wrong_judge"),
     Plant("a relay row on a governed item", REFERENCE_WRONG,
           '    if question.key_strength != "routing":\n        return None\n', "",
@@ -68,7 +68,7 @@ PLANTS = [
           "_PROMPTS: dict[str, GraderPrompt] = {p.ref: p for p in (*PROMPTS, *PICK_PROMPTS, RUBRIC_JUDGE)}",
           "_PROMPTS: dict[str, GraderPrompt] = {p.ref: p for p in (*PROMPTS, *PICK_PROMPTS)}",
           T13 + "a_rubric_row_is_feedback_with_its_prompt_on_the_evaluate_path"),
-    # --- F-090: calibration from the run -----------------------------------------
+    # Calibration from the run
     Plant("planted answers left out of the pairs", CALIBRATION,
           "        pairs += items_pairs([replace(wrong, key_strength=item.key_strength, judge_pass=planted_verdicts[wrong.item_id])])\n",
           "        pass\n",
@@ -89,7 +89,7 @@ PLANTS = [
     Plant("the run built with no tag reader", PIPELINE,
           "    services.tags = lambda assets: TableTagReader(services.store.executor, assets)\n", "",
           PW + "test_wi_m3g_12_the_run_reads_certification_tags_through_one_reader_scoped_to_its_cited_assets"),
-    # --- WI-M3G-12 tag scope: the one read is the cited assets' tags, parameters, failures kept ----------
+    # The one read is the cited assets' tags, parameters, failures kept
     Plant("the tag read's WHERE dropped (every table's tags)", CONTEXT,
           "FROM {TAG_TABLE} WHERE {' OR '.join(clauses)}\", params)", "FROM {TAG_TABLE}\", params)",
           TS + "the_read_is_filtered_to_the_cited_assets_with_parameters"),

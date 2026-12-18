@@ -96,7 +96,7 @@ def test_a_chat_session_is_its_own_kind_and_keeps_its_draft_and_runs():
     assert s.kind_columns() == {}
 
 
-# ── H2: the draft tools beside the fix tools, and the chat's own events (request h2-events) ─────────────────
+# ── The draft tools beside the fix tools, and the chat's own events ─────────────────────────────────────────
 
 import asyncio  # noqa: E402
 

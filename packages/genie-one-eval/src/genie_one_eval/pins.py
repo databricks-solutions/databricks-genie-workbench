@@ -1,4 +1,4 @@
-"""WI-M3-18 at 5.2: the run's timezone and warehouse pins.
+""" at 5.2: the run's timezone and warehouse pins.
 
 The zone a run pins is its question set's ``user_timezone`` (validated as an IANA name when the set is read), or
 ``unset``. The run records it, so a compare can refuse two runs whose zones differ (lead's decision L7).

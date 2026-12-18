@@ -210,7 +210,7 @@ def _prepare(w, config):
     return s
 
 
-# --- AC-WI-M2-03.1: the importer's records and dataset name ---------------------------------
+# The importer's records and dataset name
 
 
 def test_wi_m2_03_records_have_the_mlflow_record_shape():
@@ -243,7 +243,7 @@ def test_wi_m2_03_the_import_names_the_dataset_per_scope_and_sets_no_dataset_tag
     assert (ds.digest, ds.dataset_id, list(f.datasets)) == (digest, dataset_id, [name])
 
 
-# --- AC-WI-M2-03.2: prepare reads the dataset once and pins it -------------------------------
+# Prepare reads the dataset once and pins it
 
 
 def test_wi_m2_03_prepare_pins_the_dataset_on_the_mlflow_run_and_runs_and_snapshots_it(fake_mlflow):
@@ -296,7 +296,7 @@ def test_wi_m2_03_a_dataset_question_set_ref_runs_from_the_dataset(fake_mlflow):
     assert {r["kind"] for r in w.engine.table("questions").rows} == {"target"}
 
 
-# --- AC-WI-M2-03.3: the experiment and the run's name -----------------------------------------
+# The experiment and the run's name
 
 
 def test_wi_m2_03_prepare_creates_the_scope_experiment_and_names_the_run(fake_mlflow):
@@ -330,7 +330,7 @@ def test_wi_m2_03_an_experiment_folder_under_shared_is_refused_naming_the_parame
     assert _runs(w)[0]["status"] == "failed" and _runs(w)[0]["error"] == "prepare: ValueError"
 
 
-# --- AC-WI-M2-03.6 to 03.8: with a folder, MLflow is required --------------------
+# With a folder, MLflow is required
 
 
 def _dataset_cfg():
@@ -495,7 +495,7 @@ def test_wi_m2_03_a_repair_after_an_mlflow_failure_prepares_in_full(fake_mlflow)
     assert json.loads(run["config_json"])["preflight"]["genie_one_history"]["reason"] == "asking_run"
 
 
-# F-073 review r1 P1: a prepared snapshot with a folder set must carry its MLflow binding.
+# A prepared snapshot with a folder set must carry its MLflow binding
 LEGACY = {
     "no_folder_retried_with_a_folder": {},
     "yaml_fallback_at_experiment": {"mlflow_errors": ["prepare.experiment: RuntimeError"]},
@@ -509,7 +509,7 @@ LEGACY = {
 
 @pytest.mark.parametrize("case", sorted(LEGACY))
 def test_wi_m2_03_a_prepared_snapshot_without_its_mlflow_binding_stops_before_the_clear(fake_mlflow, case):
-    """The state the earlier code (AC-WI-M2-03.4's YAML fallback) or a no-folder prepare left: the
+    """The state the earlier code's YAML fallback or a no-folder prepare left: the
     questions are snapshotted from the YAML and the run has no MLflow binding. Repaired with a
     folder set, prepare stops before any clear, probe or ask, with no MLflow call, and keeps the
     snapshot as it was: never re-pinned."""
@@ -556,7 +556,7 @@ def test_wi_m2_03_a_bound_prepared_snapshot_is_reused_with_a_folder(fake_mlflow)
 
 
 def test_wi_m2_03_the_snapshot_comes_before_the_clear(fake_mlflow):
-    """ADR-111's order: every MLflow step of prepare is done before the first history request."""
+    """Every MLflow step of prepare is done before the first history request."""
     f = fake_mlflow()
     from .test_wi_m1_08_job_phases import _target
 
@@ -582,7 +582,7 @@ def test_wi_m2_03_no_experiment_folder_means_no_mlflow_call(fake_mlflow):
 
 
 def test_wi_m2_03_a_no_folder_run_completes_with_the_mlflow_fields_null(fake_mlflow):
-    """AC-WI-M2-03.7, 03.8: the path, every phase, no MLflow call."""
+    """The path, every phase, no MLflow call."""
     from .test_wi_m1_08_job_phases import _target
 
     f = fake_mlflow()
@@ -597,7 +597,7 @@ def test_wi_m2_03_a_no_folder_run_completes_with_the_mlflow_fields_null(fake_mlf
     assert run["question_set_version"] == hashlib.sha256(_question_set()).hexdigest() and f.calls == []
 
 
-# --- AC-WI-M2-24.6: the run's input is the pinned dataset -----------------------------------------
+# The run's input is the pinned dataset
 
 
 def test_wi_m2_24_open_run_logs_the_pinned_dataset(fake_mlflow):

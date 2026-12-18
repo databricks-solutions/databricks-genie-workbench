@@ -1,4 +1,4 @@
-"""WI-M3-06 at the session level: one simulated session is one Genie One conversation, a turn that errors ends
+"""One simulated session is one Genie One conversation, a turn that errors ends
 its session, and the sessions run on our own driver with no MLflow simulator path (.2, .3, .5; the
 human's SC3), with the per-turn goal check ending a session early. Every ask goes through ``ask.ask_question`` to a fake
 target; nothing leaves the process. Synthetic data only.
@@ -147,7 +147,7 @@ def test_wi_m3_06_goal_reached_ends_the_session_early_so_the_script_is_a_maximum
 
 
 def test_wi_m3_06_5_the_sessions_run_on_our_driver_with_no_mlflow_simulator_path(monkeypatch):
-    """AC-WI-M3-06.5, restated: the scripted sessions run on our own driver, every model call through the gateway
+    """The scripted sessions run on our own driver, every model call through the gateway
     seam; there is no MLflow simulator path. The package imports no mlflow.genai.simulators, and a session still runs
     with that module blocked."""
     simulate_dir = Path(genie_one_eval.__file__).parent / "simulate"

@@ -148,7 +148,7 @@ class StoreWriter:
         """Replace the run's rows of ``table`` with ``rows``, its full new set, in one MERGE whose
         ``WHEN NOT MATCHED BY SOURCE`` clause deletes the run's rows the set no longer holds.
         One statement, never batched and never skipped: an empty set is a typed empty source, so it
-        still removes the old rows. Only for the three tables ADR-108 names; ``scores`` only for
+        still removes the old rows. Only for the three tables names; ``scores`` only for
         check ``recommendation``. A row of another run, or another check, is refused before any
         statement runs."""
         if table.name not in REPLACED:
@@ -346,7 +346,7 @@ class StoreWriter:
 
     def upsert_calibrations(self, rows: list[dict]) -> None:
         """The run's calibration rows (uc 1.34), upserted by (run_id, judge): a re-grade overwrites each judge's row,
-        and nothing is deleted (the guard's run-scoped delete is ADR-108's three tables only)."""
+        and nothing is deleted (the guard's run-scoped delete is 's three tables only)."""
         self.merge(CALIBRATIONS, rows)
 
     def upsert_map_snapshot(self, row: dict) -> None:

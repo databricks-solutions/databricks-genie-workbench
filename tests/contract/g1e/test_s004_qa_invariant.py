@@ -1,19 +1,17 @@
-"""qa's composed evidence states for the slice-004 invariant (reviews r1 and r2).
+"""Composed evidence states for the complete-evidence invariant.
 
-Design §6.4: a check passes or fails only on evidence shown to be complete and comparable.
+A check passes or fails only on evidence shown to be complete and comparable.
 Truncated, missing, unknown, unread, duplicated, ambiguous or unfinished evidence makes it not
 evaluable with a named reason, never a pass, and two empty sets never count as equal.
 
-Review r2 (`.harness/reports/review-slice-004-ai-engineer-r2.md`) found four P1s of that class on
-04b13905, and three r1 findings (#1, #3, #4) not fully closed. The lead switched the design to
-fail closed by allow-list, and qa verifies in place of a third review round. Each state here goes
-through the engine's own path, as the r2 "Proposed check" asks: the SDK adapter (or the MCP
-payload builder), then grading, then the combined repeat-0 verdict. Each finding has complete
+Grading fails closed by allow-list: only evidence it knows to be complete can certify. Each state
+here goes through the engine's own path: the SDK adapter (or the MCP payload builder), then
+grading, then the combined repeat-0 verdict. Each finding has complete
 controls beside it that must still certify, so a fix that abstains on everything fails too.
 
 These tests don't depend on how the fix represents the uncertainty (a new hand-off status, a
 path reason, a flag on the result): only on the outcome, the reason and the retry. A reason
-must be one of the codes design §6.4 documents. Synthetic data only.
+must be one of the not-evaluable codes architecture.md documents. Synthetic data only.
 
 Test names carry `s004_inv` and the finding: `r2_1` .. `r2_4`.
 """
@@ -85,7 +83,7 @@ RESULT_SET_INCOMPLETE = "result_set_incomplete"  # design §6.3 step 6, §6.4 (a
 
 
 def _documented_codes() -> set[str]:
-    """Every code in design §6.4's not-evaluable table (the first column, in backticks)."""
+    """Every code in architecture.md's not-evaluable table (the first column, in backticks)."""
     text = DESIGN.read_text(encoding="utf-8")
     start = text.index("**Not-evaluable reasons.**")
     codes = set()
@@ -100,7 +98,7 @@ def _documented_codes() -> set[str]:
 
 
 def _assert_abstains(score, reason: str | None = None):
-    """Not evaluable, with a named reason §6.4 documents (or exactly ``reason`` when given)."""
+    """Not evaluable, with a named reason the architecture page documents (or exactly ``reason`` when given)."""
     assert score.outcome == "not_evaluable", (score.outcome, score.reason, score.evidence)
     assert score.reason, "a not-evaluable outcome must name its reason"
     if reason is not None:
@@ -262,8 +260,7 @@ def test_s004_inv_r2_1_control_a_complete_hand_off_certifies_through_grading(ref
     ("the first message still executing", [_message(status=MessageStatus.EXECUTING_QUERY, query=False)]),
     ("the first message submitted", [_message(status=MessageStatus.SUBMITTED, query=False)]),
     ("the first message with no status", [_message(status=None, query=False)]),
-    # Architect's ruling (requests/done/2026-10-31-architect-qa-s004-allow-list.md, §6.3 steps 5-6):
-    # only a COMPLETED first message with an ID is read; a failed or cancelled one is unread too.
+    # Only a COMPLETED first message with an ID is read; a failed or cancelled one is unread too.
     ("the first message failed", [_message(status=MessageStatus.FAILED, query=False)]),
     ("the first message cancelled", [_message(status=MessageStatus.CANCELLED, query=False)]),
     ("a message of unknown time", [_message(), _message(at=None, query=False)]),
@@ -371,12 +368,11 @@ FIRST_TWO = [["west", "2.00"], ["east", "1.50"]]
                                                   "truncated": True}, REF_THREE),
     ("a known count above the rows returned", {"columns": TWO, "rows": FIRST_TWO, "total_row_count": 3,
                                                "truncated": False}, REF_THREE),
-    # Architect's ruling (requests/done/2026-10-31-architect-qa-s004-result-set-incomplete.md): an
-    # absent `truncated` is unknown, so incomplete.
+    # An absent `truncated` is unknown, so incomplete.
     ("no truncated field, the rows matching", {"columns": TWO, "rows": FIRST_TWO, "total_row_count": None}, REF_TWO),
 ])
 def test_s004_inv_r2_3_truncated_mcp_rows_never_certify(state, payload, reference):
-    # A lone incomplete Genie One result is result_set_incomplete, not no_result (ae7f6171).
+    # A lone incomplete Genie One result is result_set_incomplete, not no_result.
     s = row_match(_from_mcp(payload), _question(), reference)
     _assert_abstains(s, RESULT_SET_INCOMPLETE)
 

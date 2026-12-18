@@ -477,7 +477,7 @@ describe("H2: the draft question set in the panel", () => {
     expect(c.save).not.toHaveBeenCalled()
   })
 
-  it("chat-3t: a question not in a saved version offers Try live, whose card grades it (its grade isn't kept apart)", async () => {
+  it("a question not in a saved version offers Try live, whose card grades it (its grade isn't kept apart)", async () => {
     const askLive = vi.fn((question: { id: string }, opts: { keepGrade: boolean }) =>
       <div data-testid="live-card" data-question={question.id} data-keep={String(opts.keepGrade)} />)
     const c = client({ read: vi.fn(async () => draft()), versionItems: vi.fn(async () => gradedItems(1, 1)) })
@@ -499,7 +499,7 @@ describe("H2: the draft question set in the panel", () => {
     expect(all("g1e-chat-draft-try-live")).toHaveLength(1)
   })
 
-  describe("chat-3af (ADR-113 SC-5, SC-7): a conversation in the draft", () => {
+  describe("a conversation in the draft", () => {
     const conversation = draft({ questions: [{
       id: "q1", question: "What was net revenue last quarter?", expected_answer: null, expected_facts: [], expected_sources: [],
       goal: "Compare two quarters",
@@ -523,7 +523,7 @@ describe("H2: the draft question set in the panel", () => {
       expect(q("g1e-chat-draft-goal")?.textContent).toContain("Compare two quarters")
     })
 
-    it("SC-7: its Ask again live opens the face's live card for the conversation, its grades kept", async () => {
+    it("its Ask again live opens the face's live card for the conversation, its grades kept", async () => {
       const askLive = vi.fn((question: { id: string; turns?: unknown[] }, opts: { keepGrade: boolean }) =>
         <div data-testid="live-card" data-turns={String(question.turns?.length)} data-keep={String(opts.keepGrade)} />)
       const c = client({ read: vi.fn(async () => conversation) })
@@ -539,7 +539,7 @@ describe("H2: the draft question set in the panel", () => {
     })
   })
 
-  describe("chat-3w: a new benchmark's name, and the way to it once saved", () => {
+  describe("a new benchmark's name, and the way to it once saved", () => {
     const withSources = () => draft({ questions: [
       { id: "q1", question: "What was revenue in October across all stores?", expected_answer: null, expected_facts: [],
         expected_sources: [{ kind: "table_or_metric_view", ref: "main.sales.orders", name: "sales.orders" }] },
@@ -718,7 +718,7 @@ describe("H2: the draft question set in the panel", () => {
     expect(q("g1e-chat-draft-run-status")).toBeNull()
   })
 
-  describe("chat-3t: each question says how it's graded, and nothing that isn't news", () => {
+  describe("each question says how it's graded, and nothing that isn't news", () => {
     it("Right-graded says so; Wrong with facts says so; ungraded with no facts shows no facts chip", async () => {
       const c = client({ read: vi.fn(async () => draft({ questions: [
         { id: "q1", question: "Revenue?", expected_answer: "4.2M", expected_facts: [], expected_sources: [], graded_by: "u1" },
@@ -737,7 +737,7 @@ describe("H2: the draft question set in the panel", () => {
     })
   })
 
-  describe("slice 5 (lane Q12): a question's per-persona expectations, read-only", () => {
+  describe("a question's per-persona expectations, read-only", () => {
     it("shows each persona's expectation and its overrides only when the draft has them, with nothing to edit", async () => {
       const c = client({ read: vi.fn(async () => draft({ questions: [
         { id: "q1", question: "Revenue in October?", expected_answer: null, expected_facts: [], expected_sources: [],
@@ -776,7 +776,7 @@ describe("H2: the draft question set in the panel", () => {
 
   })
 
-  describe("chat-3ag (the human's walk): one picker for a question's expected sources and tools", () => {
+  describe("one picker for a question's expected sources and tools", () => {
     const AGENT = "01f1eecd" + "0".repeat(24)
     const assets = [
       { kind: "table", ref: "main.sales.orders", name: "orders" },
@@ -918,7 +918,7 @@ describe("H2: the draft question set in the panel", () => {
     })
   })
 
-  it("lane B7a: an expected source shows by its name, with its ref on hover; one with no name shows its ref", async () => {
+  it("an expected source shows by its name, with its ref on hover; one with no name shows its ref", async () => {
     const agentId = "01f1eecd" + "0".repeat(24)
     const c = client({ read: vi.fn(async () => draft({ questions: [
       { id: "q1", question: "Revenue in October?", expected_answer: null, expected_facts: [], expected_sources: [
@@ -1116,7 +1116,7 @@ describe("H2: the draft question set in the panel", () => {
   })
 })
 
-describe("ADR-112: the draft saves into a benchmark", () => {
+describe("the draft saves into a benchmark", () => {
   it("a question waiting for facts is marked; one with facts isn't, even if it once waited", async () => {
     await render({ client: client({ read: vi.fn(async () => draft({ questions: [
       { id: "q1", question: "Wrong one?", expected_answer: null, expected_facts: [], expected_sources: [], needs_facts: true },

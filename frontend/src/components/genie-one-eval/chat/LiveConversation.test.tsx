@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** chat-3af (ADR-113 increment 4): a conversation held live in Chat, saved as one draft item, and asked
+/** chat-3af: a conversation held live in Chat, saved as one draft item, and asked
  * again turn by turn. */
 import { act, StrictMode } from "react"
 import { createRoot, type Root } from "react-dom/client"
@@ -95,7 +95,7 @@ async function followUp(text: string) {
   await act(async () => q("g1e-live-follow-up-ask")!.click())
 }
 
-describe("SC-5: a conversation held live", () => {
+describe("a conversation held live", () => {
   it("opens a focused local follow-up only on request, preserving both drafts on collapse", async () => {
     const live = hand()
     await render(live)
@@ -185,7 +185,7 @@ describe("SC-5: a conversation held live", () => {
     expect(live.verdict).toHaveBeenCalledWith(`${RUN}:${live.asks[1].body.question_id}:1`, expect.objectContaining({ verdict: "wrong" }))
   })
 
-  it("CH-2: a follow-up's Right attaches it to the question it follows as its next turn, and adds no question", async () => {
+  it("a follow-up's Right attaches it to the question it follows as its next turn, and adds no question", async () => {
     const live = hand()
     const drafts = draftClient()
     await render(live, drafts)
@@ -221,7 +221,7 @@ describe("SC-5: a conversation held live", () => {
       observation_ref: `${RUN}:${live.asks[1].body.question_id}:1` }])
   })
 
-  it("CH-2: two or more answered turns save onto the question they follow, each turn it doesn't hold as its next turn, with the goal", async () => {
+  it("two or more answered turns save onto the question they follow, each turn it doesn't hold as its next turn, with the goal", async () => {
     const live = hand()
     const drafts = draftClient()
     const notes = await render(live, drafts)
@@ -266,7 +266,7 @@ describe("SC-5: a conversation held live", () => {
   })
 })
 
-describe("chat-3ag (lane B23): a held conversation drawn again after a reload", () => {
+describe("a held conversation drawn again after a reload", () => {
   it("does not restore a previous question or its cached answer under a reused id", async () => {
     const live = hand()
     await render(live)
@@ -285,7 +285,7 @@ describe("chat-3ag (lane B23): a held conversation drawn again after a reload", 
     expect(again.asks).toHaveLength(0)
   })
 
-  it("chat-3ai: a turn answered live is never read back: its own streamed answer (and its citations) stay", async () => {
+  it("a turn answered live is never read back: its own streamed answer (and its citations) stay", async () => {
     const read = vi.fn()
     const live = hand()
     const play = live.answer  // the test's own player; the client's read-back (GET /ask/{ref}) is the same name
@@ -367,7 +367,7 @@ describe("chat-3ag (lane B23): a held conversation drawn again after a reload", 
   })
 })
 
-describe("SC-7: Ask again live on a saved conversation", () => {
+describe("Ask again live on a saved conversation", () => {
   const turns: DraftTurn[] = [
     { turn: 1, question: "What was net revenue last quarter?", expected_answer: "$4.2M", expected_facts: [], expected_sources: [], graded_by: "u" },
     { turn: 2, question: "And the quarter before?", expected_answer: null, expected_facts: [], expected_sources: [], needs_facts: true },

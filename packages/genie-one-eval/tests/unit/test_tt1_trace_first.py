@@ -3,7 +3,7 @@ trace join is joined, the trace's tool calls establish genie_one_tool_calls (sou
 corroborates one (one entry, never two), an audit call no span shows is kept (source audit, audit_only); and the list
 is never null. With the trace off, pending or not evaluable, 1.9's audit + gateway path stands unchanged. One rule,
 unified_trace.tool_call_source, decides who establishes; tracing.build.tool_calls_state reads it. Synthetic data only
-(tests/fixtures/unified_trace, the WI-M3-26 rig)."""
+(tests/fixtures/unified_trace, the rig)."""
 
 from datetime import UTC, datetime
 
@@ -31,7 +31,7 @@ def test_tt1_a_joined_trace_establishes_the_calls_while_the_audit_is_pending():
 
 
 def test_tt1_the_engines_own_ask_is_not_a_trace_call_so_its_audit_row_is_kept_once():
-    """Observation 1.33 (review of lane L3): genie_ask is the engine's own call to the Genie One MCP server, so the trace
+    """Observation 1.33: genie_ask is the engine's own call to the Genie One MCP server, so the trace
     doesn't establish it. Its audit row stays one entry, the audit's; the turn's own tool span is the trace's."""
     out = _one(_reader(), obs=_obs(genie_one_tool_calls=[_audit_ask(status="error")]))
     asks = [c for c in out.genie_one_tool_calls if c.tool == "genie_ask"]

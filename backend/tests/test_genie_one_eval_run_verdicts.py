@@ -1,4 +1,4 @@
-"""Lane V (api 1.92): a Right or Wrong verdict on a run's answer, and the caller's read-back, against fakes.
+"""api 1.92: a Right or Wrong verdict on a run's answer, and the caller's read-back, against fakes.
 
 - One verdict path for both kinds of answer. A live ask (an interactive run) and an interactive run's answers: the asker
   only. A run's answer (a non-interactive run): anyone who passes the run's viewer rule (results.question_detail, the

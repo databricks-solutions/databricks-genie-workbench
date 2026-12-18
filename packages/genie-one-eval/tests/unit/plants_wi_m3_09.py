@@ -137,7 +137,7 @@ PLANTS = [
     Plant("R2r4: padding not read with its run (TQ== and TWE= go through)", G,
           '(?P<pad>={1,2})?")  # finditer', '(?P<pad>(?!))?")  # finditer',
           R2 + "test_wi_m3_09_r4_a_trailing_equals_counts_only_on_a_base64_quantum"),
-    # review r1 R2, round 5 (the lead's design fix, qa's e46d2720): every maximal base64-alphabet run
+    # Round 5: every maximal base64-alphabet run
     Plant("R2r5: runs split at whitespace only (round 4: qa's comma-joined and possessive forms go through)", G,
           "    for run in _RUN.finditer(spaced):",
           '    for run in filter(None, (_RUN.fullmatch(re.sub(r"^[^A-Za-z0-9+/_-]+|[^A-Za-z0-9+/_=-]+$", "", w)) '
@@ -176,7 +176,7 @@ PLANTS = [
           '    if read.status == "confirmed_empty" and not texts:',
           '    if read.status in ("confirmed_empty", "failed") and not texts:',
           R2 + "test_wi_m3_09_r2_a_domain_gets_suggestions_only_when_its_context_was_read"),
-    # qa's F-102 AC map, row 09.5: a domain with no question in the window shows no error
+    # A domain with no question in the window shows no error
     Plant("an empty window recorded as a reason", G,
           "    for d in domains:\n        ranked = ",
           '    for d in domains:\n        if not counts[d] and dropped["outside_window"]:\n'

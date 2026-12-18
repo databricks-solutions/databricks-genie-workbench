@@ -73,7 +73,7 @@ async function settle() {
   for (let i = 0; i < 6; i++) await act(async () => { await import("../pathmap/PathMapTab"); await new Promise((r) => setTimeout(r, 0)) })
 }
 
-describe("wi_m3b_07 the Path map tab and its lazy chunk (AC-WI-M3b-07.1)", () => {
+describe("the Path map tab and its lazy chunk", () => {
   it("wi_m3b_07 the run has a Path map tab between Questions and Fixes, in the URL as pathmap", () => {
     expect(EVAL_TABS).toEqual(["overview", "questions", "pathmap", "recommendations", "report"])
     expect(EVAL_TAB_LABEL.pathmap).toBe("Path map")
@@ -97,7 +97,7 @@ describe("wi_m3b_07 the Path map tab and its lazy chunk (AC-WI-M3b-07.1)", () =>
     expect($("[data-testid='g1e-detail-title']")?.textContent).toBe("Path map")
   }, 15_000)
 
-  it("wi_m3b_07 the run screen and the question panel import the map code only through import()", () => {
+  it("wi_m3b_07 the run screen and the question panel import the map code only through import", () => {
     for (const file of ["RunScreen.tsx", "../questions/QuestionPanel.tsx"]) {
       const source = readFileSync(resolve(here, file), "utf8")
       expect(source, file).not.toMatch(/^import[^\n]*(estate-map|\/pathmap\/(?!pathmap-copy))/m)

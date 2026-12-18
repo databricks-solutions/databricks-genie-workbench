@@ -1,4 +1,4 @@
-"""Lane Q26l (ADR-116 section 12.1): an expected MCP server or skill is a source kind.
+"""An expected MCP server or skill is a source kind (from package/recommendation 1.9).
 
 - an ``mcp_server`` source is matched by an observed call whose service is its ref, never by a citation;
 - a source whose calls aren't read (tool_calls_unobserved), and every ``skill`` (no signal yet: skill_unobserved), is

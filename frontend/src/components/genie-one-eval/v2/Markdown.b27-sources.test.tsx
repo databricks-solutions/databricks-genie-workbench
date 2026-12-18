@@ -28,7 +28,7 @@ afterEach(() => {
 
 const items = () => [...host.querySelectorAll<HTMLElement>("[data-testid='g1e-answer-source']")]
 
-describe("lane B27 W2: a knowledge snippet's block with no type line", () => {
+describe("W2: a knowledge snippet's block with no type line", () => {
   it("parity: each footer entry is the citation the backend's parse reads from the same answer", () => {
     const { sources } = splitSources(REAL.text, { workspaceHost: REAL.host })
     for (const c of REAL.citations) {
@@ -68,7 +68,7 @@ describe("lane B27 W2: a knowledge snippet's block with no type line", () => {
   })
 })
 
-describe("lane B27 W3: an earlier Genie One conversation", () => {
+describe("W3: an earlier Genie One conversation", () => {
   it("reads Earlier conversation when the answer's own link goes to its thread, and links it", async () => {
     await act(async () => root.render(<Markdown text={REAL.text} workspaceHost={REAL.host} citations={REAL.citations} />))
     const entry = items().find((i) => i.textContent?.includes("Alaska 2023 on-time arrival rate"))!
@@ -94,7 +94,7 @@ describe("lane B27 W3: an earlier Genie One conversation", () => {
   })
 })
 
-describe("lane B27 W6: one number per footer entry, the one its link reads", () => {
+describe("W6: one number per footer entry, the one its link reads", () => {
   it("numbers the entries from 1 in order, with no list number of its own", async () => {
     await act(async () => root.render(<Markdown text={REAL.text} workspaceHost={REAL.host} />))
     expect(items().map((i) => i.textContent?.match(/^Source (\d+):/)?.[1])).toEqual(["1", "2", "3"])

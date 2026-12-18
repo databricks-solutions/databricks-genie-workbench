@@ -172,7 +172,7 @@ PLANTS: list[tuple[str, str, str, str, tuple[str, ...]]] = [
      "        return True\n",
      (f"{TL}::test_wi_m3g_19_a_failed_get_run_blocks_and_logs_no_run_id",
       f"{TL}::test_wi_m3g_19_a_failed_get_run_under_72_hours_blocks")),
-# Batch 5 review P1-1, P2-2: Jobs decides whether a live row's run still holds.
+# Jobs decides whether a live row's run still holds.
     ("P1-1: Jobs' no-such-run taken for a live run (a purged run blocks until the ceiling)", S,
      "    except ResourceDoesNotExist:\n",
      "    except NotImplementedError:\n",
@@ -358,7 +358,7 @@ PLANTS: list[tuple[str, str, str, str, tuple[str, ...]]] = [
      "    plan_version = max(_plan_rows(settings, scope_id), default=0) + 1",
      "    plan_version = 1",
      (f"{TP}::test_wi_m3g_19_saving_a_plan_writes_the_next_plan_version_on_a_new_row",)),
-# Finding A1: a transient grants read (a throttle, a timeout) is retried; without the retry it is cant_tell.
+# A transient grants read (a throttle, a timeout) is retried; without the retry it is cant_tell.
     ("A1: a throttled grants read is cant_tell without a retry", S,
      "            if base is None or not _transient(exc):\n",
      "            if True:\n",
@@ -373,7 +373,7 @@ PLANTS: list[tuple[str, str, str, str, tuple[str, ...]]] = [
      '            job_run_url=jobs.generate_run_url(settings, raw["job_run_id"]))',
      "            job_run_url=None)",
      (f"{TK}::test_a_stored_generate_run_reads_back_with_its_link",)),
-# Smoke C1: internal catalogs never listed.
+# Internal catalogs are never listed.
     ("C1: the catalog list shows internal catalogs", S,
      "catalogs WHERE {not_internal_catalog('catalog_name')}\"",
      "catalogs WHERE 1 = 1\"",

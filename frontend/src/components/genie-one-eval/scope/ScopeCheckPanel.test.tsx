@@ -42,7 +42,7 @@ afterEach(async () => {
   await tearDown()
 })
 
-describe("ScopeCheckPanel (WI-M3G-25, ADR-056, ADR-058)", () => {
+describe("ScopeCheckPanel (WI-M3G-25, ADR-058)", () => {
   it.each([
     ["adequate", "Ready"],
     ["thin", "Thin"],
@@ -52,7 +52,7 @@ describe("ScopeCheckPanel (WI-M3G-25, ADR-056, ADR-058)", () => {
     expect(text("g1e-scope-check-verdict")).toBe(label)
   })
 
-  it("D4 (AC-WI-UX2-25.7, 25.10): Thin reads its sentence and figures, with no Thin warns line and no reason rows", async () => {
+  it("D4: Thin reads its sentence and figures, with no Thin warns line and no reason rows", async () => {
     await render(<ScopeCheckPanel resolution={null} check={THIN} />)
     expect(text("g1e-scope-check-sentence")).toBe("Thin means limited coverage. It doesn’t block generation.")
     expect(text("g1e-scope-check-figures")).toContain("Questions 5, recommended 25")
@@ -72,7 +72,7 @@ describe("ScopeCheckPanel (WI-M3G-25, ADR-056, ADR-058)", () => {
     expect(qa("g1e-scope-check-group")[0].dataset.action).toBe("add_measure_definition")
   })
 
-  it("D4 (AC-WI-UX2-25.11): a group folds its tables, and the way to do it is stated once for the group", async () => {
+  it("D4: a group folds its tables, and the way to do it is stated once for the group", async () => {
     const tables = { ...RESOLUTION_EXAMPLE, assets: TABLES.map((ref) => ({ ...RESOLUTION_EXAMPLE.assets[0], ref, kind: "table" as const })) }
     await render(<ScopeCheckPanel resolution={tables} check={DEFINE} />)
     const rows = qa("g1e-scope-check-action").map((el) => el.textContent ?? "")
@@ -84,7 +84,7 @@ describe("ScopeCheckPanel (WI-M3G-25, ADR-056, ADR-058)", () => {
     expect(text("g1e-scope-check-how")).toContain("a metric view on the table, or the measure in a Genie Agent")
   })
 
-  it("D4 (AC-WI-UX2-25.11): at most two groups show, the rest fold under one more line", async () => {
+  it("D4: at most two groups show, the rest fold under one more line", async () => {
     const four = check({
       verdict: "thin",
       reasons: [
@@ -181,7 +181,7 @@ describe("ScopeCheckPanel (WI-M3G-25, ADR-056, ADR-058)", () => {
     expect(text("g1e-scope-check-line-text")).toBe("The scope resolved to no assets. Pick a domain or an asset on Choose, then Re-check.")
   })
 
-  it("wi_m3g_26 an unreadable Genie Agent or dashboard is named by its kind and short ID, never its kind alone (lane Q24, the human's walk)", async () => {
+  it("an unreadable Genie Agent or dashboard is named by its kind and short ID, never its kind alone", async () => {
     const AGENT = "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6"
     const DASH = "01f0dashboardaaaabbbbccccdddd"
     const resolution = {
@@ -247,7 +247,7 @@ describe("ScopeCheckPanel: add_curated_sql (wi_m3g_25, F-150)", () => {
     expect(group.querySelector('[data-testid="g1e-scope-check-who"]')?.textContent).toBe("Who: the Genie Agent's author.")
   })
 
-  it("wi_m3g_25 walk W23: a check from an earlier planner than the shown plan's says so, in words, with the way to update it", async () => {
+  it("walk W23: a check from an earlier planner than the shown plan's says so, in words, with the way to update it", async () => {
     // scope 1.58: the check names the planner its default plan came from; absent on a check stored before it.
     expect(checkIsFromEarlierPlan(check({ planner_version: 8 }), 9)).toBe(true)
     expect(checkIsFromEarlierPlan(check(), 9)).toBe(true)

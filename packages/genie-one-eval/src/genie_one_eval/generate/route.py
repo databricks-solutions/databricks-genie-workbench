@@ -1,28 +1,13 @@
 """Golden routes and their keys (design §6.18 step 3, ADR-044, AC-WI-M3G-05.1, 05.2 and 05.5), to
 .harness/sprints/008/ai-engineer/interfaces.md §3.1 and §3.2.
 
-``route_cell`` turns one plan cell into a ``RouteOutcome``: package/benchmark.yaml's ``GoldenRoute`` and ``Key``, or
-an exclusion. It follows the cell's route type and its asset's certification (package/scope.yaml
-``certification.status``), never the cell's ``forecast_strength`` (F-141, the human's term 2, baae21a53); the key's
-level is ``levels``' rule, written itself (benchmark 1.20, F-141 step d):
-- a metric_view cell over a view whose certification was read (certified or none): the semantics lane's
-  ``measure_sql`` builds the SQL from the view's own names, a lookup's as well (ADR-055), and no completer is called.
-  Certified over a certified view, defined over one that isn't (AC-WI-M3G-34.6);
-- a table cell over a table whose certification was read, with one curated statement reading it (an agent's
-  benchmark SQL or a dashboard dataset): the statement is executed as written, and its key is defined
-  (AC-WI-M3G-34.5). No completer is called. Two such statements are ``AmbiguousCurated``;
-- else a table cell over such a table whose measure's definition is an owner's (``levels.table_built``, benchmark
-  1.22): the table builder (``table_sql``) writes one SELECT from the table's record in ``tables``, checked by
-  ``table_lint``, and its key is defined (AC-WI-M3G-26.2). No completer is called. A record the route doesn't hold,
-  or holds unlike the cell's semantics, is ``DefinitionUnread``, never corroborated in its place;
-- anything else, and every cell over an asset whose certification is unknown or deprecated: corroborated. Two writers
-  of different model families write SQL from the route's meaning; both run, and the key exists only when their keys
-  agree under the row check's normalisation (inferred). Otherwise draft, no key. A deprecated asset's route is
-  flagged ``deprecated_asset`` (AC-WI-M3G-34.2).
+``route_cell`` turns one plan cell into a ``RouteOutcome``: package/benchmark.yaml's ``GoldenRoute`` and ``Key``, or an exclusion. It follows the cell's route type and its asset's certification, never the cell's forecast strength; the key's level is determined by ``levels``' rule, written itself.
+- a metric_view cell over a view whose certification was read (certified or none): ``measure_sql`` builds the SQL from the view's own names, a lookup's as well, and no completer is called. Certified over a certified view, defined over one that isn't;
+- a table cell over a table whose certification was read, with one curated statement reading it (an agent's benchmark SQL or a dashboard dataset): the statement is executed as written, and its key is defined. No completer is called. Two such statements are ``AmbiguousCurated``;
+- else a table cell over such a table whose measure's definition is an owner's (``levels.table_built``): the table builder (``table_sql``) writes one SELECT from the table's record in ``tables``, checked by ``table_lint``, and its key is defined. No completer is called. A record the route doesn't hold or holds unlike the cell's semantics is ``DefinitionUnread``, never corroborated in its place;
+- anything else, and every cell over an asset whose certification is unknown or deprecated: corroborated. Two writers of different model families write SQL from the route's meaning; both run, and the key exists only when their keys agree under the row check's normalisation (inferred). Otherwise draft, no key. A deprecated asset's route is flagged ``deprecated_asset``.
 
-``route_agent`` routes a hand-off cell (AC-WI-M3G-05.3): the cell's Genie Agent is asked through the Conversation API
-as the evaluation identity, and its SQL and rows are the key, strength ``routing``. An answer naming no conversation
-or message is ``AgentUnanswered``, one without SQL ``AgentNoSql``.
+``route_agent`` routes a hand-off cell: the cell's Genie Agent is asked through the Conversation API as the evaluation identity, and its SQL and rows are the key, strength ``routing``. An answer naming no conversation or message is ``AgentUnanswered``, one without SQL ``AgentNoSql``.
 
 Fail closed (lane routes R-01 to R-03):
 - every name the route hands the builder or a writer is one of the asset's ``AssetSemantics`` names and passes
@@ -78,7 +63,7 @@ from genie_one_eval.scorers.prompts import GraderPrompt
 from genie_one_eval.sqlcheck import SqlParseError, is_read_only, tokenize
 from genie_one_eval.store.sql import has_result_shape
 
-if TYPE_CHECKING:  # the semantics lane's types (interfaces.md §2); routes read their fields only
+if TYPE_CHECKING:  # Semantics types; routes read their fields only
     from genie_one_eval.contracts.scope import PlanCell, TableSemantics
     from genie_one_eval.generate.curated_sql import CuratedSource
     from genie_one_eval.generate.semantics import AssetSemantics
@@ -87,7 +72,7 @@ if TYPE_CHECKING:  # the semantics lane's types (interfaces.md §2); routes read
 ROUTE_TYPES = ("metric_view", "table_sql")
 OP_OF = {"eq": "eq", "in": "in", "range": "between"}  # plan_cell ops -> GoldenRoute ops (lane routes A-07)
 
-ROUTE_SQL_V2 = GraderPrompt(  # superseded by v3: no metric view rules, and no lookup or time dimension (ADR-055)
+ROUTE_SQL_V2 = GraderPrompt(  # Superseded by v3: no metric view rules, and no lookup or time dimension
     id="route_sql",
     version=2,
     text=(
@@ -114,9 +99,7 @@ ROUTE_SQL_V3 = GraderPrompt(
     ),
 )
 
-# v4 (FD-12, the human's decision 2026-12-07): v3 plus the measure's alias. A writer's count came back as "count" beside
-# the plan's "COUNT(*)", and the key's measure column was then unnamed (degenerate_key no_measure_column, dev). The alias is
-# the plan's measure name, so the key names the measure as the plan does; no column is paired by guess.
+# v4: v3 plus the measure's alias. A writer's count came back as "count" beside the plan's "COUNT(*)", and the key's measure column was then unnamed. The alias is the plan's measure name, so the key names the measure as the plan does; no column is paired by guess.
 ROUTE_SQL_V4 = GraderPrompt(
     id="route_sql",
     version=4,
@@ -128,8 +111,7 @@ ROUTE_SQL_V4 = GraderPrompt(
     ),
 )
 
-# v5 (G4, the lead's walk): v4 plus the aggregate. A candidate measure of a table is its column's SUM or AVG (a rate),
-# and a table's row count is COUNT(*); the payload's aggregate says which, so the two writers compute the same measure.
+# v5: v4 plus the aggregate. A candidate measure of a table is its column's SUM or AVG, and a table's row count is COUNT(*); the payload's aggregate says which, so the two writers compute the same measure.
 ROUTE_SQL_V5 = GraderPrompt(
     id="route_sql",
     version=5,
@@ -142,8 +124,7 @@ ROUTE_SQL_V5 = GraderPrompt(
 
 
 def measure_aggregate(sem, measure: str | None) -> str | None:
-    """The aggregate a table cell's measure is computed with (G4, route_sql@5): COUNT for COUNT(*), SUM or AVG for a
-    candidate measure of the table, else None (a metric view's own measure, or an owner's definition)."""
+    """The aggregate a table cell's measure is computed with: COUNT for COUNT(*), SUM or AVG for a candidate measure, else None."""
     if measure is None or sem is None or sem.kind != "table":
         return None
     if measure == COUNT_ALL:
@@ -176,26 +157,23 @@ class NoWriters(Exception):
 
 class MetricViewMisuse(Exception):
     """A writer's or a curated statement over a metric view that ``mv_lint`` flags: never run, since the warehouse
-    refuses it (ADR-055)."""
+    refuses it ."""
 
 
 class TableMisuse(Exception):
-    """A writer's statement over a table that ``table_lint`` flags: never run (AC-WI-M3G-26.4)."""
+    """A writer's statement over a table that ``table_lint`` flags: never run ."""
 
 
 class PatternRejected(Exception):
-    """A cell whose pattern_id review rejected (AC-WI-M3G-17.3): the entry point never routes it, or drops its route."""
+    """A cell whose pattern_id review rejected : the entry point never routes it, or drops its route."""
 
 
 class KindNotBuilt(Exception):
-    """A cell whose route_type has no route builder yet (cross_asset, follow_up, persona, out_of_scope, ambiguous:
-    F-080 and F-082 build them). The entry point never routes it. An agent_handoff cell is routed by
-    ``route_agent`` (F-079 1.6b), never by ``route_cell``."""
+    """A cell whose route_type has no route builder yet (cross_asset, follow_up, persona, out_of_scope, ambiguous). The entry point never routes it. An agent_handoff cell is routed by ``route_agent``, never by ``route_cell``."""
 
 
 class PatternUnnamed(Exception):
-    """A route whose pattern_id can't be named (benchmark.yaml §5: an empty concept, or one off the pattern), so no
-    item of it can be stored."""
+    """A route whose pattern_id can't be named (an empty concept or one off the pattern), so no item can be stored."""
 
 
 class AgentUnanswered(Exception):
@@ -203,17 +181,15 @@ class AgentUnanswered(Exception):
 
 
 class NoEvalIdentity(Exception):
-    """A hand-off cell with no asking group to ask as: the generate run's config_json names none (ADR-118, AU-4
-    decision 2). The route's code is ``no_eval_identity``, kept from the contract's vocabulary."""
+    """A hand-off cell with no asking group: the generate run's config_json names none. The route's code is ``no_eval_identity``."""
 
 
 class EvalIdentityRejected(Exception):
-    """Retired (ADR-118): no evaluation identity is built, so nothing raises this. Kept for the route's error names,
-    which the benchmark's history may still hold."""
+    """Retired: no evaluation identity is built, so nothing raises this. Kept for historical error names."""
 
 
 class RunInProgress(Exception):
-    """An evaluation run of the identity is going, so the agent isn't asked (F-144's guard, the human's 1.6b)."""
+    """An evaluation run of the identity is going, so the agent isn't asked."""
 
 
 class RunsUnread(Exception):
@@ -230,24 +206,17 @@ class AgentNoSql(Exception):
 
 
 class DefinitionUnread(Exception):
-    """A table cell the builder builds (benchmark 1.22) whose table record, with its definitions' expressions, the
-    route doesn't hold, or holds unlike the plan's semantics: never corroborated in its place."""
+    """A table cell whose table record, with its definitions' expressions, the route doesn't hold or holds unlike the plan's semantics: never corroborated in its place."""
 
 
 class CrossKeyError(ValueError):
-    """A cross-asset key that can't be built, or doesn't hold (family 1, the human's 2026-11-22 decision (a)).
-    ``args[0]`` is a lower_snake code (``cell_shape``, ``shared_dimension_missing``, ``filter_dimension_missing``,
-    ``part_kind``, ``part_no_writers``, ``part_not_inferred``, ``part_writer``, ``part_disagree`` (a table part with no
-    owner's definition, FD-10 follow-up), ``part_sql``, ``part_columns``,
-    ``join_evidence``, ``fan_out``); it never carries source,
-    model or warehouse text. A route error (``route_error:CrossKeyError``), never a plan refusal."""
+    """A cross-asset key that can't be built or doesn't hold. ``args[0]`` is a lower_snake code (``cell_shape``, ``shared_dimension_missing``, ``filter_dimension_missing``, ``part_kind``, ``part_no_writers``, ``part_not_inferred``, ``part_writer``, ``part_disagree``, ``part_sql``, ``part_columns``, ``join_evidence``, ``fan_out``); it never carries source, model or warehouse text. A route error, never a plan refusal."""
 
 
 AGENT_ROUTE_TYPE = "agent_handoff"
 _FALLBACK = re.compile(QUESTION_FALLBACK_PATTERN)
-CROSS_ALIASES = ("numerator", "denominator", "ratio")  # the composed statement's own column names, after the shared one
-# benchmark.yaml GoldenRoute.run_as: the evaluation identity holds CAN_RUN on the Genie Agents; the app service
-# principal holds none (SPK-30).
+CROSS_ALIASES = ("numerator", "denominator", "ratio")  # The composed statement's column names after the shared one
+# The evaluation identity holds CAN_RUN on the Genie Agents; the app service principal holds none.
 AGENT_RUN_AS = "eval_sp"
 
 
@@ -271,7 +240,7 @@ class AskAgent(Protocol):
 
 @dataclass(frozen=True)
 class RouteOutcome:
-    """interfaces.md §3.1."""
+    """Route outcome with cell, route, key, and strength."""
 
     cell_id: str
     route: GoldenRoute | None
@@ -279,14 +248,12 @@ class RouteOutcome:
     key_strength: str
     excluded: str | None
     definition_source: SemanticSource | None = None
-    # G13 (benchmark 1.57 excluded_detail): the exclusion's structured reason beside its class; closed fields, never a message
+    # Exclusion's structured reason beside its class; closed fields only, never a message
     excluded_detail: dict | None = None
 
 
 def _outcome(cell_id, route, key, key_strength, excluded, excluded_detail=None) -> RouteOutcome:
-    """A ``RouteOutcome`` holding §3.1's invariants: excluded exactly when there is no route; no key only on a draft
-    or an exclusion; a key only with a route; a word the job writes, never an old one (benchmark 1.20). ``excluded_detail``
-    (G13): the exclusion's structured reason, closed fields only, and only with an exclusion."""
+    """A ``RouteOutcome``: excluded exactly when there is no route; no key only on a draft or an exclusion; a key only with a route. ``excluded_detail`` is the exclusion's structured reason, closed fields only."""
     if (excluded is None) != (route is not None) or key_strength not in WRITTEN_STRENGTHS:
         raise ValueError("RouteOutcome: excluded exactly when there is no route")
     if (key is None and excluded is None and key_strength != "draft") or (key is not None and route is None):
@@ -301,8 +268,7 @@ def _utc(when: datetime) -> str:
 
 
 def key_from_result(result: "SqlResult", *, executed_at: datetime) -> Key:
-    """The ``Key`` of one complete result (interfaces.md §3.1): rows_hash by the row check's normalisation (F-039),
-    the first 200 rows. Raises ``IncompleteResult`` on a result not shown complete, or rows without their columns."""
+    """The ``Key`` of one complete result: rows_hash by the row check's normalisation, the first 200 rows. Raises ``IncompleteResult`` on a result not shown complete or rows without their columns."""
     columns, rows = result.columns, result.rows
     if (result.incomplete is not None or not has_result_shape(result)):
         raise IncompleteResult()
@@ -313,11 +279,9 @@ def key_from_result(result: "SqlResult", *, executed_at: datetime) -> Key:
 
 
 class _Stop(Exception):
-    """Internal: the route stops; ``args[0]`` is the exception class name it is excluded with, and ``args[1]`` (G9, benchmark
-    1.54) the closed refusal code that says which check refused it (``route_error_reason``). ``detail`` (G13): the closed
-    structured reason beside it (a statement's condition, SQLSTATE and securable, or a RouteRefused cell's field); never a message."""
+    """Internal: the route stops; ``args[0]`` is the exception class name it is excluded with, and ``args[1]`` the closed refusal code that says which check refused it. ``detail`` is the closed structured reason beside it (a statement's condition, SQLSTATE and securable, or a RouteRefused cell's field); never a message."""
 
-    detail: dict | None = None  # set by _stop; the guard grants super().__init__() only with no arguments, so no __init__
+    detail: dict | None = None  # Set by _stop; closed structured reason alongside the class and code
 
 
 def _stop(*args, detail: dict | None = None) -> _Stop:
@@ -328,14 +292,12 @@ def _stop(*args, detail: dict | None = None) -> _Stop:
 
 
 def _stop_detail(exc: BaseException) -> dict | None:
-    """The structured reason a route stop carries (G13), or None: a CrossKeyError or another class has none."""
+    """The structured reason a route stop carries, or None: CrossKeyError or another class has none."""
     return exc.detail if isinstance(exc, _Stop) and exc.detail else None
 
 
 def route_error_reason(exc: BaseException) -> str:
-    """The reason a route's own refusal is excluded with (G9, benchmark 1.54): ``<ErrorClass>:<code>`` when the refusal
-    carries a closed code (a ``_Stop`` with a code, a cross key's ``CrossKeyError``), else the class alone. Never a message
-    or a value: only the code the check names."""
+    """The reason a route's own refusal is excluded with: ``<ErrorClass>:<code>`` when the refusal carries a closed code, else the class alone. Never a message or a value: only the code the check names."""
     if isinstance(exc, _Stop):
         return f"{exc.args[0]}:{exc.args[1]}" if len(exc.args) > 1 else str(exc.args[0])
     if isinstance(exc, CrossKeyError) and exc.args:
@@ -368,8 +330,8 @@ def excluded(cell: PlanCell, exc: BaseException) -> RouteOutcome:
 def _run(execute: Execute, sql: str, run_as: str) -> Key:
     try:
         key = execute(sql, run_as=run_as)
-    except Exception as exc:  # noqa: BLE001 -- R-01 error: the class name only, never the message
-        from genie_one_eval.store.sql import SqlError  # G13: a statement's closed detail rides beside the class
+    except Exception as exc:  # noqa: BLE001 -- The class name only, never the message
+        from genie_one_eval.store.sql import SqlError  # A statement's closed detail rides beside the class
 
         detail = exc.detail if isinstance(exc, SqlError) and exc.detail else None
         raise _stop(_class_name(exc), detail=detail) from None
@@ -426,7 +388,7 @@ def _names(cell, sem, group_by: list[str], filters: list[dict]) -> None:
         raise _Stop("RouteRefused", "measure_not_in_view")
     names = [*group_by, *(f["dimension"] for f in filters)]
     lacking = next((n for n in names if n not in dims), None)
-    if lacking is not None:  # G13: the field the view lacks rides beside the refusal (its name, never a value)
+    if lacking is not None:  # The field the view lacks rides beside the refusal
         raise _stop("RouteRefused", "group_or_filter_not_in_view", detail={"field": lacking})
 
 
@@ -604,9 +566,7 @@ def _fields_accounted(sql: str, sem, ref: str, also=()) -> bool:  # ``also``: na
 
 
 def _clean_sql(text) -> str | None:
-    """A writer's answer: the SQL itself, or one fenced block holding only it. Lane M4: one trailing semicolon, the
-    statement's own terminator, is dropped (Databricks runs the same statement); a second one, or a statement after
-    it, stays, so the route refuses it as before."""
+    """A writer's answer: the SQL itself, or one fenced block holding only it. One trailing semicolon, the statement's own terminator, is dropped; a second one stays, so the route refuses it."""
     if not isinstance(text, str):
         return None
     body = text.strip()
@@ -651,7 +611,7 @@ def route_cell(cell: "PlanCell", *, semantics: Mapping[str, "AssetSemantics"], c
 
 def route_agent(cell: "PlanCell", *, question: str, ask: AskAgent, as_of: str | None, timezone: str,
                 source: str, fallback: str | None) -> RouteOutcome:
-    """AC-WI-M3G-05.3: a hand-off cell's routing key. The cell's Genie Agent is asked ``question`` once, and its SQL
+    """: a hand-off cell's routing key. The cell's Genie Agent is asked ``question`` once, and its SQL
     and rows are kept, strength ``routing``: the key tests whether Genie One routed and relayed faithfully, not
     whether the agent is right. The SQL is kept for display and never run here; it must still be one read-only
     statement (benchmark.yaml GoldenRoute.sql). ``source`` and ``fallback`` are where the question came from
@@ -1148,7 +1108,7 @@ def _build(cell, semantics, curated, execute, writers, run_as, as_of, timezone, 
         # DB5: curated_answer.answering, the one rule the planner's forecast calls too (curated_owner, plan.py)
         answer = curated_answer.answering([c for c, _ in matching], sem, cell.measure, group_by, filters,
                                           cell.time_grain)
-        if answer.conflict:  # two statements answer the cell differently: never a silent pick (F-140)
+        if answer.conflict:  # two statements answer the cell differently: never a silent pick
             raise _Stop("AmbiguousCurated")
         if answer.statement is not None:
             c, read = next((s, r) for s, r in matching if s is answer.statement)
@@ -1156,7 +1116,7 @@ def _build(cell, semantics, curated, execute, writers, run_as, as_of, timezone, 
             key = _run(execute, c.sql, run_as)
             route = _route("curated_sql", cell, asset_refs, c.sql, group_by, filters,
                            curated={"source": c.source, "ref": c.ref}, **common)
-            # AC-WI-M3G-34.9/34.10: the planner's forecast calls the same levels.curated_level with the same inputs
+            # /34.10: the planner's forecast calls the same levels.curated_level with the same inputs
             level = levels.curated_level(certification, c.ref.split("/", 1)[0], standings or {},
                                          confirmed=levels.measure_confirmed(tables.get(ref), cell.measure))
             return _outcome(cell.cell_id, route, key, level, None)
@@ -1178,7 +1138,7 @@ def _build(cell, semantics, curated, execute, writers, run_as, as_of, timezone, 
 
 
 def curated_context(resolution: Mapping, semantics: Mapping[str, "AssetSemantics"]) -> dict:
-    """AC-WI-M3G-34.9/34.10 (D5; benchmark 1.36): the curated inputs one level rule reads, from the resolution and the
+    """/34.10 (D5; benchmark 1.36): the curated inputs one level rule reads, from the resolution and the
     semantics alone, so the planner (default_plan, plan_from_brief, forecast_cells) and the route (generate) see the same
     statements, standings and confirmations. ``statements``: by asset, the curated statements that read it (a
     statement the parser can't place refuses the route, never trusted here); which one keys a cell is
@@ -1228,7 +1188,7 @@ def _over(curated: Sequence["CuratedSource"], ref: str) -> list[tuple["CuratedSo
 
 
 def _proof_checks(c: "CuratedSource", ref: str, sem) -> None:
-    """Before a metric view's curated statement runs as the proof of its MEASURE() key (AC-WI-M3G-36.1): an owner's
+    """Before a metric view's curated statement runs as the proof of its MEASURE key : an owner's
     source and ref, only the view read, and no mv_lint rule broken (benchmark 1.8)."""
     if c.source not in ("agent_benchmark", "dashboard_dataset") or not isinstance(c.ref, str):
         raise _Stop("RouteRefused", "proof_source_or_ref")
@@ -1245,7 +1205,7 @@ def _misuse(sql: str, sem) -> tuple[str, ...]:
 
 def _table_misuse(sql: str, sem, also=()) -> tuple[str, ...]:
     """The table rules ``sql`` breaks on the table ``sem`` reads (``table_lint``), against every name the route lists
-    for it (a writer is handed only these), and ``also`` (G11: the join key a grouped cross groups by); () when it breaks none."""
+    for it (a writer is handed only these), and ``also`` (G11: the join key a grouped cross groups by);  when it breaks none."""
     return table_lint.lint(sql, asset_ref=sem.asset_ref,
                            columns=[f.name for f in (*sem.measures, *sem.dimensions)] + list(also))
 

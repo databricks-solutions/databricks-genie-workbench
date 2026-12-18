@@ -1,4 +1,4 @@
-"""The step slots (design §6.3 to §6.5, package/diagnosis.yaml check_ids).
+"""The step slots (to §6.5, package/diagnosis.yaml check_ids).
 
 One slot per check, in the contract's ``check_ids`` order, which runs each AI
 check after the exact check it depends on. A slot with no ``run`` isn't built

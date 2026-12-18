@@ -34,7 +34,7 @@ def _question(**kw):
     return Question(id="q13", question="Which route has the highest load factor?", reference_sql="SELECT 1", **kw)
 
 
-# --- AC-WI-M1-06.1 -----------------------------------------------------------
+# --- -----------------------------------------------------------
 
 
 def test_wi_m1_06_reordered_rows_pass_unless_order_sensitive():
@@ -128,7 +128,7 @@ def _typed(cells, n, reference_rows):
 
 @pytest.mark.parametrize("n", [1, 201], ids=["rows", "hash"])
 def test_wi_m1_06_dates_timestamps_and_booleans_normalize_to_iso_utc_and_bools(n):
-    # Design §6.3 step 2: dates and timestamps become ISO 8601 in UTC; booleans stay booleans.
+    # Design §6.3 dates and timestamps become ISO 8601 in UTC; booleans stay booleans.
     reference = ReferenceResult(columns=TYPED_COLUMNS, rows=[list(REFERENCE_TYPED)] * n)
     s = row_match(_typed(GENIE_TYPED, n, reference.rows), _question(), reference)
     assert s.outcome == "pass", s.evidence
@@ -155,7 +155,7 @@ def test_wi_m1_06_a_different_date_timestamp_or_boolean_fails(n, column, genie_c
     assert (s.outcome, s.reason) == ("fail", "rows_differ")
 
 
-# --- AC-WI-M1-06.2 -----------------------------------------------------------
+# --- -----------------------------------------------------------
 
 
 @pytest.mark.parametrize("name", ["q02", "q03", "q06", "q12"])
@@ -280,7 +280,7 @@ def test_wi_m1_06_reference_sql_must_be_read_only():
         assert not is_read_only(sql), sql
 
 
-# --- AC-WI-M1-06.3 -----------------------------------------------------------
+# --- -----------------------------------------------------------
 
 
 def test_wi_m1_06_citation_of_the_same_kind_and_ref_passes():
@@ -313,7 +313,7 @@ def test_wi_m1_06_same_kind_with_a_different_ref_fails():
     assert s.outcome == "fail" and s.reason == "expected_source_not_cited"
 
 
-# --- AC-WI-M1-06.4 -----------------------------------------------------------
+# --- -----------------------------------------------------------
 
 
 def test_wi_m1_06_one_failing_repeat_fails_the_question_and_flags_it_inconsistent():

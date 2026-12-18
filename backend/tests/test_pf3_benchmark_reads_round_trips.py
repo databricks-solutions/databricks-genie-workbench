@@ -146,7 +146,7 @@ def _shown(chain) -> list[str]:
 
 # --- the chain ----------------------------------------------------------------------------------------------------------
 
-# (path, headers, status, the deepest chain now). Before PF3: 3, 5, 2. A generated benchmark's is the row, then its
+# (path, headers, status, the deepest chain now). Before 197f928df: 3, 5, 2. A generated benchmark's is the row, then its
 # scope's keyed heads and counts, then its owner check and corrections; its records and the caller's id go beside.
 ITEMS = [(AUTHORED_ITEMS, MEMBER, 200, 1), (GENERATED_ITEMS, OWNER, 200, 3), (IMPORTED_ITEMS, MEMBER, 404, 2)]
 

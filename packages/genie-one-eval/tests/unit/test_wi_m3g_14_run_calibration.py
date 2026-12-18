@@ -1,6 +1,6 @@
 """WI-M3G-14 (uc 1.34 calibrations): grade's calibration step. Each AI judge's kappa is read from one graded run
 over its Certified-or-Defined pairs plus planted wrong answers, and the row is written per run, so a later run whose
-kappa drops is uncalibrated again (AC-WI-M3G-14.1 to 14.4).
+kappa drops is uncalibrated again.
 
 Synthetic data only. The planted judge is a fake: no test calls a model."""
 

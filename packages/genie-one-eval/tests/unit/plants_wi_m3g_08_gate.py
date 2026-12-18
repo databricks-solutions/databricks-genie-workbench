@@ -1,4 +1,4 @@
-"""WI-M3G-08 W-03, the gate: planted faults, run by path (see plantkit). One plant per fail-open decision of
+"""The gate: planted faults, run by path (see plantkit). One plant per fail-open decision of
 qualify.py (the round trip, quality, the layering rule, the repair pass and the state), the port it runs on, and the
 seams it shares with phrase.py and route.py."""
 
@@ -209,7 +209,7 @@ PLANTS = [
           "                                   else question_checks(c, first[c.item_id]), last=False)))\n",
           "            passes.append((c, tell(c, question_checks(c, first[c.item_id]), last=False)))\n",
           TQ + "a_later_item_with_an_earlier_items_id_gets_its_own_checks"),
-    # batch 4 review P1-1: only a keyed question is judged
+    # Only a keyed question is judged
     Plant("a planned ambiguous item judged by the keyed quality rule", G,
           '    if c.item_kind not in GATED_KINDS and not special:\n        return undecidable("kind_not_gated")\n'
           '    if model is None:\n',
@@ -246,7 +246,7 @@ PLANTS = [
           "if col[\"name\"] not in asset[\"measures\"]])\n        if False:\n",
           "tests/unit/test_wi_m3g_08_gate_layering.py::test_wi_m3g_08_adr055_round_trip_sql_that_misuses_a_metric_view_is_never_run"),
     Plant("the round trip linted as a metric view whatever its kind", G,
-          '    if asset["kind"] == "metric_view":  # SQL the warehouse refuses on a metric view is never sent (ADR-055)\n',
+          '    if asset["kind"] == "metric_view":  # SQL the warehouse refuses on a metric view is never sent\n',
           "    if True:\n",
           "tests/unit/test_wi_m3g_08_gate_layering.py::test_wi_m3g_08_adr055_round_trip_sql_that_misuses_a_metric_view_is_never_run"),
     Plant("the round trip told no metric view rules", G,

@@ -1,4 +1,4 @@
-"""ADR-120 step 3: the GSO handoff lever, ``gso_handoff``.
+"""The GSO handoff lever, ``gso_handoff``.
 
 A Genie Agent's vague context is its instructions, GSO lever 5. The artefact names the GSO levers and the question's
 shape only, for the agent's CAN_MANAGE holder to start. The app never starts a run. Synthetic data only.

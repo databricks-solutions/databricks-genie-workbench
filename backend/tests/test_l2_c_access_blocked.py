@@ -1,4 +1,4 @@
-"""L2 step 3 (backend half): a question is access_blocked when every evaluable repeat is a denial the engine graded
+"""The backend half: a question is access_blocked when every evaluable repeat is a denial the engine graded
 (rows_match not_evaluable, reason access_blocked, evidence denied_assets), and the scope's Access result reads a denied
 asset as missing for the run's asking group. The AccessBlock is built from that evidence and the Access result's own
 GRANT (one source: scopes._grant_sql). A row without the evidence, or any other evaluable repeat, reads as before."""

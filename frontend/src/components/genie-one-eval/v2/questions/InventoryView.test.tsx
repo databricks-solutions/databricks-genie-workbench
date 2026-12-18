@@ -54,7 +54,7 @@ const q = (testId: string) => host.querySelector(`[data-testid="${testId}"]`)
 const qa = (testId: string) => [...host.querySelectorAll(`[data-testid="${testId}"]`)]
 const click = (el: Element | null) => act(async () => (el as HTMLElement).click())
 
-describe("wi_ux2_21 the answer inventory (AC-WI-UX2-21.2)", () => {
+describe("the answer inventory", () => {
   it("wi_ux2_21 each line shows what was expected, what Genie One did, its grade and the check behind it, grouped said, looked, did", async () => {
     await render(ROWS)
 
@@ -124,7 +124,7 @@ describe("wi_ux2_21 the overall checks (api 1.59)", () => {
   })
 })
 
-describe("wi_ux2_21 snippets and hidden assets (AC-WI-UX2-21.4, 21.5)", () => {
+describe("snippets and hidden assets", () => {
   it("wi_ux2_21 a snippet is shown as returned, graded not checked and never as a source", async () => {
     await render(ROWS)
 
@@ -146,7 +146,7 @@ describe("wi_ux2_21 snippets and hidden assets (AC-WI-UX2-21.4, 21.5)", () => {
   })
 })
 
-describe("wi_ux2_21 folded and not evaluable (AC-WI-UX2-21.5)", () => {
+describe("folded and not evaluable", () => {
   it("wi_ux2_21 a right answer folds to n of n lines matched, and a button opens the lines", async () => {
     const right = ROWS.filter((r) => r.grade !== "missing" && r.grade !== "extra" && r.grade !== "not_checked")
     await render(right, "right")
@@ -170,7 +170,7 @@ describe("wi_ux2_21 folded and not evaluable (AC-WI-UX2-21.5)", () => {
   })
 })
 
-describe("wi_ux2_21 no calibration pill, and SQL (JUDGE-1, AC-WI-UX2-21.2)", () => {
+describe("no calibration pill, and SQL (JUDGE-1, AC-WI-UX2-21.2)", () => {
   it("judge1 an AI-judge grade carries no calibration pill, even where an older reply flags it", async () => {
     await render(ROWS)
 
@@ -196,7 +196,7 @@ describe("wi_ux2_21 no calibration pill, and SQL (JUDGE-1, AC-WI-UX2-21.2)", () 
   })
 })
 
-describe("lane Q26i (walk 3 W3-3): the overall checks the rows made unnecessary say so", () => {
+describe("(walk 3 W3-3): the overall checks the rows made unnecessary say so", () => {
   const NOT_NEEDED = "Not needed: the reference query's rows decided this answer"
   const overall = (check_id: string) => row({ group: "overall", kind: "check", expected: null, observed: null,
     grade: "not_checked", check_id, reason: "no_expected_facts" })

@@ -226,7 +226,7 @@ def test_a_slow_async_tool_sends_heartbeats():
     assert names.index("tool_call") < names.index("heartbeat") < names.index("tool_result")
 
 
-# ── CW3: a turn can't loop on a tool (the shared loop's bound, for every face) ──────────────────────────────────────
+# ── A turn can't loop on a tool (the shared loop's bound, for every face) ───────────────────────────────────────────
 
 def _calls(*specs):
     """One LLM response holding several tool calls: (name, args) each."""

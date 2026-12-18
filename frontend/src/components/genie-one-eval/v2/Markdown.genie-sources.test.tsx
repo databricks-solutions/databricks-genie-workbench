@@ -35,7 +35,7 @@ afterEach(() => {
 
 const items = () => [...host.querySelectorAll<HTMLElement>("[data-testid='g1e-answer-source']")]
 
-describe("lane B25 (C1): Genie One's Pages and knowledge snippets", () => {
+describe("(C1): Genie One's Pages and knowledge snippets", () => {
   it("names a Page and a knowledge snippet by kind, and an unopened source in words, never 'not available'", async () => {
     await act(async () => root.render(<Markdown text={ANSWER} />))
     const [page, gone, snippet] = items()

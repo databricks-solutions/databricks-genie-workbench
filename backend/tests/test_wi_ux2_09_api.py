@@ -1,8 +1,8 @@
 """api 1.24: what Run in progress and Setup read.
 
-AC-WI-UX2-09.1 to 09.3: the progress route gives what clearing did, the run's error and the newest
-recorded asks. AC-WI-UX2-09.6: the config route names the rows the install doesn't use.
-AC-WI-UX2-10.1 (D-RUNERR): the run's error on both routes is a named form, or its phase and class.
+The progress route gives what clearing did, the run's error and the newest recorded asks.
+The config route names the rows the install doesn't use.
+The run's error on both routes is a named form, or its phase and class.
 Fictional rows only; every SDK call is a fake.
 """
 
@@ -58,7 +58,7 @@ def running(ux):
     return ux
 
 
-# ── AC-WI-UX2-09.1 / 09.3: what clearing did and how the run ended ─────────────
+# ── what clearing did and how the run ended ─────────────
 
 def test_wi_ux2_09_progress_gives_what_clearing_did_as_counts_only(running):
     _config_json(running.warehouse, R1, {"schema_version": 1, "preflight": {"genie_one_history": CLEARED}})
@@ -128,8 +128,8 @@ def test_wi_ux2_09_every_reason_its_status_allows_is_shown(running, status, reas
 
 
 def test_wi_ux2_09_the_clearing_reasons_mirror_the_engines():
-    """G-SHR-08: each status's reasons are the engine's (``history.py`` and the pipeline's in-progress guard). ADR-118:
-    skipped/opted_out is a run's from before asking groups; a group run's skipped/asking_run reads as no clearing."""
+    """Each status's reasons are the engine's (``history.py`` and the pipeline's in-progress guard).
+    Skipped/opted_out is a run's from before asking groups; a group run's skipped/asking_run reads as no clearing."""
     from genie_one_eval import history, pipeline
 
     assert results.CLEARING_REASONS == {
@@ -148,7 +148,7 @@ def test_wi_ux2_09_a_skipped_clearing_has_no_count_to_show(running):
     assert _progress(running)["history"] == {"status": "skipped", "reason": "opted_out", "deleted": None}
 
 
-# ── AC-WI-UX2-10.1, D-RUNERR (G-SHR-01): a run's error is its named form only ───
+# ── a run's error is its named form only ─────────────────────
 
 # Built, not written out, so the push's leak scan doesn't match a fictional token.
 TOKEN = "da" + "pi" + "a1b2c3d4" * 4
@@ -257,7 +257,7 @@ def test_wi_ux2_10_the_named_forms_mirror_the_engines_reasons():
     assert [results.shown_error(f"prepare: {s}") for s in literals] == [f"prepare: {s}" for s in literals]
 
 
-# ── AC-WI-UX2-09.2: the live list ─────────────────────────────────────────────
+# ── the live list ─────────────────────────────────────────────
 
 def test_wi_ux2_09_recent_lists_recorded_asks_newest_first_with_graded_ticks(running):
     wh = running.warehouse
@@ -346,7 +346,7 @@ def test_wi_ux2_09_another_runs_asks_are_never_listed(running):
     assert _progress(running)["recent"] == []
 
 
-# ── AC-WI-UX2-09.6: the rows the install doesn't use ─────────────────────────
+# ── the rows the install doesn't use ─────────────────────────
 
 def _config(rig) -> dict:
     response = rig.get("/config?refresh=true")

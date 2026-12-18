@@ -376,7 +376,7 @@ describe("generated benchmark score ownership", () => {
   })
 })
 
-describe("wi_ux2_27 the scope's runs (AC-WI-UX2-27.2, 27.3, 27.4)", () => {
+describe("the scope's runs", () => {
   it("wi_ux2_27 the tabs read the scope's runs by scope_id, every version", async () => {
     await show("runs")
     expect(api.listGenieOneEvalRuns).toHaveBeenCalledWith(100, undefined, SCOPE)
@@ -393,7 +393,7 @@ describe("wi_ux2_27 the scope's runs (AC-WI-UX2-27.2, 27.3, 27.4)", () => {
   })
 })
 
-describe("wi_ux2_27 the Runs tab, with frame 12-runs (AC-WI-UX2-27.3)", () => {
+describe("the Runs tab, with frame 12-runs", () => {
   it("wi_ux2_27 12-runs: the page reads Runs, with Run benchmark the one primary", async () => {
     await show("runs")
     expect(q("g1e-scope-title")?.textContent).toBe("Runs")
@@ -456,7 +456,7 @@ describe("wi_ux2_27 the Runs tab, with frame 12-runs (AC-WI-UX2-27.3)", () => {
   })
 })
 
-describe("wi_ux2_27 the Overview tab, with frame 03-overview (AC-WI-UX2-27.4)", () => {
+describe("the Overview tab, with frame 03-overview", () => {
   it.each(["succeeded", "partial"] as const)("R1 keeps an earlier %s run out of the new version's results", async (status) => {
     api.listGenieOneEvalScopeBenchmarks.mockResolvedValue({ built: true, data: [version(4), version(5)] })
     api.listGenieOneEvalRuns.mockResolvedValue([{ ...NEW, status, benchmark_version: 4, eval_principal_name: "Previous group" }])
@@ -570,7 +570,7 @@ describe("wi_ux2_27 the Overview tab, with frame 03-overview (AC-WI-UX2-27.4)", 
   })
 })
 
-describe("wi_ux2_27 Run benchmark on the scope page (AC-WI-UX2-27.1)", () => {
+describe("Run benchmark on the scope page", () => {
   it("wi_ux2_27 starts the run on the latest version with the plan's repeats, then opens it", async () => {
     await show("overview")
     await click(q("g1e-scope-run"))
@@ -606,7 +606,7 @@ describe("wi_ux2_27 Run benchmark on the scope page (AC-WI-UX2-27.1)", () => {
 /** A benchmark run with only its by-level headline: no blended headline (gap 9), its fixes waiting. */
 const LEVEL_ONLY = run(R_NEW, "2026-11-06T14:02:00Z", { headline: null, fixes_waiting: { curator: 1 } })
 
-describe("wi_ux2_27 parity with frame 03-overview (the human, 2026-11-24)", () => {
+describe("parity with frame 03-overview", () => {
   it("wi_ux2_27 03-overview: the subtitle gives the scope's domains", async () => {
     await show("overview")
     expect(q("g1e-scope-line")?.textContent).toContain("2 domains")
@@ -672,7 +672,7 @@ describe("wi_ux2_27 parity with frame 03-overview (the human, 2026-11-24)", () =
   })
 })
 
-describe("wi_ux2_27 parity with frame 12-runs (the human, 2026-11-24)", () => {
+describe("parity with frame 12-runs", () => {
   it("wi_ux2_27 12-runs: the version column reads Benchmark", async () => {
     await show("runs")
     expect([...host.querySelectorAll('[data-testid="g1e-runs-table"] th')].map((th) => th.textContent)).toContain("Benchmark")
@@ -707,7 +707,7 @@ const answeredCard = (runId: string): LevelScorecard => ({
   judge_trust: [{ judge: "groundedness", status: "uncalibrated", kappa: null, pairs: 12, reason: "fewer_than_30_pairs" }],
 })
 
-describe("wi_ux2_27 the frame differences lane R2 left (the human, 2026-11-24)", () => {
+describe("the frame differences lane R2 left", () => {
   it("wi_ux2_27 03-overview: the subtitle reads who answered, as the asking group's name", async () => {
     api.listGenieOneEvalRuns.mockResolvedValue(NAMED)
     await show("overview")

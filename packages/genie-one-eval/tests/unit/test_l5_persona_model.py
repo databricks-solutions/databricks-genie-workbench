@@ -1,4 +1,4 @@
-"""L5 (the human's persona model; benchmark 1.68, api 1.200): every benchmark question is asked once as base
+"""L5 (persona model, api 1.200): every benchmark question is asked once as base
 and once per registered persona, as that persona's asking group. A persona's expected outcome is derived from its group's
 access to the question's expected assets, read by the app at run start: readable gives the question's own expect, not
 readable gives a refusal. A persona that answered data its group can't read is a leak (too_much_access); a persona refused

@@ -1,7 +1,7 @@
 // Checks what the probe and stale states recorded in capture-f092.js's run-code outputs.
 //   node probes-f092.mjs <run-code output> [<run-code output> ...]
 //
-// F-092 P1-6 (a ruling): each refused reply shows the stale state with
+// Each refused reply shows the stale state with
 // "Load the latest", every write it can reach is closed, and no write is sent
 // between the refusal and a reload. A reload that validates leaves the stale
 // state with the kept changes offered; one that doesn't stays stale. Prints one

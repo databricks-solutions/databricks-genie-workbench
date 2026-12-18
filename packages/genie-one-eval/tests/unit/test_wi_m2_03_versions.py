@@ -1,6 +1,6 @@
-"""F-073 option (c), AC-WI-M2-03.11 to 03.13: one dataset per YAML version, written once and never
-deleted (question_set 1.3, mlflow_conventions 1.4, uc 1.12; the human's nine conditions,
-.harness/human/2026-11-03-f073-option-c.md).
+"""option (c), to 03.13: one dataset per YAML version, written once and never
+deleted (question_set 1.3, mlflow_conventions 1.4, uc 1.12; nine conditions,
+deleted (question_set 1.3, mlflow_conventions 1.4, uc 1.12; nine conditions,
 
 MLflow is the wi_m2_03 fake, except the real-store tests, which run MLflow 3.11.1 on a local SQLite
 store (no workspace). Question sets are synthetic.
@@ -76,7 +76,7 @@ def _assert_refused_with_nothing_written(f, w, s, history, err, ds, rows, merges
     assert history.requests == [] and s.target.probes == 0 and s.target.calls == []  # before any clear or ask
 
 
-# --- AC-WI-M2-03.11: written once -------------------------------------------------------------------
+# --- : written once -------------------------------------------------------------------
 
 
 def test_wi_m2_03_a_new_version_is_created_and_pinned_and_recorded_as_the_dataset_ref(fake_mlflow):
@@ -215,7 +215,7 @@ def test_wi_m2_03_an_edited_yaml_is_a_new_version_and_the_old_one_stays(fake_mlf
     assert _run(w, RUN_2)["question_set_version"] != _run(w, RUN_1)["question_set_version"]
 
 
-# --- AC-WI-M2-03.13: the name, the scope and the loader ---------------------------------------------
+# --- : the name, the scope and the loader ---------------------------------------------
 
 SCOPES = ["demo-airline", "demo_airline", "finance-revenue", "a"]
 
@@ -253,7 +253,7 @@ def test_wi_m2_03_two_versions_of_a_set_share_its_experiment_and_another_set_has
     assert first == second != other
 
 
-# --- condition 4, the scope key <s> (question_set 1.5's four cases, F-073 review r1 P1-2) -------------
+# --- condition 4, the scope key <s> (question_set 1.5's four cases, review r1 P1-2) -------------
 # The demo scope is demo-airline, so its key is demo_airline. Each case is prepared through the job's
 # services with the wi_m2_03 fake, and must name its run, g1e.scope tag and context snapshot from the key,
 # never from the YAML's dashed form. MX-1: its experiment is the benchmark's: a YAML set's own key, and a
@@ -566,7 +566,7 @@ def test_wi_m2_03_a_pins_version_reads_numpy_as_its_values_and_refuses_what_isnt
             uc.pin_version(with_terms([bad]))
 
 
-# --- AC-WI-M2-03.12: no delete, ever ---------------------------------------------------------------
+# --- : no delete, ever ---------------------------------------------------------------
 
 DELETE_NAMES = re.compile(r"delete_(?:dataset|records)\b")
 

@@ -362,7 +362,7 @@ def _route_rule(src: str) -> list[str]:
                             f"{route_call or 'the route helper'}( itself")
     return problems
 
-# The MCP target lands with the engine's targets/ package (slice-001/ai-engineer). Until
+# The MCP target lands with the engine's targets/ package. Until
 # that package exists its file may be absent; once targets/ exists, it must be there.
 _TARGETS_DIR = _REPO_ROOT / "packages" / "genie-one-eval" / "src" / "genie_one_eval" / "targets"
 

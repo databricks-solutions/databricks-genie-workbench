@@ -1,9 +1,9 @@
 """The recommendation record, its templates, and the leakage firewall.
 
-From F-049 the firewall is the one gate (``firewall.gate``, reasons ``corpus_text``,
+The firewall is the one gate (``firewall.gate``, reasons ``corpus_text``,
 ``corpus_number``, ``gate_error``) over the run's ``BenchmarkCorpus`` (``recommend/corpus.py``).
-F-039's rules that still hold are checked here against the gate; the registered-form shape rule
-(``unvetted_text``) and the benchmark echo (``benchmark_leak``) are retired with ADR-110 and their
+Rules for specific asset types are checked here against the gate; the registered-form shape rule
+(``unvetted_text``) and the benchmark echo (``benchmark_leak``) are retired and their
 tests removed. Synthetic diagnoses, questions and results only.
 """
 
@@ -61,7 +61,7 @@ def build(diagnoses, questions=None, observations=None, **kw):
     return recommend(diagnoses, questions or [q()], observations if observations is not None else [obs()], **kw)
 
 
-# --- AC-WI-M2-10.1 ----------------------------------------------------------------------------
+# --- basic recommendations ----------------------------------------------------------------------------
 
 
 def test_wi_m2_10_a_diagnosis_yields_exactly_one_recommendation_with_every_field():
@@ -156,7 +156,7 @@ def test_wi_m2_10_an_owner_lookup_fills_owner_ref():
     assert recs[0].owner_ref == "finance-owners"
 
 
-# --- AC-WI-M2-10.2 ----------------------------------------------------------------------------
+# --- confidence and labels ----------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("category,confidence,expected", [
@@ -187,7 +187,7 @@ def test_wi_m2_10_no_other_label_is_written():
         Recommendation.model_validate({**build([d()])[0][0].model_dump(), "confidence": "Certain"})
 
 
-# --- AC-WI-M2-10.3, on the gate ----------------------------------------------------------------
+# --- firewall gate tests ----------------------------------------------------------------
 
 
 def test_wi_m2_10_proposed_text_containing_a_question_is_dropped_as_leakage():
@@ -373,11 +373,11 @@ def test_wi_m2_10_the_identifier_spans_are_where_the_slots_went():
     assert [seeds.content[a:b] for a, b in seeds.identifier_spans] == ["q-7"]
 
 
-# --- review r2, as recommendation 1.2 rules: slot type x corpus type, on the production templates ---
+# --- slot type x corpus type, on the production templates ---
 # Each slot type the templates fill, holding a value that is also a sampled cell of each kind the
 # corpus keeps (text, number, boolean). A slot is one identifier (gate.identifiers): refused when the
 # whole of it equals the sampled value, as text or as one number; a part of it (a dotted part, a
-# digit run) never is. ADR-110 retired the slot-pattern rule, so a value no pattern would spell is
+# digit run) never is. The slot-pattern rule is retired, so a value no pattern would spell is
 # compared like any other.
 
 PAGE_101 = "00000000-0000-4000-8000-000000000101"
@@ -447,7 +447,7 @@ def test_wi_m2_10_the_corpus_reads_every_sample_and_reference_cell():
     assert {"north", "south", "true"} <= corpus.texts and corpus.numbers == {firewall.canonical_number("12.5")}
 
 
-# --- AC-WI-M2-10.4 ----------------------------------------------------------------------------
+# --- additional gate tests ---
 
 
 def test_wi_m2_10_a_benchmark_fix_goes_to_the_question_set_author_with_reference_sql_and_rows():
@@ -477,7 +477,7 @@ def test_wi_m2_10_a_benchmark_fix_is_never_batched_with_a_context_fix():
     assert build([d(category="missing_context", asset="question:q-1")]) == ([], [])
 
 
-# --- AC-WI-M2-10.5 ----------------------------------------------------------------------------
+# --- seeded recommendations ---
 
 
 def test_wi_m2_10_a_not_evaluable_question_gets_no_recommendation():

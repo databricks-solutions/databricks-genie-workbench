@@ -1,8 +1,7 @@
 /**
- * Pure helpers for F-092's scope and plan screens (api 1.16): copy,
+ * Pure helpers for scope and plan screens (api 1.16): copy,
  * labels, the fail-closed checks that a reply belongs to what was asked for,
- * and the Generate gate. Copy follows the ux-spec (Scope picker, Plan grid) and
- * Harness/sprints/007/app-frontend/requirements.md.
+ * and the Generate gate. Copy follows the ux-spec (Scope picker, Plan grid).
  */
 import { GLOSSARY, LEVEL_TERM_OF } from "@/lib/genie-one-eval-glossary"
 import type {
@@ -62,13 +61,13 @@ export const EMPTY_DEFINITION_TEXT = "This scope has nothing picked."
 export const NEWER_VERSION_TEXT = "A newer version of this scope exists."
 
 /*
- * The stale state (F-092-6, a ruling): one state for every
- * versioned boundary (scope save, resolve, plan load, brief plan, plan save,
- * estimate). A refused reply lands here, and Save, the brief, resolve and
- * Generate stay closed. The only way out is "Load the latest": a full context
- * reload (the scopes list, the scope and the plan) that drops every held
- * version and is validated exactly as a first load. A retry never re-sends a
- * write, and unsaved edits are kept on screen, never sent automatically.
+ * The stale state: one state for every versioned boundary (scope save, resolve,
+ * plan load, brief plan, plan save, estimate). A refused reply lands here, and
+ * Save, the brief, resolve and Generate stay closed. The only way out is "Load
+ * the latest": a full context reload (the scopes list, the scope and the plan)
+ * that drops every held version and is validated exactly as a first load. A
+ * retry never re-sends a write, and unsaved edits are kept on screen, never
+ * sent automatically.
  */
 export const STALE_TEXT = "We couldn’t confirm the latest scope details."
 export const LOAD_LATEST_TEXT = "Load the latest"
@@ -91,7 +90,7 @@ export function isReadableAsset(asset: { status?: unknown }): boolean {
 
 /**
  * N of M over the resolution's rows: N readable, M every asset the scope holds, which adds the ones the resolve
- * couldn't list (excluded, no_metadata_access) to the listed rows. FC-1 (F-147 recheck): ``unreadable`` is M minus N,
+ * couldn't list (excluded, no_metadata_access) to the listed rows. `unreadable` is M minus N,
  * the listed rows isReadableAsset refuses and the excluded ones alike, so the Assets line's "N the app can't read" and
  * "The app can read N of M" are one set.
  */
@@ -400,7 +399,7 @@ export function scopeIdFrom(name: string): string {
 }
 
 /**
- * Walk W14: `name` when no listed scope has its ID, else the first of "name 2", "name 3", … whose ID is free and usable.
+ * Return `name` when no listed scope has its ID, else the first of "name 2", "name 3", … whose ID is free and usable.
  * `name` itself when none is found (the create's 409 then says the name is taken).
  */
 export function freeScopeName(name: string, taken: ReadonlySet<string>): string {
@@ -416,10 +415,10 @@ export function freeScopeName(name: string, taken: ReadonlySet<string>): string 
   return name
 }
 
-/** Walk W14: the hint under a new scope's name whose ID is taken, naming a free one. */
+/** The hint under a new scope's name whose ID is taken, naming a free one. */
 export const nameTakenText = (free: string) => `A scope with this name already exists. “${free}” is free.`
 export const USE_FREE_NAME_LABEL = "Use it"
-/** Walk W14: after a refused create, a name read from the picks moves to a free one. */
+/** After a refused create, a name read from the picks moves to a free one. */
 export const renamedToFreeText = (free: string) => `The name is now “${free}”. Save again to use it.`
 
 /** Why a scope ID can't be used, or null: the contract's pattern, its reserved suffixes and `assets`. */
@@ -663,8 +662,7 @@ export function isScopeSummaryRow(row: unknown): row is ScopeSummary {
  * exactly as expected; anything else is refused whole, and the screen shows its
  * failure state. Identities are never "at least" or "above": a write that stores
  * a new version must answer with exactly the next one (create 1, save the shown
- * version + 1), and a resolve or a plan save, which write no version (lane M24j,
- * a Q25 and its follow-up), exactly the version they wrote on (a plan
+ * version + 1), and a resolve or a plan save, which write no version, exactly the version they wrote on (a plan
  * save with the scope's next plan_version). Each `adopt…` below states its expectation as
  * values and compares through `same`.
  */
@@ -774,7 +772,7 @@ export function importedSetsToSend(sets: ImportedSets): ImportedSets | null {
 }
 
 /**
- * `PUT /plan`: the plan as sent, stored on the shown scope version itself (lane M24j follow-up, api 1.153: a plan save
+ * `PUT /plan`: the plan as sent, stored on the shown scope version itself (api 1.153: a plan save
  * writes no version) with the next plan_version, and checked: a just-saved plan never needs a recheck.
  */
 export function adoptSavedPlan(plan: Plan | null | undefined, expected: PlanSaveExpectation): boolean {

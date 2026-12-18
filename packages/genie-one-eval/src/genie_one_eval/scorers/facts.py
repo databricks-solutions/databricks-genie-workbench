@@ -1,6 +1,6 @@
-"""The facts check (design §6.3 "Facts") and its Correctness grader.
+"""The facts check ("Facts") and its Correctness grader.
 
-The exact facts check finds misses; it never passes (ADR-030 option A). Four review rounds found
+The exact facts check finds misses; it never passes (option A). Four review rounds found
 answers that held every expected value and still stated the fact wrongly: values swapped between
 claims, a label from another sentence, a negation, a correction. Finding the values can't show
 that the answer asserts the fact.
@@ -160,7 +160,7 @@ def missing_values(fact: str, answer: str | None) -> list[str]:
 
 def facts_verdict(question: Question, obs: Observation) -> tuple[str, str, dict]:
     """(outcome, reason, evidence) of the facts check on one repeat. The outcome is ``fail`` or
-    ``not_evaluable``; nothing here passes (ADR-030 option A)."""
+    ``not_evaluable``; nothing here passes (option A)."""
     if obs.status == "error":
         return "not_evaluable", errored_reason(obs), {}
     if not question.expected_facts:
@@ -185,7 +185,7 @@ def facts_match(question: Question, observations: list[Observation], ctx: SlotCo
 
 
 def _expected_response(question: Question) -> str | None:
-    """The question's expected answer as MLflow's expected_response (ADR-112 phase 2a), or None when it has none."""
+    """The question's expected answer as MLflow's expected_response (phase 2a), or None when it has none."""
     answer = question.expected_answer
     return answer if isinstance(answer, str) and answer.strip() else None
 

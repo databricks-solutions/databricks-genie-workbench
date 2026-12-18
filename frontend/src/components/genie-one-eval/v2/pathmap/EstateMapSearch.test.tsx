@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
 /**
- * Lane Q26d (F-162 polish; ux-spec screen 9's estate states): search on the estate map narrows it to the domains,
  * sub-domains and assets that match, each with what holds it; a capped map points at search to narrow it to a
  * sub-domain. Behaviour only. Synthetic data only.
  */
@@ -66,7 +65,7 @@ async function showEstate(graph: OntologyGraph = AIRLINE) {
   await settle()
 }
 
-describe("lane Q26d search on the estate map", () => {
+describe("search on the estate map", () => {
   it("a sub-domain's name narrows the map to it, its assets and the domain that holds it", async () => {
     await showEstate()
     await search("loyalty")

@@ -1,4 +1,4 @@
-// Lane B28d (the one figure per run, one rounding, and the by-level card's words.
+// One figure per run, one rounding, and the by-level card's words.
 import { describe, expect, it } from "vitest"
 import type { LevelAccuracy, RunHeadline, RunSummary } from "@/types"
 import { arrowPoints, pointsBetween } from "./genie-one-eval-v2"

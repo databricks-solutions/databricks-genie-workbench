@@ -34,7 +34,7 @@ const BENCH = "src/components/genie-one-eval/v2/benchmark/BenchmarkScreen.tsx"
 const WIZARD = "src/components/genie-one-eval/v2/new-scope/NewScopeWizard.tsx"
 const STEP = "src/components/genie-one-eval/v2/new-scope/GenerateStep.tsx"
 const NAV = "src/lib/navigation.ts"
-// Every F-093 test file runs for every plant.
+// Every test file runs for every plant.
 const TEST = [
   "src/lib/genie-one-eval-review.test.ts",
   "src/lib/navigation.test.ts",

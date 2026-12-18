@@ -1,4 +1,4 @@
-"""WI-M3-20 AC-WI-M3-20.2 and WI-M3G-01 AC-WI-M3G-01.3: ensure_tables evolves an M2
+"""Ensure_tables evolves an M2
 schema to uc/genie_one_eval.yaml 1.16, additive only, and fails closed on any schema it can't read for
 certain (lanes/contracts/requirements.md, R-01)."""
 

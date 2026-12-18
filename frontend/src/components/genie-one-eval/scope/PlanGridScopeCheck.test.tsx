@@ -64,7 +64,7 @@ const grid = (readiness: Readiness | null, resolution = RESOLUTION_EXAMPLE) => (
   />
 )
 
-describe("PlanGrid's scope check (AC-WI-M3G-25.5)", () => {
+describe("PlanGrid's scope check", () => {
   it.each(["adequate", "thin", "not_plannable"] as const)(
     "wi_m3g_25 a %s verdict sits above the plan grid (W5, choice 2), and Generate stays open", async (verdict) => {
       await render(grid({ ...READINESS_EXAMPLE, scope_check: { ...THIN, verdict } }))
@@ -81,7 +81,7 @@ describe("PlanGrid's scope check (AC-WI-M3G-25.5)", () => {
     },
   )
 
-  it("AC-WI-UX2-25.21: the Scope check is its own card at page level, not inside the plan's card", async () => {
+  it("the Scope check is its own card at page level, not inside the plan's card", async () => {
     await render(grid({ ...READINESS_EXAMPLE, scope_check: THIN }))
     const panel = q("g1e-scope-check")
     const plan = q("g1e-plan")
@@ -91,7 +91,7 @@ describe("PlanGrid's scope check (AC-WI-M3G-25.5)", () => {
     expect(panel!.parentElement?.contains(plan!)).toBe(true)
   })
 
-  it("AC-WI-UX2-25.22: the Plan step has exactly one Generate control, the grid's", async () => {
+  it("the Plan step has exactly one Generate control, the grid's", async () => {
     for (const verdict of ["thin", "adequate", "not_plannable"] as const) {
       await render(grid({ ...READINESS_EXAMPLE, scope_check: { ...THIN, verdict, refusal: verdict === "not_plannable" ? "scope_empty" : null } }))
       const generates = [...document.querySelectorAll("button")].filter((b) => /^Generate/.test(b.textContent ?? ""))
@@ -124,7 +124,7 @@ describe("PlanGrid's scope check (AC-WI-M3G-25.5)", () => {
     expect(text("g1e-scope-resolved-asset-reasons")).toBe("Schema: main.demo")
   })
 
-  it("wi_m3g_25 Can't plan on a plan the planner refuses keeps Generate closed as today (AC-WI-M3G-25.3)", async () => {
+  it("Can't plan on a plan the planner refuses keeps Generate closed as today", async () => {
     api.getGenieOneEvalScopePlan.mockRejectedValue(
       new ApiError("refused", 409, null, { detail: "refused", code: "semantics_missing", asset: "main.demo.orders" }))
     await render(grid({ ...READINESS_EXAMPLE, scope_check: { ...THIN, verdict: "not_plannable", refusal: "semantics_missing", reasons: [] } }))
@@ -133,7 +133,7 @@ describe("PlanGrid's scope check (AC-WI-M3G-25.5)", () => {
     expect(api.startGenieOneEvalGenerate).not.toHaveBeenCalled()
   })
 
-  it("D4 decision 6 (AC-WI-UX2-25.9): Re-check hands the full resolve to the screen with the unsaved edits, and shows progress", async () => {
+  it("decision 6 : Re-check hands the full resolve to the screen with the unsaved edits, and shows progress", async () => {
     const onRecheck = vi.fn()
     await render(
       <PlanGrid
@@ -172,7 +172,7 @@ describe("PlanGrid's scope check (AC-WI-M3G-25.5)", () => {
     expect(text("g1e-scope-check-progress")).toContain("Re-checking the scope")
   })
 
-  it("wi_m3g_25 walk W23: above a plan from a newer planner, the stored check says it is from an earlier plan", async () => {
+  it("above a plan from a newer planner, the stored check says it is from an earlier plan", async () => {
     // The walk: a check stored before scope 1.58 above a plan planner 9 built.
     api.getGenieOneEvalScopePlan.mockResolvedValue(built(plan({ planner_version: 9 })))
     await render(grid({ ...READINESS_EXAMPLE, scope_check: THIN }))
@@ -181,7 +181,7 @@ describe("PlanGrid's scope check (AC-WI-M3G-25.5)", () => {
     expect(q("g1e-scope-check-outdated")).toBeNull()
   })
 
-  it("AC-WI-UX2-25.16 (walk W21): on the Plan step, Show the 3 tables under an action opens its list and stays open", async () => {
+  it("on the Plan step, Show the 3 tables under an action opens its list and stays open", async () => {
     const table = (n: number) => ({ action: "add_measure_definition" as const, owner_role: "metric_view_author" as const,
       asset_ref: `main.demo.example_table_0${n}`, grant: null, questions: 1, raises_to: "defined" as const, strong_share_after: 0.5 })
     await render(grid({ ...READINESS_EXAMPLE, scope_check: { ...THIN, reasons: [

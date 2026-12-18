@@ -1,4 +1,4 @@
-"""The action invariants of a Page or domain plan (F-049 review r2 N1, fail-closed).
+"""The action invariants of a Page or domain plan (review r2 N1, fail-closed).
 
 ``shortfall`` checks the text that would ship against what every grouped input requires, derived
 here from the diagnoses and the question set, never from the artifact's content or a draft: the
