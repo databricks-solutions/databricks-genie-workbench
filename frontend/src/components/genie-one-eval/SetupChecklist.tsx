@@ -58,7 +58,7 @@ interface SetupChecklistProps {
   focusGrantId?: string | null
   /** The row got focus, so a later visit doesn't focus it again. */
   onGrantFocused?: () => void
-  /** Setup was opened (the header indicator): mount expanded. */
+  /** Setup was opened (the page's setup indicator): mount expanded. */
   expand?: boolean
   /** Bumped each time Setup is opened again: with `expand`, expand and take focus. */
   expandRequest?: number

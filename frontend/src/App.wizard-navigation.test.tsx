@@ -120,7 +120,6 @@ describe("wi_ux2_11 leaving a wizard through Workbench navigation", () => {
   })
 
   it.each([
-    ["g1e-how-link", "?view=how-it-works&tab=genie-one-eval"],
     ["g1e-face-chat", "?view=genie-one-eval"],
     ["g1e-wizard-cancel", "?view=genie-one-eval"],
   ])("%s already asks inside the wizard and needs only one confirmation", async (id, target) => {

@@ -2,7 +2,7 @@
  * Home (ux-spec Screen 1): a card per question set, the scope in
  * M2, sorted by what needs attention. Each card has one headline, its change
  * from the baseline and a sparkline, fixes waiting by owner role, and the
- * last run's time. Setup lives in the header indicator, not here.
+ * last run's time. Setup lives in the page's setup indicator, not here.
  */
 import { useEffect, useState } from "react"
 import type { ReactNode } from "react"

@@ -11,7 +11,6 @@ import { SpaceList } from "@/pages/SpaceList"
 import type { GenieOneEval as EvalPage } from "@/pages/GenieOneEval"
 import { usePageModule } from "@/components/genie-one-eval/v2/results/useLoad"
 import { Skeleton } from "@/components/ui/skeleton"
-import { SetupIndicator } from "@/components/genie-one-eval/v2/shell/SetupIndicator"
 import { evalTabVisible, useGenieOneEvalAccess } from "@/hooks/useGenieOneEvalAccess"
 import { AdminNavDot } from "@/components/update-check/AdminNavDot"
 import { UpdateStatusProvider } from "@/components/update-check/UpdateStatusProvider"
@@ -253,11 +252,6 @@ function WorkbenchApp() {
     navigate({ view: "how-it-works", howItWorksTab })
   }
 
-  // The header's How it works link in Genie One Eval opens the page's Genie One Eval tab.
-  const handleOpenHowItWorksGenieOneEval = () => {
-    navigate({ view: "how-it-works", howItWorksTab: "genie-one-eval" })
-  }
-
   const handleNavGenieOneEval = () => {
     navigate({ view: "genie-one-eval" })
   }
@@ -417,10 +411,6 @@ function WorkbenchApp() {
           </nav>
 
           <div className="flex shrink-0 items-center gap-3 whitespace-nowrap">
-            {/* /config loads after the tab is ready: no "Setup: ?" until it has answered or failed. */}
-            {currentView === "genie-one-eval" && (evalAccess.state === "ready" || evalAccess.state === "error") && (evalAccess.config != null || evalAccess.error != null) && (
-              <SetupIndicator config={evalAccess.config} onOpen={() => fromHeader(handleOpenEvalSetup)} />
-            )}
             <ThemeToggle />
           </div>
         </div>
@@ -506,7 +496,6 @@ function WorkbenchApp() {
             onOpenBenchmark={handleOpenEvalBenchmark}
             benchmarkTab={route.benchmarkTab}
             onOpenBenchmarkTab={handleOpenEvalBenchmarkTab}
-            onOpenHowItWorks={handleOpenHowItWorksGenieOneEval}
           />
         )}
         </Suspense>

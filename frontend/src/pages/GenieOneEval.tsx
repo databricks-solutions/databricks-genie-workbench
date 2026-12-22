@@ -28,6 +28,7 @@ import { NO_ACCESS_TEXT, isForbidden, isNotFound, isUpstream } from "@/lib/genie
 import { SCOPES_NOT_BUILT_TEXT, SCOPE_NOT_FOUND_TEXT, adoptScope, isScopeSummaryRow } from "@/lib/genie-one-eval-scope"
 import { Shell } from "@/components/genie-one-eval/v2/shell/Shell"
 import { FaceToggle } from "@/components/genie-one-eval/v2/shell/FaceToggle"
+import { PageSetupIndicator } from "@/components/genie-one-eval/v2/shell/SetupIndicator"
 import { useFace, type Face } from "@/components/genie-one-eval/v2/shell/face-preference"
 import { SCOPE_PAGE_TAB_LABEL } from "@/components/genie-one-eval/v2/shell/scope-tabs"
 import type { Crumb } from "@/components/genie-one-eval/v2/shell/Breadcrumb"
@@ -84,8 +85,6 @@ interface GenieOneEvalProps {
   access: GenieOneEvalAccess
   /** Share the active wizard's leave prompt with Workbench's header. */
   wizardGuard?: RefObject<WizardGuard | null>
-  /** Opens How It Works on its Genie One Eval tab (the header's How it works link). */
-  onOpenHowItWorks?: () => void
   runId?: string
   /** A run's tab from the route; Summary when absent. */
   evalTab?: EvalTab
@@ -122,7 +121,7 @@ interface GenieOneEvalProps {
   onScopeCreated?: (scopeId: string, step?: WizardStep) => void
   /** Setup and access (`?setup=1`): the checklist, opened. */
   setup?: boolean
-  /** Bumped by each press of the header's setup indicator. */
+  /** Bumped by each press of the page's setup indicator. */
   setupRequest?: number
   /** Setup and access's Back, to where the person came from; none shows no Back. */
   onSetupBack?: () => void
@@ -163,7 +162,7 @@ type ChatFaceMount = {
   onEntryClaimed?: () => void
   onOpenRun?: (runId: string, open?: PendingOpen["open"]) => void
   onOpenBenchmark?: (benchmarkId: string, version?: number) => void
-  /** Walk W8 (chat-3aj): Setup and access, opened on Screens, as the header's setup indicator opens it. */
+  /** Walk W8 (chat-3aj): Setup and access, opened on Screens, as the page's setup indicator opens it. */
   onOpenSetup?: () => void
 }
 
@@ -231,12 +230,8 @@ export function GenieOneEval(props: GenieOneEvalProps) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <FaceToggle face={shown} onSelect={(next) => next === shown ? chooseFace(next) : leaveWizard(wizardGuard, () => chooseFace(next))} />
-        {/* 2026-12-11: How it works is a tab of the How It Works page, on its Genie One Eval tab. */}
-        <a href={buildAppRouteUrl({ view: "how-it-works", howItWorksTab: "genie-one-eval" }, window.location.href)}
-          onClick={(e) => { e.preventDefault(); leaveWizard(wizardGuard, () => props.onOpenHowItWorks?.()) }}
-          className="pb-2 text-sm font-medium text-accent hover:underline" data-testid="g1e-how-link">
-          How it works
-        </a>
+        {/* Setup and access belongs to Genie One Eval: its indicator sits on the page, not in the app header. */}
+        <div className="pb-2"><PageSetupIndicator access={props.access} onOpen={() => leaveWizard(wizardGuard, openSetupFromChat)} /></div>
       </div>
       {(shown === "chat" || reviewing) && (
         <Suspense fallback={<ScreenLoading label="Opening Chat…" />}>

@@ -1,10 +1,11 @@
 /**
- * The header's setup indicator on every Genie One Eval page:
+ * The setup indicator on every Genie One Eval page, at the right of its Write in Chat | Benchmarks row:
  * "Setup: ✓", "Setup: {n} optional" (grey), "Setup: {n} required" (amber), or
  * "Setup: ?" when a check couldn't run. It opens Setup.
  */
 import { setupIndicatorOf, setupIndicatorText } from "@/lib/genie-one-eval-v2"
 import { cn } from "@/lib/utils"
+import type { GenieOneEvalAccess } from "@/hooks/useGenieOneEvalAccess"
 import type { GenieOneEvalConfig } from "@/types"
 import { RADIUS, TYPE } from "./visual-tokens"
 
@@ -29,4 +30,10 @@ export function SetupIndicator({ config, onOpen }: { config: GenieOneEvalConfig 
       {text}
     </button>
   )
+}
+
+/** The indicator once /config has answered or failed: never a "Setup: ?" while it loads, none without access. */
+export function PageSetupIndicator({ access, onOpen }: { access: GenieOneEvalAccess; onOpen: () => void }) {
+  const settled = (access.state === "ready" || access.state === "error") && (access.config != null || access.error != null)
+  return settled ? <SetupIndicator config={access.config} onOpen={onOpen} /> : null
 }

@@ -24,12 +24,15 @@ vi.mock("@/components/ThemeToggle", () => ({ ThemeToggle: () => null }))
 vi.mock("@/hooks/useTheme", () => ({ useTheme: () => undefined }))
 vi.mock("@/pages/GenieOneEval", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/pages/GenieOneEval")>()),
-  GenieOneEval: ({ runId, setup, evalTab, onEvalTabChange, questionsRoute, onQuestionsRouteChange }: {
+  // The page's own setup indicator, as the real page renders it (it left the app header 2026-12-22).
+  GenieOneEval: ({ access, onOpenSetup, runId, setup, evalTab, onEvalTabChange, questionsRoute, onQuestionsRouteChange }: {
+    access: import("@/hooks/useGenieOneEvalAccess").GenieOneEvalAccess; onOpenSetup?: () => void
     runId?: string; setup?: boolean; evalTab?: string; onEvalTabChange?: (tab: "overview" | "questions") => void
     questionsRoute?: { filters?: string[]; sort?: string; question?: string }
     onQuestionsRouteChange?: (next: { filters?: string[]; sort?: string; question?: string }) => void
   }) => (
     <>
+      <PageSetupIndicator access={access} onOpen={() => onOpenSetup?.()} />
       <div data-testid="page">{`page run=${runId ?? "-"} setup=${setup === true}`}</div>
       <div data-testid="questions-route">{`tab=${evalTab ?? "-"} filters=${(questionsRoute?.filters ?? []).join(",")} sort=${questionsRoute?.sort ?? "-"} q=${questionsRoute?.question ?? "-"}`}</div>
       <button type="button" data-testid="to-overview" onClick={() => onEvalTabChange?.("overview")} />
@@ -40,6 +43,7 @@ vi.mock("@/pages/GenieOneEval", async (importOriginal) => ({
 }))
 
 import App from "./App"
+import { PageSetupIndicator } from "@/components/genie-one-eval/v2/shell/SetupIndicator"
 
 let host: HTMLDivElement
 let root: Root
@@ -80,7 +84,7 @@ async function traverse(step: "back" | "forward") {
   await act(async () => { await popped })
 }
 
-describe("the header's setup indicator on Genie One Eval pages", () => {
+describe("the setup indicator on Genie One Eval pages", () => {
   it("wi_ux2_01 it shows on Genie One Eval pages and nowhere else", async () => {
     api.getGenieOneEvalConfig.mockResolvedValue(config({ grants: [CONFIG_EXAMPLE.grants[0]] }))
     await mount("/")

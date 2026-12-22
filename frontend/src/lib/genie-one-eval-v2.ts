@@ -98,7 +98,7 @@ export type SetupIndicator =
   | { kind: "unknown" }
 
 /**
- * The header's setup indicator. Required: a required grant that's missing, the
+ * The page's setup indicator. Required: a required grant that's missing, the
  * app not configured, or a backend that says a run can't start. Unknown ("?"):
  * no config, or a required check of the app's own identity that couldn't run.
  * Optional: an optional grant that's missing or couldn't be checked. A required

@@ -1,7 +1,7 @@
 /**
  * Setup and access (ux-spec Screen 11): the checks of `GET /config`
  * grouped as Needed to run, Improves results and Not used, each open only when
- * it needs attention, by the same rule as the header's indicator.
+ * it needs attention, by the same rule as the page's setup indicator.
  */
 import {
   GENIE_ONE_API_PREVIEW_GRANT,

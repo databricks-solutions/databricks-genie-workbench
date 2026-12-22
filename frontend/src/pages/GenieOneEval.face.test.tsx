@@ -340,18 +340,17 @@ describe("How it works is a tab of the How It Works page, not a face of Genie On
     expect(q("g1e-how-it-works")).toBeNull()
   })
 
-  it("the header's How it works link opens the How It Works page on its Genie One Eval tab", async () => {
-    const onOpenHowItWorks = vi.fn()
+  it("the page's setup indicator, where How it works was, opens Setup and access; How It Works stays in the header", async () => {
+    const onOpenSetup = vi.fn()
     await act(async () => root.render(
-      <GenieOneEval access={access()} onOpenRun={openRunRoute} onBackToRuns={() => {}} onEvalTabChange={() => {}} onOpenHowItWorks={onOpenHowItWorks} />,
+      <GenieOneEval access={access()} onOpenRun={openRunRoute} onBackToRuns={() => {}} onEvalTabChange={() => {}} onOpenSetup={onOpenSetup} />,
     ))
     await settle()
-    const link = q<HTMLAnchorElement>("g1e-how-link")!
-    expect(link.textContent).toBe("How it works")
-    expect(new URL(link.href, "https://app.example.com").pathname + new URL(link.href, "https://app.example.com").search)
-      .toBe("/?view=how-it-works&tab=genie-one-eval")
-    await act(async () => link.click())
-    expect(onOpenHowItWorks).toHaveBeenCalledTimes(1)
+    expect(q("g1e-how-link")).toBeNull()
+    const indicator = q<HTMLButtonElement>("g1e-setup-indicator")!
+    expect(indicator.textContent).toMatch(/^Setup: /)
+    await act(async () => indicator.click())
+    expect(onOpenSetup).toHaveBeenCalledTimes(1)
   })
 })
 
