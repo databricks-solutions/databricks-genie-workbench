@@ -99,6 +99,7 @@ import type {
   AskingGroupChoice,
   CreateBenchmarkRequest,
   GroupCheck,
+  MyGroups,
   StartRunRequest,
   StartRunResponse,
   QuestionDetail,
@@ -1601,6 +1602,11 @@ export async function listGenieOneEvalRuns(limit = 20, questionSetRef?: string, 
 export async function getAskingGroupChoice(questionSetRef: string): Promise<AskingGroupChoice | null> {
   const query = new URLSearchParams({ question_set_ref: questionSetRef })
   return fetchWithTimeout<AskingGroupChoice | null>(`${GENIE_ONE_EVAL_BASE}/asking-group?${query}`)
+}
+
+/** api 1.231: the picker's list, the signed-in person's own account groups and the default asking group's name. */
+export async function listMyGroups(): Promise<MyGroups> {
+  return fetchWithTimeout<MyGroups>(`${GENIE_ONE_EVAL_BASE}/groups/mine`)
 }
 
 /** the picker's named-group check, as the signed-in person. */

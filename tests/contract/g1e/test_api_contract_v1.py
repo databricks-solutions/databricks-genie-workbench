@@ -129,6 +129,7 @@ LIVE_ANSWER_OPERATIONS = {
 # api 1.158: the picker's named-group check, as the caller (membership is the caller's own).
 ACT_AS_OPERATIONS = {
     ("get", "/api/genie-one-eval/groups/check", "checkGroup"),
+    ("get", "/api/genie-one-eval/groups/mine", "listMyGroups"),  # 1.231: the picker's list of the caller's own groups
 }
 # 1.162 (ID-4 item 2): the asking group a run would ask as, read as the caller (the default role's rule).
 ASKING_GROUP_OPERATIONS = {
@@ -180,6 +181,7 @@ OBO_OPERATIONS = {"listScopeAssets", "resolveScope",
                   "runScopeGrantsAsMe",  # 1.163: the run as the caller, through the warehouse
                   "runTraceTableGrantsAsMe",  # 1.194: the trace table's statements, as the admin
                   "checkGroup",  # 1.158: the picker's membership read, as the caller
+                  "listMyGroups",  # 1.231: the picker's list, the caller's own groups
                   "getAskingGroupChoice",  # 1.162 (ID-4 item 2): the default role's rule, as the caller
                   "listScopeOwnerEntries",  # 1.156: the Domains list as the caller
                   # 1.70: the viewer read check reads with the caller's own token

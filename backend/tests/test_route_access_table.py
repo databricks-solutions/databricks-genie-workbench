@@ -156,6 +156,7 @@ TABLE: dict[tuple[str, str], Gated | Exempt] = {
     # the asking group as the person; reads no space and no run.
     ("GET", "/api/genie-one-eval/asking-group"): Exempt(_G1E),
     ("GET", "/api/genie-one-eval/groups/check"): Exempt(_G1E),  # The router's eval gate; a person's own check
+    ("GET", "/api/genie-one-eval/groups/mine"): Exempt(_G1E),  # The router's eval gate; the person's own groups
     ("GET", "/api/genie-one-eval/question-sets"): Exempt(_G1E),
     # api 1.86: the draft question-set routes, gated like every eval route (the owner rule is in the service).
     ("POST", "/api/genie-one-eval/chat/turn"): Exempt(_G1E),  # api 1.86, the Chat face

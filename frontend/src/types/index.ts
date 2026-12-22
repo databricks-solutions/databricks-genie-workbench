@@ -1519,6 +1519,18 @@ export interface ManagerRequest {
 }
 
 /** api 1.158: GET /api/genie-one-eval/groups/check, the picker's named-group check. */
+/** api 1.231: one account group the person belongs to (GET /groups/mine). */
+export interface MyGroup {
+  name: string
+  group_id: string
+}
+
+/** api 1.231: the picker's list, the person's own account groups a run could ask as, and the default's name. */
+export interface MyGroups {
+  groups: MyGroup[]
+  default?: string | null
+}
+
 export interface GroupCheck {
   name: string
   group_id?: string | null

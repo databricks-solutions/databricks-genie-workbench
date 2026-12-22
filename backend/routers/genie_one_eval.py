@@ -61,6 +61,8 @@ from backend.models import (
     DefaultAskingGroupSaveRequest,  # api 1.206
     DefaultAskingGroupSetting,
     GroupCheck,
+    MyGroup,
+    MyGroups,
     MemoryReport,
     MissingGrantsError,
     PatternDecision,
@@ -824,6 +826,27 @@ async def check_group_route(request: Request,
         return await asyncio.to_thread(_check_now, settings, request, name)
     except Exception as exc:  # noqa: BLE001
         raise _upstream_error("Checking the group", exc) from exc
+
+
+def _my_groups(settings, request: Request) -> MyGroups:
+    """The picker's list for this caller (api 1.231): their own account groups a run could ask as, and the default's name."""
+    from backend.services import genie_one_eval_default_group as default_group
+
+    refs = asking.my_groups(identity.caller_groups(request), asking.production_lookup)
+    return MyGroups(groups=[MyGroup(name=ref.name, group_id=ref.group_id) for ref in refs],
+                    default=default_group.group(settings) or None)
+
+
+@router.get("/groups/mine", response_model=MyGroups,
+            responses={502: {"model": ErrorResponse, "description": "A Databricks call failed"}})
+async def list_my_groups_route(request: Request) -> MyGroups:
+    """The account groups the caller belongs to that a run could ask as, for the picker's list, and the default
+    asking group's name. Names and IDs only: never a member or a rule set. Each is checked when chosen."""
+    settings = load_settings()
+    try:
+        return await asyncio.to_thread(_my_groups, settings, request)
+    except Exception as exc:  # noqa: BLE001
+        raise _upstream_error("Reading your groups", exc) from exc
 
 
 def _asking_choice(settings, request: Request, question_set_ref: str) -> AskingGroupChoice | None:

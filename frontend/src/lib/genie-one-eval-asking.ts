@@ -70,7 +70,7 @@ export function actAsWords(kind: "app" | "you", state: ActAsState, group: string
 }
 
 /** The line under "This run will ask Genie One as": no group yet, the server has none (step 4). */
-export const ASKING_LINE_NONE = "No group yet: a run needs one to ask Genie One as. Name a group below."
+export const ASKING_LINE_NONE = "No group yet: a run needs one to ask Genie One as. Choose a group below."
 
 /** Chosen is the newest group any run or generate run of the scope recorded; default is the shared default group. */
 const LINE_SOURCE_WORDS: Record<"chosen" | "default", string> = {

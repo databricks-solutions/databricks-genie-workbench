@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Play } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -17,7 +17,9 @@ import {
   isUpstream,
   parseRepeats,
 } from "@/lib/genie-one-eval"
-import type { QuestionSetInfo } from "@/types"
+import type { AskingGroupChoice, QuestionSetInfo } from "@/types"
+import { getAskingGroupChoice } from "@/lib/api"
+import { askingLineWords } from "@/lib/genie-one-eval-asking"
 import { StartRefusalBlock } from "./v2/new-scope/GrantBlock"
 import { AskingGroupPicker } from "./AskingGroupPicker"
 import { SETUP_CHECKLIST_ID } from "./SetupChecklist"
@@ -77,10 +79,22 @@ export function RunLaunchPanel({
   // One eligibility rule for Start run and the 502 Start again: a recheck that
   // sets can_start false blocks both.
   const eligible = canStart && selected != null && repeatsValid
-  const startDisabled = !eligible || starting
   const [askingGroup, setAskingGroup] = useState<string | null>(null)
+  // 2026-12-22: the group the start would ask as when none is chosen here (GET /asking-group): with none, Start run
+  // waits for a group instead of the start refusing it (409 no_asking_group). A failed read leaves it to the server.
+  const [choice, setChoice] = useState<{ ref: string; value: AskingGroupChoice | null } | null>(null)
+  const selectedRef = selected?.ref ?? null
+  useEffect(() => {
+    if (!selectedRef) return
+    let live = true
+    getAskingGroupChoice(selectedRef).then((value) => { if (live) setChoice({ ref: selectedRef, value }) }, () => {})
+    return () => { live = false }
+  }, [selectedRef])
+  const known = choice && choice.ref === selectedRef ? choice : null
+  const noGroup = known != null && known.value == null && !askingGroup
+  const startDisabled = !eligible || starting || noGroup
   const submit = () => {
-    if (!eligible || starting || !selected) return
+    if (!eligible || starting || !selected || noGroup) return
     if (askingGroup) onStart(selected.ref, repeats, clearHistory, askingGroup)
     else onStart(selected.ref, repeats, clearHistory)
   }
@@ -173,7 +187,13 @@ export function RunLaunchPanel({
             Setup needed: see the setup checklist
           </a>
         ))}
-        <AskingGroupPicker onChecked={(check) => setAskingGroup(check.name)} onEdit={() => setAskingGroup(null)} />
+        {known && (
+          <p className="w-full text-sm text-secondary" role="status" data-testid="g1e-launch-asking-line">
+            {askingLineWords(known.value, askingGroup)}
+          </p>
+        )}
+        <AskingGroupPicker key={known?.value?.name ?? ""} defaultName={known?.value?.name ?? ""}
+          onChecked={(check) => setAskingGroup(check.name)} onEdit={() => setAskingGroup(null)} />
         {startErrorText && <p className="text-sm text-danger" role="alert" data-testid="g1e-launch-start-error">{startErrorText}</p>}
         {/* L2b (step 2): a refusal for the asking group shows the whole run block, as the Access step does. */}
         <StartRefusalBlock error={startError} />

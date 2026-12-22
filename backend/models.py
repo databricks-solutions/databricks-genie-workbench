@@ -1279,6 +1279,26 @@ class GroupCheck(BaseModel):
     manager_request: ManagerRequest | None = None
 
 
+class MyGroup(BaseModel):
+    """api 1.231: one account group the caller belongs to, by its directory display name."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: str
+    group_id: str
+
+
+class MyGroups(BaseModel):
+    """api 1.231: GET /api/genie-one-eval/groups/mine, the picker's list: the caller's own account groups a run could
+    ask as (never admins, users, account users or a workspace-local group), by name, and the admin's default asking
+    group's name (null when none is set). Each is still checked when it's chosen (GET /groups/check)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    groups: list[MyGroup] = Field(max_length=200)
+    default: str | None = None
+
+
 class ActAsRow(BaseModel):
     """api 1.158: one group's Setup row pair, each Fix the manager request."""
 

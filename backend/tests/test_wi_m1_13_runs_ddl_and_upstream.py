@@ -45,6 +45,9 @@ OTHER_UPSTREAM_ROUTES = {
     # (api 1.158): the picker's named-group check reads the group through the person's token and the app's
     # directory; its 502 is tested in backend/tests/test_h1c_a_asking_group.py
     ("get", "/api/genie-one-eval/groups/check"),
+    # (api 1.231): the picker's list reads the caller's groups from the directory; its 502 is tested in
+    # backend/tests/test_my_groups.py
+    ("get", "/api/genie-one-eval/groups/mine"),
     # (ID-4 item 2): the start's asking group reads the group's rule set; its 502 is tested in
     # backend/tests/test_h1c_a_asking_group.py
     ("get", "/api/genie-one-eval/asking-group"),

@@ -4702,3 +4702,12 @@ by the Tools check (`QuestionTurn.as_question`), so a person can now remove a to
 happened to use. Like an item's, they leave the turn's verdict as it is. A turn's question and
 personas are still refused. The chat's `set_expected_tools` takes the turn the same way.
 
+## api/openapi.yaml v1.231 (2026-12-22)
+Additive: `GET /api/genie-one-eval/groups/mine` (`listMyGroups`, `MyGroups`, `MyGroup`). The
+picker's list of the person's own account groups a run could ask as, so a person chooses a group
+instead of typing its name: membership from their own identity, each group looked up in the
+directory, never admins, users, account users or a workspace-local group. `default` names the
+admin's default asking group. A group chosen from the list is still checked with `checkGroup`, and
+any other group can still be typed. The request came from a screenshot of the Run panel's empty
+"Name a group" field.
+

@@ -330,6 +330,41 @@ def _workspace_local(group) -> bool | None:
     return None
 
 
+MY_GROUPS_MAX = 200  # a person in more groups than this sees the first ones by name and can type any other
+_FILTER_CHUNK = 20  # names per directory filter (`displayName eq "a" or ...`)
+
+
+def my_groups(names: Iterable[str], lookup: Callable[[list[str]], list[GroupRef]]) -> list[GroupRef]:
+    """api 1.231: the caller's own groups (``names``, lower-cased, from genie_one_eval_identity.caller_groups) a run could
+    ask as, by their directory display name, sorted: never admins, users or account users, and never a workspace-local
+    group (the same rules as check_group). A group the directory doesn't find is left out; one whose type it doesn't say
+    stays (the next submit decides, as check_group's). ``lookup`` reads the directory; a failed read raises."""
+    wanted = sorted({_lower(n) for n in names if n and _lower(n) not in NOT_ELIGIBLE_NAMES and '"' not in n})
+    wanted = wanted[:MY_GROUPS_MAX]
+    found: dict[str, GroupRef] = {}
+    for ref in lookup(wanted) if wanted else []:
+        key = _lower(ref.name)
+        if key in wanted and ref.workspace_local is not True and key not in found:
+            found[key] = ref
+    return sorted(found.values(), key=lambda r: (_lower(r.name), r.name))
+
+
+def production_lookup(names: list[str]) -> list[GroupRef]:
+    """The directory's account and workspace groups named ``names``, through the app's client, a few names a call."""
+    from backend.services.auth import get_service_principal_client
+
+    client = get_service_principal_client()
+    out: list[GroupRef] = []
+    for start in range(0, len(names), _FILTER_CHUNK):
+        chunk = names[start:start + _FILTER_CHUNK]
+        query = " or ".join(f'displayName eq "{name}"' for name in chunk)
+        for group in client.groups.list(filter=query, attributes="displayName,id,meta"):
+            if group.display_name and group.id:
+                out.append(GroupRef(name=group.display_name.strip(), group_id=str(group.id),
+                                    workspace_local=_workspace_local(group)))
+    return out
+
+
 def production_context() -> Context:
     """The app's clients for the group lookup, and the app's identity for the manager request. The rule set is never
     read: membership comes from the person's own identity, and the app's Act-as from its submits."""
