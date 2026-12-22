@@ -256,7 +256,7 @@ mlflow==3.11.1
     # via
     #   genie-space-optimizer
     #   genie-workbench
-mlflow-skinny==3.11.1
+mlflow-skinny==3.18.0
     # via
     #   databricks-agents
     #   mlflow
