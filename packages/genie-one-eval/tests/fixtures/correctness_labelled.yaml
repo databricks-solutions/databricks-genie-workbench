@@ -38,3 +38,100 @@ pairs:
   - {id: p30, label: wrong, question: "Which warehouse ships the most orders?", expected: "The Reno warehouse ships the most orders.", answer: "Atlanta is the warehouse with the most orders shipped."}
   - {id: p31, label: right, question: "What was marketing spend in January?", expected: "Marketing spend in January was 410 thousand dollars.", answer: "January marketing spend was $410K."}
   - {id: p32, label: wrong, question: "What was marketing spend in January?", expected: "Marketing spend in January was 410 thousand dollars.", answer: "January marketing spend was $290K."}
+  # Holistic pairs (the human, 2026-12-22; correctness@5): the expected answer is a whole answer a person graded
+  # Right, with its side notes, and facts are what it must state. Right when the answer states every fact and means
+  # the same as the expected answer on what was asked (same conclusion, scope and definitions), whatever side context
+  # it adds or leaves out and however it's laid out; wrong when it contradicts it, or changes its scope or definition.
+  # h01 and h02 are a dev walk's Southwest answers (public BTS figures), re-labelled; the rest are synthetic.
+  - id: h01
+    label: right
+    holistic: true
+    question: "How many flights did Southwest operate in 2024?"
+    facts: ["Southwest operated 1,407,647 flights in 2024"]
+    expected: "Southwest had 1,407,647 operated flights in 2024. That's 1,419,419 scheduled flights minus 11,772 cancellations, so about 99.2% of the schedule was flown. The numbers cover the whole Southwest carrier group: AirTran stopped flying in 2014, so all 2024 flights were Southwest-branded (WN). These are US domestic flights only, from the Bureau of Transportation Statistics on-time records."
+    answer: "Southwest Airlines Co. operated 1,407,647 flights in 2024. That's out of 1,419,419 scheduled flights; the other 11,772 were cancelled."
+  - id: h02
+    label: right
+    holistic: true
+    question: "How many flights did Southwest operate in 2024?"
+    facts: ["Southwest operated 1,407,647 flights in 2024"]
+    expected: "Southwest had 1,407,647 operated flights in 2024. That's 1,419,419 scheduled flights minus 11,772 cancellations, so about 99.2% of the schedule was flown. The numbers cover the whole Southwest carrier group: AirTran stopped flying in 2014, so all 2024 flights were Southwest-branded (WN). These are US domestic flights only, from the Bureau of Transportation Statistics on-time records."
+    answer: "| Carrier | scheduled | operated | cancelled |\n| --- | --- | --- | --- |\n| Southwest Airlines (WN) | 1,419,419 | 1,407,647 | 11,772 |\n\nSouthwest Airlines operated 1,407,647 flights in 2024, about 99.2% of its schedule. The data covers US domestic flights from the BTS on-time data."
+  - id: h03
+    label: wrong
+    holistic: true
+    question: "How many flights did Southwest operate in 2024?"
+    expected: "Southwest had 1,407,647 operated flights in 2024: 1,419,419 scheduled flights minus 11,772 cancellations. These are US domestic flights only."
+    answer: "Southwest operated 1,419,419 flights in 2024, counting every scheduled flight on its US domestic network."
+  - id: h04
+    label: wrong
+    holistic: true
+    question: "How many flights did Southwest operate in 2024?"
+    facts: ["Southwest operated 1,407,647 flights in 2024"]
+    expected: "Southwest had 1,407,647 operated flights in 2024. These are US domestic flights only, from the Bureau of Transportation Statistics on-time records."
+    answer: "Southwest operated 1,407,647 flights in 2024, across its domestic and international network combined."
+  - id: h05
+    label: right
+    holistic: true
+    question: "What was net revenue last quarter?"
+    facts: ["Net revenue last quarter was 3.9 million dollars"]
+    expected: "Net revenue last quarter was $3.9M: gross sales of $4.5M minus $0.6M of refunds and discounts. It's in US dollars, from the finance revenue metric view."
+    answer: "| Quarter | Net revenue |\n| --- | --- |\n| Last quarter | $3.9M |\n\nThat's net of refunds and discounts."
+  - id: h06
+    label: wrong
+    holistic: true
+    question: "How many flights did Southwest operate in 2024?"
+    facts: ["Southwest operated 1,407,647 flights in 2024"]
+    expected: "Southwest had 1,407,647 operated flights in 2024, so about 99.2% of the schedule was flown."
+    answer: "Southwest operated 1,407,647 flights in 2024. Only about 90% of its scheduled flights actually flew."
+  - id: h07
+    label: right
+    holistic: true
+    question: "How many active customers do we have?"
+    facts: ["There are 52,310 active customers"]
+    expected: "There are 52,310 active customers. An active customer is one with an order in the last 90 days. Trial accounts aren't counted."
+    answer: "We have 52,310 active customers, meaning customers who ordered in the last 90 days."
+  - id: h08
+    label: wrong
+    holistic: true
+    question: "How many active customers do we have?"
+    facts: ["There are 52,310 active customers"]
+    expected: "There are 52,310 active customers, those with an order in the last 90 days."
+    answer: "We have somewhere between 50,000 and 55,000 active customers, depending on how you count trial accounts."
+  - id: h09
+    label: wrong
+    holistic: true
+    question: "What was net revenue last quarter?"
+    expected: "Net revenue last quarter was $3.9M: gross sales of $4.5M minus $0.6M of refunds and discounts."
+    answer: "Revenue last quarter was $4.5M."
+  - id: h10
+    label: right
+    holistic: true
+    question: "What was net revenue last quarter?"
+    expected: "Net revenue last quarter was $3.9M: gross sales of $4.5M minus $0.6M of refunds and discounts. It's in US dollars, from the finance revenue metric view."
+    answer: "Last quarter's net revenue, after refunds and discounts, came to $3.9 million."
+  - id: h11
+    label: wrong
+    holistic: true
+    question: "How many flights did Southwest operate in 2024?"
+    expected: "Southwest had 1,407,647 operated flights in 2024. These are US domestic flights only."
+    answer: "Southwest operated 1,407,647 US domestic flights in 2023."
+  - id: h12
+    label: right
+    holistic: true
+    question: "Which region had the highest sales in 2025?"
+    expected: "EMEA had the highest sales in 2025, at $12.4M, ahead of North America at $11.9M. Sales are net of returns."
+    answer: "EMEA led 2025 sales with $12.4M net of returns. It also grew fastest, up 8% on 2024."
+  - id: h13
+    label: wrong
+    holistic: true
+    question: "Which region had the highest sales in 2025?"
+    expected: "EMEA had the highest sales in 2025, at $12.4M, ahead of North America at $11.9M."
+    answer: "EMEA had $12.4M of sales in 2025, but North America was slightly higher, so North America led."
+  - id: h14
+    label: right
+    holistic: true
+    question: "How many orders shipped in March?"
+    facts: ["1,204 orders shipped in March"]
+    expected: "1,204 orders shipped in March. That's 6% more than February, and 98% left the warehouse within two days."
+    answer: "In March, 1,204 orders were shipped."
