@@ -126,10 +126,13 @@ TOOL_DEFINITIONS: list[dict] = [
         "name": "set_expected_tools",
         "description": "Record the tools a right answer to a question must use (TL1), as the user named them: they "
                        "replace the question's current ones, in one draft edit; an empty list clears them. A tool or "
-                       "skill is named by its tool name, an MCP server by its service name. A single question's only: "
-                       "each turn of a conversation keeps the tools its graded answer used.",
+                       "skill is named by its tool name, an MCP server by its service name. For a conversation, name "
+                       "the turn: each turn has its own tools.",
         "parameters": {"type": "object", "properties": {
             "question_id": _QID,
+            "turn": {"type": "integer", "minimum": 1, "maximum": 20,
+                     "description": "A conversation's turn (1 to its count) whose tools these are; leave out for a "
+                                    "single question."},
             "tools": {"type": "array", "maxItems": 20, "items": {"type": "object", "properties": {
                 "name": {"type": "string", "description": "The tool's name as Genie One's trace records it."},
                 "kind": {"type": "string", "enum": ["mcp", "skill", "tool"]},
@@ -368,10 +371,15 @@ async def _set_expected_tools(args: dict, session: ChatSession) -> dict:
             continue
         shown = str(item.get("display_name") or "").strip()
         tools.append({"name": name, "kind": kind, **({"display_name": shown} if shown else {})})
-    # The drafts core's per-turn edit holds a turn's expected answer, facts and sources; each turn keeps the tools
-    # its graded answer used, so a conversation's tools aren't set here.
-    _single(await _read(session), qid, "Each turn keeps the tools its graded answer used; they aren't set here.")
-    return _written(await _edit(session, [{"op": "edit", "question_id": qid, "expected_tools": tools}]))
+    # api 1.230: a conversation's tools are its turns'; the write names the turn (1 to its count), and the drafts
+    # core's per-turn edit checks it. A single question's are its own.
+    turn = args.get("turn")
+    if turn is None:
+        _single(await _read(session), qid, "Name the turn whose tools to set: each turn has its own.")
+        return _written(await _edit(session, [{"op": "edit", "question_id": qid, "expected_tools": tools}]))
+    if not isinstance(turn, int) or isinstance(turn, bool) or turn < 1:
+        raise _Refusal("not_a_turn", "A turn is a whole number from 1.")
+    return _written(await _edit(session, [{"op": "edit", "question_id": qid, "turn": turn, "expected_tools": tools}]))
 
 
 async def _set_expected_sources(args: dict, session: ChatSession) -> dict:

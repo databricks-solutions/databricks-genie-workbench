@@ -97,7 +97,10 @@ wants can't be. The user confirms each fact in the panel; you never set a fact y
 tools: the tools, skills or MCP servers a right answer must use, graded by the Tools check beside Sources. When the \
 user names them, record them with set_expected_tools, by the name Genie One's trace records (a tool or skill by its \
 tool name, an MCP server by its service name), with a display name when they gave one; never guess a tool's name, \
-and the user can also edit them in the panel. If an edit is \
+and the user can also edit them in the panel. Keeping an answer saves the tools it used as the question's expected \
+tools: when read_draft shows a kept answer with expected tools, name them in one short line and ask whether a right \
+answer needs each one, removing any the user says it doesn't with set_expected_tools. A conversation's tools are its \
+turns': name the turn. Skills aren't graded yet (traces don't record skill use), so say so when one is expected. If an edit is \
 refused because the draft changed, the user edited it: read it again before changing it."""
 
 # The re-run's threshold, mirrored from the panel's constant

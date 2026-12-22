@@ -677,18 +677,19 @@ _TURN_GROUND_TRUTH = ("expected_answer", "expected_facts", "expected_sources")
 
 def _edit_turn(question: dict, edit: DraftEdit, index: int) -> list[DroppedCitation]:
     """api 1.204: An edit naming a conversation's turn changes that turn's expected answer, facts
-    and sources, as a person's edit does (no verdict kept it). A single question has no turns; a turn's question,
-    personas and tools are not its ground truth, so an edit naming them is refused, naming its field. The item's own
-    fields and the other turns are untouched."""
+    and sources, as a person's edit does (no verdict kept it). api 1.230: and its expected tools, the whole list (empty
+    clears it), which leave its verdict as an item's do. A single question has no turns; a turn's question and personas
+    are not its ground truth, so an edit naming them is refused, naming its field. The item's own fields and the other
+    turns are untouched."""
     turns = question.get("turns") or []
     if not turns:
         raise DraftInvalid(f"edits[{index}].turn", "a single question has no turns; edit its own fields")
     if not 1 <= edit.turn <= len(turns):
         raise DraftInvalid(f"edits[{index}].turn", f"the item has {len(turns)} turn{'s' if len(turns) != 1 else ''}")
-    named = edit.model_fields_set - {"op", "question_id", "turn", *_TURN_GROUND_TRUTH}
+    named = edit.model_fields_set - {"op", "question_id", "turn", "expected_tools", *_TURN_GROUND_TRUTH}
     if named:
         field = min(named)
-        raise DraftInvalid(f"edits[{index}].{field}", "a turn's ground truth is its expected answer, facts and sources")
+        raise DraftInvalid(f"edits[{index}].{field}", "a turn's ground truth is its expected answer, facts, sources and tools")
     turn = turns[edit.turn - 1]
     if "expected_answer" in edit.model_fields_set:
         turn["expected_answer"] = edit.expected_answer
@@ -698,6 +699,8 @@ def _edit_turn(question: dict, edit: DraftEdit, index: int) -> list[DroppedCitat
     if "expected_sources" in edit.model_fields_set:
         turn["expected_sources"] = [s.model_dump() for s in (edit.expected_sources or [])]
         _ungraded(turn)
+    if "expected_tools" in edit.model_fields_set:  # 1.230: ground truth of its own; the turn's verdict stays
+        turn["expected_tools"] = [t.model_dump() for t in (edit.expected_tools or [])]
     return []
 
 

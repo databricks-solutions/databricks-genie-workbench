@@ -2004,7 +2004,7 @@ export interface DraftEdit {
   /** api 1.126: add_conversation only: the conversation's goal. */
   goal?: string
   /** api 1.203: add_turn only: the turn's number in the item (the item's next one, 2 to 20).
-   *  api 1.204: edit only: the conversation turn (1 to its count) whose ground truth the edit changes. */
+   *  api 1.204: edit only: the conversation turn (1 to its count) whose ground truth the edit changes (1.230: its expected_tools too). */
   turn?: number
 }
 

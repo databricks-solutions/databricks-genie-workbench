@@ -762,16 +762,36 @@ describe("H2: the draft question set in the panel", () => {
     const withTools = (tools: { name: string; kind: "mcp" | "skill" | "tool"; display_name?: string }[]) => draft({ questions: [
       { id: "q1", question: "Revenue in October?", expected_answer: null, expected_facts: [], expected_sources: [], expected_tools: tools }] })
 
-    it("shows each by its display name, with its name on hover and its kind", async () => {
-      await render({ client: client({ read: vi.fn(async () => withTools([
+    it("shows each on the card, outside Review expectations, by its display name with its name on hover and its kind", async () => {
+      const { c } = await render({ client: client({ read: vi.fn(async () => withTools([
         { name: "sales-mcp", kind: "mcp", display_name: "Sales MCP" }, { name: "execute_sql", kind: "tool" }])) }) })
-      await review()
 
-      const [mcp, sql] = all("g1e-chat-draft-expected-tool")
-      expect(mcp.textContent).toBe("Sales MCP")
-      expect(mcp.getAttribute("title")).toBe("sales-mcp")
-      expect(sql.textContent).toBe("execute_sql")
-      expect(q("g1e-chat-draft-expected-tools")?.textContent).not.toContain("sales-mcp")
+      const [mcp, sql] = all("g1e-chat-draft-tool-chip")
+      expect(mcp.textContent).toBe("MCP serverSales MCP")
+      expect(mcp.querySelector("[title]")?.getAttribute("title")).toBe("sales-mcp")
+      expect(sql.textContent).toBe("Toolexecute_sql")
+      await click(all("g1e-chat-draft-tool-remove")[1])
+      expect(c.edit).toHaveBeenLastCalledWith(DRAFT, 3, [{ op: "edit", question_id: "q1",
+        expected_tools: [{ name: "sales-mcp", kind: "mcp", display_name: "Sales MCP" }] }])
+    })
+
+    it("a question with none says None expected on its card", async () => {
+      await render({ client: client({ read: vi.fn(async () => withTools([])) }) })
+      expect(q("g1e-chat-draft-tools-none")?.textContent).toBe("None expected")
+    })
+
+    it("a conversation's card counts its turns' tools; each turn's tools are removed on that turn", async () => {
+      const turn = (k: number, tools: { name: string; kind: "mcp" | "skill" | "tool" }[]) => ({ turn: k, question: `Turn ${k}?`,
+        expected_answer: "x", expected_facts: [], expected_sources: [], expected_tools: tools, needs_facts: false })
+      const conv = draft({ questions: [{ id: "q1", question: "Turn 1?", expected_answer: null, expected_facts: [], expected_sources: [],
+        expected_tools: [], turns: [turn(1, []), turn(2, [{ name: "orders-mcp", kind: "mcp" }])] } as never] })
+      const { c } = await render({ client: client({ read: vi.fn(async () => conv) }) })
+      expect(q("g1e-chat-draft-turn-tools")?.textContent).toBe("Tools expected on 1 of 2 turns")
+      await review()
+      const rows = all("g1e-chat-draft-turn")
+      expect(rows[0].querySelector('[data-testid="g1e-chat-draft-tools-none"]')).not.toBeNull()
+      await click(rows[1].querySelector<HTMLElement>('[data-testid="g1e-chat-draft-tool-remove"]'))
+      expect(c.edit).toHaveBeenLastCalledWith(DRAFT, 3, [{ op: "edit", question_id: "q1", turn: 2, expected_tools: [] }])
     })
 
   })
@@ -859,7 +879,7 @@ describe("H2: the draft question set in the panel", () => {
       expect(option.getAttribute("title")).toContain(long)
     })
 
-    it("searches the workspace's tables, metric views, Genie Agents and dashboards, and the skills and MCP servers seen, each with its kind and path", async () => {
+    it("searches the workspace's tables, metric views, Genie Agents and dashboards, and the tools and MCP servers seen, each with its kind and path", async () => {
       const { searchAssets } = await opened()
       expect(document.activeElement).toBe(q("g1e-chat-draft-expect-search"))
 
@@ -867,16 +887,17 @@ describe("H2: the draft question set in the panel", () => {
       await settle()
 
       expect(searchAssets).toHaveBeenCalledWith("orders")
-      expect(results().map((r) => r.dataset.kind)).toEqual(["table", "metric_view", "genie_agent", "dashboard", "skill", "mcp_server"])
+      // 2026-12-22: a plain tool a run called is a Tool, never relabelled a skill.
+      expect(results().map((r) => r.dataset.kind)).toEqual(["table", "metric_view", "genie_agent", "dashboard", "tool", "mcp_server"])
       expect(results().map((r) => r.querySelector('[data-testid="g1e-chat-draft-expect-kind"]')?.textContent))
-        .toEqual(["table", "metric_view", "genie_agent", "dashboard", "skill", "mcp_server"].map((k) => EXPECT_KIND_WORD[k]))
+        .toEqual(["table", "metric_view", "genie_agent", "dashboard", "tool", "mcp_server"].map((k) => EXPECT_KIND_WORD[k]))
       expect(results()[0].textContent).toContain("main.sales.orders")  // a table's path is its Unity Catalog name
       const agent = results().find((r) => r.dataset.kind === "genie_agent")!
       expect(agent.textContent).toContain("Orders agent")
       expect(agent.textContent).not.toContain(AGENT)  // a Genie Agent's is an ID, never shown
     })
 
-    it("picking a table sets it as an expected source; picking a skill, as an expected source too (CM-3); each one edit with the whole list", async () => {
+    it("picking a table sets it as an expected source; picking a plain tool sets it as an expected tool; each one edit with the whole list", async () => {
       const { c } = await opened({}, { expected_sources: [{ kind: "agent", ref: AGENT, name: "Orders agent" }] })
       await typeInto(q("g1e-chat-draft-expect-search") as HTMLInputElement, "orders")
       await settle()
@@ -887,11 +908,11 @@ describe("H2: the draft question set in the panel", () => {
 
       await typeInto(q("g1e-chat-draft-expect-search") as HTMLInputElement, "orders")
       await settle()
-      await click(results().find((r) => r.dataset.kind === "skill")!)
+      await click(results().find((r) => r.dataset.kind === "tool")!)
       // At the revision the first pick wrote: a stale one would be refused. The draft the mock returns for that revision
-      // holds no sources, so the whole list the picker sends is the skill alone.
-      expect(c.edit).toHaveBeenLastCalledWith(DRAFT, 4, [{ op: "edit", question_id: "q1", expected_sources: [
-        { kind: "skill", ref: "lookup_orders" }] }])
+      // holds no tools, so the whole list the picker sends is the tool alone.
+      expect(c.edit).toHaveBeenLastCalledWith(DRAFT, 4, [{ op: "edit", question_id: "q1", expected_tools: [
+        { name: "lookup_orders", kind: "tool" }] }])
     })
 
     it("a name typed with no match is offered as a skill or an MCP server by that name, saved as an expected source", async () => {

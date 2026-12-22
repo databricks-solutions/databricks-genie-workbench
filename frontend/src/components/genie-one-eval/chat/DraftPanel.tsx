@@ -19,12 +19,12 @@ import { runErrorWords } from "@/lib/genie-one-eval-progress"
 import { ANSWER_STATE_DISPLAY, PERSONA_EXPECT_WORDS, answerStateOf } from "@/lib/genie-one-eval-questions"
 import { RUN_STATUS_DISPLAY } from "@/lib/genie-one-eval-v2"
 import { cn } from "@/lib/utils"
-import type { ChatNote, DraftQuestion, EvalRunStatus, QuestionResult, RunDetail, RunProgress } from "@/types"
+import type { ChatNote, DraftQuestion, DraftTool, EvalRunStatus, QuestionResult, RunDetail, RunProgress } from "@/types"
 import type { OpenRun } from "./ChatPanel"
 import { AskingGroupLine } from "../AskingGroupLine"
 import { RERUN_MIN_GRADED, type DraftClient } from "./draft-types"
 import { unpublishedBase, useDraft, type DraftActions } from "./useDraft"
-import { ToolsLine } from "./ToolsEditor"
+import { ToolsLine, ToolsRow } from "./ToolsEditor"
 import { ExpectedPicker } from "./ExpectedPicker"
 import { NarrowRequirements } from "./NarrowRequirements"
 import { LazyMarkdown } from "@/components/agent-runtime/chat-ui/LazyMarkdown"
@@ -33,7 +33,7 @@ import { FIELD_FOCUS } from "./field-focus"
 import { excludedFromSave, isConversation, isGraded, liveModeFor, needsValue, turnGradeOf } from "./conversation"
 import {
   ASKED_RUN_TEXT, ASKED_SAVE_TEXT, DRAFT_EMPTY_TEXT, NEEDS_FACTS_TEXT, runStoppedText, savedVersionText,
-  GOAL_LABEL, conversationText, OPEN_RUN_TEXT, EXPECTED_ANSWER_LABEL, BENCHMARK_NAME_LABEL, BENCHMARK_NAME_PLACEHOLDER,
+  GOAL_LABEL, conversationText, turnToolsText, OPEN_RUN_TEXT, EXPECTED_ANSWER_LABEL, BENCHMARK_NAME_LABEL, BENCHMARK_NAME_PLACEHOLDER,
   OPEN_BENCHMARK_TEXT, PERSONAS_LABEL, personaOverridesText, gradedWord, TRY_LIVE_TEXT, ASK_AGAIN_LIVE_HELP,
   ASK_AGAIN_LIVE_TEXT, rerunHelpText, rerunLineText, citedText, confirmLabel, EXPECTED_SOURCES_LABEL, sourceName,
   factsText, gradedText, listLabel, personasText, heldFactsText, FIX_FACTS_HELP,
@@ -86,7 +86,7 @@ function citedLabels(result: QuestionResult): string[] {
   return out
 }
 
-function Expectations({ item }: { item: {
+function Expectations({ item, tools = true }: { tools?: boolean; item: {
   expected_answer?: string | null
   expected_facts?: string[] | null
   expected_sources?: DraftQuestion["expected_sources"] | null
@@ -106,7 +106,7 @@ function Expectations({ item }: { item: {
         ))}
       </p>
     )}
-    <ToolsLine tools={item.expected_tools ?? []} />
+    {tools && <ToolsLine tools={item.expected_tools ?? []} />}
   </>
 }
 
@@ -174,7 +174,12 @@ function DraftFacts({ question, actions, proposals, missing }: {
   </>
 }
 
-function ConversationExpectations({ question }: { question: DraftQuestion }) {
+function ConversationExpectations({ question, busy = false, onSaveTurnTools }: {
+  question: DraftQuestion
+  busy?: boolean
+  /** api 1.230: saves one turn's expected tools (the whole list); absent when they can't be edited. */
+  onSaveTurnTools?: (turn: number, tools: DraftTool[]) => void
+}) {
   return (
     <div className="space-y-1.5" data-testid="g1e-chat-draft-conversation">
       {question.goal && <p className={cn(TYPE.small, "text-secondary")} data-testid="g1e-chat-draft-goal">{GOAL_LABEL} {question.goal}</p>}
@@ -186,7 +191,9 @@ function ConversationExpectations({ question }: { question: DraftQuestion }) {
               <span className={cn(TYPE.small, RADIUS.round, "mt-0.5 h-5 min-w-5 flex-shrink-0 bg-elevated px-1.5 text-center font-medium tabular-nums text-secondary")}>{t.turn}</span>
               <div className="min-w-0 flex-1 space-y-0.5">
                 <span className="block break-words text-primary">{t.question}</span>
-                <Expectations item={t} />
+                <Expectations item={t} tools={false} />
+                <ToolsRow tools={t.expected_tools ?? []} busy={busy} fromAnswer={!!t.graded_by}
+                  onRemove={onSaveTurnTools ? (rest) => onSaveTurnTools(t.turn, rest) : undefined} />
                 {grade !== "none" && <StatusPill {...ANSWER_STATE_DISPLAY[grade]} word={gradedWord(grade)} />}
                 {needsValue(t) && <StatusPill tone="warning" icon="!" word={NEEDS_FACTS_TEXT} />}
               </div>
@@ -463,6 +470,7 @@ function DraftViewImpl({ draftId, proposals, asked, runId, runOutlet, onOpenRun,
                 </p>
                 <div className={cn(TYPE.small, "flex flex-wrap items-center gap-1.5 text-secondary")}>
                   {conversation && <span>{conversationText(q.turns!.length)}</span>}
+                  {conversation && <span data-testid="g1e-chat-draft-turn-tools">{turnToolsText(q.turns!.map((t) => t.expected_tools?.length ?? 0))}</span>}
                   {grade && (
                     <span data-testid="g1e-chat-draft-graded" data-grade={grade}>
                       {grade === "right" ? "Answer kept" : "Graded wrong"}
@@ -476,6 +484,10 @@ function DraftViewImpl({ draftId, proposals, asked, runId, runOutlet, onOpenRun,
                   {result && <span>Judges: <StatusPill {...ANSWER_STATE_DISPLAY[result.state]} /></span>}
                   {(!waiting || conversation) && liveAction}
                 </div>
+                {!conversation && (
+                  <ToolsRow tools={q.expected_tools ?? []} busy={busy} fromAnswer={!!q.graded_by}
+                    onRemove={q.origin === "generated" ? undefined : (rest) => correct(q.id, { expected_tools: rest })} />
+                )}
                 {waiting && (
                   <p className={cn(TYPE.small, "text-secondary")} data-testid="g1e-chat-draft-needs-facts">
                     {conversation ? "This conversation won't be saved until every turn that needs a value has one." : "This question won't be saved until you add the correct value."}
@@ -484,7 +496,10 @@ function DraftViewImpl({ draftId, proposals, asked, runId, runOutlet, onOpenRun,
                 <DraftFacts question={q} actions={actions} proposals={pending} missing={waiting && !conversation} />
                 <Review question={q.question}>
                   {waiting && !conversation && liveAction}
-                  {conversation ? <ConversationExpectations question={q} /> : <Expectations item={q} />}
+                  {conversation
+                    ? <ConversationExpectations question={q} busy={busy}
+                        onSaveTurnTools={q.origin === "generated" ? undefined : (turn, tools) => correct(q.id, { turn, expected_tools: tools })} />
+                    : <Expectations item={q} tools={false} />}
                   {!conversation && q.origin !== "generated" && (
                     <NarrowRequirements question={q} draft={actions} />
                   )}

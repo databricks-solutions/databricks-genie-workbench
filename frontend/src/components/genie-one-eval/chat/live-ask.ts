@@ -9,7 +9,7 @@
 import { getGenieOneEvalVerdict, getLiveAnswer, recordGenieOneEvalVerdict, streamGenieOneEvalLiveAsk } from "@/lib/api"
 import { LIVE_INVALID_TEXT, LIVE_NOT_FOUND_TEXT, LIVE_NO_WAREHOUSE_TEXT, LIVE_REFUSED_TEXT, LIVE_SIGN_IN_TEXT, LIVE_TOO_LONG_TEXT } from "./chat-copy"
 import type {
-  CurrentVerdict, DraftSource,LiveAskCitation, LiveAskCommentary, LiveAskDone, LiveAskError, LiveAskFinalAnswer, LiveAskHandlers,
+  CurrentVerdict, DraftSource, LiveAnswerTool, LiveAskCitation, LiveAskCommentary, LiveAskDone, LiveAskError, LiveAskFinalAnswer, LiveAskHandlers,
   LiveAnswerView, LiveAskRequest, LiveAskStarted, StreamRefused, VerdictRequest, VerdictResponse,
 } from "@/types"
 
@@ -54,7 +54,8 @@ export function answerOfView(view: LiveAnswerView): LiveAnswer {
     return { ...IDLE_ANSWER, phase: "error", started, error: view.error, conversationId: view.conversation_id }
   }
   return { ...IDLE_ANSWER, phase: "done", started, answer: view.answer, status: view.status,
-    citations: view.citations.map((c) => ({ ...c, kind: c.kind as LiveAskCitation["kind"] })), conversationId: view.conversation_id }
+    citations: view.citations.map((c) => ({ ...c, kind: c.kind as LiveAskCitation["kind"] })), conversationId: view.conversation_id,
+    toolCalls: view.tool_calls }
 }
 
 /** C3W6: a run's answer, as the verdict route names it: {run_id}:{question_id}:{repeat}. */
@@ -107,6 +108,9 @@ export interface LiveAnswer {
   /** chat-3af: the Genie One conversation the answer belongs to, from its done; a follow-up
    * continues it. Absent until the core sends it. */
   conversationId?: string | null
+  /** The tools and MCP servers the answer used, when it was read back (GET /ask/{ref}): null when the trace hasn't
+   * confirmed them yet, absent when not read. A streamed answer reads them once it's done (LiveAnswerCard's ToolsUsed). */
+  toolCalls?: LiveAnswerTool[] | null
 }
 
 export const IDLE_ANSWER: LiveAnswer = { phase: "idle", started: null, commentary: [], answer: null, citations: [], status: null, error: null }

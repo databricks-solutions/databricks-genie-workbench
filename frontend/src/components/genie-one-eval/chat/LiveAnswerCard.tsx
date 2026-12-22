@@ -19,7 +19,7 @@ import { safeHref } from "@/lib/safe-href"
 import { LazyMarkdown as Markdown } from "@/components/agent-runtime/chat-ui/LazyMarkdown"
 import { RADIUS, TYPE } from "@/components/genie-one-eval/v2/shell/visual-tokens"
 import { cn } from "@/lib/utils"
-import type { ChatNote } from "@/types"
+import type { ChatNote, LiveAnswerTool, LiveAnswerView } from "@/types"
 import { CitationLabel, CitationList } from "@/components/genie-one-eval/CitationLabel"
 import { LIVE_NOTES } from "./live-notes"
 import { useWorkspaceHost } from "@/hooks/useWorkspaceHost"
@@ -37,6 +37,7 @@ import { liveModeFor, liveSlotKey } from "./conversation"
 import {
   LIVE_ANSWERED_TEXT, LIVE_ASK_AGAIN_TEXT, LIVE_ASK_TEXT, LIVE_CONTAMINATED_TEXT, LIVE_DROPPED_TEXT, LIVE_FAILED_TEXT, LIVE_FIRST_ASK_TEXT, LIVE_INCOMPLETE_TEXT,
   LIVE_NO_SOURCES_TEXT, LIVE_STEPS_TEXT, LIVE_TOO_LONG_TEXT, LIVE_WORKING_TEXT, SOURCES_LEAD, EARLIER_GRADE_TEXT, turnText,
+  LIVE_TOOLS_CHECKING_TEXT, LIVE_TOOLS_LEAD, LIVE_TOOLS_NONE_TEXT, LIVE_TOOLS_PENDING_TEXT, LIVE_TOOLS_RECHECK_TEXT, toolCallText,
 } from "./chat-copy"
 
 export interface LiveAnswerCardProps {
@@ -95,6 +96,41 @@ function Sources({ sources }: { sources: LiveAnswer["citations"] }) {
           </ul>
         </details>
       )}
+    </div>
+  )
+}
+
+/** The tools and MCP servers an answer used, read from its trace (GET /ask/{ref} tool_calls): each call, "none", or
+ * "not confirmed yet" with Check again (the gateway join can land after the answer). Nothing without the read. */
+export function ToolsUsed({ observationRef, read, initial }: {
+  observationRef: string
+  read?: (ref: string) => Promise<LiveAnswerView>
+  initial?: LiveAnswerTool[] | null
+}) {
+  const [calls, setCalls] = useState<LiveAnswerTool[] | null | undefined>(initial)
+  useEffect(() => {
+    if (calls !== undefined || !read) return
+    let live = true
+    read(observationRef).then(
+      (view) => { if (live) setCalls(view.ref === observationRef ? view.tool_calls : null) },
+      () => { if (live) setCalls(null) })
+    return () => { live = false }
+  }, [calls, read, observationRef])
+  if (calls === undefined && !read) return null
+  const seen = calls ? calls.filter((c, i) => calls.findIndex((d) => d.service === c.service && d.tool === c.tool) === i) : []
+  return (
+    <div className={cn(TYPE.small, "flex flex-wrap items-center gap-x-2 gap-y-1 text-secondary")} data-testid="g1e-live-tools"
+      data-state={calls === undefined ? "checking" : calls === null ? "pending" : calls.length ? "used" : "none"}>
+      {calls === undefined && <span>{LIVE_TOOLS_CHECKING_TEXT}</span>}
+      {calls === null && <>
+        <span>{LIVE_TOOLS_PENDING_TEXT}</span>
+        {read && <button type="button" className={cn(FIELD_FOCUS, "font-medium text-accent underline-offset-4 hover:underline")}
+          onClick={() => setCalls(undefined)} data-testid="g1e-live-tools-recheck">{LIVE_TOOLS_RECHECK_TEXT}</button>}
+      </>}
+      {calls && calls.length === 0 && <span>{LIVE_TOOLS_NONE_TEXT}</span>}
+      {seen.length > 0 && <span>{LIVE_TOOLS_LEAD}{" "}{seen.map((c, i) => (
+        <span key={`${c.service ?? ""}:${c.tool}`}>{i > 0 && " · "}<span data-testid="g1e-live-tool">{toolCallText(c)}</span></span>
+      ))}</span>}
     </div>
   )
 }
@@ -323,6 +359,9 @@ export function LiveAnswerCard({ question, draftId, questionId, client, draft, r
       )}
 
       {(sources.length > 0 || answer.status === "completed") && <Sources sources={sources} />}
+      {ref && answer.status === "completed" && (
+        <ToolsUsed key={ref} observationRef={ref} read={client.answer} initial={answer.toolCalls} />
+      )}
       {steps.length > 0 && (
         <details className={cn(TYPE.small, "text-muted")} data-testid="g1e-live-steps">
           <summary className={cn("w-fit cursor-pointer py-1 hover:text-secondary", FIELD_FOCUS)}>{asking && !readable ? "Earlier steps" : LIVE_STEPS_TEXT}</summary>

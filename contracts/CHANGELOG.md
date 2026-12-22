@@ -4693,3 +4693,12 @@ Additive: optional `DraftEditResult.proposed_facts`. After an `accept_answer` ed
 checkable facts drawn deterministically from the kept answer's lead (no model call), for
 the author to confirm, edit or remove. Nothing is saved until confirmed. Diagnosis plan
 §9 Phase 1, the root cause behind Task 5.
+
+## api/openapi.yaml v1.230 (2026-12-22)
+Behaviour, no schema change: `DraftEdit` with `op: edit` and a `turn` may now also set that
+conversation turn's `expected_tools` (the whole list; empty clears it). Before, a turn's tools were
+fixed by the answer it kept and an edit naming them was refused. A turn's tools are graded per turn
+by the Tools check (`QuestionTurn.as_question`), so a person can now remove a tool a kept answer
+happened to use. Like an item's, they leave the turn's verdict as it is. A turn's question and
+personas are still refused. The chat's `set_expected_tools` takes the turn the same way.
+

@@ -78,7 +78,7 @@ export interface DraftActions {
   confirmed: ReadonlySet<string>
   /** Each resolves true once its route answered and the chat was told; false, the refusal is in `problem`. */
   confirmFact: (questionId: string, fact: string) => Promise<boolean>
-  correct: (questionId: string, patch: Pick<DraftEdit, "expected_answer" | "expected_facts" | "expected_sources" | "expected_tools">) => Promise<boolean>
+  correct: (questionId: string, patch: Pick<DraftEdit, "expected_answer" | "expected_facts" | "expected_sources" | "expected_tools" | "turn">) => Promise<boolean>
   /** Keep a Right answer's text and cited sources as the question's expected ones (accept_answer). Resolves
    * the citations it didn't keep, or the refusal in words. Optional: a mount that builds its own actions (the question
    * workspace's) may leave it out. */
@@ -389,7 +389,7 @@ export function useDraft({ client, draftId, changed, announcedRevision, onNote, 
 
   /** The user's own correction of a question (the right sources, the right value as a fact, or narrowing the
    * expected answer), one draft edit; Save makes it a benchmark version. */
-  const correct = (questionId: string, patch: Pick<DraftEdit, "expected_answer" | "expected_facts" | "expected_sources" | "expected_tools">) => act("confirm", async (d) => {
+  const correct = (questionId: string, patch: Pick<DraftEdit, "expected_answer" | "expected_facts" | "expected_sources" | "expected_tools" | "turn">) => act("confirm", async (d) => {
     if (!d || !d.questions.some((x) => x.id === questionId)) return false
     const next = await client.edit(d.draft_id, d.revision, [{ op: "edit", question_id: questionId, ...patch }])
     if (!setDraft(next)) return false
@@ -615,7 +615,7 @@ export function useDraft({ client, draftId, changed, announcedRevision, onNote, 
   useLayoutEffect(() => { latest.current = handlers })
   const stable = useMemo(() => ({
     confirmFact: (questionId: string, fact: string) => latest.current!.confirmFact(questionId, fact),
-    correct: (questionId: string, patch: Pick<DraftEdit, "expected_facts" | "expected_sources" | "expected_tools">) => latest.current!.correct(questionId, patch),
+    correct: (questionId: string, patch: Pick<DraftEdit, "expected_facts" | "expected_sources" | "expected_tools" | "turn">) => latest.current!.correct(questionId, patch),
     acceptAnswer: (questionId: string, observationRef: string, replacement?: Replacement) => latest.current!.acceptAnswer(questionId, observationRef, replacement),
     markNeedsFacts: (questionId: string, traceId?: string) => latest.current!.markNeedsFacts(questionId, traceId),
     removeQuestion: (questionId: string) => latest.current!.removeQuestion(questionId),

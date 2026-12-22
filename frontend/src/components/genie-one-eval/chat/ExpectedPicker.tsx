@@ -18,7 +18,7 @@ import type { DraftSource, DraftTool, ScopeAssetOption } from "@/types"
 import { FIELD_FOCUS } from "./field-focus"
 import { PATH_SHOWN, pathShown, picksFor, type Pick } from "./expected-picks"
 import {
-  SEARCH_SOURCES_TEXT, EXPECT_HELP, EXPECT_KIND_WORD, EXPECT_NONE_TEXT, EXPECT_RESULTS_LABEL, EXPECT_SAVED_TEXT,
+  SEARCH_SOURCES_TEXT, SKILL_UNGRADED_TEXT, EXPECT_HELP, EXPECT_KIND_WORD, EXPECT_NONE_TEXT, EXPECT_RESULTS_LABEL, EXPECT_SAVED_TEXT,
   EXPECT_SEARCHING_TEXT, EXPECT_SEARCH_LABEL, EXPECT_SEARCH_PLACEHOLDER, EXPECT_UNSEARCHED_TEXT, REMOVE_TEXT, SOURCE_KIND_WORD,
   SAVING_SOURCES_TEXT, sourceName, toolName, typedAsText,
 } from "./chat-copy"
@@ -102,7 +102,11 @@ export function ExpectedPicker({ question, sources, tools, busy, problem, graded
             </ul>
           )}
           <SourceSearch inputRef={box} sources={sources} tools={tools} busy={busy || saving} saving={saving} searchAssets={searchAssets} toolsSeen={toolsSeen}
-            onPick={(source) => save(() => onSaveSources([...sources, source]))} />
+            onPick={(source) => save(() => onSaveSources([...sources, source]))}
+            onPickTool={(tool) => save(() => onSaveTools([...tools, tool]))} />
+          {(sources.some((s) => s.kind === "skill") || tools.some((t) => t.kind === "skill")) && (
+            <p className={cn(TYPE.small, "text-secondary")} data-testid="g1e-chat-draft-expect-skill-ungraded">{SKILL_UNGRADED_TEXT}</p>
+          )}
           <p className={cn(TYPE.small, "text-secondary empty:m-0")} role="status">{saving ? SAVING_SOURCES_TEXT : state === "saved" && EXPECT_SAVED_TEXT}</p>
           {state === "failed" && problem && <p className={cn(TYPE.small, "text-danger-foreground")} role="alert">{problem}</p>}
         </fieldset>
@@ -112,9 +116,11 @@ export function ExpectedPicker({ question, sources, tools, busy, problem, graded
 }
 
 /** The draft writes a pick immediately. The answer editor stages it alongside the cited sources. */
-export function SourceSearch({ sources, tools, busy, saving, searchAssets, toolsSeen, onPick, inputRef }: SearchProps & {
+export function SourceSearch({ sources, tools, busy, saving, searchAssets, toolsSeen, onPick, onPickTool, inputRef }: SearchProps & {
   saving?: boolean
   onPick: (source: DraftSource) => boolean | Promise<boolean>
+  /** A plain tool a run called, picked as an expected tool; without it, plain tools aren't offered. */
+  onPickTool?: (tool: DraftTool) => boolean | Promise<boolean>
   inputRef?: RefObject<HTMLInputElement | null>
 }) {
   const ownRef = useRef<HTMLInputElement>(null)
@@ -139,7 +145,7 @@ export function SourceSearch({ sources, tools, busy, saving, searchAssets, tools
   }, [q, searchAssets, toolsSeen])
 
   const current = found && found.q === q ? found : null
-  const picks = q && current ? picksFor(q, current.assets, current.seen, sources, tools) : []
+  const picks = q && current ? picksFor(q, current.assets, current.seen, sources, tools, !!onPickTool) : []
   const optionId = (i: number) => `${listId}-${i}`
   const change = (value: string) => {
     setTyped(value)
@@ -148,7 +154,8 @@ export function SourceSearch({ sources, tools, busy, saving, searchAssets, tools
   }
   const pick = async (p: Pick) => {
     if (busy) return
-    if (await onPick(p.source) && box.current?.value === typed) change("")
+    const ok = p.as === "tool" ? await onPickTool?.(p.tool) : await onPick(p.source)
+    if (ok && box.current?.value === typed) change("")
     if (document.activeElement === document.body || document.activeElement?.closest('[role="listbox"]')?.id === listId) box.current?.focus()
   }
   const keys = (e: KeyboardEvent<HTMLInputElement>) => {

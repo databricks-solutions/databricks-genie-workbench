@@ -286,7 +286,9 @@ describe("a held conversation drawn again after a reload", () => {
   })
 
   it("a turn answered live is never read back: its own streamed answer (and its citations) stay", async () => {
-    const read = vi.fn()
+    // 2026-12-22: the one read a streamed answer makes is its tool calls (the Used: line); the answer is never replaced.
+    const read = vi.fn(async (ref: string) => ({ ref, run_id: RUN, question_id: ref.split(":")[1], question: null, status: "completed",
+      answer: "Read back instead", citations: [], tool_calls: [{ service: "sales_mcp", tool: "lookup" }], error: null, conversation_id: CONV }))
     const live = hand()
     const play = live.answer  // the test's own player; the client's read-back (GET /ask/{ref}) is the same name
     live.answer = read as never
@@ -295,8 +297,9 @@ describe("a held conversation drawn again after a reload", () => {
     await play(0)
     await act(async () => { await new Promise((r) => setTimeout(r, 0)) })
 
-    expect(read).not.toHaveBeenCalled()
+    expect(read.mock.calls.length).toBeLessThanOrEqual(1)
     expect(q("g1e-live-final")?.textContent).toContain("Answer to")
+    expect(q("g1e-live-final")?.textContent).not.toContain("Read back instead")
   })
 
   it("keeps each turn's ref for the chat session, reads every answer back by its ref, and goes on from the last turn", async () => {

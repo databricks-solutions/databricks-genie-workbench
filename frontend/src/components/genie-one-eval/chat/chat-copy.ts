@@ -26,7 +26,7 @@ export const EXPECT_SEARCHING_TEXT = "Searching your workspace…"
 export const EXPECT_NONE_TEXT = "Nothing by that name. Type a skill's or an MCP server's name to add it as one."
 export const EXPECT_UNSEARCHED_TEXT = "Couldn't search the workspace just now; skills and MCP servers can still be added by name."
 export const EXPECT_SAVED_TEXT = "Saved to the draft."
-export const EXPECT_HELP = "What a right answer cites (a table, metric view, Genie Agent or dashboard) or uses (a skill or MCP server)."
+export const EXPECT_HELP = "What a right answer cites (a table, metric view, Genie Agent or dashboard) or uses (a tool, skill or MCP server)."
 /** A typed name, offered as a tool of that kind: "Add “pricing” as a skill". */
 export const typedAsText = (name: string, kind: "skill" | "mcp") => `Add “${name}” as ${kind === "skill" ? "a skill" : "an MCP server"}`
 
@@ -286,6 +286,26 @@ export function personaOverridesText(e: { expected_answer?: string | null; expec
 export const EXPECTED_TOOLS_LABEL = `${GROUND_TRUTH_LABELS.tools}:`
 export const REMOVE_TEXT = "Remove"
 export const TOOL_KIND_WORD: Readonly<Record<"mcp" | "skill" | "tool", string>> = { mcp: "MCP server", skill: "Skill", tool: "Tool" }
+// 2026-12-22: the tools and MCP servers a live answer used, from its trace (GET /ask/{ref} tool_calls).
+export const LIVE_TOOLS_LEAD = "Used:"
+export const LIVE_TOOLS_NONE_TEXT = "Used no tools or MCP servers."
+export const LIVE_TOOLS_PENDING_TEXT = "Tool calls not confirmed yet."
+export const LIVE_TOOLS_CHECKING_TEXT = "Checking which tools it used…"
+export const LIVE_TOOLS_RECHECK_TEXT = "Check again"
+/** One call as people read it: "MCP server sales_mcp (tool lookup)", or "Tool lookup" for a call with no server. */
+export function toolCallText(call: { service: string | null; tool: string }): string {
+  return call.service ? `MCP server ${call.service} (tool ${call.tool})` : `Tool ${call.tool}`
+}
+/** A conversation's tools on its card, across its turns: "No tools expected", or "Tools expected on 2 of 3 turns". */
+export function turnToolsText(counts: readonly number[]): string {
+  const withTools = counts.filter((n) => n > 0).length
+  return withTools === 0 ? "No tools expected" : `Tools expected on ${withTools} of ${counts.length} turns`
+}
+export const TOOLS_NONE_EXPECTED_TEXT = "None expected"
+export const TOOLS_FROM_ANSWER_TEXT = "Saved from the answer you kept. Remove any a right answer doesn't need."
+export const removeToolLabel = (name: string) => `Remove ${name} from the expected tools`
+/** A skill is declared but never graded: no trace records which skill Genie One used. */
+export const SKILL_UNGRADED_TEXT = "Skills aren't graded yet: traces don't record skill use."
 /** A tool as people know it: its display name, else its name. */
 export function toolName(t: { name: string; display_name?: string }): string {
   return t.display_name?.trim() || t.name

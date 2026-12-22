@@ -5,9 +5,10 @@ Order and efficiency are not judged here: they need a trace judge, which the aud
 code, so this is code, not a judge, and it is not a built-in ToolCall judge (blocked:).
 
 A question declares its expected tools as MLflow's own expectation, ``expected_tool_calls`` (a list of ``{name}``,
-genai/scorers/scorer_utils.py ``parse_tool_call_expectations``). No question can declare them yet: question_set
-has no field for it, so the scorer is ``not_evaluable`` for every question today. An empty list is a declaration
-that no tool is expected (MLflow's built-ins read an empty list as absent; this check doesn't).
+genai/scorers/scorer_utils.py ``parse_tool_call_expectations``). A question declares them as question_set's
+``expected_tools`` (1.20; a conversation's turn has its own), which the run passes on under MLflow's name
+(scorers/run.py ``expectations_for``). With none declared the scorer is ``not_evaluable``. An empty list is a
+declaration that no tool is expected (MLflow's built-ins read an empty list as absent; this check doesn't).
 It is also ``not_evaluable`` unless the trace's turn span says its tool calls are ``observed`` (contract 1.29): a
 trace graded while the gateway join is pending holds no tool spans, which must not read as "no call".
 """
