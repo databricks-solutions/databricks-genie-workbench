@@ -230,7 +230,7 @@ describe("Review one answer", () => {
     expect($$("[data-testid='g1e-ws-wrong-line']").map((e) => e.textContent)).toEqual([expect.stringContaining("mv_revenue")])
     expect(selected().textContent?.split("1 expected source missing.")).toHaveLength(2)
     expect(selected().textContent).not.toMatch(/correctness judge|across this question|from the original run|Try 1/i)
-    expect(selected().textContent).toContain("Your review doesn't change this run's score.")
+    expect(selected().textContent).toContain("your verdict is saved for judge calibration and this run's score stays")
   })
 
   it("keeps the access warning instead of treating a restricted fact as missing", async () => {
@@ -1067,7 +1067,7 @@ describe("Task 4: expected_facts visibility, display-safe AI reviewer note, and 
       runVerdicts: { run_id: RUN_ID, verdicts: [{ ref: `${RUN_ID}:${Q}:1`, verdict: "right" }] },
     })
     expect($("[data-testid='g1e-ws-answer-judges']")?.textContent).toBe("This run: Wrong")
-    expect($("[data-testid='g1e-ws-your-verdict']")?.textContent).toContain("Your review doesn't change this run's score.")
-    expect($("[data-testid='g1e-ws-your-verdict']")?.textContent).toContain("save a new benchmark version")
+    expect($("[data-testid='g1e-ws-your-verdict']")?.textContent).toContain("your verdict is saved for judge calibration and this run's score stays")
+    expect($("[data-testid='g1e-ws-your-verdict']")?.textContent).toContain("saves the benchmark's next version")
   })
 })

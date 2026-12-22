@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 import yaml
 from genie_one_eval.experiments import structured_trial as trial
-from genie_one_eval.scorers.prompts import CORRECTNESS
+from genie_one_eval.experiments.structured_judges import OFFICIAL
 
 SUITE = Path(__file__).resolve().parents[1] / "fixtures" / "diagnostic_failure_modes.yaml"
 
@@ -74,8 +74,10 @@ def test_each_arm_asks_its_own_prompt_and_fields(cases, tmp_path):
         return ("yes", "r") if arm in ("official", "rationale_first") else ({"result": "yes", "issue": "none"}, "r")
 
     trial.run_trial(cases[:1], Recorder(cases, reply), trial.TrialBudget(100, 10.0, 0.01), tmp_path)
-    assert seen[("correctness", "official")] == (CORRECTNESS.ref, None)
-    assert seen[("correctness", "rationale_first")][0] == CORRECTNESS.ref
+    # The trial's official is its frozen correctness@4 (structured_judges.OFFICIAL), not production's newer pin.
+    official = OFFICIAL["correctness"]
+    assert seen[("correctness", "official")] == (official.ref, None)
+    assert seen[("correctness", "rationale_first")][0] == official.ref
     assert seen[("correctness", "structured")][0] == "correctness@5"
 
 

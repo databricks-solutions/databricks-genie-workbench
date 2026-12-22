@@ -414,12 +414,23 @@ def _canon(d: Decimal) -> str:
     return "0" if text in ("-0", "") else text
 
 
+_YEAR = re.compile(r"(?:19|20)\d\d")
+
+
 def headline_values(final_answer: str | None, results: list[QueryResult] = ()) -> list[HeadlineValue]:
     """The numbers inside bold segments of the answer, normalized (separators removed, currency and
-    percent kept as units), then each single-cell result. Empty when there are none, never an error."""
+    percent kept as units), then each single-cell result. Empty when there are none, never an error.
+
+    2026-12-22: in a bold segment that holds another number, a bare year (four digits, 1900 to 2099, no unit or
+    separator) is the period it's stated for, not a value: "**operated 1,407,647 flights in 2024**" and "**1,407,647
+    flights**" state one headline. A bold year on its own is still a headline ("**2024**" answers which year)."""
     out: list[HeadlineValue] = []
     for m in _BOLD.finditer(final_answer or ""):
-        for n in parse_numbers(m.group(1) or m.group(2)):
+        numbers = parse_numbers(m.group(1) or m.group(2))
+        years = [n for n in numbers if n.unit == "" and _YEAR.fullmatch(n.text.strip())]
+        if len(years) < len(numbers):
+            numbers = [n for n in numbers if n not in years]
+        for n in numbers:
             out.append(HeadlineValue(_canon(n.value), n.unit))
     for r in results:
         if len(r.columns) == 1 and r.row_count == 1 and len(r.rows_sample) == 1 and r.rows_sample[0]:

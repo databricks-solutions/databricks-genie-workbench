@@ -282,8 +282,8 @@ def _score_row_dict(s: Score) -> dict[str, Any]:
 
 def is_miss_check(check_id: str, reason: str | None) -> bool:
     """Checks that can establish a missed answer or requirement, not advisory or reference signals."""
-    return (check_id not in ADVISORY_NON_MISS_CHECKS and check_id != "reference_wrong"
-            and not (check_id == "route_match" and reason == "off_route"))
+    # diagnosis 1.32: a route miss (off_route too) is a miss: the route is a requirement.
+    return check_id not in ADVISORY_NON_MISS_CHECKS and check_id != "reference_wrong"
 
 
 def _all_checks_outcome(combined_scores: Sequence[Score], *, unreadable: bool) -> str | None:

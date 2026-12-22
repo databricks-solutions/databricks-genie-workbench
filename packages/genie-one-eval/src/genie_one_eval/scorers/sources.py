@@ -19,7 +19,7 @@ from typing import Iterable, Mapping, Sequence
 
 from genie_one_eval.contracts.benchmark import RouteAsset
 from genie_one_eval.contracts.observation import Observation, PathEvent, errored_reason
-from genie_one_eval.contracts.question_set import Question
+from genie_one_eval.contracts.question_set import ExpectedRoute, Question
 from genie_one_eval.contracts.score import Score
 from genie_one_eval.generate.ported import certification
 from genie_one_eval.scorers.ai import ai_score
@@ -243,7 +243,6 @@ DEPRECATED_CHECK = "deprecated_cited"
 DEPRECATED_REF = "exact.deprecated_cited@1"
 OFF_ROUTE = "off_route"
 ROUTE_DIFFERS = "route_differs"  # diagnosis 1.11: a curated expected Genie Agent, and the path went to another
-NO_AGENT_REACHED = "no_agent_reached"  # diagnosis 1.11: the path reaches no Genie Agent; the contract names no fail for it
 NO_CERTIFIED_SOURCE = "no_certified_source"
 CERTIFICATION_UNKNOWN = "certification_unknown"
 PATH_UNREAD = "path_unread"  # the observation's path is null: nothing was read, so nothing can pass
@@ -290,7 +289,7 @@ def _route_row(question: Question, obs: Observation) -> Score:
     if obs.status == "error":
         return score("not_evaluable", errored_reason(obs))
     route = question.golden_route
-    expected = question.expected_route
+    expected = expected_agent_route(question)
     if route is None and (expected is None or expected.kind != "agent"):
         return score("not_evaluable", NOT_BUILT)
     if route is None:
@@ -307,10 +306,22 @@ def _route_row(question: Question, obs: Observation) -> Score:
     return score("fail", OFF_ROUTE, off_route={"cited": cited, "accepted": accepted})
 
 
+def expected_agent_route(question: Question) -> ExpectedRoute | None:
+    """The route a curated question expects (diagnosis 1.32): its expected_route; else, when exactly one Genie Agent
+    is among its expected sources, that agent. A person who keeps an answer that went through an agent expects the
+    agent (Chat's Right keeps the agent as an expected source), so the agent is the route on every question that
+    names one, however it was written. Two agents name no one route: none is derived."""
+    if question.expected_route is not None:
+        return question.expected_route
+    agents = list(dict.fromkeys(ref_key(s.ref) for s in question.expected_sources if s.kind == AGENT_KIND))
+    return ExpectedRoute(kind="agent", ref=agents[0]) if len(agents) == 1 else None
+
+
 def _curated_agent_row(expected_ref: str, obs: Observation, score) -> Score:
     """A curated question whose expected_route names a Genie Agent (diagnosis 1.11): pass when the path hands off
-    to that agent; fail, route_differs, when it hands off to or cites another Genie Agent. A path that reaches no
-    Genie Agent is not_evaluable no_agent_reached: the contract names no fail for it. Grade builds the path before
+    to that agent; fail, route_differs, when it hands off to or cites another Genie Agent. diagnosis 1.32 (the human,
+    2026-12-22): a path with citations that reaches no Genie Agent also fails route_differs, naming what it reached
+    (an answer straight from the agent's own metric view didn't go through the agent). Grade builds the path before
     any check reads it (map/path.py with_events), so a path still null was never read: path_unread, as on a
     generated item."""
     path = obs.path
@@ -328,7 +339,9 @@ def _curated_agent_row(expected_ref: str, obs: Observation, score) -> Score:
     if reached:
         handed_to = sorted(f"genie_agent:{ref}" for ref in reached.values())
         return score("fail", ROUTE_DIFFERS, route_differs={"handed_to": handed_to, "expected": [f"genie_agent:{expected_ref}"]})
-    return score("not_evaluable", NO_AGENT_REACHED)
+    reached_instead = sorted({e.ref for e in path if e.kind in SOURCE_EVENTS and e.ref})
+    return score("fail", ROUTE_DIFFERS, route_differs={"handed_to": [], "expected": [f"genie_agent:{expected_ref}"],
+                                                       "reached": reached_instead})
 
 
 def _cited_assets(obs: Observation) -> list[str]:

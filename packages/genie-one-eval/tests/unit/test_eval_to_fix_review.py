@@ -681,6 +681,7 @@ def test_review_findings_saved_grade_multi_turn_persona_isolation_and_fallback()
         ("review_failed_check", "data_unavailable"),
         ("review_failed_check", "freshness"),
         ("review_failed_check", "right_tool"),
+        ("review_failed_check", "route_match"),  # diagnosis 1.32: off_route is a route miss, a reason to review
     ]
 
 

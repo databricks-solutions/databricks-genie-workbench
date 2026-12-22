@@ -30,6 +30,9 @@ PINNED = {
     ("context_sufficiency", 4): "8041404c7c84c13940f3dd612b46b05a1da051ca907199f95a26ecb1885a3773",
     # v5 (JR-2 fence): reference_wrong with its own frame (<answer>, <cited_sources>, <row_match>); calibration reopens.
     ("reference_wrong", 5): "c0f77650c4bab95ca4ce48b179623164bf53788375367dbcdbc858ac91a0c53b",
+    # v6 (the human, 2026-12-22): the holistic Correctness judge, facts strictly and the expected response by
+    # meaning, its expected response fenced. Version 5 is Task 7's candidate (experiments), never pinned.
+    ("correctness", 6): "9cda764d841005c63b0cc411411ef2ce30828ddf8eb6f5a1b51d4ee93050cb96",
 }
 
 

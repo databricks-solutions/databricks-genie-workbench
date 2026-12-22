@@ -3021,6 +3021,15 @@ class Diagnosis(BaseModel):
     secondary: list[SecondaryFinding]
 
 
+class VerdictReason(BaseModel):
+    """api 1.232: one requirement a Wrong answer missed (the answer's check or its route), in words."""
+
+    model_config = ConfigDict(extra="forbid")  # the contract closes this schema (additionalProperties: false)
+    check_id: Literal["route_match", "rows_match", "facts_match", "correctness"]
+    reason: str | None
+    text: str = Field(max_length=500)
+
+
 class QuestionDetail(BaseModel):
     """GET /runs/{run_id}/questions/{question_id}."""
 
@@ -3056,6 +3065,10 @@ class QuestionDetail(BaseModel):
     disagrees: bool = False
     # api 1.144: as QuestionResult's, from the same rows.
     answer_outcome: Literal["pass", "fail"] | None = None
+    # api 1.232: why a Wrong answer is wrong, one line per missed requirement, built from the check rows' own evidence
+    # (never a judge's prose: Task 4's gate keeps AI notes off the screen); left out for any other verdict and for a
+    # conversation.
+    verdict_reasons: list[VerdictReason] | None = Field(default=None, max_length=4, exclude_if=lambda value: value is None)
     # api 1.98: in its benchmark version's held-out slice (the run's stored item); false for a curated one.
     held_out: bool = False
     # api 1.128: a conversation's verdict and its turns; null for a single question.

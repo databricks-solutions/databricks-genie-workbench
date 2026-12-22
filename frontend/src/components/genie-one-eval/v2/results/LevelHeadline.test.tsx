@@ -162,7 +162,7 @@ describe("the benchmark run's headline by level", () => {
 
     expect(text("g1e-level-off-route")).toBe("2 off-route")
     await act(async () => (q("g1e-level-off-route") as HTMLButtonElement).click())
-    expect(onOpenQuestions).toHaveBeenCalledWith({ label: "Off-route but right", questionIds: ["q-03", "q-11"] })
+    expect(onOpenQuestions).toHaveBeenCalledWith({ label: "Off-route, otherwise right", questionIds: ["q-03", "q-11"] })
   })
 
   it("wi_m3g_18 contaminated questions are counted with their asset refs, never their text", async () => {

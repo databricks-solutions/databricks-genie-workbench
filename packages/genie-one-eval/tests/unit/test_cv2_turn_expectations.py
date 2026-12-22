@@ -44,11 +44,12 @@ def test_cv2_every_sources_check_of_a_turn_reads_the_turns_expected_sources():
         assert exists and all(r["reason"] != "no_expected_sources" for r in exists)
 
 
-def test_cv2_by_design_an_agent_source_has_no_uc_source_to_check_and_no_scope_or_route_is_read():
+def test_cv2_by_design_an_agent_source_has_no_uc_source_to_check_and_no_scope_is_read_but_it_is_the_route():
     w, _ = _run(_turns(AGENT), repeats=1)
     exists = _scores(w, question_id=CONV, check_id="source_exists", turn=1, repeat=1)
     assert [r["reason"] for r in exists] == ["no_expected_sources"]  # scorers/exists.py UC_KINDS: no agent
     cited = _scores(w, question_id=CONV, check_id="citation_match", turn=1, repeat=1)
     assert cited and cited[0]["reason"] != "no_expected_sources"  # the turn's agent is expected
     assert [r["reason"] for r in _scores(w, question_id=CONV, check_id="scope_match", turn=1, repeat=1)] == ["no_scope"]
-    assert [r["reason"] for r in _scores(w, question_id=CONV, check_id="route_match", turn=1, repeat=1)] == ["not_built"]
+    # diagnosis 1.32: the turn's one expected agent is its route, and this turn's answer didn't reach it.
+    assert [r["reason"] for r in _scores(w, question_id=CONV, check_id="route_match", turn=1, repeat=1)] == ["route_differs"]

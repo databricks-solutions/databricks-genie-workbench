@@ -682,8 +682,8 @@ def test_wi_m2_09_the_steps_are_the_contracts():
 
 
 def test_wi_m2_09_a_check_that_makes_no_miss_never_places_a_diagnosis():
-    """diagnosis 1.7 makes_miss: false means a fail is a finding only, never a miss and never a diagnosis. On
-    route_match it is the generated item's off_route; a curated question's route_differs still places."""
+    """diagnosis 1.7 makes_miss: false means a fail is a finding only, never a miss and never a diagnosis.
+    diagnosis 1.32: route_match makes a miss on either reason (off_route and route_differs)."""
     checks = load_yaml(CONTRACT)["check_ids"]
     no_miss = [c["id"] for c in checks if c.get("makes_miss") is False]
     # diagnosis 1.12 adds the two session judges: a finding only, never a miss
@@ -692,14 +692,13 @@ def test_wi_m2_09_a_check_that_makes_no_miss_never_places_a_diagnosis():
     # diagnosis 1.16: data_unavailable and intent_clarify too
     # diagnosis 1.19: scope_match too (it names a cause only on a question missed)
     assert sorted(no_miss) == ["conversation", "conversation_completeness", "data_unavailable", "intent_clarify",
-                               "knowledge_retention", "relay_match", "right_tool", "route_match", "scope_match",
+                               "knowledge_retention", "relay_match", "right_tool", "scope_match",
                                "source_certified"]
     for check_id in no_miss:
-        reason = "off_route" if check_id == "route_match" else "any_reason"
-        d = run(with_rows(passing(), row(check_id, "fail", reason)))
+        d = run(with_rows(passing(), row(check_id, "fail", "any_reason")))
         assert d == NotPlaced(NO_MISS), check_id
-    differs = run(with_rows(passing(), row("route_match", "fail", "route_differs")))
-    assert differs != NotPlaced(NO_MISS)
+    for reason in ("route_differs", "off_route"):
+        assert run(with_rows(passing(), row("route_match", "fail", reason))) != NotPlaced(NO_MISS), reason
 
 
 def _not_evaluable_except(check: str, outcome: str) -> list[Score]:

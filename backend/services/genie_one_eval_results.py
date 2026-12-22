@@ -157,6 +157,7 @@ from backend.models import (
     VerificationFixDetail,
     VerificationHeldOutDetail,
 )
+from backend.services.genie_one_eval_verdict_reasons import verdict_reasons
 from backend.services import genie_one_eval_cache as read_cache
 from backend.services import genie_one_eval_inventory as inventory
 from backend.services import genie_one_eval_jobs as jobs
@@ -4091,10 +4092,14 @@ def question_detail(settings: EvalSettings, run_id: str, question_id: str,
         members = set(rec.expected_effect["question_ids"])
         if rec.run_id == run_id and question_id in members:
             linked[rec.recommendation_id] = members - {question_id}
+    # api 1.232: the verdict's reasons, from the evidence before the display rule strips it.
+    reasons = (verdict_reasons(combined_verdict, [s for r in repeats for s in r.scores], expectations)
+               if turns is None else None)
     # Inventory, citation matching and all grading above use the original evidence.
     for repeat in repeats:
         repeat.scores = [_display_score(score) for score in repeat.scores]
     return QuestionRead(
+        verdict_reasons=reasons,
         link_peers=linked if covered else {}, planned_repeats=_int_or_none(run.get("repeats")), group_pins=group_pins,
         review_step=_review_step(run, question_id, score_rows, repeats, docs) if turns is None else None,
         saved_grade=grade,

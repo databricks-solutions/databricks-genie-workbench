@@ -411,7 +411,7 @@ export function AnswersCard({ title, headline, load, levels = null, withFixConfi
           <Row label="Reached a Certified or Defined source" value={measureValueText(quality.certified_source_share)} testId="g1e-answers-certified-source" />
         )}
         <Row label={<TermText>Consistent across repeats</TermText>} value={consistent} testId="g1e-answers-consistent" />
-        {route != null && <Row label={<TermText>Off-route but right</TermText>} value={questionsText(route.off_route)} testId="g1e-answers-off-route" />}
+        {route != null && <Row label={<TermText>Off-route, otherwise right</TermText>} value={questionsText(route.off_route)} testId="g1e-answers-off-route" />}
         {quality != null && (
           // JUDGE-1 (api 1.195): the groundedness judge's figure is its verdicts', with no calibration state beside it
           <Row label="Grounded in its sources" value={measureValueText(quality.groundedness)} testId="g1e-answers-grounded" />

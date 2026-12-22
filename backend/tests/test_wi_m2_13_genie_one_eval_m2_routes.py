@@ -82,8 +82,9 @@ def test_wi_m2_13_scorecard_measures_from_the_fixture(m2):
     assert (body["ready"], body["provisional"], body["status"]) == (True, True, "succeeded")
     assert [(m["id"], m["status"], m["value"], m["evaluable"], m["total"],
              m["failed_question_ids"]) for m in body["measures"]] == [
-        # rows_match only; q3's facts_match fail is in no measure (diagnosis 1.2)
-        ("answer_accuracy", "computed", 0.5, 4, 6, ["q2", "q5"]),
+        # rows_match only; q3's facts_match fail is in no measure (diagnosis 1.2). diagnosis 1.32: q1's rows match but
+        # its route_match failed, so its answer is wrong.
+        ("answer_accuracy", "computed", 0.25, 4, 6, ["q1", "q2", "q5"]),
         ("source_quality", "computed", 0.6, 5, 6, ["q2", "q3"]),
         ("consistency", "computed", 0.8, 5, 6, ["q3"]),
         ("conversation_quality", "not_run", None, 0, 6, []),
@@ -532,8 +533,8 @@ def test_wi_m2_13_compare_measures_and_questions(m2):
     assert list(deltas) == [m[0] for m in results.MEASURES]
     accuracy = deltas["answer_accuracy"]
     assert (accuracy["run"], accuracy["with"], accuracy["delta_pts"]) == (
-        {"value": 0.5, "evaluable": 4, "total": 6},
-        {"value": 0.2, "evaluable": 5, "total": 6}, 30.0)
+        {"value": 0.25, "evaluable": 4, "total": 6},  # diagnosis 1.32: q1's failed route makes it wrong
+        {"value": 0.2, "evaluable": 5, "total": 6}, 5.0)
     # RUN_B has no citation, consistency or diagnosis rows: nothing to compare.
     for measure_id in ("source_quality", "consistency", "fix_confidence",
                        "conversation_quality", "context_readiness"):

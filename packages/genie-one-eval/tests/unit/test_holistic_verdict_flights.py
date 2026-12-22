@@ -21,9 +21,8 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-import pytest
 from genie_one_eval.contracts.observation import Citation, Observation, PathEvent
-from genie_one_eval.contracts.question_set import ExpectedRoute, Question
+from genie_one_eval.contracts.question_set import ExpectedSource, Question
 from genie_one_eval.rules.answer import answer_check, answer_verdict
 from genie_one_eval.scorers import grade_question
 from genie_one_eval.scorers.ai import FakeGrader, Verdict
@@ -83,9 +82,10 @@ def _obs(repeat: int, answer: str, *, through_agent: bool) -> Observation:
 
 
 def _question() -> Question:
-    """The Chat question as kept: the fact, the reference answer, and the agent the kept answer went through."""
+    """The Chat question as kept: the fact, the reference answer, and the agent the kept answer cited, an expected
+    source (accept_answer). One expected agent is the question's route (diagnosis 1.32): no expected_route is named."""
     return Question(id=QID, question=QUESTION, expected_facts=[FACT], expected_answer=REFERENCE,
-                    expected_route=ExpectedRoute(kind="agent", ref=AGENT))
+                    expected_sources=[ExpectedSource(kind="agent", ref=AGENT, name="Flight Operations")])
 
 
 def _ctx(judge_says: bool = True) -> tuple[SlotContext, FakeGrader]:
@@ -131,14 +131,12 @@ def test_the_judge_finding_a_different_meaning_makes_it_wrong():
     assert verdict == "fail"
 
 
-@pytest.mark.xfail(strict=True, reason="phase 2: the route is a verdict requirement")
 def test_answering_from_the_agents_metric_view_without_the_agent_is_wrong_route_differs():
     verdict, rows, _ = _graded([_obs(1, TRY_1, through_agent=False), _obs(2, TRY_2, through_agent=False)])
     assert (rows["route_match"]["outcome"], rows["route_match"]["reason"]) == ("fail", "route_differs")
     assert verdict == "fail"
 
 
-@pytest.mark.xfail(strict=True, reason="phase 6: the question's own numbers aren't headline values")
 def test_two_tries_with_the_same_count_are_consistent_though_one_bolds_the_year():
     _, rows, _ = _graded([_obs(1, TRY_1, through_agent=True), _obs(2, TRY_2, through_agent=True)])
     assert rows["consistency"]["outcome"] == "pass", rows["consistency"]

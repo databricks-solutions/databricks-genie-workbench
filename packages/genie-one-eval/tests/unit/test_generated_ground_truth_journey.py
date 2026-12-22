@@ -265,7 +265,8 @@ def test_source_only_edit_changes_the_citation_check_not_the_route_or_the_answer
     checks = _scores(store, RUN_1, 1)
     assert (checks["citation_match"]["outcome"], checks["route_match"]["outcome"]) == (citation, route)
     assert checks["rows_match"]["outcome"] == "pass"
-    assert _accuracy(store, RUN_1)["value"] == 1
+    # diagnosis 1.32: the route is a requirement, so the right rows by another route are a wrong answer.
+    assert _accuracy(store, RUN_1)["value"] == (1 if route == "pass" else 0)
 
 
 @pytest.mark.parametrize("generated", [False, True], indirect=True, ids=["main", "held-out"])

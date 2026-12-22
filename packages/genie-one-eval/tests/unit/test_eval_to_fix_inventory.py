@@ -252,7 +252,7 @@ def test_local_prompt_pins_and_gateway_contract_with_registry_off():
     assert {p["registry"] for p in records.values()} == {"off"}
     hashes = {p["ref"]: p["sha256"] for p in records.values()}
     assert set(hashes) == {
-        "context_sufficiency@4", "groundedness@3", "correctness@4", "reference_wrong@5", "rubric@1",
+        "context_sufficiency@4", "groundedness@3", "correctness@6", "reference_wrong@5", "rubric@1",
         "intent_clarify@2", "knowledge_retention@1", "conversation_completeness@1", "question_quality@5",
         "round_trip_sql@3", "round_trip_cross_asset@2",
         # Supporting calls, not answer judges.
@@ -261,21 +261,21 @@ def test_local_prompt_pins_and_gateway_contract_with_registry_off():
     }
     assert hashes == {p.ref: p.sha256 for p in pins}
     assert sha256(json.dumps(hashes, sort_keys=True, separators=(",", ":")).encode()).hexdigest() == (
-        "36dd08020ff1cbe11e1d76423551fdac93cc5483136be61b762beab066b91218")
+        "99901db4b3f90307d1c0b22e7a4b2c864d5ca533851f89967e1d57301102c3bf")  # 2026-12-22: correctness@6
 
 
 def test_open_release_inputs_and_split_are_regression_cases_not_blind_labels():
     assert sha256(correctness.LABELLED.read_bytes()).hexdigest() == (
-        "ad4e353a7ca5cd77d5c5f2702054d57a11296f383e85ae6607c0eb43bcd2b8f5")
+        "e49211e61a486c434408cb3f6dd9665d99dd30c47e0578db7d06fafdffdc38ef")  # 2026-12-22: 14 holistic pairs
     assert sha256(release.LABELLED.read_bytes()).hexdigest() == (
         "c7f803cfab76bc98f6673019fa2eee37db181cb4344fa9d32da06f047d72f4e5")
     cases = {"correctness": correctness._pairs(), **release._sets()}
     assert {j: len(rows) for j, rows in cases.items()} == {
-        "correctness": 32, "question_quality": 33, "groundedness": 6, "intent_clarify": 6, "reference_wrong": 6}
+        "correctness": 46, "question_quality": 33, "groundedness": 6, "intent_clarify": 6, "reference_wrong": 6}
     membership = sorted((j, row["id"]) for j, rows in cases.items() for row in rows)
     assert len(set(membership)) == len(membership)
     assert sha256(json.dumps(membership).encode()).hexdigest() == (
-        "1629b54f45c077a5534f33a9144c219badf556af42c5368a241e6d564ffea5e0")
+        "dc92e6f56fb5ae66cd7642a89da0139fab80cf463239c9741d9f25a034e497e5")
     pins = RUNNER | GENERATE
     assert {"correctness": prompts.CORRECTNESS, **release.PROMPTS} == {j: pins[j] for j in cases}
     assert {j for j, rows in cases.items() if len(rows) >= benchmark.CALIBRATION_MIN_PAIRS} == {

@@ -792,10 +792,10 @@ describe("the frame differences lane R2 left", () => {
     expect(q("g1e-answers-certified-source")?.textContent).toBe("Reached a Certified or Defined source74% (34 of 46 evaluable)")
   })
 
-  it("wi_ux2_27 03-overview: How answers were made, Off-route but right", async () => {
+  it("wi_ux2_27 03-overview: How answers were made, Off-route, otherwise right", async () => {
     api.getGenieOneEvalRunScorecardByLevel.mockImplementation(async (id: string) => ({ built: true, data: answeredCard(id) }))
     await show("overview")
-    expect(q("g1e-answers-off-route")?.textContent).toBe("Off-route but right3 questions")
+    expect(q("g1e-answers-off-route")?.textContent).toBe("Off-route, otherwise right3 questions")
   })
 
   it("wi_ux2_27 03-overview: How answers were made, Grounded in its sources, its figure alone (JUDGE-1)", async () => {

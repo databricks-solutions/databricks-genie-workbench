@@ -5,7 +5,6 @@ import { ANSWER_CHECK, GROUND_TRUTH_LABELS, KEY_WRONG_TEXT, decidingScore, refer
 import type { ObservationView, QuestionDetail } from "@/types"
 import { ANSWER_BLOCKS, Markdown } from "../Markdown"
 import { RADIUS, TYPE } from "../shell/visual-tokens"
-import { repeatSourcesOf } from "./source-words"
 import { answerBasisCheck, calculationMatched, confirmedMissingExpectation, failureSentence } from "./whats-wrong"
 
 export interface FixNavigation {
@@ -82,11 +81,13 @@ export function RepeatPicker({ detail, selected, onSelect, prefix }: {
     <div className={cn("flex flex-wrap items-center gap-1", TYPE.small)} role="group" aria-label="Repeat">
       <span className="mr-1 text-secondary">Compare attempts</span>
       {detail.repeats.map((r) => {
-        const missed = repeatSourcesOf(detail.sources, r.repeat)?.outcome === "fail"
+        // 2026-12-22: a tab names only what decides the verdict. A missed route does (diagnosis 1.32); the source
+        // check doesn't, so its miss stays in "How we checked" instead of beside the verdict.
+        const offRoute = r.scores.some((s) => s.check_id === "route_match" && s.repeat === r.repeat && s.outcome === "fail")
         return <button key={r.repeat} type="button" aria-pressed={selected === r.repeat} onClick={() => onSelect(r.repeat)}
           className={cn("border border-default px-2 py-1", RADIUS.control, selected === r.repeat ? "bg-elevated font-medium text-primary" : "text-secondary")}
           data-testid={`${prefix}-repeat-${r.repeat}`}>
-          Try {r.repeat}{r.status !== "completed" ? " · unfinished" : missed ? " · missing source" : ""}
+          Try {r.repeat}{r.status !== "completed" ? " · unfinished" : offRoute ? " · wrong route" : ""}
         </button>
       })}
     </div>

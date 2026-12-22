@@ -111,7 +111,8 @@ def test_flights_through_review_routes(flights):
         review = recs["review"]
         assert (review["state"], review["question_count"], review["clean_confirmed"]) == ("complete", 2, False)
         assert {i["question_id"]: [r["code"] for r in i["reasons"]] for i in review["items"]} == {
-            Q1: ["check_answer_difference", "compare_sources"],
+            # diagnosis 1.32: the one expected agent is the route, and the answer never reached it.
+            Q1: ["check_answer_difference", "compare_sources", "review_failed_check"],
             Q2: ["add_expectation", "verify_claims"],
         }
         for qid, case in CASES:

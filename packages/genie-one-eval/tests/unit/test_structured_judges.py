@@ -43,7 +43,9 @@ def test_a_candidate_keeps_the_official_instructions_and_replaces_only_the_reply
 
 
 def test_the_official_prompts_and_the_production_judges_are_unchanged():
-    assert prompts.CORRECTNESS is prompts.CORRECTNESS_V4 and prompts.GROUNDEDNESS is prompts.GROUNDEDNESS_V3
+    # 2026-12-22: production moved to correctness@6 (holistic); the trial still compares with v4, its frozen official.
+    assert prompts.CORRECTNESS is prompts.CORRECTNESS_V6 and prompts.GROUNDEDNESS is prompts.GROUNDEDNESS_V3
+    assert sj.OFFICIAL["correctness"] is prompts.CORRECTNESS_V4
     assert all(p.ref not in {c.ref for c in sj.CANDIDATES.values()} for p in prompts.JUDGE_PROMPTS)
     assert not {c.ref for c in sj.CANDIDATES.values()} & {p.ref for p in prompts.PROMPTS}
 

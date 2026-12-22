@@ -90,7 +90,7 @@ pairs:
     question: "How many active customers do we have?"
     facts: ["There are 52,310 active customers"]
     expected: "There are 52,310 active customers. An active customer is one with an order in the last 90 days. Trial accounts aren't counted."
-    answer: "We have 52,310 active customers, meaning customers who ordered in the last 90 days."
+    answer: "We have 52,310 active customers right now."
   - id: h08
     label: wrong
     holistic: true

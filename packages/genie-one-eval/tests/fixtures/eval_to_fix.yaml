@@ -226,7 +226,8 @@ authored_flight:
       unplaced_reason: no_rule
       current_review_step: review_sources
       target_review_primary: investigate
-      target_review_codes: [check_answer_difference, compare_sources]
+      # diagnosis 1.32: the one expected agent is the route, and the answer never reached it.
+      target_review_codes: [check_answer_difference, compare_sources, review_failed_check]
       proposal: null
   - id: flight_year_1_explicit_operated
     family: authored_flight
@@ -267,7 +268,8 @@ authored_flight:
       unplaced_reason: no_rule
       current_review_step: review_sources
       target_review_primary: investigate
-      target_review_codes: [check_answer_difference, compare_sources]
+      # diagnosis 1.32: the one expected agent is the route, and the answer never reached it.
+      target_review_codes: [check_answer_difference, compare_sources, review_failed_check]
       proposal: null
   - id: flight_year_1_ambiguous
     family: authored_flight
@@ -308,7 +310,8 @@ authored_flight:
       unplaced_reason: no_rule
       current_review_step: review_sources
       target_review_primary: investigate
-      target_review_codes: [check_answer_difference, compare_sources]
+      # diagnosis 1.32: the one expected agent is the route, and the answer never reached it.
+      target_review_codes: [check_answer_difference, compare_sources, review_failed_check]
       proposal: null
   - id: flight_year_1_incidental_omitted
     family: authored_flight

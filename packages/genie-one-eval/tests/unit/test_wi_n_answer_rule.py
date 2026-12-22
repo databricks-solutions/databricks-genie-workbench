@@ -134,3 +134,25 @@ def test_a_facts_fail_is_wrong_when_calibrated_and_a_sql_question_is_never_count
 def test_a_question_with_neither_counts_in_no_figure():
     rows = [_row("bare", "citation_match", "fail"), _values_found("bare"), _judge("bare", "fail")]
     assert _accuracy(rows, {"bare": None}, ["bare"], trusted=True) == (0, [])
+
+
+# --- diagnosis 1.32: the route is a requirement --------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("reason", ["route_differs", "off_route"])
+@pytest.mark.parametrize(("check", "content"), [
+    (ROWS_MATCH, [_row("q", "rows_match", "pass")]),
+    (FACTS_MATCH, [_values_found("q"), _judge("q", "pass")]),
+    ("correctness", [_judge("q", "pass")]),
+])
+def test_a_right_answer_by_the_wrong_route_is_wrong(check, content, reason):
+    route = _row("q", "route_match", "fail", reason)
+    assert answer_verdict(check, content, trusted=True) == "pass"
+    assert answer_verdict(check, [*content, route], trusted=True) == "fail"
+    assert answer_verdict(check, [*content, _row("q", "route_match", "pass")], trusted=True) == "pass"
+    assert answer_verdict(check, [*content, _row("q", "route_match", "not_evaluable", "not_built")],
+                          trusted=True) == "pass"
+
+
+def test_a_route_miss_never_makes_an_unchecked_question_count():
+    assert answer_verdict(None, [_row("q", "route_match", "fail", "route_differs")], trusted=True) is None

@@ -19,7 +19,8 @@ Every exemption is listed too (review r1 #1): ``rows_match`` places step 4 only 
 reasons in ``ROWS_FAIL_REASONS``, and a ``consistency`` fail holds no step only for the reasons
 in ``INCONSISTENCY_ONLY`` (the answer checks kept their verdicts, see docs), which still mark
 the diagnosis ``inconsistent``. Any other exact fail reason holds its step, so it yields
-``no_rule``. ``route_match``'s ``off_route`` is a finding, never a miss (1.7), and places nothing.
+``no_rule``. diagnosis 1.32: ``route_match``'s ``off_route`` is a miss too (the route is a requirement): it holds
+step 3 with no rule of its own, so it yields ``no_rule``; its best-asset finding is read as before (``_Facts.off_route``).
 ``source_exists``'s ``hidden_or_missing_undecided`` holds step 2 ranked as Hidden: it's Hidden or
 Missing, so only a proven Hidden places above it, never a later step-2 category.
 
@@ -68,7 +69,7 @@ from genie_one_eval.scorers.persona import (
 )
 from genie_one_eval.scorers.persona import CHECK_ID as PERSONA_CHECK
 from genie_one_eval.scorers.prompts import CORRECTNESS, REFERENCE_WRONG, GraderPrompt
-from genie_one_eval.scorers.sources import _observed_services
+from genie_one_eval.scorers.sources import _observed_services, expected_agent_route
 
 NO_MISS = "no_miss"  # no check failed: not a miss
 NO_EVALUABLE_STEP = "no_evaluable_step"  # every row is not evaluable
@@ -390,7 +391,7 @@ def _vague(f: _Facts, s: Score) -> Finding | None:
 def _wrong_agent(f: _Facts, s: Score) -> Finding | None:
     # The asset is the expected agent (the route the question named), the one whose seeds the lever tunes; a
     # question with no expected agent falls back to the agent the answer cited.
-    expected = f.question.expected_route
+    expected = expected_agent_route(f.question)
     asset = f"agent:{expected.ref}" if expected is not None and expected.kind == "agent" else _cited_agent(f)
     return Finding(3, "wrong_agent", s.check_id, s.repeat, "exact", asset,
                    "Genie One chose a different agent or asset than the expected route.")
@@ -548,7 +549,7 @@ def _scope(f: _Facts, s: Score) -> Finding | None:
     domain = f"domain:{domains[0]}" if domains else None
     used = ", ".join(str(x) for x in s.evidence.get("out_of_scope") or []) or "an asset"
     if s.reason == OUT_OF_SCOPE_AGENT:
-        expected = f.question.expected_route
+        expected = expected_agent_route(f.question)
         agent = f"agent:{expected.ref}" if expected is not None and expected.kind == "agent" else None
         return Finding(3, OUT_OF_SCOPE_AGENT, s.check_id, s.repeat, "exact", domain or agent,
                        f"Genie One handed the question to {used}, outside this scope.")
@@ -657,8 +658,6 @@ def _findings(f: _Facts, s: Score) -> list[Finding]:
         return []
     if s.check_id == "consistency" and s.reason in INCONSISTENCY_ONLY:
         return []  # listed: it marks the question inconsistent and holds no step
-    if (s.check_id, s.reason) == ("route_match", OFF_ROUTE):
-        return []  # A best-asset finding only (makes_miss false), never a miss
     if (s.check_id, s.reason) == ("freshness", "stale") and not any(
             _meaningful_stale(e) for e in (s.evidence.get("stale") or [])):
         return []  # Times one load apart are not stale context, so the fail holds no step

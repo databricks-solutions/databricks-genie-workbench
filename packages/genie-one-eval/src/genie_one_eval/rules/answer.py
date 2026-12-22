@@ -38,6 +38,7 @@ from genie_one_eval.contracts.benchmark import CALIBRATION_BAR, CALIBRATION_MIN_
 ROWS_MATCH = "rows_match"
 FACTS_MATCH = "facts_match"
 CORRECTNESS = "correctness"
+ROUTE_MATCH = "route_match"  # diagnosis 1.32: a failed route makes a counted answer wrong
 CONVERSATION = "conversation"  # ADR-113 (package/diagnosis.yaml check_ids.conversation): a conversation's verdict
 VALUES_FOUND = "values_found"  # facts_match's not_evaluable reason: every value was found, so the judge decides
 CALIBRATED_STATUS = "calibrated"
@@ -100,8 +101,32 @@ def answer_verdict(check: str | None, check_rows: Iterable[Mapping[str, Any]], *
     each with check_id, outcome, reason and evidence. ``trusted`` (the run's judge calibration) no longer gates a
     verdict (human ground truth decides). A facts_match fail is wrong, while values_found hands the verdict to the
     Correctness judge's pass or fail in its evidence; an expected answer alone takes the judge's verdict.
+
+    diagnosis 1.32 (the human, 2026-12-22): the route is a requirement. A question that counts (it has an answer
+    check) is wrong when its route_match failed (route_differs, or off_route on a generated item), whatever its answer
+    says: the right answer by the wrong route is wrong. A conversation's verdict row decides as before.
     """
     rows = {row["check_id"]: row for row in check_rows}
+    content = _content_verdict(check, rows)
+    route = rows.get(ROUTE_MATCH)
+    if check in (ROWS_MATCH, FACTS_MATCH, CORRECTNESS) and route is not None and route["outcome"] == "fail":
+        return "fail"
+    return content
+
+
+def content_verdict(check: str | None, check_rows: Iterable[Mapping[str, Any]]) -> str | None:
+    """The verdict on what the answer says, before the route counts (diagnosis 1.32): the route-and-relay figure's
+    "right answer, another route" reads it, since the answer verdict of such a question is now wrong."""
+    return _content_verdict(check, {row["check_id"]: row for row in check_rows})
+
+
+def route_missed(check_rows: Iterable[Mapping[str, Any]]) -> bool:
+    """Whether the question's combined route_match row failed: the requirement answer_verdict reads."""
+    return any(row["check_id"] == ROUTE_MATCH and row["outcome"] == "fail" for row in check_rows)
+
+
+def _content_verdict(check: str | None, rows: Mapping[str, Mapping[str, Any]]) -> str | None:
+    """The verdict on what the answer says: rows_match, or the facts check and the Correctness judge."""
     if check == ROWS_MATCH:
         row = rows.get(ROWS_MATCH)
         return row["outcome"] if row is not None and row["outcome"] in ("pass", "fail") else None

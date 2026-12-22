@@ -218,7 +218,7 @@ Terms people may not know carry an info icon (ⓘ) on their first appearance on 
 | Baseline | The earlier run every change is measured against. You choose it; it's never changed silently |
 | Regressed, Improved | Regressed: right on the baseline, wrong now. Improved: wrong on the baseline, right now |
 | Must never break | A small set of questions that must stay right. Every fix is retested against them |
-| Off-route | Genie One answered from a source other than the Certified or Defined source. On-route means it reached that source. Off-route but right is a finding, not a failure |
+| Off-route | Genie One answered from a source other than the Certified or Defined source. On-route means it reached that source. The route is a requirement: an off-route answer is wrong, even when what it says is right |
 | Golden route | The path Genie One should have taken to the Certified or Defined source |
 | Path, as observed | Built from what Genie One showed: its steps, citations, hand-offs and SQL. Not its internal reasoning |
 | Typical user group | A group whose access matches a typical user of this scope. Genie One answers as this group, so results don't depend on who runs them |

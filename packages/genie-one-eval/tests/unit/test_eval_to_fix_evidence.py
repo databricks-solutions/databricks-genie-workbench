@@ -272,3 +272,19 @@ def test_comparison_requires_owner_evidence_and_does_not_upgrade_the_live_slot(c
     assert _compare_definitions(first, second) == _compare_definitions(second, first) == expected
     check = _reading(replay(CASES["omitted_refund_citation"]["given"], None))[2]["definition_agreement"]
     assert (check.outcome, check.reason) == ("not_evaluable", "quick_verdict_m3")
+
+
+# --- 2026-12-22: a year stated beside a figure is its period, not a second headline ---------------------------------
+
+
+def test_a_bold_year_beside_a_figure_is_its_period_and_a_bold_year_alone_is_a_headline():
+    from genie_one_eval.scorers.exact import headline_values
+
+    def values(text):
+        return [str(v) for v in headline_values(text)]
+
+    assert values("Southwest **operated 1,407,647 flights in 2024**.") == values("Southwest operated **1,407,647 flights**.")
+    assert values("**2024** had the most flights.") == ["2024"]
+    assert values("**In 2024 and 2025**") == ["2024", "2025"]
+    assert values("**$3.9M in 2025**") == ["$3900000"]
+    assert values("**2,024 flights in 2024**") == ["2024"]  # a count with a separator is a value, the year isn't

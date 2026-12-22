@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from math import sqrt
 from statistics import NormalDist
 
-from genie_one_eval.rules.answer import answer_check, answer_verdict, expectations_of
+from genie_one_eval.rules.answer import answer_check, answer_verdict, content_verdict, expectations_of
 from genie_one_eval.rules.contamination import excluded_questions
 
 from backend.models import (
@@ -88,6 +88,7 @@ class _Question:
     level: str
     answer: str  # the combined rows_match verdict: pass | fail | not_evaluable | uncalibrated
     recorded_holdout: bool | None = None
+    content: str = "not_evaluable"  # diagnosis 1.32: the answer's verdict before its route counts
 
     @property
     def held_out(self) -> bool:
@@ -127,6 +128,12 @@ def _answer(question_row: dict, checks: _Checks, trusted: bool) -> str:
     question_id = question_row["question_id"]
     verdict = answer_verdict(answer_check(expectations_of(question_row)), checks.rows(question_id), trusted=trusted)
     return verdict or "not_evaluable"
+
+
+def _content(question_row: dict, checks: _Checks) -> str:
+    """diagnosis 1.32: what the answer says, before its route counts (rules/answer.py content_verdict)."""
+    question_id = question_row["question_id"]
+    return content_verdict(answer_check(expectations_of(question_row)), checks.rows(question_id)) or "not_evaluable"
 
 
 def _tally(group: list[_Question], scored: bool) -> tuple[int, int]:
@@ -174,11 +181,12 @@ def _answer_measure(group: list[_Question]) -> MeasureValue:
 
 def _route_and_relay(checks: _Checks, questions: list[_Question]) -> RouteAndRelay:
     routing = [q for q in questions if q.level == "handoff_check"]
-    # Right answers reached by another route: flagged, not failed (api 1.61). W73 (api 1.190): the one rule gives the
+    # Right answers reached by another route (api 1.61): since diagnosis 1.32 they're also wrong answers, so the count
+    # reads what the answer said before its route counted. W73 (api 1.190): the one rule gives the
     # count and the IDs it counts, so the Summary's link opens these and no others.
     off_route_ids = sorted({
         q.question_id for q in questions
-        if q.answer == "pass" and checks.outcome("route_match", q.question_id) == "fail"
+        if q.content == "pass" and checks.outcome("route_match", q.question_id) == "fail"
         and checks.reason("route_match", q.question_id) == "off_route"})
     return RouteAndRelay(
         route_match=_measure(checks, "route_match", questions, len(questions)),
@@ -295,7 +303,7 @@ def _questions(question_rows: list[dict], items: dict[str, BenchmarkItem], check
         _Question(question_id=row["question_id"], item=items.get(row["question_id"]),
                   level=(LEVEL_OF_STRENGTH[items[row["question_id"]].key_strength]
                          if row["question_id"] in items else "not_scored"),
-                  answer=_answer(row, checks, trusted))
+                  answer=_answer(row, checks, trusted), content=_content(row, checks))
         for row in question_rows
     ]
 

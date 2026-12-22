@@ -128,14 +128,15 @@ def test_wi_m3g_12_route_match_off_route_on_a_hand_off_to_another_agent():
     assert (s.outcome, s.reason) == ("fail", "off_route")
 
 
-def test_wi_m3g_12_off_route_but_right_is_a_finding_not_a_miss():
-    """A correct answer through another source: the answer checks pass, the route is off_route, and no
-    diagnosis is placed (diagnosis 1.7, makes_miss false)."""
+def test_diagnosis_1_32_off_route_but_right_is_a_miss_with_no_rule():
+    """A correct answer through another source: the answer checks pass and the route is off_route. diagnosis 1.32
+    (before: a finding only, 1.7): the route is a requirement, so it's a miss; it holds step 3, and no rule names a
+    category for it, so it's not placed, no_rule, never clean."""
     o = obs([cite("table_or_metric_view", TBL)], path(("citation", f"table_or_metric_view:{TBL}")))
     (route,) = route_match(question(), [o], CTX)
     assert route.reason == "off_route"
     d = diagnose(question(), answer_checks_pass() + [route], [o], CTX)
-    assert d == NotPlaced(NO_MISS)
+    assert d == NotPlaced("no_rule")
 
 
 # --- missing path data and no citations -----------------------------------------
@@ -202,6 +203,31 @@ def test_wi_m3g_12_1_curated_agent_route_fails_route_differs_on_a_citation_of_an
     o = obs([cite("agent", OTHER_AGENT)], path(("citation", f"agent:{OTHER_AGENT}")))
     (s,) = route_match(curated(ExpectedRoute(kind="agent", ref=AGENT)), [o], CTX)
     assert (s.outcome, s.reason) == ("fail", "route_differs")
+
+
+def test_diagnosis_1_32_reaching_no_agent_fails_route_differs_naming_what_was_reached_instead():
+    # The answer came straight from a metric view (the agent's own, as like as not): it didn't go through the agent.
+    o = obs([cite("table_or_metric_view", MV)], path(("citation", f"table_or_metric_view:{MV}")))
+    (s,) = route_match(curated(ExpectedRoute(kind="agent", ref=AGENT)), [o], CTX)
+    assert (s.outcome, s.reason) == ("fail", "route_differs")
+    assert s.evidence["route_differs"] == {"handed_to": [], "expected": [f"genie_agent:{AGENT}"],
+                                           "reached": [f"table_or_metric_view:{MV}"]}
+
+
+def test_diagnosis_1_32_one_expected_agent_source_is_the_route_two_are_none():
+    from genie_one_eval.contracts.question_set import ExpectedSource
+    from genie_one_eval.scorers.sources import expected_agent_route
+
+    via_metric_view = obs([cite("table_or_metric_view", MV)], path(("citation", f"table_or_metric_view:{MV}")))
+    one = Question(id=QID, question="How many customers churned in Q3?",
+                   expected_sources=[ExpectedSource(kind="agent", ref=AGENT.upper()), ExpectedSource(kind="table_or_metric_view", ref=MV)])
+    assert expected_agent_route(one) == ExpectedRoute(kind="agent", ref=AGENT)
+    assert route_match(one, [via_metric_view], CTX)[0].reason == "route_differs"
+    two = one.model_copy(update={"expected_sources": [*one.expected_sources, ExpectedSource(kind="agent", ref=OTHER_AGENT)]})
+    assert expected_agent_route(two) is None
+    assert route_match(two, [via_metric_view], CTX)[0].reason == "not_built"
+    named = one.model_copy(update={"expected_route": ExpectedRoute(kind="agent", ref=OTHER_AGENT)})
+    assert expected_agent_route(named) == ExpectedRoute(kind="agent", ref=OTHER_AGENT)  # a named route wins
 
 
 def test_wi_m3g_12_1_curated_agent_route_with_no_citation_is_not_evaluable_no_citations():

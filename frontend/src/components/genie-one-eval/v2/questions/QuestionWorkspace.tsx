@@ -477,6 +477,7 @@ function Loaded({ runId, questionId, advisorPublication, advisorOpener, linkedAs
             verdict?.focus()
           }} />
         </p>
+        {!redacted && <VerdictReasons detail={detail} />}
         {detail.access_blocked ? (
           <p className="text-secondary" data-testid="g1e-ws-blocked">{blockedText(blockedBy, detail.access_blocked)}.</p>
         ) : judged === "not_evaluable" && !redacted && (
@@ -1274,11 +1275,16 @@ function Repeat({ runId, detail, observation: r, active, client, draft, onReview
       </div>
       <div className="min-w-0 border-t border-default pt-2" data-testid="g1e-ws-your-verdict">
         {finished ? <>
-          <div className="flex flex-wrap items-baseline gap-x-3">
-            <h3 className={TYPE.h4}>Your review of this answer</h3>
-            <span className={cn("text-muted", TYPE.small)}>
-              Your review doesn&apos;t change this run&apos;s score. To update saved ground truth for future runs, keep a Right answer in a draft or edit and save a new benchmark version.
-            </span>
+          {/* 2026-12-22: one question, and what each answer does. Right or Wrong records your verdict beside the run's,
+              where a disagreement is flagged for judge calibration; the run's score stays. Changing what later runs
+              expect is the ground truth's: Fix facts, Fix sources, or Edit the ground truth. */}
+          <div className="space-y-0.5">
+            <h3 className={TYPE.h4}>Do you agree with this answer's verdict?</h3>
+            <p className={cn("text-muted", TYPE.small)} data-testid="g1e-ws-your-verdict-help">
+              Say whether the answer is right. If you disagree with this run, your verdict is saved for judge calibration
+              and this run&apos;s score stays. If the expected answer, facts or sources are what&apos;s wrong, fix them:
+              that saves the benchmark&apos;s next version, which counts from the next run.
+            </p>
           </div>
           <AnswerJudging observationRef={ref} client={client} draft={draft} compact
             questionId={detail.question_id} cited={cited} readBack={readBack} seedVerdict={seeds.get(ref)} onReviewConfirmed={onReviewConfirmed} />
@@ -1332,3 +1338,22 @@ function Findings({ detail, repeat, reviewed, onOpenFix, onOpenFixes }: FixNavig
     </div>
   )
 }
+
+
+/** api 1.232: why the run's answer is Wrong, one line per missed requirement, in the server's own words from the check
+ * rows' evidence. A judge's prose stays behind Task 4's gate (reviewer-note.ts), as in "How we checked". */
+export function VerdictReasons({ detail }: { detail: QuestionDetail }) {
+  const reasons = detail.verdict_reasons ?? []
+  if (detail.answer_outcome !== "fail" || reasons.length === 0) return null
+  return (
+    <div className="space-y-1" data-testid="g1e-ws-verdict-reasons">
+      <p className={cn("text-secondary", TYPE.small)}>Why it's wrong</p>
+      <ul className="list-disc space-y-0.5 pl-5">
+        {reasons.map((r) => (
+          <li key={`${r.check_id}:${r.reason ?? ""}`} data-check={r.check_id} data-testid="g1e-ws-verdict-reason">{r.text}</li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+

@@ -4711,3 +4711,42 @@ admin's default asking group. A group chosen from the list is still checked with
 any other group can still be typed. The request came from a screenshot of the Run panel's empty
 "Name a group" field.
 
+
+## package/mlflow_conventions.yaml v1.72 (2026-12-22)
+The Correctness judge is `correctness@6`: one holistic judge. Every expected fact is judged strictly, and the
+expected response by meaning: the same conclusion, scope and definitions on what the question asks. Side context
+the answer adds or leaves out, wording and layout don't count; a contradiction, another figure or measure given as
+the answer, or another scope, definition, period or unit does. Its inputs are unchanged, and `expected_response`
+is fenced as data (`GraderPrompt.fenced`), like the answer: it's an earlier Genie One answer a person kept.
+- **Why:** `correctness@4` (ADR-112 phase 2a) required every statement of the expected response. A Chat question
+  graded Right keeps Genie One's whole answer, so its side notes became requirements, and a later right answer that
+  left one out was wrong (the dev Southwest walk, 2026-12-22; the dev net-sales Wrong, 2026-12-17).
+- **Gate:** the live gate (`tests/unit/test_correctness_v6_gate_live.py`) on dev's gateway route, over the labelled
+  set (now with 14 holistic pairs) and the Task 7 failure-mode suite's decidable cases: 73 of 73, kappa 1.0, no wrong
+  answer passed. `correctness@4` on the same cases: kappa 0.70, 9 right answers failed. The suites are synthetic.
+- **Consumers:** `scorers/prompts` (`CORRECTNESS`), `scorers/ai.py` (`Judge.ask` fences `prompt.fenced`).
+
+## package/diagnosis.yaml v1.32 (2026-12-22)
+The route is a requirement, on every question. `route_match`'s `route_differs` and `off_route` both make the
+question a miss (`makes_miss: true`), and a question with an answer check whose `route_match` failed is wrong
+(`rules/answer.py` `answer_verdict`): the right answer by another route is a wrong answer. A curated question whose
+`expected_route` names a Genie Agent fails `route_differs` when its path, with citations, reaches no Genie Agent
+(before: not evaluable, `no_agent_reached`); its evidence names what it reached instead (`route_differs.reached`).
+`off_route` holds step 3 with no rule, so it isn't placed (`no_rule`); its best-asset finding is unchanged.
+A curated question with no `expected_route` and exactly one Genie Agent among its `expected_sources` expects that
+agent as its route (`expected_agent_route`): Chat's Right keeps the agent the answer cited as an expected source, so
+existing benchmarks need no new field and count the route from their next run. Two agents derive no route.
+- **Why:** the human, 2026-12-22: Genie One answered a question whose kept answer went through a Genie Agent straight
+  from that agent's metric view, and that should be wrong. Reverses 1.7's "off_route never makes a miss" and 1.11's
+  not-evaluable "no agent reached".
+- **Consumers:** `scorers/sources.py`, `rules/answer.py`, `rules/published_results.py` (`is_miss_check`),
+  `rules/review.py`, `attribution/rules.py`; earlier publications are unchanged.
+
+## api/openapi.yaml v1.232 (2026-12-22)
+Additive: optional `QuestionDetail.verdict_reasons` (`VerdictReason[]`, at most 4). For a Wrong answer, one line per
+requirement it missed: its route (`route_match`, diagnosis 1.32, naming what the answer reached instead), the
+reference rows, an expected value it doesn't state, or the Correctness judge's verdict. Each line is built from the
+check rows' own evidence, never from a judge's prose: Task 4's gate (2026-12-14) keeps AI reviewer notes off the
+screen until a note is cleared, and that's unchanged. Absent for any other verdict and for a conversation.
+- **Why:** a run showed Wrong with no reason, beside labels from checks that don't decide the verdict (the dev
+  Southwest walk, 2026-12-22).

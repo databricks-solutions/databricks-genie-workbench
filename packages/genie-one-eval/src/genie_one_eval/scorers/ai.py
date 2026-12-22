@@ -572,7 +572,7 @@ class Judge:
         try:
             # P1-6: the answer and sources are delimited data. W63: bounded in this process (JUDGE_CALL_BUDGET_S); the
             # bound is not sent in the body (judges.sampling.request_bounds stays empty, contract 1.51).
-            feedback = within(JUDGE_CALL_BUDGET_S, lambda: judge(inputs=untrusted_inputs(fields)))
+            feedback = within(JUDGE_CALL_BUDGET_S, lambda: judge(inputs=untrusted_inputs(fields, prompt.fenced)))
         except Exception as exc:  # MLflow's own retries are spent: the class only, never the text
             self.calls.close(call)
             raise GraderError(f"{type(exc).__name__}: the judge failed") from None

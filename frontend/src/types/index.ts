@@ -3154,6 +3154,13 @@ export interface Diagnosis {
   secondary: SecondaryFinding[]
 }
 
+/** api 1.232: one requirement a Wrong answer missed, in words. */
+export interface VerdictReason {
+  check_id: "route_match" | "rows_match" | "facts_match" | "correctness"
+  reason: string | null
+  text: string
+}
+
 export interface QuestionDetail {
   /** Read-only guidance from this question's checks. Never permission to make a change. */
   review_step?: "review_expectation" | "clarify_question" | "review_sources" | "investigate_answer" | "none" | null
@@ -3192,6 +3199,8 @@ export interface QuestionDetail {
   disagrees?: boolean
   /** api 1.144: as QuestionResult's. */
   answer_outcome?: "pass" | "fail" | null
+  /** api 1.232: why a Wrong answer is wrong, one line per missed requirement; absent for any other verdict. */
+  verdict_reasons?: VerdictReason[] | null
   /** api 1.98: in its benchmark version's held-out slice (the run's stored item); absent from an earlier backend. */
   held_out?: boolean
   /** api 1.128: a conversation's verdict and turns; null or absent for a single question. */
@@ -4558,7 +4567,7 @@ export interface RouteAndRelay {
   route_match: MeasureValue
   relay: MeasureValue
   off_route: number
-  /** api 1.190: the questions off_route counts (right answers by another route), from its one rule. */
+  /** api 1.190: the questions off_route counts (answers otherwise right, by another route; wrong since diagnosis 1.32), from its one rule. */
   off_route_ids: string[]
 }
 

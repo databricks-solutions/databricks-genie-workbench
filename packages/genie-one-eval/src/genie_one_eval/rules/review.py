@@ -767,7 +767,7 @@ def _sort_key(reason: ReviewReason) -> tuple[int, int, str, int, int, str]:
 def _failure_reason(score: Score, asker: str, answer: str | None) -> ReviewReason | None:
     """The same check routes the same way on a question and on a conversation turn."""
     check = score.check_id
-    if check in ADVISORY_NON_MISS_CHECKS or (check == "route_match" and score.reason == "off_route"):
+    if check in ADVISORY_NON_MISS_CHECKS:  # diagnosis 1.32: a route miss, off_route too, is a reason to review
         return None
     outcome = _ai_verdict(score) if check in _PASS_FAIL_AI_CHECKS else score.outcome
     if outcome != "fail":

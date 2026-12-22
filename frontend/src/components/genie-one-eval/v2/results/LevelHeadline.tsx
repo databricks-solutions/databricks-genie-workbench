@@ -23,8 +23,8 @@ import type { Load } from "./useLoad"
 
 const APART: readonly LevelAccuracy["level"][] = ["inferred", "handoff_check"]
 
-/** The label the Questions list shows for the off-route count's questions (right answers by another route). */
-const OFF_ROUTE_LABEL = "Off-route but right"
+/** The label the Questions list shows for the off-route count's questions (answers otherwise right, by another route: wrong since diagnosis 1.32). */
+const OFF_ROUTE_LABEL = "Off-route, otherwise right"
 
 const pct = (fraction: number): number => Math.round(fraction * 100)
 
