@@ -641,7 +641,13 @@ def version_records(settings: EvalSettings, benchmark: Benchmark | str, version:
     """A version's records, read once; None when its dataset doesn't exist. ``benchmark`` may be its key alone:
     a version's dataset is named by the key and the version, so items reads it beside the benchmark."""
     key = benchmark if isinstance(benchmark, str) else benchmark.benchmark_id
-    name = dataset_name(settings, key, version)
+    return _records_named(dataset_name(settings, key, version), version)
+
+
+def _records_named(name: str, version: int) -> list[dict] | None:
+    """The records of the benchmark version dataset ``name``, read once for every reader (the items, the drafts and
+    the saved grades share one read of a version); None when it doesn't exist. Raises BenchmarkUpstream on a failed
+    read, which is never kept."""
     timings: dict[str, float] = {}
     outcome = "hit"
 
@@ -873,7 +879,7 @@ def saved_grades(settings: EvalSettings, ref: str) -> dict[str, tuple[str, str]]
     if parts is None or not valid_key(parts[0]) or _row(settings, parts[0]) is None:
         return {}
     out = {}
-    for record in mlflow_uc.benchmark_records(ref) or []:
+    for record in _records_named(ref, parts[1]) or []:
         grade = mlflow_uc.saved_grade_of(record)
         if grade is not None:
             out[mlflow_uc.record_fields(record)["question_id"]] = grade
@@ -883,6 +889,63 @@ def saved_grades(settings: EvalSettings, ref: str) -> dict[str, tuple[str, str]]
         while len(_saved_grades_cache) > SAVED_GRADES_CACHE_MAX:
             _saved_grades_cache.popitem(last=False)
     return dict(out)
+
+
+# The saved grades of the benchmark versions recent runs pinned, read once in the background at startup: a process's
+# first read of a version's MLflow dataset takes 15-30 s (the MLflow client's setup and the dataset), and it would
+# otherwise land on the first person to open such a run after a deploy or restart.
+WARM_RUNS = 20  # the newest runs whose pinned versions are read
+WARM_REFS_MAX = 8
+WARM_TIMEOUT_S = 180.0
+_warm_background: set = set()
+
+
+def warm_saved_grades(settings: EvalSettings) -> int:
+    """Read the saved grades of the authored benchmark versions the newest runs pinned (at most WARM_REFS_MAX, newest
+    first), so a run's first view reads them from the process. Returns how many versions were read. A version that
+    fails is skipped and counted out; anything else a ref isn't (a question set, a generated version) is never read."""
+    refs: list[str] = []
+    for row in store.list_runs(settings, WARM_RUNS):
+        ref = row.get("question_set_ref") or ""
+        if ref not in refs and benchmark_parts(ref) is not None:
+            refs.append(ref)
+    read = 0
+    for ref in refs[:WARM_REFS_MAX]:
+        try:
+            saved_grades(settings, ref)
+            read += 1
+        except Exception as exc:  # noqa: BLE001 - the version's first view reads it as before; the class only
+            logger.warning("Genie One Eval: a benchmark version's saved grades weren't read ahead (%s)",
+                           type(exc).__name__)
+    return read
+
+
+async def warm_saved_grades_at_startup(settings: EvalSettings | None = None) -> None:
+    """warm_saved_grades in a worker thread, bounded by WARM_TIMEOUT_S. Never raises."""
+    import asyncio
+    import time
+
+    from backend.services.genie_one_eval_settings import load_settings
+
+    settings = settings or load_settings()
+    if not (settings.enabled and settings.configured and settings.experiment_folder):
+        return
+    started = time.monotonic()
+    try:
+        read = await asyncio.wait_for(asyncio.to_thread(warm_saved_grades, settings), WARM_TIMEOUT_S)
+        logger.info("Genie One Eval: saved grades of %d benchmark version(s) read ahead in %.1fs",
+                    read, time.monotonic() - started)
+    except Exception as exc:  # noqa: BLE001 - a run's first view reads them as before; the class only
+        logger.warning("Genie One Eval: saved grades weren't read ahead (%s)", type(exc).__name__)
+
+
+def start_warm_saved_grades() -> None:
+    """Start warm_saved_grades_at_startup as a background task on the running loop (from the app's lifespan)."""
+    import asyncio
+
+    task = asyncio.get_running_loop().create_task(warm_saved_grades_at_startup())
+    _warm_background.add(task)  # keep a reference until it ends
+    task.add_done_callback(_warm_background.discard)
 
 
 def _caller(caller_id: Callable[[], str | None] | None) -> str | None:

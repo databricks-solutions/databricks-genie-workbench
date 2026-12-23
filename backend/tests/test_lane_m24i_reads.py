@@ -13,6 +13,7 @@ from types import SimpleNamespace
 import pytest
 
 from backend.services import genie_one_eval_benchmarks as benchmarks
+from backend.services import genie_one_eval_cache as read_cache
 from backend.services import genie_one_eval_live_ask as live
 
 RUN = "run-1"
@@ -22,9 +23,11 @@ ANSWERS = [("q-1", 1, "tr-1"), ("q-2", 1, "tr-2")]
 @pytest.fixture(autouse=True)
 def _fresh():
     benchmarks.clear_saved_grades_cache()
+    read_cache.clear_all()  # the version records the saved grades share with the items
     live.clear_verdict_cache()
     yield
     benchmarks.clear_saved_grades_cache()
+    read_cache.clear_all()
     live.clear_verdict_cache()
 
 
@@ -33,7 +36,7 @@ def test_m24i_a_versions_saved_grades_are_read_once_per_version(monkeypatch):
     monkeypatch.setattr(benchmarks, "benchmark_parts", lambda ref: ("finance_checks", 1))
     monkeypatch.setattr(benchmarks, "valid_key", lambda key: True)
     monkeypatch.setattr(benchmarks, "_row", lambda settings, key: {"benchmark_id": key})
-    monkeypatch.setattr(benchmarks.mlflow_uc, "benchmark_records", lambda ref: reads.append(ref) or [])
+    monkeypatch.setattr(benchmarks.mlflow_uc, "benchmark_records", lambda ref, timings=None: reads.append(ref) or [])
     for _ in range(3):
         benchmarks.saved_grades(SimpleNamespace(), "c.s.benchmark_finance_checks__b1")
     benchmarks.saved_grades(SimpleNamespace(), "c.s.benchmark_finance_checks__b2")

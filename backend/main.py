@@ -239,6 +239,8 @@ async def lifespan(app: FastAPI):
     _ensure_g1e_generate_job_run_as()
     from backend.services.genie_one_eval_schema import start_ensure_schema
     start_ensure_schema()  # Genie One Eval: the job's additive schema step, once, in the background
+    from backend.services.genie_one_eval_benchmarks import start_warm_saved_grades
+    start_warm_saved_grades()  # Genie One Eval: recent runs' saved grades, read ahead so a first view doesn't wait
     try:
         # Bug #2 schema probe — synchronous Delta SELECT (a few seconds worst
         # case on a cold warehouse). Run in a worker thread so we don't pin
