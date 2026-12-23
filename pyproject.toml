@@ -6,6 +6,7 @@ description = "Unified Databricks Genie Agent management platform"
 requires-python = ">=3.11"
 dependencies = [
     "databricks-sdk==0.117.0",
+    "databricks-sql-connector==4.11.0",
     "pydantic==2.12.5",
     "pyyaml==6.0.3",
     "python-dotenv==1.2.2",

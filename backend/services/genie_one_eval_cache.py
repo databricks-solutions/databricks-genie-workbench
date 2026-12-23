@@ -137,3 +137,25 @@ def list_read(key: tuple | None, compute: Callable[[], T]) -> T:
         return value, not flags
 
     return _LIST_READS.read(key, run)
+
+
+# --- Published runs' results (kept while the run row stands) -------------------------------------------------------------
+# A run that finished and committed its publication reads its scorecard from that publication's rows, which the engine
+# stages insert-only and commits with the run row (uc 1.84). The scorecard is kept under the whole run row: the run row
+# is read on every request, and any change to it (a re-publish, a repaired job, a marker or meta the integrity check
+# reads) reads the scorecard again. Only what follows the run row is kept. FINISHED_TTL_S only bounds memory.
+# The report is not kept: each read checks its file against the committed digest, and a changed file is withheld.
+
+FINISHED_TTL_S = 3600.0
+_FINISHED_RUNS = ReadCache(ttl_s=FINISHED_TTL_S)
+
+
+def finished_run_key(kind: str, catalog: str | None, schema: str | None, row: dict[str, Any]) -> tuple:
+    """The key of one published run's result of ``kind``: the run row as read, every field of it."""
+    return ("finished", kind, catalog, schema, tuple(sorted((k, repr(v)) for k, v in row.items())))
+
+
+def finished_run_read(key: tuple | None, compute: Callable[[], tuple[T, bool]]) -> T:
+    """``compute()``'s value, kept under ``key`` when its flag says the result came from the committed publication.
+    ``key`` None (the run isn't published) computes and keeps nothing."""
+    return _FINISHED_RUNS.read(key, compute)

@@ -36,6 +36,12 @@ Each setting is set at install. The terminal path reads it from `.env.deploy` or
 | `G1E_SCHEMA` | `genie_one_eval` | The engine's schema, `<catalog>.genie_one_eval`. Fixed: the installers don't change it. |
 | `G1E_RUN_GRANTS_AS_ME` | `"true"` | The ship guard for **Run these grants as me**. Off, only **Copy** is shown. |
 
+### Optional, not in `app.yaml`
+
+| Environment variable | Default | What it does |
+|---|---|---|
+| `G1E_SQL_TRANSPORT` | `connector` | How the app reads the engine's tables. `connector` reads over a small pool of open Databricks SQL connector sessions, about 2.5 times faster a statement than the REST Statement Execution API. A read it can't run exactly as REST does (a NULL parameter, a column type it can't render as REST's text), and any session or network failure, goes over REST instead. Writes and schema checks always use REST. `rest` turns the connector off. |
+
 ### Not a setting
 
 The Prompt Registry has no setting. When it's on in the workspace, the engine registers and reads the pinned prompts there. When it's off, the pinned prompts run. See [What the app needs turned on](./permissions-and-setup.md#what-the-app-needs-turned-on).

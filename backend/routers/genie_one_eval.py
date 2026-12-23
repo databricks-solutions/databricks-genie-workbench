@@ -1340,7 +1340,7 @@ async def get_run_map(run_id: RunId, scope: Annotated[Literal["run", "estate"], 
 @router.get("/runs/{run_id}/scorecard", response_model=Scorecard, responses=_M2_RESPONSES)
 async def get_run_scorecard(run_id: RunId) -> Scorecard:
     """The 6 measures with coverage, misses by layer and the run's cost."""
-    return await _m2_read("Reading the scorecard", results.scorecard, load_settings(), run_id)
+    return await _m2_read("Reading the scorecard", results.published_scorecard, load_settings(), run_id)
 
 
 @router.get("/runs/{run_id}/recommendations", response_model=RunRecommendations,

@@ -4507,6 +4507,29 @@ def run_report(settings: EvalSettings, run_id: str) -> RunReport | None:
                      report_ref=path if text is not None else None)
 
 
+def _published_run_key(kind: str, settings: EvalSettings, run_id: str) -> tuple | None:
+    """The finished-run cache key of a run that finished and committed a publication; None for any other run (it is
+    read as before, never kept). One statement: the run row."""
+    row = store.run_row(settings, run_id)
+    if row is None or row.get("status") not in READY_STATUSES:
+        return None
+    publication_id = row.get("publication_id")
+    if not (isinstance(publication_id, str) and publication_id.strip()):
+        return None
+    return read_cache.finished_run_key(kind, settings.catalog, settings.schema, row)
+
+
+def published_scorecard(settings: EvalSettings, run_id: str) -> Scorecard | None:
+    """``scorecard``, kept for a published run while its publication stands (read from that publication alone)."""
+    def compute() -> tuple[Scorecard | None, bool]:
+        card = scorecard(settings, run_id)
+        keep = card is not None and card.ready and card.publication is not None and card.publication.source == "published"
+        return card, keep
+
+    card = read_cache.finished_run_read(_published_run_key("scorecard", settings, run_id), compute)
+    return card.model_copy(deep=True) if card is not None else None
+
+
 def _comparable(settings: EvalSettings, run_id: str, row: dict, pub: _ResolvedPublication):
     """(measure values by id, question text by id, outcome by question id) of one run.
     A run that isn't ready has nothing evaluable, so its measure deltas are null."""
