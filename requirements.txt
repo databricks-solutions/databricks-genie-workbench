@@ -450,7 +450,7 @@ sqlalchemy==2.0.48
     #   mlflow
 sqlglot==30.0.3
     # via genie-space-optimizer
-sqlparse==0.5.5
+sqlparse==0.6.1
     # via mlflow-skinny
 starlette==1.0.0
     # via fastapi
