@@ -41,20 +41,24 @@ export function sourceWords(item: SourceItem): string {
   return `${SOURCE_KIND_WORDS[item.kind]}: ${labelWords(item.name || item.label || item.ref, item.ref, item.kind)}`
 }
 
+/** The expected sources under the expected answer, laid out as the expected facts are: a heading, a list, a note. */
+export interface ExpectedSourcesBlock { title: "Expected route" | "Expected sources"; items: string[]; note: string | null }
+
 /**
- * The expected sources as one line under the expected answer, or null when there are none. A single Genie Agent
- * among them is the question's route, as the engine derives it (scorers/sources.py expected_agent_route, when the
- * question names no expected_route of its own), and an answer that doesn't go through it is wrong (diagnosis 1.32).
- * Other expected sources are listed, with no claim about the verdict.
+ * The expected sources as shown under the expected answer, or null when there are none. A single Genie Agent among
+ * them is the question's route, as the engine derives it (scorers/sources.py expected_agent_route, when the question
+ * names no expected_route of its own), and an answer that doesn't go through it is wrong (diagnosis 1.32). Other
+ * expected sources are listed, with no claim about the verdict.
  */
-export function expectedSourcesLine(expected: readonly SourceItem[] | null | undefined): string | null {
+export function expectedSourcesBlock(expected: readonly SourceItem[] | null | undefined): ExpectedSourcesBlock | null {
   if (!expected?.length) return null
   const agents = expected.filter((s) => s.kind === "agent")
   if (agents.length === 1) {
     const agent = agents[0]
-    return `Expected route: through the Genie Agent ${labelWords(agent.name || agent.label || agent.ref, agent.ref, agent.kind)}. An answer that skips it is wrong.`
+    return { title: "Expected route", items: [`Through the Genie Agent ${labelWords(agent.name || agent.label || agent.ref, agent.ref, agent.kind)}`],
+      note: "An answer that doesn't go through it is wrong, even when its figures are right." }
   }
-  return `Expected sources: ${expected.map(sourceWords).join("; ")}.`
+  return { title: "Expected sources", items: expected.map(sourceWords), note: null }
 }
 
 /**

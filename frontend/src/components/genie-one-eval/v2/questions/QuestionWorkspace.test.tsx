@@ -351,10 +351,12 @@ describe("Review one answer", () => {
     const lists = { expected: [{ ...item("agent", "0123456789abcdef0123456789abcdef", null), name: "Flight Operations" }],
       cited: [], missing: [], extra: [], outcome: "fail" as const }
     await render(detail({ repeats: [repeat(1)], sources: { ...lists, answer_status: "checked", repeat: 1 } }))
-    expect($("[data-testid='g1e-ws-expected-sources-line']")?.textContent).toBe(
-      "Expected route: through the Genie Agent Flight Operations. An answer that skips it is wrong.")
+    const block = $("[data-testid='g1e-ws-expected-sources']")
+    expect(block?.querySelector("h3")?.textContent).toBe("Expected route")
+    expect([...block!.querySelectorAll("li")].map((li) => li.textContent)).toEqual(["Through the Genie Agent Flight Operations"])
+    expect(block?.textContent).toContain("An answer that doesn't go through it is wrong")
     await render(detail({ repeats: [repeat(1)], sources: { ...lists, expected: [], answer_status: "checked", repeat: 1 } }))
-    expect($("[data-testid='g1e-ws-expected-sources-line']")).toBeNull()
+    expect($("[data-testid='g1e-ws-expected-sources']")).toBeNull()
   })
 
   it.each([
