@@ -366,8 +366,11 @@ def build_run_map(run_id: str, questions: Sequence[Question], observations: Sequ
                     missing_ids.append(node_id)
         # CV1 (item C): a conversation's expected sources are its turns' (the item itself holds none). MX1 (api 1.207):
         # the same reach gives the question's own expected_ids, and each turn's, reached or not; never a ghost.
+        # The benchmark's saved name (question_set 1.108) names an expected source no path label or listing titled,
+        # so an expected Genie Agent the answer never reached reads by its name, never as "Unnamed".
         def expect(sources) -> list[str]:
-            found = [reach(f"{source.kind}:{source.ref}", question.id) for source in sources or []]
+            found = [reach(f"{source.kind}:{source.ref}", question.id, source.name)
+                     for source in sources or []]
             return _first_each(i for i in found if i is not None)
 
         own = expect(question.expected_sources)

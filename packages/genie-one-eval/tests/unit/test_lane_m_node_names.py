@@ -112,3 +112,17 @@ def test_a_failed_listing_read_is_unread_never_a_failure():
             raise OSError("down")
 
     assert run_asset_titles(Broken(), RUN) is None
+
+
+def test_an_expected_agent_no_path_or_listing_named_takes_the_benchmarks_saved_name():
+    # question_set 1.108: the expected source's name. The answer never reached the agent and the run's listing
+    # doesn't hold it, so the saved name is the one name, never "Unnamed Genie Agent".
+    question = Question(id="q-1", question="Synthetic question?", expected_sources=[
+        {"kind": "agent", "ref": LOST_AGENT, "name": "Synthetic operations agent"}])
+    built = build_run_map(RUN, [question], [_observation()], None, now=NOW, titles={})
+    agent = next(n for n in built["graph"]["assets"]["nodes"] if n["id"] == LOST_ID)
+    assert agent["label"] == "Synthetic operations agent" and "unnamed" not in (agent.get("meta") or {})
+    # A listing title still comes first (api 1.150).
+    built = build_run_map(RUN, [question], [_observation()], None, now=NOW, titles={LOST_ID: "Listed title"})
+    agent = next(n for n in built["graph"]["assets"]["nodes"] if n["id"] == LOST_ID)
+    assert agent["label"] == "Listed title"

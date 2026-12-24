@@ -4471,8 +4471,59 @@ def run_map(settings: EvalSettings, run_id: str, scope: str = "run") -> RunMap |
     body = json.loads(snapshot["graph_json"])
     if not isinstance(body, dict) or body.get("schema_version") != MAP_SCHEMA_VERSION:
         raise ValueError("map_snapshots.graph_json: not schema_version 1")
-    return RunMap(run_id=run_id, scope=scope, status="ready", graph=body.get("graph"),
+    return RunMap(run_id=run_id, scope=scope, status="ready",
+                  graph=_named_from_expectations(settings, run_id, body.get("graph")),
                   questions=body.get("questions"), reason=body.get("reason"))
+
+
+# The engine's map node IDs for the titled kinds (genie_one_eval.map.graph node_of's _ID_KINDS); the backend may not
+# import the map module, so test_run_map_expected_names.py keeps this copy equal to it.
+_MAP_ID_KINDS = {"agent": "genie_agent", "genie_agent": "genie_agent", "page": "page", "dashboard": "dashboard",
+                 "snippet": "snippet"}
+
+
+def _map_node_id(kind: Any, ref: Any) -> str | None:
+    """An expected source's map node ID, by the engine's rule for a titled kind; None for any other source."""
+    rest = ref.replace("`", "").strip() if isinstance(ref, str) else ""
+    node_kind = _MAP_ID_KINDS.get(kind) if isinstance(kind, str) else None
+    return f"{node_kind}:{rest}" if node_kind and rest else None
+
+
+def _expected_names(settings: EvalSettings, run_id: str) -> dict[str, str]:
+    """Each expected source's saved name (question_set 1.108), by map node ID: a question's own and each turn's."""
+    names: dict[str, str] = {}
+    for row in store.question_expectations(settings, run_id):
+        document = expectations_of(row)
+        sources = list(document.get("expected_sources") or [])
+        for turn in document.get("turns") or []:
+            if isinstance(turn, dict):
+                sources += turn.get("expected_sources") or []
+        for s in sources:
+            name = s.get("name") if isinstance(s, dict) else None
+            node_id = _map_node_id(s.get("kind"), s.get("ref")) if isinstance(name, str) and name.strip() else None
+            if node_id is not None:
+                names.setdefault(node_id, name.strip())
+    return names
+
+
+def _named_from_expectations(settings: EvalSettings, run_id: str, graph: Any) -> Any:
+    """A map grade stored before it read the saved names: a node it left unnamed (meta.unnamed, api 1.95) that the
+    benchmark names as an expected source reads by that name. With no unnamed node nothing more is read."""
+    nodes = graph.get("assets", {}).get("nodes") if isinstance(graph, dict) and isinstance(graph.get("assets"), dict) else None
+    unnamed = [n for n in nodes or [] if isinstance(n, dict) and isinstance(n.get("meta"), dict) and n["meta"].get("unnamed")]
+    if not unnamed:
+        return graph
+    names = _expected_names(settings, run_id)
+    for node in unnamed:
+        name = names.get(node.get("id"))
+        if name is not None:
+            node["label"] = name
+            meta = {k: v for k, v in node["meta"].items() if k != "unnamed"}
+            if meta:
+                node["meta"] = meta
+            else:
+                node.pop("meta")
+    return graph
 
 
 # api 1.25: a rows_match verdict that says the reference wasn't usable; nothing kept is shown then.
