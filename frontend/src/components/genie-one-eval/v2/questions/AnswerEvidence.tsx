@@ -6,6 +6,7 @@ import type { ObservationView, QuestionDetail } from "@/types"
 import { ANSWER_BLOCKS, Markdown } from "../Markdown"
 import { RADIUS, TYPE } from "../shell/visual-tokens"
 import { answerBasisCheck, calculationMatched, confirmedMissingExpectation, failureSentence } from "./whats-wrong"
+import { expectedSourcesLine } from "./source-words"
 
 export interface FixNavigation {
   onOpenFix: (id: string) => void
@@ -150,6 +151,8 @@ export function AnswerPair({ detail, observation, prefix, linked }: {
   const prompt = reviewPrompt(detail, observation, review)
   const actual = observation.final_answer
   const wide = [expected, actual].some((text) => text && (text.length > 550 || /\|.*\|/.test(text)))
+  // A conversation's sources block reads one turn; its line would name that turn's, so it isn't shown here.
+  const sourcesLine = detail.sources?.turn == null ? expectedSourcesLine(detail.sources?.expected) : null
   return (
     <div className={cn("@container min-w-0", linked && "ring-2 ring-accent")}
       data-testid="g1e-answer-pair" data-review-target={linked ? "answer" : undefined}>
@@ -163,6 +166,11 @@ export function AnswerPair({ detail, observation, prefix, linked }: {
               {expected && <h3 className={cn(TYPE.h4, "mb-1")}>{GROUND_TRUTH_LABELS.facts}</h3>}
               <ul className="list-disc pl-4">{facts.map((fact, i) => <li key={i}>{fact}</li>)}</ul>
             </div>
+          )}
+          {sourcesLine && (
+            <p className={cn("border-t border-default pt-2 text-secondary", TYPE.small)} data-testid={`${prefix}-expected-sources-line`}>
+              {sourcesLine}
+            </p>
           )}
           {comparedRows && (expected || facts.length > 0) && (
             <div className={cn("space-y-1 border-t border-default pt-2", TYPE.small)}>

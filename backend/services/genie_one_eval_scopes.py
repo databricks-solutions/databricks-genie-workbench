@@ -149,6 +149,13 @@ _TABLE_TYPES: dict[str, tuple[str, ...]] = {
               "EXTERNAL_SHALLOW_CLONE", "MANAGED_DEEP_CLONE", "EXTERNAL_DEEP_CLONE"),
 }
 _KIND_OF_TYPE = {t: kind for kind, types in _TABLE_TYPES.items() for t in types}
+
+
+def kind_of_table_type(table_type: object) -> str | None:
+    """A Unity Catalog table type (a string or the SDK's enum) as a picker kind: table, view or metric_view; None
+    for any other."""
+    value = getattr(table_type, "value", table_type)
+    return _KIND_OF_TYPE.get(value.upper()) if isinstance(value, str) else None
 _RESOLVABLE_TABLE_TYPES = tuple(t for types in _TABLE_TYPES.values() for t in types)
 USER_PAGE_SIZE = 100
 USER_PAGE_CAP = 20

@@ -3,7 +3,7 @@
 // source line, one word per fact. Behaviour only; synthetic names.
 import { describe, expect, it } from "vitest"
 import type { ObservationView, PathEvent, QuestionDetail, QuestionSources } from "@/types"
-import { nameWords, pathReadOf, repeatSourcesOf, SOURCE_FACT_SENTENCE, SOURCE_FACT_WORDS, sourceFactOf, sourceWords, sourceWordsOf } from "./source-words"
+import { expectedSourcesLine, nameWords, pathReadOf, repeatSourcesOf, SOURCE_FACT_SENTENCE, SOURCE_FACT_WORDS, sourceFactOf, sourceWords, sourceWordsOf } from "./source-words"
 
 describe("a source's words", () => {
   it("names a table_or_metric_view source by its last name part", () => {
@@ -85,5 +85,27 @@ describe("W14, W15, W13: one name source, a snippet's words", () => {
   it("gives no title for a generic snippet label, and no text when the answer holds none", () => {
     const observation = { final_answer: "Revenue is up.", citations: [{ kind: "snippet", ref: "abc", label: "Knowledge snippet", url: "" }] } as unknown as ObservationView
     expect(sourceWordsOf(null, observation).snippets.get("abc")).toEqual({ title: null, text: null })
+  })
+})
+
+describe("the expected sources line under the expected answer", () => {
+  const agent = { kind: "agent" as const, ref: "0123456789abcdef0123456789abcdef", label: null, name: "Flight Operations" }
+  const table = { kind: "table_or_metric_view" as const, ref: "main.flights.legs", label: null }
+
+  it("names a single expected Genie Agent as the route, which an answer must go through", () => {
+    expect(expectedSourcesLine([agent, table])).toBe(
+      "Expected route: through the Genie Agent Flight Operations. An answer that skips it is wrong.")
+  })
+
+  it("lists other expected sources by kind, without claiming the verdict", () => {
+    const line = expectedSourcesLine([table, { ...agent, ref: "fedcba9876543210fedcba9876543210", name: "Other" }, agent])
+    expect(line).toMatch(/^Expected sources: /)
+    expect(line).toContain("Table or metric view: legs")
+    expect(line).not.toContain("wrong")
+  })
+
+  it("shows no line when no source is expected", () => {
+    expect(expectedSourcesLine([])).toBeNull()
+    expect(expectedSourcesLine(undefined)).toBeNull()
   })
 })

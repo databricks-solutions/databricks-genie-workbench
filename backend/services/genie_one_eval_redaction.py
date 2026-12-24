@@ -231,7 +231,8 @@ class Redactor:
         # The expected answer is the answer's content, as the answer is
         return detail.model_copy(update={
             "recommendation_ids": [],
-            "redaction": found, "review_step": None, "review_findings": None,
+            # api 1.232's reasons name what the answer reached and the expected sources, so they go with the answer.
+            "redaction": found, "review_step": None, "review_findings": None, "verdict_reasons": None,
             "repeats": repeats, "reference": None, "sources": None, "diagnosis": None,
             "ground_truth": None, "checks": [c.model_copy(update={"object": None}) for c in detail.checks], "turns": turns})
 

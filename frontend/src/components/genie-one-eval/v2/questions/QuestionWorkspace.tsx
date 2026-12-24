@@ -1275,15 +1275,16 @@ function Repeat({ runId, detail, observation: r, active, client, draft, onReview
       </div>
       <div className="min-w-0 border-t border-default pt-2" data-testid="g1e-ws-your-verdict">
         {finished ? <>
-          {/* 2026-12-22: one question, and what each answer does. Right or Wrong records your verdict beside the run's,
-              where a disagreement is flagged for judge calibration; the run's score stays. Changing what later runs
-              expect is the ground truth's: Fix facts, Fix sources, or Edit the ground truth. */}
+          {/* 2026-12-24: what each button does, as the code does it. Right or Wrong is your review on the answer's trace
+              (g1e.human_verdict, mlflow_conventions: read by no score; JUDGE-1 retired the per-run calibration), so
+              neither the run's score nor the benchmark changes. Changing what later runs expect is the ground
+              truth's: Fix facts, Fix sources, or Edit the ground truth. */}
           <div className="space-y-0.5">
             <h3 className={TYPE.h4}>Do you agree with this answer's verdict?</h3>
             <p className={cn("text-muted", TYPE.small)} data-testid="g1e-ws-your-verdict-help">
-              Say whether the answer is right. If you disagree with this run, your verdict is saved for judge calibration
-              and this run&apos;s score stays. If the expected answer, facts or sources are what&apos;s wrong, fix them:
-              that saves the benchmark&apos;s next version, which counts from the next run.
+              Right or Wrong saves your review on this answer&apos;s MLflow trace, beside the AI judges&apos; results. It
+              doesn&apos;t change this run&apos;s score or the benchmark. If the expected answer, facts or sources are
+              what&apos;s wrong, fix them: that saves the benchmark&apos;s next version, which counts from the next run.
             </p>
           </div>
           <AnswerJudging observationRef={ref} client={client} draft={draft} compact

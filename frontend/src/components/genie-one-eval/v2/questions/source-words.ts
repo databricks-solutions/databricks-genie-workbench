@@ -42,6 +42,22 @@ export function sourceWords(item: SourceItem): string {
 }
 
 /**
+ * The expected sources as one line under the expected answer, or null when there are none. A single Genie Agent
+ * among them is the question's route, as the engine derives it (scorers/sources.py expected_agent_route, when the
+ * question names no expected_route of its own), and an answer that doesn't go through it is wrong (diagnosis 1.32).
+ * Other expected sources are listed, with no claim about the verdict.
+ */
+export function expectedSourcesLine(expected: readonly SourceItem[] | null | undefined): string | null {
+  if (!expected?.length) return null
+  const agents = expected.filter((s) => s.kind === "agent")
+  if (agents.length === 1) {
+    const agent = agents[0]
+    return `Expected route: through the Genie Agent ${labelWords(agent.name || agent.label || agent.ref, agent.ref, agent.kind)}. An answer that skips it is wrong.`
+  }
+  return `Expected sources: ${expected.map(sourceWords).join("; ")}.`
+}
+
+/**
  * What the answer rule (genie_one_eval.rules.answer, the API's answer_status) returned, in words. The status
  * is the API's; it doesn't tell us which expectations exist on an unscored question. the API
  * no longer returns uncalibrated (a judge on human ground truth counts directly); an older reply's reads as checked.

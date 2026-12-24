@@ -3971,6 +3971,31 @@ def _review_step(run: dict, question_id: str, rows: list[dict], observations: li
         return None
 
 
+def _uc_kind_of() -> Callable[[str], str | None]:
+    """A table_or_metric_view ref's own kind from Unity Catalog's table type (table, view or metric_view), read as
+    the caller, once per ref per question read; None when it can't be read. Asked only for a Wrong answer's route
+    line, whose words fall back to "table or metric view"."""
+    seen: dict[str, str | None] = {}
+
+    def kind_of(ref: str) -> str | None:
+        if ref not in seen:
+            seen[ref] = _uc_kind(ref)
+        return seen[ref]
+    return kind_of
+
+
+def _uc_kind(ref: str) -> str | None:
+    from backend.services.auth import get_workspace_client
+    from backend.services.genie_one_eval_scopes import kind_of_table_type
+
+    try:
+        info = get_workspace_client().tables.get(full_name=ref)
+    except Exception as exc:  # noqa: BLE001 - display only: the line says "table or metric view"
+        logger.info("Genie One Eval: an asset's type is unread for a verdict reason (%s)", type(exc).__name__)
+        return None
+    return kind_of_table_type(getattr(info, "table_type", None))
+
+
 def question_detail(settings: EvalSettings, run_id: str, question_id: str,
                     caller_id: Callable[[], str | None] | None = None) -> QuestionDetail | None:
     read = _row_then(settings, run_id, lambda: store.run_row(settings, run_id),
@@ -4093,8 +4118,8 @@ def question_detail(settings: EvalSettings, run_id: str, question_id: str,
         if rec.run_id == run_id and question_id in members:
             linked[rec.recommendation_id] = members - {question_id}
     # api 1.232: the verdict's reasons, from the evidence before the display rule strips it.
-    reasons = (verdict_reasons(combined_verdict, [s for r in repeats for s in r.scores], expectations)
-               if turns is None else None)
+    reasons = (verdict_reasons(combined_verdict, [s for r in repeats for s in r.scores], expectations,
+                               kind_of=_uc_kind_of()) if turns is None else None)
     # Inventory, citation matching and all grading above use the original evidence.
     for repeat in repeats:
         repeat.scores = [_display_score(score) for score in repeat.scores]

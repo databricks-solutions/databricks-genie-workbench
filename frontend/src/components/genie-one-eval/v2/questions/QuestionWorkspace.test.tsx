@@ -230,7 +230,7 @@ describe("Review one answer", () => {
     expect($$("[data-testid='g1e-ws-wrong-line']").map((e) => e.textContent)).toEqual([expect.stringContaining("mv_revenue")])
     expect(selected().textContent?.split("1 expected source missing.")).toHaveLength(2)
     expect(selected().textContent).not.toMatch(/correctness judge|across this question|from the original run|Try 1/i)
-    expect(selected().textContent).toContain("your verdict is saved for judge calibration and this run's score stays")
+    expect(selected().textContent).toContain("It doesn't change this run's score or the benchmark.")
   })
 
   it("keeps the access warning instead of treating a restricted fact as missing", async () => {
@@ -345,6 +345,16 @@ describe("Review one answer", () => {
       per_repeat: [1, 2].map((n) => ({ ...lists, repeat: n })) } }))
     expect(selected().textContent).toContain("Every completed attempt passed the source check.")
     expect(selected().textContent).not.toMatch(/every expected source is cited|cited all expected sources/i)
+  })
+
+  it("says under the expected answer that the answer must go through the expected Genie Agent, and nothing without sources", async () => {
+    const lists = { expected: [{ ...item("agent", "0123456789abcdef0123456789abcdef", null), name: "Flight Operations" }],
+      cited: [], missing: [], extra: [], outcome: "fail" as const }
+    await render(detail({ repeats: [repeat(1)], sources: { ...lists, answer_status: "checked", repeat: 1 } }))
+    expect($("[data-testid='g1e-ws-expected-sources-line']")?.textContent).toBe(
+      "Expected route: through the Genie Agent Flight Operations. An answer that skips it is wrong.")
+    await render(detail({ repeats: [repeat(1)], sources: { ...lists, expected: [], answer_status: "checked", repeat: 1 } }))
+    expect($("[data-testid='g1e-ws-expected-sources-line']")).toBeNull()
   })
 
   it.each([
@@ -1067,7 +1077,7 @@ describe("Task 4: expected_facts visibility, display-safe AI reviewer note, and 
       runVerdicts: { run_id: RUN_ID, verdicts: [{ ref: `${RUN_ID}:${Q}:1`, verdict: "right" }] },
     })
     expect($("[data-testid='g1e-ws-answer-judges']")?.textContent).toBe("This run: Wrong")
-    expect($("[data-testid='g1e-ws-your-verdict']")?.textContent).toContain("your verdict is saved for judge calibration and this run's score stays")
+    expect($("[data-testid='g1e-ws-your-verdict']")?.textContent).toContain("It doesn't change this run's score or the benchmark.")
     expect($("[data-testid='g1e-ws-your-verdict']")?.textContent).toContain("saves the benchmark's next version")
   })
 })
